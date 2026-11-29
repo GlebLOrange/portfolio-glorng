@@ -11,9 +11,8 @@ vi.mock("@/composables/useNotify", () => ({
 }));
 
 vi.mock("@/utils/resumeDownload", async () => {
-  const actual = await vi.importActual<typeof import("@/utils/resumeDownload")>(
-    "@/utils/resumeDownload",
-  );
+  const actual =
+    await vi.importActual<typeof import("@/utils/resumeDownload")>("@/utils/resumeDownload");
   return {
     ...actual,
     downloadResumeExport: (...args: unknown[]) => downloadResumeExport(...args),
@@ -72,9 +71,9 @@ describe("HeroBlock", () => {
 
     expect(wrapper.text()).toContain("download cv");
     expect(wrapper.text()).not.toContain("download markdown");
-    const pdfBtn = wrapper.findAll("button.cta-secondary").find((b) =>
-      b.text().includes("download cv"),
-    );
+    const pdfBtn = wrapper
+      .findAll("button.cta-secondary")
+      .find((b) => b.text().includes("download cv"));
     expect(pdfBtn).toBeTruthy();
     await pdfBtn!.trigger("click");
     await flushPromises();
@@ -94,9 +93,9 @@ describe("HeroBlock", () => {
       },
     });
 
-    const pdfBtn = wrapper.findAll("button.cta-secondary").find((b) =>
-      b.text().includes("download cv"),
-    );
+    const pdfBtn = wrapper
+      .findAll("button.cta-secondary")
+      .find((b) => b.text().includes("download cv"));
     expect(pdfBtn).toBeTruthy();
     await pdfBtn!.trigger("click");
     await flushPromises();
