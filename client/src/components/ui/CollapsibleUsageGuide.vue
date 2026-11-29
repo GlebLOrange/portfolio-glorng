@@ -65,11 +65,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="flex shrink-0 items-center gap-2" :class="slots.start ? 'ml-auto' : undefined">
         <slot name="actions" />
-        <span
-          class="relative inline-flex shrink-0"
-          @mouseenter="showPreview"
-          @mouseleave="scheduleHidePreview"
-        >
+        <span class="relative inline-flex shrink-0">
           <ToolbarPillButton
             action="create"
             :icon="false"
@@ -78,6 +74,8 @@ onBeforeUnmount(() => {
             :title="props.title"
             :aria-expanded="open"
             @click="toggle"
+            @mouseenter="showPreview"
+            @mouseleave="scheduleHidePreview"
             @focus="showPreview"
             @blur="scheduleHidePreview"
           >
@@ -96,6 +94,8 @@ onBeforeUnmount(() => {
       class="absolute left-0 right-0 top-full z-40 -mt-2 max-h-[70vh] w-full min-w-0 max-w-full overflow-auto break-words shadow-lg [overflow-wrap:anywhere]"
       @mouseenter="showPreview"
       @mouseleave="scheduleHidePreview"
+      @focusin="showPreview"
+      @focusout="scheduleHidePreview"
     >
       <div class="min-w-0 max-w-full">
         <slot />

@@ -88,6 +88,8 @@ onUnmounted(() => {
       class="page-weather-tile-card h-full max-h-full w-full gap-2 md:overflow-y-auto md:overscroll-contain transition-colors duration-200"
       :class="[TOAST_SURFACE[stackSurfaceType], TOAST_HOVER[stackSurfaceType]]"
     >
+      <!-- Live region: hover pauses auto-dismiss (paired with focusin/focusout). -->
+      <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
       <div
         v-for="t in visibleToasts"
         :key="t.id"

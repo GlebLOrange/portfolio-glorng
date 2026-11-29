@@ -7,18 +7,14 @@
 *.env.local
 *.pem
 *.key
-*.crt
-secrets/
 !.gitkeep
 
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
 *.egg-info/
 .venv/
 venv/
-env/
 .mypy_cache/
 .ruff_cache/
 .pytest_cache/
@@ -26,34 +22,19 @@ htmlcov/
 .coverage
 coverage.xml
 *.db
-*.sqlite
-*.sqlite3
 dist/
 build/
 
-# Node / package managers
+# Node
 node_modules/
 .npm/
-.pnp/
-.pnp.*
-.yarn/
-.pnpm-store/
 .eslintcache
 *.tsbuildinfo
 .vite/
-.next/
-.nuxt/
-.output/
-.turbo/
-.parcel-cache/
-out/
 dist/
 coverage/
 playwright-report/
 test-results/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
 
 # Editors / OS
 .DS_Store
