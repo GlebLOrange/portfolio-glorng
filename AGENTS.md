@@ -2,7 +2,7 @@
 
 Dispatch only. Do not put bootstrap recipes, ports, or skill bodies here.
 
-Shared entry for Cursor, Antigravity, Claude, and Gemini. Skills and rules stay under [`.cursor/`](.cursor/); Antigravity reaches them through [`.agents/`](.agents/) (symlinks and activation files). Claude uses this file plus [`.cursor/`](.cursor/) — do not keep a tracked [`.claude/`](.claude/) tree in the repo.
+Shared entry for Cursor, Antigravity, Claude, and Gemini. Skills and rules stay under [`.cursor/`](.cursor/); Antigravity and Claude reach them through [`.agents/`](.agents/) and [`.claude/`](.claude/) (symlinks and activation files).
 
 | Before you… | Read |
 |-------------|------|

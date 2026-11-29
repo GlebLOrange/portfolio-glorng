@@ -13,6 +13,12 @@
 #   path: sessions/YYYY-MM-DD-slug.md
 sessions:
   - date: 2026-11-29
+    task: Admin-only login and Figma UI wiring
+    files: [server/app/services/auth.py, server/tests/test_auth.py, client/src/pages/PortfolioPage.vue, client/src/pages/LoginPage.vue, client/src/pages/ToolsPage.vue]
+    symbols: [_assert_site_admin, test_login_rejects_non_owner, handleLogin, runCalculatorDemo, runWeatherDemo]
+    todos: [User review, optional pytest, optional client lint/type check]
+    summary: ALLOWED_EMAIL-only login plus Figma-style portfolio, login, and /tools live demo band on ai/admin-only-login
+  - date: 2026-11-29
     task: Drop resume Markdown export
     files: [server/app/routers/resume.py, server/app/services/resume_export.py, nginx/locations.resume.conf, server/tests/test_resume_export.py]
     symbols: [download_resume_markdown, render_resume_markdown, locations.resume.conf]
