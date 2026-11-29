@@ -5,7 +5,7 @@
 
 Auto-generated from the FastAPI OpenAPI schema (`create_app().openapi()`). Download the raw schema: [openapi.json](/openapi.json).
 
-**141** operations.
+**140** operations.
 
 | Method | Path | Tags | Summary |
 |--------|------|------|---------|
@@ -50,7 +50,6 @@ Auto-generated from the FastAPI OpenAPI schema (`create_app().openapi()`). Downl
 | `GET` | `/api/ready` | health | Readiness check |
 | `GET` | `/api/resume` | resume | Get resume data |
 | `GET` | `/api/resume/json` | resume | Download resume JSON |
-| `GET` | `/api/resume/markdown` | resume | Download resume Markdown |
 | `GET` | `/api/resume/pdf` | resume | Download resume PDF |
 | `GET` | `/api/resume/profile` | resume | Get filtered shareable resume profile |
 | `GET` | `/api/resume/recruiter-profile` | resume | Get recruiter profile text |
