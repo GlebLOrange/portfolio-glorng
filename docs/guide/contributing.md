@@ -29,9 +29,7 @@ Do not commit or push to `main` unless asked. Never commit `.env` or credentials
 
 Backend, frontend, and local full-gate commands: [Development → Quality checks](/guide/development#quality-checks).
 
-`make check` is a local convenience gate — CI also runs coverage, `not integration`, postgres, e2e, and docs freshness. Workflow: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Testing tiers: [Testing](/reference/testing).
-
-Merge gates (`ci-ok`, `gitleaks`) are **disabled during development**; turn them on before production — [DevOps checklist](/operations/devops-checklist#development-vs-production-github--cicd).
+`make check` is a local convenience gate. Remote CI (lint, unit, build, redis, gitleaks) runs only after a protected `dev` → `main` merge — [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Feature branches have no Actions test/build automation. Testing tiers: [Testing](/reference/testing). Trigger matrix: [DevOps checklist](/operations/devops-checklist#github--cicd-triggers).
 
 ## Pre-commit
 

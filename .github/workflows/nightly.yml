@@ -1,13 +1,12 @@
-# P1 nightly tier — redis integration only (postgres runs on every PR in ci.yml).
+# Redis integration suite. Invoked from ci.yml after the main gate.
 name: nightly
 
 on:
-  schedule:
-    - cron: "0 3 * * *"
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   redis-tests:
@@ -35,7 +34,7 @@ jobs:
           cache-dependency-glob: "server/uv.lock"
       - uses: dtolnay/rust-toolchain@stable
       - run: uv sync --frozen
-      - name: Redis integration tests (P1)
+      - name: Redis integration tests
         env:
           APP_ENV: test
           ENABLE_POSTGRES: "false"
