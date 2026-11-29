@@ -28,16 +28,14 @@ const {
   fetch: fetchResume,
 } = useCachedApi<ResumeData>("/resume");
 const apiError = ref(false);
-const contactModal = ref<"inquiry" | null>(null);
+const inquiryOpen = ref(false);
 /** Filled via GET /github/repos when /resume returned a cold-cache empty strip. */
 const githubReposExtra = ref<PublicGitHubRepo[] | null>(null);
 let cancelGithubIdle: (() => void) | null = null;
 
 const resume = computed(() => resumeApi.value ?? RESUME_FALLBACK);
 const contactLinks = computed(() => buildContactLinks(resume.value.links));
-const education = computed(() => resume.value.education ?? []);
 const currentRole = computed(() => resume.value.experience[0] ?? null);
-const githubProfileUrl = computed(() => resume.value.links.github);
 const highlightedRepos = computed(() => {
   const fromResume = resume.value.github?.repos ?? [];
   const repos = fromResume.length > 0 ? fromResume : (githubReposExtra.value ?? []);
@@ -48,7 +46,6 @@ const highlightedRepos = computed(() => {
     if (profileLogin && repo.name.toLowerCase() === profileLogin) return false;
     return true;
   });
-  // Hide a one-card gallery — looks thin without a peer.
   if (publicRepos.length < MIN_GITHUB_STRIP_REPOS) {
     return [];
   }
@@ -120,7 +117,7 @@ onUnmounted(() => {
         :location="resume.location"
         :availability="resume.availability"
         sample-note="this site is the sample"
-        @inquire="contactModal = 'inquiry'"
+        @inquire="inquiryOpen = true"
       />
     </SectionWrapper>
 
@@ -159,7 +156,7 @@ onUnmounted(() => {
         </template>
       </Suspense>
       <div v-if="highlightedRepos.length" class="mt-8 print:hidden">
-        <GitHubReposStrip :repos="highlightedRepos" :profile-url="githubProfileUrl" />
+        <GitHubReposStrip :repos="highlightedRepos" :profile-url="resume.links.github" />
       </div>
     </SectionWrapper>
 
@@ -179,13 +176,13 @@ onUnmounted(() => {
     </SectionWrapper>
 
     <SectionWrapper
-      v-if="education.length > 0"
+      v-if="(resume.education ?? []).length > 0"
       id="education"
       title="education"
       width="prose"
       label-tone="secondary"
     >
-      <EducationList :education="education" />
+      <EducationList :education="resume.education ?? []" />
     </SectionWrapper>
 
     <SectionWrapper id="contacts" title="contacts" width="full" label-tone="error">
@@ -197,7 +194,7 @@ onUnmounted(() => {
         <button
           type="button"
           class="cta-primary inline-flex items-center gap-1.5 print:hidden"
-          @click="contactModal = 'inquiry'"
+          @click="inquiryOpen = true"
         >
           <ChevronIcon class-name="size-3.5 shrink-0" />
           send inquiry
@@ -209,10 +206,6 @@ onUnmounted(() => {
     </SectionWrapper>
 
     <!-- Sync import + page-root mount: first CTA click opens without async delay -->
-    <FeedbackModal
-      :open="contactModal === 'inquiry'"
-      intent="inquiry"
-      @close="contactModal = null"
-    />
+    <FeedbackModal :open="inquiryOpen" intent="inquiry" @close="inquiryOpen = false" />
   </div>
 </template>

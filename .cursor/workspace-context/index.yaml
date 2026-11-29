@@ -13,6 +13,12 @@
 #   path: sessions/YYYY-MM-DD-slug.md
 sessions:
   - date: 2026-11-29
+    task: Resume simplify PDF-only publish prep
+    files: [client/src/pages/PortfolioPage.vue, client/src/components/resume/HeroBlock.vue, client/src/utils/resumeDownload.ts, nginx/locations.resume.conf]
+    symbols: [downloadCv, downloadResumeExport, isResumeSurface]
+    todos: [Decide inquiry allowlist, tools prep path, await PR review]
+    summary: PDF-only CV UI on ai/resume-simplify; Canva Swarm Board mock; inquiry POST still blocked on resume cut
+  - date: 2026-11-29
     task: Remove Tasks site surface
     files: [server/app/platform/registry.py, client/src/platform/services.ts, client/src/router/index.ts, server/app/routers/tools/__init__.py]
     symbols: [PLATFORM_SERVICES, TOOLS_PAGE_EXTRA_SLUGS, tasks_admin]
