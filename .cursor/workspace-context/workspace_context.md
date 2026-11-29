@@ -3,16 +3,16 @@
 Load **Active task** only at session start (or when resuming). Load **Durable project facts** only when the task needs them. Never dump this whole file plus transcripts into the prompt.
 
 ## Active task
-- Goal: Resume-first production cut — implemented; PR to main
+- Goal: Add production-tool issue form and drop local agent dirs; resume cut already implemented
 - Branch: ai/resume-first-to-main
-- Relevant files: Makefile, docker-compose.resume*.yml, nginx/locations.resume.conf, nginx/nginx.prod.resume*.conf, client/public/404.html, client/src/utils/publicSurface.ts, docs/operations/deployment.md
-- Decisions: Public cut is `/` + PDF/Markdown + robots; closed paths → custom 404 (SPA + nginx). Mongo stays. Hetzner/DNS deferred (#968). Roadmap board; tools unranked in Later.
-- Open questions: tool order (move cards to Next); Hetzner SKU + domain
-- Next action: merge PR; then #968 when buying the box
-- Test command: `make prod-resume-nginx-test`
-- Key symbols: VITE_PUBLIC_SURFACE, prod-resume, prod-resume-cloudflare, prod-resume-nginx-test
-- TODOs: none for this plan
-- Summary: Surface + docs + gitignore done. #966/#967 Done; #968 Now open. Project 5: 18 Later tools. Same commit already on `origin/dev`.
+- Relevant files: .github/ISSUE_TEMPLATE/feature_request.yml, client/src/pages/ToolsPage.vue, client/src/constants/smallToolTabs.ts, client/src/components/tools/ToolTileGrid.vue, AGENTS.md, .gitignore, .claude/, .wt/
+- Decisions: New form records display (page, utils pill, content/server tile, footer, cookie banner). No second favicon. Untrack .claude/. Gitignore .kimicode/. Remove .wt/ only if both worktrees are clean. Delete local .vscode/. Do not refile the 18 Later issues.
+- Open questions: whether .wt worktrees are dirty; tool order; Hetzner SKU + domain
+- Next action: implement the form and folder cleanup only after the user says so
+- Test command: `make prod-resume-nginx-test` (resume cut); none for the form
+- Key symbols: production_tool.yml, SMALL_TOOL_TABS, ToolTileGrid
+- TODOs: add production_tool.yml; untrack .claude and fix AGENTS.md; gitignore .kimicode; remove clean .wt worktrees; delete local .vscode
+- Summary: Plan only for the form and folder drop. Resume surface, #966/#967, and Project 5 Later tools already exist. #968 stays open.
 
 ## Durable project facts
 - Architecture:
