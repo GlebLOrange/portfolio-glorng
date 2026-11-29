@@ -89,7 +89,7 @@ function onAddBudgetLine(): void {
         <BaseButton variant="add" size="sm" @click="onAddBudgetLine">budget line</BaseButton>
       </div>
 
-      <ul role="list" class="space-y-4">
+      <ul class="space-y-4">
         <li
           v-for="row in budgetRows"
           :key="row.id"
