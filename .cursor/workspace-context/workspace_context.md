@@ -3,16 +3,16 @@
 Load **Active task** only at session start (or when resuming). Load **Durable project facts** only when the task needs them. Never dump this whole file plus transcripts into the prompt.
 
 ## Active task
-- Goal: Drop remaining resume Markdown export
-- Branch: ai/drop-resume-markdown
-- Relevant files: server/app/routers/resume.py, server/app/services/resume_export.py, nginx/locations.resume.conf, server/tests/test_resume_export.py, docs/operations/deployment.md
-- Decisions: Removed GET /api/resume/markdown + renderer + resume nginx allowlist; keep JSON/PDF/recruiter; Telegram Markdown untouched
-- Open questions: none
-- Next action: Await PR review / CI
-- Test command: pytest server/tests/test_resume_export.py (ask before run)
-- Key symbols: download_resume_pdf, resume_json_bytes, locations.resume.conf
-- TODOs: optional pytest
-- Summary: API/nginx/docs/tests cleared; OpenAPI regenerated; PR to dev
+- Goal: Review branch dev vs main (slop, edge cases, security, maintainability)
+- Branch: dev
+- Relevant files: server/app/services/auth.py, server/app/core/deps.py, server/tests/test_auth.py, server/tests/test_account.py, client/src/pages/LoginPage.vue, client/src/pages/ToolsPage.vue
+- Decisions: Review only, no code changes. Highest risk is a 403 after a correct non-owner password, and get_current_user never applies the ALLOWED_EMAIL allowlist
+- Open questions: whether to fix those auth findings
+- Next action: wait until the user asks for fixes
+- Test command: pytest server/tests/test_auth.py server/tests/test_account.py (ask before run)
+- Key symbols: _assert_site_admin, get_current_user, _claim_payload, test_login_rejects_non_owner
+- TODOs: none until asked
+- Summary: dev vs main review filed; auth oracle, leftover access tokens, refresh-token burn, and non-owner login tests come first
 
 ## Durable project facts
 - Architecture: Public CV download is PDF only — no `/api/resume/markdown`. Tasks web UI/admin API removed; Telegram todobot + Google Calendar sync + task tables remain.
