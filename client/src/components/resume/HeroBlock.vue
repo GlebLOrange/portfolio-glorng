@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 
-import ChevronIcon from "@/components/icons/ChevronIcon.vue";
 import DownloadIcon from "@/components/icons/DownloadIcon.vue";
+import EnvelopeIcon from "@/components/icons/EnvelopeIcon.vue";
 import LocationIcon from "@/components/icons/LocationIcon.vue";
 import { useNotify } from "@/composables/useNotify";
 import { getApiErrorMessageFromBlob } from "@/types/api";
@@ -127,7 +127,7 @@ function printPage(): void {
         class="cta-hero inline-flex items-center gap-1.5"
         @click="emit('inquire')"
       >
-        <ChevronIcon class-name="size-3.5 shrink-0" />
+        <EnvelopeIcon class-name="size-3.5 shrink-0" />
         get in touch
       </button>
       <button
