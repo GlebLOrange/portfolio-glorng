@@ -163,7 +163,7 @@ describe("ToolsPage spoiler catalog", () => {
 
   it("shows file share and data extract as utils pills and yours on content cards", async () => {
     canAccessMock.mockImplementation((slug: string) =>
-      ["tasks", "file-share", "data-extract"].includes(slug),
+      ["expenses", "file-share", "data-extract"].includes(slug),
     );
     const wrapper = mountPage();
     await flushPromises();
@@ -172,7 +172,7 @@ describe("ToolsPage spoiler catalog", () => {
     expect(pills.text()).toContain("file share");
     expect(pills.text()).toContain("data extract");
     expect(wrapper.get("#content").text()).toContain("yours");
-    expect(wrapper.get("#content").text()).toContain("tasks and reminders");
+    expect(wrapper.get("#content").text()).toContain("track spending");
     expect(wrapper.get("#utils").text()).not.toContain("yours");
     expect(wrapper.text()).not.toContain("server");
   });
@@ -229,17 +229,17 @@ describe("ToolsPage spoiler catalog", () => {
     expect(tileTitleCount(wrapper, "email")).toBe(0);
     expect(wrapper.get("#utils").text()).toContain("url shortener");
     expect(tileTitleCount(wrapper, "recipes")).toBe(1);
-    expect(tileTitleCount(wrapper, "tasks")).toBe(1);
+    expect(tileTitleCount(wrapper, "expenses")).toBe(1);
   });
 
-  it("keeps tasks once when the catalog already lists them", async () => {
-    canAccessMock.mockImplementation((slug: string) => slug === "tasks");
+  it("keeps expenses once when the catalog already lists them", async () => {
+    canAccessMock.mockImplementation((slug: string) => slug === "expenses");
     isSuperuserRef.value = true;
 
     const wrapper = mountPage();
     await flushPromises();
 
-    expect(tileTitleCount(wrapper, "tasks")).toBe(1);
+    expect(tileTitleCount(wrapper, "expenses")).toBe(1);
     expect(wrapper.text()).toContain("audit logs");
   });
 

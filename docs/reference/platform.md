@@ -32,7 +32,7 @@ Services emit audit events on mutations and auth flows. HTTP middleware correlat
 
 ## Terminology
 
-- **Platform tool** — a catalogued feature (slug in `registry.py`, e.g. `expenses`, `tasks`).
+- **Platform tool** — a catalogued feature (slug in `registry.py`, e.g. `expenses`, `email`).
 - **Expense `tool_name`** — vendor or product label on a spending row (e.g. Cursor, groceries); unrelated to platform-tool slugs.
 
 ## Related docs
