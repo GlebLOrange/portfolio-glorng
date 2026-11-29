@@ -6,14 +6,14 @@ Tests are organized into four tiers by CI cost and release risk.
 
 | Tier | When | Runtime target / hard timeout | Automation |
 |------|------|-------------------------------|------------|
-| **P0 — PR gate** | Every pull request (path-filtered jobs) | Soft targets: backend ~5 min, frontend ~3–8 min; job timeouts in [`ci.yml`](../../.github/workflows/ci.yml) | [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) — aggregator **`ci-ok`** (merge-required only after production ruleset is enabled; see [DevOps checklist](/operations/devops-checklist#development-vs-production-github--cicd)) |
-| **P1 — Nightly** | Schedule `0 3 * * *` UTC + `workflow_dispatch` | &lt; 15 min (`timeout-minutes: 15`) | [`.github/workflows/nightly.yml`](../../.github/workflows/nightly.yml) |
+| **P0 — PR gate** | Every pull request (path-filtered jobs); lint / typecheck / build only | Soft targets: backend ~5 min, frontend ~3–8 min; job timeouts in [`ci.yml`](../../.github/workflows/ci.yml) | [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) — aggregator **`ci-ok`** (merge-required only after production ruleset is enabled; see [DevOps checklist](/operations/devops-checklist#development-vs-production-github--cicd)) |
+| **P1 — Daily** | Schedule `48 9 * * *` Europe/Berlin + `workflow_dispatch` | Backend/frontend unit ~10 min each; redis &lt; 15 min | [`.github/workflows/nightly.yml`](../../.github/workflows/nightly.yml) |
 | **P2 — Pre-release** | Before production deploy (`workflow_dispatch`) | &lt; 45 min (stack-smoke timeout 30) | [`.github/workflows/pre-release.yml`](../../.github/workflows/pre-release.yml) |
 | **P3 — Staging manual** | Post-deploy validation | Human-driven | Checklist below |
 
 Related security automation (not a test tier): [`.github/workflows/security.yml`](../../.github/workflows/security.yml) runs **gitleaks** on every PR/push; **pip-audit** / **npm audit** on schedule, manual dispatch, or when lockfiles change.
 
-### P0 — PR gate (default)
+### P0 — PR gate (lint / build)
 
 <!--
 ci-ok keep: cursor/ci-ok-path-coverage (78bec9ed) so a pull request path outside the fast gate and the skip allowlist fails ci-ok.
@@ -26,26 +26,30 @@ pr-687-tmp stays unported because tip a2c261c4 pins weather while client/e2e/smo
 
 On pull requests, jobs are path-filtered. Pushes to `main` run backend and frontend. The aggregator **`ci-ok`** succeeds when the `changes` job succeeded, every selected job succeeded, and every changed path is a gate path or on the skip allowlist. Any other path fails `ci-ok`. During development the `main-protection` ruleset is **disabled**, so this check is advisory; require `ci-ok` and `gitleaks` before production ([DevOps checklist](/operations/devops-checklist#development-vs-production-github--cicd)).
 
+**Unit tests (pytest, Vitest) do not run on P0** — they run on the daily P1 schedule. A green `ci-ok` means lint/typecheck/build passed, not that the suite is green.
+
 Gate paths:
 
-- **backend** — `server/**`, `shared/**`, `rabbitmq/**`, `deploy/**`, `scripts/**`, `nginx/**`, `Makefile`, `docker-compose*.yml`, `.github/workflows/**`, `.env.example`, `.dockerignore`, `.pre-commit-config.yaml`. Runs Ruff check/format, advisory mypy, and `pytest -m "not integration"` with coverage (mongomock + FakeRedis).
-- **frontend** — `client/**`, `shared/**`, `nginx/**`, `docker-compose*.yml`, `.github/workflows/**`. Runs `npm run lint` / `format:check`, `test:coverage`, `build:check`, and the Playwright built-shell smoke (`e2e/built-shell.spec.ts`, vite preview, no API).
+- **backend** — `server/**`, `shared/**`, `rabbitmq/**`, `deploy/**`, `scripts/**`, `nginx/**`, `Makefile`, `docker-compose*.yml`, `.github/workflows/**`, `.env.example`, `.dockerignore`, `.pre-commit-config.yaml`. Runs Ruff check/format and advisory mypy.
+- **frontend** — `client/**`, `shared/**`, `nginx/**`, `docker-compose*.yml`, `.github/workflows/**`. Runs `npm run lint` / `format:check` and `build:check`.
 
 Skip allowlist (both jobs may be skipped and `ci-ok` can still succeed): `docs/**`, `**/*.md`, `**/*.mdc`, GitHub metadata (issue templates, `FUNDING.yml`, `dependabot.yml`, copilot instructions, social preview), `.cursor/**`, `.devcontainer/**`, `.vscode/**`, `postman/**`, editor dotfiles (`.editorconfig`, `.nvmrc`, `.gitignore`, `.ignore`, `.rgignore`, `.cursorignore`), `.gitleaks.toml`, and `LICENSE`. Gitleaks still runs from [`security.yml`](../../.github/workflows/security.yml) on every pull request.
 
 Manual [`ci-extended.yml`](../../.github/workflows/ci-extended.yml) (`workflow_dispatch`):
 
 - **postgres-tests** — `pytest -m postgres` (Alembic + Postgres service; also marked `integration`)
-- **e2e** — Playwright (`client/e2e/*.spec.ts`, smoke + admin-tools) against compose API + preview
+- **e2e** — Playwright (`client/e2e/*.spec.ts`, smoke + admin-tools + built-shell) against compose API + preview
 - **docs** — `scripts/generate_docs.py` freshness check + VitePress build
 
-### P1 — Nightly
+### P1 — Daily (unit suite + redis)
 
-Automated today ([`nightly.yml`](../../.github/workflows/nightly.yml)):
+Automated today ([`nightly.yml`](../../.github/workflows/nightly.yml)) at **09:48 Europe/Berlin** (plus `workflow_dispatch`):
 
+- `pytest -m "not integration"` with coverage (mongomock + FakeRedis) — uploads `backend-coverage` artifact (XML + HTML, 14-day retention)
+- `npm run test:coverage` — uploads `frontend-coverage` artifact (14-day retention)
 - `pytest -m redis` — real Redis connectivity / round-trip (also marked `integration`)
 
-Postgres integration (`pytest -m postgres`), API Playwright, and docs freshness run in manual [`ci-extended.yml`](../../.github/workflows/ci-extended.yml).
+Job logs stay in the Actions run UI (default retention). Postgres integration (`pytest -m postgres`), API Playwright, and docs freshness remain manual in [`ci-extended.yml`](../../.github/workflows/ci-extended.yml).
 
 ### P2 — Pre-release
 
@@ -78,15 +82,15 @@ Defined in [`server/pyproject.toml`](../../server/pyproject.toml):
 |--------|---------|
 | `postgres` | Requires `POSTGRES_TEST_URL` and Alembic migrations |
 | `redis` | Requires reachable `REDIS_URL` (real instance, not FakeRedis) |
-| `integration` | Slow multi-service / real-infra tests (excluded from P0 default job) |
+| `integration` | Slow multi-service / real-infra tests (excluded from the daily unit job) |
 | `e2e_api` | Full HTTP pipeline including middleware |
 
-Postgres and Redis integration modules carry both their specific marker and `integration`, so `-m "not integration"` keeps them out of the P0 gate.
+Postgres and Redis integration modules carry both their specific marker and `integration`, so `-m "not integration"` keeps them out of the daily unit job.
 
 ## Coverage
 
-- **Backend:** `pytest-cov` with `[tool.coverage.*]` in `server/pyproject.toml` (`fail_under = 65` on `app`, omitting todobot/migrations/seed). P0 CI passes `--cov=app`.
-- **Frontend:** Vitest `@vitest/coverage-v8` gates statements on well-tested paths (`components/ui`, `composables`, `utils`, `stores`, `platform`) with `statements: 25` in `client/vitest.config.ts`. P0 CI runs `npm run test:coverage`.
+- **Backend:** `pytest-cov` with `[tool.coverage.*]` in `server/pyproject.toml` (`fail_under = 65` on `app`, omitting todobot/migrations/seed). Daily P1 passes `--cov=app` and uploads XML/HTML reports.
+- **Frontend:** Vitest `@vitest/coverage-v8` gates statements on well-tested paths (`components/ui`, `composables`, `utils`, `stores`, `platform`) with `statements: 25` in `client/vitest.config.ts`. Daily P1 runs `npm run test:coverage` and uploads the `coverage/` directory.
 
 Line coverage is a regression floor, not a substitute for the feature coverage map below.
 
@@ -133,7 +137,7 @@ npm run e2e
 | Registry parity | Maintain | `test_platform_parity.py`, `services.parity.test.ts` |
 | Portfolio / resume UI | Built | `resumeGlance.test.ts`, E2E smoke |
 | Admin UI harness | Built | `adminToolHarness.test.ts` |
-| Admin Playwright flows | Built (manual `ci-extended` e2e; PR gate runs built-shell smoke) | `admin-tools.spec.ts` |
+| Admin Playwright flows | Built (manual `ci-extended` e2e, including built-shell smoke) | `admin-tools.spec.ts` |
 
 ## Related
 

@@ -15,7 +15,8 @@ permissions:
   actions: write
   pull-requests: read
 
-# P0 PR gate — backend + frontend.
+# P0 PR gate — lint / typecheck / build only (path-filtered).
+# Unit tests (pytest, Vitest) and redis integration: nightly.yml (09:48 Europe/Berlin).
 # Postgres, API Playwright, and docs freshness: ci-extended.yml (workflow_dispatch).
 # ci-ok fails when `changes` fails, a selected job fails, or a PR path is outside
 # the gate filters and the skip allowlist (the `outside` filter below).
@@ -74,7 +75,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 5
     defaults:
       run:
         working-directory: server
@@ -97,18 +98,12 @@ jobs:
           exit $((ruff_check_exit || ruff_format_exit))
       - name: Mypy
         run: uv run mypy app
-      - name: Prepare test environment
-        run: uv run python tests/prepare_ci_env.py
-      - name: Pytest (P0 — exclude integration tier)
-        env:
-          GLORNG_ENV_FILE: ${{ github.workspace }}/server/tests/.env.test
-        run: uv run pytest -m "not integration" -v --cov=app --cov-report=term-missing:skip-covered
 
   frontend:
     needs: changes
     if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 8
     env:
       # Production vite build rejects localhost/missing origin (OG tags in index.html).
       VITE_PUBLIC_ORIGIN: https://ci.example.test
@@ -130,22 +125,7 @@ jobs:
           wait "$lint_pid"; lint_exit=$?
           wait "$format_pid"; format_exit=$?
           exit $((lint_exit || format_exit))
-      - run: npm run test:coverage
       - run: npm run build:check
-      - name: Get Playwright version
-        id: playwright-version
-        run: echo "version=$(node -e "console.log(require('@playwright/test/package.json').version)")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v6
-        id: playwright-cache
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Built-shell smoke (vite preview, no API)
-        env:
-          E2E_BASE_URL: http://127.0.0.1:4173
-        run: npx playwright test e2e/built-shell.spec.ts
 
   docker-build:
     needs: changes
