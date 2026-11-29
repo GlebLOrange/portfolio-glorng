@@ -12,19 +12,27 @@ on:
       - "scripts/generate_docs.py"
       - "docker-compose.yml"
       - "Makefile"
-  workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  pull-requests: read
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
+  gate:
+    uses: ./.github/workflows/main-gate.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
   build:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -62,7 +70,8 @@ jobs:
           path: docs/.vitepress/dist
 
   deploy:
-    needs: build
+    needs: [gate, build]
+    if: needs.gate.outputs.run == 'true' && needs.build.result == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

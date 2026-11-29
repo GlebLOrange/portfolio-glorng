@@ -1,4 +1,5 @@
 # After CI succeeds on main: mirror git to Bitbucket and push the production server image to GHCR.
+# Requires the ci-ok job conclusion to be success (skipped gate runs do not publish).
 name: publish
 
 on:
@@ -10,16 +11,47 @@ on:
 permissions:
   contents: read
   packages: write
+  actions: read
 
 concurrency:
   group: publish-main
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - name: Require successful ci-ok job
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          if [ "$RUN_CONCLUSION" != "success" ] || [ "$HEAD_BRANCH" != "main" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping: workflow_run conclusion=$RUN_CONCLUSION head_branch=$HEAD_BRANCH"
+            exit 0
+          fi
+          conclusion="$(
+            gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/jobs" --paginate \
+              --jq '.jobs[] | select(.name == "ci-ok") | .conclusion' | head -n1
+          )"
+          if [ "$conclusion" = "success" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "ci-ok succeeded"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping: ci-ok conclusion=${conclusion:-missing}"
+          fi
+
   mirror-bitbucket:
-    if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_branch == 'main'
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -41,9 +73,8 @@ jobs:
           git push bitbucket "HEAD:refs/heads/main"
 
   publish-server-image:
-    if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_branch == 'main'
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
