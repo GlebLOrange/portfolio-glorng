@@ -179,7 +179,16 @@ Run `make reindex-search` after deploy or schema changes.
 
 ### Firebase Analytics in production
 
-Set `VITE_FIREBASE_ENABLED=true` and the other `VITE_FIREBASE_*` IDs in host `.env`, then rebuild the client (`make prod`). Those values are Docker build args, not runtime env. Visitors still must accept the Analytics cookie category. Leave Analytics off on the resume cut until the roadmap issue moves to Next.
+Google Analytics is Firebase Analytics in this repo (no separate gtag.js / GTM stack). Client code already loads it after the cookie banner’s Analytics category is accepted.
+
+1. In host `.env` (never commit these values), set:
+   - `VITE_FIREBASE_ENABLED=true`
+   - `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_MEASUREMENT_ID`
+2. Rebuild the client so Vite bakes the IDs into the SPA: `make prod`, `make prod-resume`, or `make prod-resume-cloudflare` (same `VITE_FIREBASE_*` build args on the `client` service).
+3. Visitors must accept the Analytics cookie category; reject keeps collection off.
+4. Prod CSP already allows Google Tag Manager / Analytics / Firebase hosts ([`security_headers.prod.conf`](../../nginx/security_headers.prod.conf)).
+
+Blank template: [`.env.example`](../../.env.example). Roadmap card: [#982](https://github.com/GlebLOrange/portfolio-glorng/issues/982) (move to Done only after a live deploy with real IDs is verified).
 
 ## 8. Resume-first cut
 

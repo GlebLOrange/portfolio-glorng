@@ -37,7 +37,7 @@ This is a personal portfolio, not a multi-tenant SaaS. The following are **docum
 - **No public `/terms` route** — privacy is covered at `/privacy`; operator terms are not published as a product ToS.
 - **Public registration stays disabled** — login is operator sign-in only; do not enable self-serve signup without an explicit product decision.
 
-First-visitor QA notes live under [`qa/first-users/`](../../qa/first-users/).
+First-visitor intentional gaps: [`qa/first-users/intentional-gaps.md`](../../qa/first-users/intentional-gaps.md) (index: [`qa/first-users/index.md`](../../qa/first-users/index.md)).
 
 ## CSRF and CORS {#csrf-and-cors}
 

@@ -236,7 +236,8 @@ Defaults in `client/.env.development`. `VITE_*` from repo-root `.env` are also a
 
 - `VITE_API_PROXY_TARGET` — API proxy target (`http://127.0.0.1:8000`)
 - `VITE_BEHIND_NGINX` — set when using nginx dev-lite
-- `VITE_FIREBASE_*` — client Firebase / Analytics (`VITE_FIREBASE_ENABLED=true` plus IDs; baked into the prod client image)
+- `VITE_FIREBASE_ENABLED` — `true` to allow Firebase Analytics init (also needs the IDs below)
+- `VITE_FIREBASE_API_KEY` / `VITE_FIREBASE_AUTH_DOMAIN` / `VITE_FIREBASE_PROJECT_ID` / `VITE_FIREBASE_APP_ID` / `VITE_FIREBASE_MEASUREMENT_ID` — Firebase web app + GA measurement ID; baked into the client image on `make prod` / `make prod-resume` / `make prod-resume-cloudflare`. Leave empty to keep Analytics off. Consent still required at runtime.
 - `VITE_SENTRY_*`, `VITE_AI_*` — other client feature toggles
 
 ## Backups

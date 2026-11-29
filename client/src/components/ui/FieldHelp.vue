@@ -186,12 +186,7 @@ watch(
 </script>
 
 <template>
-  <span
-    ref="root"
-    class="relative inline-flex shrink-0"
-    @mouseenter="show"
-    @mouseleave="scheduleHide"
-  >
+  <span ref="root" class="relative inline-flex shrink-0">
     <button
       ref="buttonEl"
       type="button"
@@ -200,6 +195,8 @@ watch(
       :aria-expanded="open"
       :aria-controls="panelId"
       @click.stop="toggle"
+      @mouseenter="show"
+      @mouseleave="scheduleHide"
       @focus="onFocus"
       @blur="scheduleHide"
     >
@@ -213,8 +210,6 @@ watch(
         role="tooltip"
         class="pointer-events-none fixed z-50 w-max max-w-[min(100vw-2rem,18rem)] whitespace-pre-line rounded-md border border-surface-border bg-surface-card px-2.5 py-1.5 text-xs lowercase leading-normal text-surface-mid shadow-lg"
         :style="panelStyle"
-        @mouseenter="show"
-        @mouseleave="scheduleHide"
       >
         {{ text }}
         <span aria-hidden="true" :class="arrowClass" />

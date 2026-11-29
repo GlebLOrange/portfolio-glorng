@@ -26,11 +26,9 @@ export default tseslint.config(
       globals: globals.node,
     },
   },
+  ...pluginVueA11y.configs["flat/recommended"],
   {
     files: ["**/*.{ts,vue}"],
-    plugins: {
-      "vuejs-accessibility": pluginVueA11y,
-    },
     rules: {
       "vue/multi-word-component-names": "off",
       // Optional props are explicit in TypeScript; `undefined` is often the
@@ -38,6 +36,7 @@ export default tseslint.config(
       // aria/rendering behavior, so rely on `withDefaults` where it matters.
       "vue/require-default-prop": "off",
       "vue/attributes-order": "warn",
+      // Accept either nested control or for=id (plugin default requires both).
       "vuejs-accessibility/label-has-for": [
         "error",
         {
@@ -46,8 +45,6 @@ export default tseslint.config(
           },
         },
       ],
-      "vuejs-accessibility/click-events-have-key-events": "error",
-      "vuejs-accessibility/no-autofocus": "error",
       "@typescript-eslint/no-unused-vars": [
         "error",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
