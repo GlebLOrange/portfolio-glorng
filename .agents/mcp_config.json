@@ -6,7 +6,8 @@
         "mcp",
         "--proxy",
         "--index",
-        "/Users/glorange/projects/portfolio-glorng"
+        "/Users/glorange/projects/portfolio-glorng",
+        "--watch"
       ],
       "env": {
         "CURSOR_WORKSPACE": "/Users/glorange/projects/portfolio-glorng"

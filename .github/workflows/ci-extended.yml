@@ -1,5 +1,5 @@
 # Manual / opt-in extended CI — postgres, Docker e2e, docs.
-# PR gate lives in ci.yml (backend + frontend + built-shell smoke).
+# PR gate lives in ci.yml (lint / typecheck / build). Unit tests: nightly.yml.
 name: ci-extended
 
 on:

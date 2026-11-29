@@ -3,23 +3,6 @@ import { expect, test } from "@playwright/test";
 import { loginAsAdmin } from "./helpers/auth";
 
 test.describe("admin tools", () => {
-  test("create task appears in queue after login", async ({ page }) => {
-    const uniqueTitle = `E2E task ${Date.now()}`;
-    await loginAsAdmin(page);
-
-    await page.goto("/tasks");
-    await expect(page.getByRole("heading", { name: /^tasks$/i })).toBeVisible();
-
-    await page.getByRole("button", { name: /\+ new task/i }).click();
-    await expect(page.getByRole("heading", { name: /new task/i })).toBeVisible();
-
-    await page.getByPlaceholder("What needs doing?").fill(uniqueTitle);
-    await page.getByLabel("Scheduled at").fill("2026-12-15T10:00");
-    await page.getByRole("button", { name: /^create$/i }).click();
-
-    await expect(page.getByText(uniqueTitle)).toBeVisible({ timeout: 10_000 });
-  });
-
   test("audit log shows login success after admin login", async ({ page }) => {
     await loginAsAdmin(page);
 

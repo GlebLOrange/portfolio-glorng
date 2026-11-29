@@ -52,13 +52,13 @@ describe("usePermissions", () => {
 
   it("checks slug:capability keys for regular users", () => {
     const auth = useAuthStore();
-    auth.user = makeUser(["news:read", "tasks:write"]);
+    auth.user = makeUser(["news:read", "email:write"]);
 
     const { can, canAccess } = usePermissions();
     expect(can("news", "read")).toBe(true);
     expect(can("news", "write")).toBe(false);
     expect(canAccess("news")).toBe(true);
-    expect(canAccess("tasks")).toBe(true);
+    expect(canAccess("email")).toBe(true);
     expect(canAccess("expenses")).toBe(false);
   });
 

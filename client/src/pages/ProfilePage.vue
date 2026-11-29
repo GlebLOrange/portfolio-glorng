@@ -4,7 +4,7 @@ import { useRoute } from "vue-router";
 
 import ContactLinkChip from "@/components/contact/ContactLinkChip.vue";
 import FeedbackModal from "@/components/feedback/FeedbackModal.vue";
-import ChevronIcon from "@/components/icons/ChevronIcon.vue";
+import PaperPlaneIcon from "@/components/icons/PaperPlaneIcon.vue";
 import SectionWrapper from "@/components/layout/SectionWrapper.vue";
 import EducationList from "@/components/resume/EducationList.vue";
 import HeroBlock from "@/components/resume/HeroBlock.vue";
@@ -241,7 +241,7 @@ watch(
           class="cta-primary inline-flex items-center gap-1.5 print:hidden"
           @click="contactModal = 'inquiry'"
         >
-          <ChevronIcon class-name="size-3.5 shrink-0" />
+          <PaperPlaneIcon class-name="size-3.5 shrink-0" />
           send inquiry
         </button>
       </p>

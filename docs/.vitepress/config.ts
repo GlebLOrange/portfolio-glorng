@@ -17,7 +17,6 @@ export default defineConfig({
     (url: string) => /(^|\/)\.\.(\/|$)/.test(url),
   ],
   head: [
-    ["link", { rel: "icon", href: `${base}favicon.svg`, type: "image/svg+xml" }],
     ["link", { rel: "icon", type: "image/x-icon", href: `${base}favicon.ico` }],
     [
       "link",
@@ -33,7 +32,7 @@ export default defineConfig({
     ],
   ],
   themeConfig: {
-    logo: { src: `${base}favicon.svg`, alt: "Gleb.Y" },
+    logo: { src: `${base}brand/gy-logo-512.png`, alt: "Gleb.Y" },
     nav: [
       { text: "Guide", link: "/guide/getting-started" },
       { text: "Operations", link: "/operations/deployment" },

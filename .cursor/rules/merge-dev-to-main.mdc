@@ -1,0 +1,31 @@
+---
+description: >-
+  PRs that merge into main must come from the dev branch only
+  (feature work lands on dev first).
+alwaysApply: true
+---
+
+# Merge path: dev → main
+
+When opening or retargeting a PR **into `main`**, the head branch must be **`dev`**.
+
+Enforced by [`.github/workflows/dev-source-branch.yml`](../../.github/workflows/dev-source-branch.yml): any other head (including `ai/*`) fails the `dev-source-branch` check.
+
+## Do
+
+1. Land feature work on **`dev`** first (merge or PR into `dev`).
+2. When the user asks to merge to **`main`**, open or update a PR with **base `main`** and **head `dev`**.
+3. Keep feature PRs aimed at **`dev`** (or the current integration branch), not `main`.
+
+## Don’t
+
+- Do **not** open a PR `ai/<slug>` → `main` (or any non-`dev` → `main`).
+- Do **not** push or merge straight to `main` unless the user explicitly overrides this rule.
+
+```text
+# ❌ BAD — fails CI
+gh pr create --base main --head ai/my-feature
+
+# ✅ GOOD — main only accepts from dev
+gh pr create --base main --head dev
+```

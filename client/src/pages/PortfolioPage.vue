@@ -38,14 +38,13 @@ const {
   fetch: fetchResume,
 } = useCachedApi<ResumeData>("/resume");
 const apiError = ref(false);
-const contactModal = ref<"inquiry" | null>(null);
+const inquiryOpen = ref(false);
 /** Filled via GET /github/repos when /resume returned a cold-cache empty strip. */
 const githubReposExtra = ref<PublicGitHubRepo[] | null>(null);
 let cancelGithubIdle: (() => void) | null = null;
 
 const resume = computed(() => resumeApi.value ?? RESUME_FALLBACK);
 const contactLinks = computed(() => buildContactLinks(resume.value.links));
-const education = computed(() => resume.value.education ?? []);
 const currentRole = computed(() => resume.value.experience[0] ?? null);
 const githubProfileUrl = computed(() => resume.value.links.github);
 const sectionLinks = [
@@ -65,7 +64,6 @@ const highlightedRepos = computed(() => {
     if (profileLogin && repo.name.toLowerCase() === profileLogin) return false;
     return true;
   });
-  // Hide a one-card gallery — looks thin without a peer.
   if (publicRepos.length < MIN_GITHUB_STRIP_REPOS) {
     return [];
   }
