@@ -12,6 +12,12 @@
 #   summary: one line
 #   path: sessions/YYYY-MM-DD-slug.md
 sessions:
+  - date: 2026-11-29
+    task: Remove Tasks site surface
+    files: [server/app/platform/registry.py, client/src/platform/services.ts, client/src/router/index.ts, server/app/routers/tools/__init__.py]
+    symbols: [PLATFORM_SERVICES, TOOLS_PAGE_EXTRA_SLUGS, tasks_admin]
+    todos: [optional tests; commit when asked]
+    summary: Web Tasks+/tasks/tasks_admin gone; Telegram and calendar sync kept
   - date: 2026-11-26
     task: Restore Gortex MCP workspace path
     files: [.agents/mcp_config.json, .cursor/mcp.json.example]

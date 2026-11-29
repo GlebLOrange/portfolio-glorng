@@ -28,10 +28,6 @@ OPENAPI_TAGS: list[dict[str, str]] = [
         "name": "expense-calculator",
         "description": "Public expense calculator helpers and saved calculator state.",
     },
-    {
-        "name": "tasks",
-        "description": "Todobot task admin, intakes, and calendar sync queue.",
-    },
     {"name": "recipes", "description": "Personal recipe book CRUD."},
     {"name": "news", "description": "Curated news digest and publishing workflow."},
     {"name": "email", "description": "Send and preview styled outbound emails."},
@@ -141,7 +137,6 @@ _PROTECTED_TAGS = frozenset(
         "file-share",
         "github",
         "platform",
-        "tasks",
     }
 )
 

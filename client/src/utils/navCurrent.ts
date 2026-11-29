@@ -10,7 +10,6 @@ const TOOLS_NAV_PATHS = [
   "/recipes",
   "/shortener",
   "/weather",
-  "/tasks",
   "/expenses",
   "/file-share",
   "/data-extract",
