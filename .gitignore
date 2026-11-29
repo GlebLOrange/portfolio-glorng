@@ -192,13 +192,9 @@ skills-lock.json
 !.agents/workflows/
 !.agents/workflows/**
 
-.claude/*
-!.claude/skills
-!.claude/agents/
-!.claude/agents/**
-!.claude/commands/
-!.claude/commands/**
-!.claude/settings.json
+# Local agent / IDE trees (not tracked)
+.claude/
+.kimicode/
 
 # MCP configs are machine-local; commit *.example with placeholders
 .cursor/mcp.json

@@ -13,6 +13,7 @@ import { iconActionClass } from "@/constants/httpStatusColors";
 import { useAuthStore } from "@/stores/auth";
 import { goHome } from "@/utils/goHome";
 import { resolveNavSection } from "@/utils/navCurrent";
+import { isResumeSurface } from "@/utils/publicSurface";
 
 const headerEl = ref<HTMLElement | null>(null);
 const menuToggleButton = ref<HTMLButtonElement | null>(null);
@@ -136,45 +137,47 @@ async function handleGoHome(): Promise<void> {
               portfolio
             </RouterLink>
 
-            <span class="mx-1 h-4 w-px bg-surface-border" aria-hidden="true" />
+            <template v-if="!isResumeSurface">
+              <span class="mx-1 h-4 w-px bg-surface-border" aria-hidden="true" />
 
-            <RouterLink
-              to="/news"
-              class="nav-link-quiet nav-item"
-              :class="{ 'text-accent-coral': navSection === 'news' }"
-              :aria-current="navSection === 'news' ? 'page' : undefined"
-            >
-              news
-            </RouterLink>
+              <RouterLink
+                to="/news"
+                class="nav-link-quiet nav-item"
+                :class="{ 'text-accent-coral': navSection === 'news' }"
+                :aria-current="navSection === 'news' ? 'page' : undefined"
+              >
+                news
+              </RouterLink>
 
-            <RouterLink
-              to="/tools"
-              class="nav-link-quiet nav-item"
-              :class="{ 'text-accent-coral': navSection === 'tools' }"
-              :aria-current="navSection === 'tools' ? 'page' : undefined"
-            >
-              tools
-            </RouterLink>
+              <RouterLink
+                to="/tools"
+                class="nav-link-quiet nav-item"
+                :class="{ 'text-accent-coral': navSection === 'tools' }"
+                :aria-current="navSection === 'tools' ? 'page' : undefined"
+              >
+                tools
+              </RouterLink>
 
-            <RouterLink
-              v-if="auth.isAuthenticated"
-              to="/settings"
-              class="nav-link-quiet nav-item"
-              :class="{ 'text-accent-coral': navSection === 'settings' }"
-              :aria-current="navSection === 'settings' ? 'page' : undefined"
-            >
-              settings
-            </RouterLink>
+              <RouterLink
+                v-if="auth.isAuthenticated"
+                to="/settings"
+                class="nav-link-quiet nav-item"
+                :class="{ 'text-accent-coral': navSection === 'settings' }"
+                :aria-current="navSection === 'settings' ? 'page' : undefined"
+              >
+                settings
+              </RouterLink>
 
-            <button
-              v-if="auth.isAuthenticated"
-              type="button"
-              class="nav-link-quiet text-status-error nav-item"
-              @click="handleLogout"
-            >
-              <CloseIcon class-name="size-3.5 shrink-0" />
-              logout
-            </button>
+              <button
+                v-if="auth.isAuthenticated"
+                type="button"
+                class="nav-link-quiet text-status-error nav-item"
+                @click="handleLogout"
+              >
+                <CloseIcon class-name="size-3.5 shrink-0" />
+                logout
+              </button>
+            </template>
           </div>
 
           <IconActionButton

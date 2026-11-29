@@ -9,7 +9,7 @@ Machine settings and agent templates come from `config` (desired run state is a 
 | Section | Topics |
 |---------|--------|
 | [Guide](/guide/getting-started) | Setup, architecture, dev workflow, frontend, contributing |
-| [Operations](/operations/deployment) | Prod container workflow, database, [logging](/operations/logging), backups, Cloudflare, [Cloud VM](/operations/cloud-vm), [DevOps / CI gates](/operations/devops-checklist), [Agent token baseline](/operations/agent-token-baseline) |
+| [Operations](/operations/deployment) | Prod container workflow, [resume-first cut](/operations/deployment#8-resume-first-cut) (page, PDF, Markdown, `robots.txt`, custom 404; MongoDB unchanged), [logging](/operations/logging), backups, Cloudflare, [Cloud VM](/operations/cloud-vm), [DevOps / CI gates](/operations/devops-checklist), [Agent token baseline](/operations/agent-token-baseline) |
 | [Reference](/reference/platform) | API catalog, env vars, security, testing, automation |
 | [ADRs](/adr/) | Architecture decision records |
 | [Specs](/specs/handbook-structure) | Handbook structure, news, agy-ai-tool (proposed), platform hardening, P3 roadmap, manager maintenance themes |

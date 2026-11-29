@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-go/refs/heads/main/schema/compose-spec.json
+# Resume-first + Cloudflare origin TLS. Apply after docker-compose.cloudflare.yml
+# so this nginx.conf and locations allowlist win.
+services:
+  client:
+    build:
+      args:
+        VITE_PUBLIC_SURFACE: resume
+  nginx:
+    volumes:
+      - ./nginx/nginx.prod.resume.cloudflare.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/locations.resume.conf:/etc/nginx/locations.conf:ro
+      - ./nginx/cloudflare_real_ip.conf:/etc/nginx/cloudflare_real_ip.conf:ro
+      - ./deploy/cloudflare/origin.pem:/etc/nginx/certs/origin.pem:ro
+      - ./deploy/cloudflare/origin.key:/etc/nginx/certs/origin.key:ro

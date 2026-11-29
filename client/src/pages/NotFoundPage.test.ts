@@ -8,10 +8,17 @@ import NotFoundPage from "@/pages/NotFoundPage.vue";
 
 const mocks = vi.hoisted(() => ({
   fullPath: "/this-does-not-exist",
+  isResumeSurface: false,
 }));
 
 vi.mock("vue-router", () => ({
   useRoute: () => ({ fullPath: mocks.fullPath }),
+}));
+
+vi.mock("@/utils/publicSurface", () => ({
+  get isResumeSurface() {
+    return mocks.isResumeSurface;
+  },
 }));
 
 const routerLinkStub = {
@@ -22,6 +29,7 @@ const routerLinkStub = {
 describe("NotFoundPage", () => {
   it("shows the heading, requested path, and recovery links", () => {
     mocks.fullPath = "/this-does-not-exist";
+    mocks.isResumeSurface = false;
     const wrapper = mount(NotFoundPage, {
       global: {
         stubs: { RouterLink: routerLinkStub },
@@ -45,6 +53,23 @@ describe("NotFoundPage", () => {
     expect(wrapper.text()).not.toMatch(/\bNews\b/);
   });
 
+  it("limits recovery links on the resume surface", () => {
+    mocks.fullPath = "/tools";
+    mocks.isResumeSurface = true;
+    const wrapper = mount(NotFoundPage, {
+      global: {
+        stubs: { RouterLink: routerLinkStub },
+      },
+    });
+
+    const hrefs = wrapper.findAll("a").map((link) => link.attributes("href"));
+    expect(hrefs).toContain("/");
+    expect(hrefs).toContain("/privacy");
+    expect(hrefs).not.toContain("/tools");
+    expect(hrefs).not.toContain("/news");
+    expect(hrefs).not.toContain("/#experience");
+  });
+
   it.each([
     ["/pricing", "No public price list here.", "Compensation is role- and contract-specific"],
     ["/rates", "No public price list here.", "Compensation is role- and contract-specific"],
@@ -54,6 +79,7 @@ describe("NotFoundPage", () => {
     ["/register", "Signup isn't open.", "no public registration"],
   ] as const)("shows warm copy for %s", (path, title, bodySnippet) => {
     mocks.fullPath = path;
+    mocks.isResumeSurface = false;
     const wrapper = mount(NotFoundPage, {
       global: {
         stubs: { RouterLink: routerLinkStub },
@@ -67,6 +93,7 @@ describe("NotFoundPage", () => {
 
   it("offers privacy recovery for terms paths", () => {
     mocks.fullPath = "/terms";
+    mocks.isResumeSurface = false;
     const wrapper = mount(NotFoundPage, {
       global: {
         stubs: { RouterLink: routerLinkStub },
