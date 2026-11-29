@@ -28,11 +28,12 @@ const isStatusRail = computed(() => props.layout === "status-rail");
 const showMeta = computed(() => Boolean(props.location || props.availability || false));
 
 const isDownloadingCv = ref(false);
+const isDownloadingMd = ref(false);
 const showPrintFallback = ref(false);
 const { toast } = useNotify();
 
 async function downloadCv(): Promise<void> {
-  if (isDownloadingCv.value) return;
+  if (isDownloadingCv.value || isDownloadingMd.value) return;
   isDownloadingCv.value = true;
   showPrintFallback.value = false;
   try {
@@ -44,6 +45,19 @@ async function downloadCv(): Promise<void> {
     showPrintFallback.value = true;
   } finally {
     isDownloadingCv.value = false;
+  }
+}
+
+async function downloadMarkdown(): Promise<void> {
+  if (isDownloadingCv.value || isDownloadingMd.value) return;
+  isDownloadingMd.value = true;
+  try {
+    await downloadResumeExport("markdown");
+  } catch (err) {
+    const message = await resumeDownloadErrorMessage(err, "Failed to download Markdown");
+    toast(message, "error");
+  } finally {
+    isDownloadingMd.value = false;
   }
 }
 
@@ -144,11 +158,20 @@ function printPage(): void {
       <button
         type="button"
         class="cta-secondary inline-flex items-center gap-1.5"
-        :disabled="isDownloadingCv"
+        :disabled="isDownloadingCv || isDownloadingMd"
         @click="downloadCv"
       >
         <DownloadIcon class-name="size-3.5 shrink-0" />
         {{ isDownloadingCv ? "downloading…" : "download cv" }}
+      </button>
+      <button
+        type="button"
+        class="cta-secondary inline-flex items-center gap-1.5"
+        :disabled="isDownloadingCv || isDownloadingMd"
+        @click="downloadMarkdown"
+      >
+        <DownloadIcon class-name="size-3.5 shrink-0" />
+        {{ isDownloadingMd ? "downloading…" : "download markdown" }}
       </button>
     </div>
 

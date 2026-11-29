@@ -1,6 +1,6 @@
 # Configuration
 
-Environment variable reference. Canonical templates: [`.env.example`](../../.env.example) (dev) and [`.env.production.example`](../../.env.production.example) (prod-shaped blanks). Validation logic: [`server/app/settings.py`](../../server/app/settings.py).
+Environment variable reference. Canonical template: [`.env.example`](../../.env.example) (dev and production blanks — there is no separate `.env.production.example`). Validation logic: [`server/app/settings.py`](../../server/app/settings.py).
 
 Settings load order (later sources do not override earlier ones):
 
@@ -22,9 +22,10 @@ Keep `RUN_MIGRATIONS` / `RUN_SEED` in `.env` (or secrets) — avoid setting them
 |----------|-------------------|---------|
 | `APP_ENV` | `development` | `development`, `staging`, `production`, `test` |
 | `APP_NAME` | `Gleb.Y` | Display name |
-| `BASE_URL` | `http://localhost` | Absolute URL for links and redirects |
+| `BASE_URL` | `http://localhost` | Absolute URL for links and redirects; production must be public HTTPS |
 | `MEDIA_DIR` | `/app/media` | Uploaded file storage path |
-| `CORS_ORIGINS` | localhost variants | Comma-separated allowed origins (required explicit list in production) |
+| `CORS_ORIGINS` | localhost variants | Comma-separated allowed origins (required explicit list in production; no `*`) |
+| `UNTRUSTED_URL_TOOLS_ENABLED` | `false` | Keep `false` in production unless you intentionally mount yt-dlp / file-share / outbound health checker |
 | `LOG_REQUESTS` | `false` (dev) / `true` (prod) | Log request start/complete; skipped for `/api/health` and `/api/ready` |
 | `LOG_LEVEL` | `INFO` | Min level for stderr JSON logs (DEBUG/INFO/WARNING/ERROR) |
 | `LOG_REQUEST_BODIES` | `false` | Log redacted JSON bodies (POST/PUT/PATCH); forbidden in production/staging |
@@ -41,7 +42,7 @@ How to retain and browse app logs vs audit events: [Logging](/operations/logging
 | `ENABLE_MONGODB` | `true` | Primary datastore |
 | `ENABLE_POSTGRES` | `false` | Optional Postgres connection |
 | `POSTGRES_MIRROR_ENABLED` | `false` | Dual-write search/audit + Postgres FTS reads (requires `ENABLE_POSTGRES`) |
-| `PRIMARY_DATABASE` | `mongodb` | Primary backend name |
+| `PRIMARY_DATABASE` | `mongodb` | Primary backend name (resume-first cut keeps MongoDB; Postgres stays optional and off) |
 | `RUN_MIGRATIONS` | `true` (dev) | Server-side migration on boot (dev only; prod uses `migrate` service) |
 | `RUN_SEED` | `true` (dev) | Seed on server boot (dev only) |
 
@@ -138,9 +139,11 @@ Smoke check: set endpoint + headers, hit `/api/health`, confirm the service appe
 
 ## Telegram bot
 
+Omit these on the resume-first cut (`make prod-resume` / `make prod-resume-cloudflare` do not start `todobot`). An empty token makes the bot container exit if you run the full stack.
+
 | Variable | Purpose |
 |----------|---------|
-| `TELEGRAM_BOT_TO_DO_TOKEN` | Todobot token (`make dev-bot`) |
+| `TELEGRAM_BOT_TO_DO_TOKEN` | Todobot token (`make dev-bot` / full `make prod`) |
 | `TELEGRAM_BOT_CHAT_TOKEN` | Optional chat notifications |
 | `TELEGRAM_ALLOWED_USER_ID` | Whitelist Telegram user ID |
 | `TIMEZONE` | `Europe/Warsaw` — scheduling |
@@ -219,6 +222,13 @@ Client mirrors: `VITE_AI_CHAT_ENABLED`, `VITE_AI_SEARCH_ENABLED`.
 |----------|---------|
 | `USE_SQLITE_TESTS` | `false` — leave false in production |
 | `POSTGRES_TEST_URL` | Integration tests with `@pytest.mark.postgres` |
+
+## Frontend build (Docker / Vite)
+
+| Variable | Purpose |
+|----------|---------|
+| `VITE_PUBLIC_ORIGIN` | Public HTTPS origin baked into OG tags (compose falls back to `BASE_URL`) |
+| `VITE_PUBLIC_SURFACE` | `resume` = CV-only SPA (nav + router). Unset locally for the full site. Set by `docker-compose.resume*.yml` |
 
 ## Frontend dev (host Vite)
 

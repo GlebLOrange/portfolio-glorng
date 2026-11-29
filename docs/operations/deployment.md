@@ -5,12 +5,13 @@ Production runbook for starting and operating the Docker Compose stack ([`docker
 ## Navigation
 
 1. [Prerequisites](#1-prerequisites) — Docker, ports, repo checkout
-2. [Env file](#2-env-file) — `.env` from the production template
-3. [Start stack](#3-start-stack) — `make prod` / `make prod-cloudflare`
+2. [Env file](#2-env-file) — `.env` from [`.env.example`](../../.env.example)
+3. [Start stack](#3-start-stack) — `make prod` / `make prod-cloudflare` / resume targets
 4. [First-boot extras](#4-first-boot-extras) — seed admin, reindex search
 5. [Verify](#5-verify) — `ps`, health, ready
 6. [Day-2 ops](#6-day-2-ops) — logs, stop, rebuild (prod compose file)
 7. [Optional add-ons](#7-optional-add-ons) — Postgres, AI search, Cloudflare
+8. [Resume-first cut](#8-resume-first-cut) — public CV only; later tools on GitHub Project
 
 Later: [GitHub publish (mirror + images)](#github-publish-mirror--ghcr) · [Sentry releases](#sentry-releases-optional-ci) · [Staging checks](#staging-manual-checks-p3) · [Celery DLQ](#celery-dead-letter-queue)
 
@@ -33,20 +34,24 @@ Compose service inventory: [architecture inventory (generated)](/generated/archi
 
 **Why:** Containers mount `./.env` read-only; startup validates production secrets before the API stays up.
 
-1. Copy [`.env.production.example`](../../.env.production.example) (or `.env.example`) to `.env` and fill blanks.
+1. Copy [`.env.example`](../../.env.example) to `.env` and fill blanks (there is no `.env.production.example` in the repo).
 2. Set `APP_ENV=production`.
-3. Strong secrets (validated at startup):
+3. Strong secrets (validated at startup in [`settings.py`](../../server/app/settings.py)):
    - `JWT_SECRET` — 32+ chars, no weak markers (JWT signing only)
    - `FERNET_SECRET` — 32+ chars, must differ from `JWT_SECRET`
-   - `REDIS_PASSWORD`, `MONGODB_PASSWORD`, `POSTGRES_PASSWORD` (if Postgres enabled)
-   - `RABBITMQ_PASSWORD` — 16+ chars (Celery / RabbitMQ always run in prod)
+   - `REDIS_PASSWORD`, `MONGODB_PASSWORD` (and `POSTGRES_PASSWORD` if Postgres is enabled)
+   - `RABBITMQ_PASSWORD` — 16+ chars (API `depends_on` RabbitMQ even on the resume cut)
    - `REDIS_CACHE_URL` pointing at the `redis-cache` service (cache isolation; staging/production warn if shared with `REDIS_URL`)
    - Optional EDOT: `OTEL_EXPORTER_OTLP_ENDPOINT` + `OTEL_EXPORTER_OTLP_HEADERS` (see [Configuration](/reference/configuration#edot-opentelemetry-opt-in))
 4. `CORS_ORIGINS` — explicit HTTPS origins (no `*`).
-5. `BASE_URL` — public HTTPS origin (sitemap, robots, redirects). Set `VITE_PUBLIC_ORIGIN` to the same value so the SPA build bakes correct Open Graph image URLs (compose falls back to `BASE_URL` when unset). For news link previews without executing the SPA, the API serves static OG HTML at `/og/news/{slug}` (proxied like `/sitemap.xml`). Production nginx routes link-preview bots (Facebook, Slack, etc.) from `/news/{slug}` to that endpoint; search crawlers still get the SPA shell.
+5. `BASE_URL` — public HTTPS origin (sitemap, robots, redirects). Set `VITE_PUBLIC_ORIGIN` to the same value so the SPA build bakes correct Open Graph image URLs (compose falls back to `BASE_URL` when unset).
 6. `RUN_MIGRATIONS=false` and `RUN_SEED=false` — schema work goes through the one-shot `migrate` service, not API boot seed.
+7. `UNTRUSTED_URL_TOOLS_ENABLED=false` — keep yt-dlp, file-share, and the outbound health checker unmounted.
+8. `LOG_REQUEST_BODIES=false`. Do not set a Telegram bot token on the resume cut (an empty token makes `todobot` exit; resume Make targets do not start that container).
 
-**Public SPA loading:** `/` paints from client `RESUME_FALLBACK` even if the API is down; `/news` shows a list skeleton until the API responds. CSS remains a single Tailwind bundle (~126 KB raw) — route-level CSS split is deferred unless LCP regresses after deploy.
+Headers, CSRF, Redis fail-open/closed, and cookie rules: [Security](/reference/security). Databases stay off the host network; only nginx publishes `80` (and `443` with Cloudflare).
+
+**Public SPA loading:** `/` paints from client `RESUME_FALLBACK` even if the API is down. On the full stack, `/news` shows a list skeleton until the API responds. CSS remains a single Tailwind bundle (~126 KB raw) — route-level CSS split is deferred unless LCP regresses after deploy.
 
 Process env overrides dotenv when you inject secrets without editing `.env`. Full variable list: [Configuration](/reference/configuration).
 
@@ -55,8 +60,10 @@ Process env overrides dotenv when you inject secrets without editing `.env`. Ful
 **Why:** One Make target builds images, runs migrations, builds the SPA into a volume, then brings nginx + API + workers up detached.
 
 ```bash
-make prod              # docker-compose.prod.yml + cache overlay, detached
-make prod-cloudflare   # same + :443 origin TLS for Cloudflare Full (strict)
+make prod                     # full stack: docker-compose.prod.yml + cache overlay
+make prod-cloudflare          # same + :443 origin TLS for Cloudflare Full (strict)
+make prod-resume              # CV-only: skips worker, beat, todobot; nginx API allowlist
+make prod-resume-cloudflare   # resume cut + Cloudflare overlay
 ```
 
 Equivalent of `make prod`:
@@ -66,7 +73,14 @@ DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1 \
   docker compose -f docker-compose.prod.yml -f docker-compose.cache.yml up --build -d
 ```
 
-**Always started** (no Compose profiles on these services):
+Equivalent of `make prod-cloudflare` (cache overlay included):
+
+```bash
+DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1 \
+  docker compose -f docker-compose.prod.yml -f docker-compose.cloudflare.yml -f docker-compose.cache.yml up --build -d
+```
+
+**Full `make prod` always starts** (no Compose profiles on these services):
 
 | Service | Role |
 |---------|------|
@@ -80,7 +94,7 @@ DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1 \
 
 Boot order (depends_on): Mongo healthy → `migrate` completes → `server` / `worker` / `beat` / `todobot` start; `client` completes → `nginx` starts once `server` is healthy.
 
-Cloudflare edge (DNS, origin certs, Real-IP): [Cloudflare](/operations/cloudflare).
+Cloudflare edge (DNS, origin certs, Real-IP): [Cloudflare](/operations/cloudflare). Later tools to turn on after the resume cut: GitHub issues labeled [`roadmap`](https://github.com/GlebLOrange/portfolio-glorng/labels/roadmap) on the [Production roadmap](https://github.com/users/GlebLOrange/projects/5) Project (Later / Next / Now / Done — you set order by moving cards). Milestone for this cut: [Resume on the public internet](https://github.com/GlebLOrange/portfolio-glorng/milestone/1).
 
 ## 4. First-boot extras
 
@@ -151,7 +165,7 @@ Backups and restore: [Backup & restore](/operations/backup-restore). Migrations 
 | AI search | Env flags below + `make reindex-search` | `GROQ_API_KEY` |
 | Cloudflare origin TLS | `make prod-cloudflare` | Origin cert under `deploy/cloudflare/` — see [Cloudflare](/operations/cloudflare) |
 
-**Not profiled in prod:** `worker`, `beat`, and `todobot` always start with `make prod`. Configure `TELEGRAM_BOT_TO_DO_TOKEN` (and allowed user ID) so the bot does not crash-loop; set Celery broker URL / RabbitMQ password as in the env template.
+**Not profiled in prod:** `worker`, `beat`, and `todobot` always start with `make prod`. Configure `TELEGRAM_BOT_TO_DO_TOKEN` (and allowed user ID) so the bot does not crash-loop; set Celery broker URL / RabbitMQ password as in the env template. The resume Make targets omit those three containers — see [Resume-first cut](#8-resume-first-cut).
 
 ### AI search in production
 
@@ -165,7 +179,38 @@ Run `make reindex-search` after deploy or schema changes.
 
 ### Firebase Analytics in production
 
-Set `VITE_FIREBASE_ENABLED=true` and the other `VITE_FIREBASE_*` IDs in host `.env`, then rebuild the client (`make prod`). Those values are Docker build args, not runtime env. Visitors still must accept the Analytics cookie category.
+Set `VITE_FIREBASE_ENABLED=true` and the other `VITE_FIREBASE_*` IDs in host `.env`, then rebuild the client (`make prod`). Those values are Docker build args, not runtime env. Visitors still must accept the Analytics cookie category. Leave Analytics off on the resume cut until the roadmap issue moves to Next.
+
+## 8. Resume-first cut
+
+**Why:** Publish `/` (PDF + Markdown) behind Cloudflare without opening news, tools, auth, or media shares. Hetzner SKU and DNS stay deferred until you pick a box and a domain.
+
+```bash
+make prod-resume
+make prod-resume-cloudflare
+```
+
+| Piece | Behavior |
+|-------|----------|
+| SPA | `VITE_PUBLIC_SURFACE=resume` — nav is portfolio only; router allows `/` and `/privacy`; other paths render the not-found page (Home + privacy only) |
+| nginx | [`locations.resume.conf`](../../nginx/locations.resume.conf) proxies `GET`/`HEAD` `/api/resume`, `/api/resume/pdf`, `/api/resume/markdown`, `/api/github/repos`, `/api/health`, and `/robots.txt`. `/sitemap.xml`, `/og/`, `/amp`, other `/api/*`, `/s/`, `/f/`, `/media/` → custom [`404.html`](../../client/public/404.html) with status 404 |
+| Headers | Still mounts [`security_headers.prod.conf`](../../nginx/security_headers.prod.conf) + HSTS (same as full prod) |
+| Services | `mongodb`, `redis`, `redis-cache`, `rabbitmq`, `migrate`, `server`, `client`, `nginx` — no `worker`, `beat`, or `todobot` |
+| Database | MongoDB stays primary (`PRIMARY_DATABASE=mongodb`). Postgres stays optional and off on this cut |
+| Broker | RabbitMQ starts idle because the API `depends_on` it |
+| Host ports | Only nginx publishes `80` (and `443` with Cloudflare). Do not publish `:8000` |
+
+**Errors and logs on this cut:** Closed paths 404 at nginx, so they never reach the API and do not create app-log lines. `/api/health` stays in `PROBE_LOG_SKIP_PATHS`. `LOG_REQUEST_BODIES` stays false in production. Proxied resume routes keep JSON `{"detail": ...}` from the API handlers in [`main.py`](../../server/app/main.py); unhandled exceptions still log to stderr/Sentry with a generic 500 body. The static edge 404 does not echo the request URI. Day-to-day retention: [Logging](/operations/logging).
+
+Floor for the VPS is about **4 GB RAM** (Mongo + Redis ×2 + RabbitMQ + API still run). Provider is Hetzner; SKU is not chosen in-repo. When you buy: Ubuntu + Docker Compose, SSH from your IP only, 80/443 from Cloudflare ranges only. Details: [Cloudflare](/operations/cloudflare), [Security](/reference/security).
+
+Tool rollout order is not listed here. Use the [Production roadmap](https://github.com/users/GlebLOrange/projects/5) board (Later → Next → Now → Done).
+
+Config test only (no VPS required):
+
+```bash
+make prod-resume-nginx-test
+```
 
 ---
 

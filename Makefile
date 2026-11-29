@@ -1,6 +1,6 @@
 .PHONY: dev rebuild dev-lite dev-lite-client dev-docker docs-dev docs-build docs-generate adr-new
 .PHONY: dev-ultra-lite-infra dev-ultra-lite-server dev-search dev-postgres dev-worker dev-bot dev-full
-.PHONY: prod prod-cloudflare test lint lint-check type-check check check-symlinks check-communities-drift migrate db-init db-init-ultra-lite db-reset db-revision db-current db-downgrade db-check seed-db seed-db-ultra-lite reindex-search backup backup-install db-pull-prod down logs bot-logs
+.PHONY: prod prod-cloudflare prod-resume prod-resume-cloudflare prod-resume-nginx-test test lint lint-check type-check check check-symlinks check-communities-drift migrate db-init db-init-ultra-lite db-reset db-revision db-current db-downgrade db-check seed-db seed-db-ultra-lite reindex-search backup backup-install db-pull-prod down logs bot-logs
 .PHONY: maintenance sync cleanup logs-rotate docker-maintain update ops-self-check
 .PHONY: update-deps
 
@@ -62,11 +62,36 @@ dev-bot:
 dev-full:
 	$(DOCKER_BUILD) docker compose $(COMPOSE_DOCKER) --profile worker --profile broker --profile bot --profile docker-client up $(BUILD_FLAG)
 
+# Resume-first cut: no worker/beat/todobot. RabbitMQ still starts (API depends_on).
+RESUME_SERVICES = mongodb redis redis-cache rabbitmq migrate server client nginx
+COMPOSE_RESUME = -f docker-compose.prod.yml $(COMPOSE_CACHE) -f docker-compose.resume.yml
+COMPOSE_RESUME_CF = -f docker-compose.prod.yml -f docker-compose.cloudflare.yml $(COMPOSE_CACHE) -f docker-compose.resume-cloudflare.yml
+
 prod:
 	$(DOCKER_BUILD) docker compose -f docker-compose.prod.yml $(COMPOSE_CACHE) up --build -d
 
 prod-cloudflare:
 	$(DOCKER_BUILD) docker compose -f docker-compose.prod.yml -f docker-compose.cloudflare.yml $(COMPOSE_CACHE) up --build -d
+
+prod-resume:
+	@echo ""
+	@echo "prod-resume: CV-only origin (no worker, beat, or todobot). RabbitMQ still starts."
+	@echo ""
+	$(DOCKER_BUILD) docker compose $(COMPOSE_RESUME) up --build -d $(RESUME_SERVICES)
+
+prod-resume-cloudflare:
+	@echo ""
+	@echo "prod-resume-cloudflare: CV-only origin + Cloudflare TLS (no worker, beat, or todobot)."
+	@echo ""
+	$(DOCKER_BUILD) docker compose $(COMPOSE_RESUME_CF) up --build -d $(RESUME_SERVICES)
+
+prod-resume-nginx-test:
+	$(DOCKER_BUILD) docker compose $(COMPOSE_RESUME) run --rm --no-deps nginx nginx -t
+	@if [ -f deploy/cloudflare/origin.pem ] && [ -f deploy/cloudflare/origin.key ]; then \
+		$(DOCKER_BUILD) docker compose $(COMPOSE_RESUME_CF) run --rm --no-deps nginx nginx -t; \
+	else \
+		echo "Skipping Cloudflare resume nginx -t (deploy/cloudflare/origin.pem or origin.key missing)."; \
+	fi
 
 down:
 	docker compose $(COMPOSE_LITE) --profile broker --profile worker --profile bot --profile docker-client --profile postgres --profile search down
