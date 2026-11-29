@@ -1,0 +1,82 @@
+name: Production tool
+description: Turn an existing tool or page on for the public production cut
+title: "[Production]: "
+labels: ["enhancement", "roadmap"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this when the code already exists and the work is to expose it on the live site.
+        Order is set on the [Production roadmap](https://github.com/users/GlebLOrange/projects/5) board (Later → Next → Now → Done).
+
+  - type: input
+    id: slug
+    attributes:
+      label: Slug
+      description: Stable id (e.g. `calculator`, `url-shortener`, `shareable-profiles`).
+      placeholder: calculator
+    validations:
+      required: true
+
+  - type: dropdown
+    id: display
+    attributes:
+      label: Where it shows today
+      description: How the surface is presented in the current SPA (resume cut may still hide `/tools`).
+      options:
+        - Own page (not a tools tile)
+        - Utils pill on /tools (opens PageShell page)
+        - Content tile on /tools
+        - Server tile on /tools
+        - Admin hub tile (/admin)
+        - Footer block
+        - Cookie banner / consent only
+        - No page or tile (config / build flag)
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: route
+    attributes:
+      label: Route
+      description: Primary path visitors or operators open (e.g. `/calculator`, `/admin/search`).
+      placeholder: /calculator
+    validations:
+      required: true
+
+  - type: dropdown
+    id: audience
+    attributes:
+      label: Who can open it now
+      options:
+        - Guest (public)
+        - Signed-in
+        - Superuser
+        - Nobody on the public site (config / off by env)
+    validations:
+      required: true
+
+  - type: textarea
+    id: on_in_production
+    attributes:
+      label: What “on in production” means
+      description: Concrete live-site behavior when this card moves to Done.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: already_built
+    attributes:
+      label: Already built
+      options:
+        - Yes — expose / wire only
+        - Partial — some code exists
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Existing routes, API paths, nginx allowlist needs, or blockers.
