@@ -60,6 +60,10 @@ When changing behavior, update the relevant page under `docs/` (see the ownershi
 make docs-build
 ```
 
+## Community
+
+Participation is covered by the [Contributor Covenant Code of Conduct](../../CODE_OF_CONDUCT.md).
+
 ## Security
 
 See [SECURITY.md](../../SECURITY.md) for vulnerability disclosure. Security posture: [Security](/reference/security).
