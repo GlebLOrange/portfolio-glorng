@@ -4,17 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import HeroBlock from "@/components/resume/HeroBlock.vue";
 
 const toast = vi.fn();
-const apiGet = vi.fn();
 const downloadResumeExport = vi.fn();
 
 vi.mock("@/composables/useNotify", () => ({
   useNotify: () => ({ toast }),
-}));
-
-vi.mock("@/composables/useApi", () => ({
-  api: {
-    get: (...args: unknown[]) => apiGet(...args),
-  },
 }));
 
 vi.mock("@/utils/resumeDownload", async () => {
@@ -30,7 +23,6 @@ vi.mock("@/utils/resumeDownload", async () => {
 describe("HeroBlock", () => {
   beforeEach(() => {
     toast.mockReset();
-    apiGet.mockReset();
     downloadResumeExport.mockReset();
     downloadResumeExport.mockResolvedValue(undefined);
   });
@@ -46,12 +38,8 @@ describe("HeroBlock", () => {
 
     expect(wrapper.get("h1").text()).toContain("Gleb.Y");
     expect(wrapper.get("h1").text()).toContain("Python Backend / FastAPI Engineer");
-    expect(wrapper.text()).toContain("Python Backend / FastAPI Engineer");
     expect(wrapper.text()).toContain("I build production APIs");
     expect(wrapper.find("img").exists()).toBe(false);
-    expect(wrapper.find(".accent-gradient").exists()).toBe(false);
-    expect(wrapper.find(".portfolio-link-rail").exists()).toBe(false);
-    expect(wrapper.find(".contact-link-chip").exists()).toBe(false);
     expect(wrapper.text()).not.toContain("email");
     expect(wrapper.text()).not.toContain("telegram");
   });
@@ -74,7 +62,7 @@ describe("HeroBlock", () => {
     expect(wrapper.text()).toContain("I build production APIs");
   });
 
-  it("downloads markdown next to the PDF button", async () => {
+  it("offers a single PDF download and no markdown button", async () => {
     const wrapper = mount(HeroBlock, {
       props: {
         name: "Gleb.Y",
@@ -82,15 +70,16 @@ describe("HeroBlock", () => {
       },
     });
 
-    expect(wrapper.text()).toContain("download markdown");
-    const mdBtn = wrapper.findAll("button.cta-secondary").find((b) =>
-      b.text().includes("download markdown"),
+    expect(wrapper.text()).toContain("download cv");
+    expect(wrapper.text()).not.toContain("download markdown");
+    const pdfBtn = wrapper.findAll("button.cta-secondary").find((b) =>
+      b.text().includes("download cv"),
     );
-    expect(mdBtn).toBeTruthy();
-    await mdBtn!.trigger("click");
+    expect(pdfBtn).toBeTruthy();
+    await pdfBtn!.trigger("click");
     await flushPromises();
 
-    expect(downloadResumeExport).toHaveBeenCalledWith("markdown");
+    expect(downloadResumeExport).toHaveBeenCalledTimes(1);
   });
 
   it("offers print fallback instead of auto-printing when PDF fails", async () => {

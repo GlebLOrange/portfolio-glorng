@@ -1,4 +1,4 @@
-import type { Experience, ResumeData, SkillGroup } from "@/types";
+import type { Experience, ResumeData } from "@/types";
 
 export interface GlanceStat {
   label: string;
@@ -37,18 +37,6 @@ export function computeYearsExperience(experience: Experience[]): number {
   const earliest = Math.min(...starts);
   const latest = Math.max(...ends);
   return Math.max(1, latest - earliest + 1);
-}
-
-export function countSkills(skills: SkillGroup[]): number {
-  return skills.reduce((total, group) => total + group.items.length, 0);
-}
-
-export function primaryStack(skills: SkillGroup[]): string {
-  const backend = skills.find((group) => group.category === "Backend")?.items ?? [];
-  const frontend = skills.find((group) => group.category === "Frontend")?.items ?? [];
-  // Prefer FastAPI (backend[1]) over later libs for hiring glance signal
-  const picks = [backend[0], frontend[0], backend[1]].filter(Boolean);
-  return picks.length > 0 ? picks.join(" · ") : "Full-stack";
 }
 
 /** Hiring-relevant glance only — years and shipped systems, not vanity cards. */
