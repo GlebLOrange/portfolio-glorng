@@ -47,7 +47,7 @@ Estimate method: chars÷4 on always-on files + skill frontmatter catalog. Saving
 
 Discovery: Gortex `analyze(operation:"communities")`, [`.cursor/references/gortex-communities.md`](../../.cursor/references/gortex-communities.md), or Read under `.cursor/references/gortex-skills/`.
 
-`.agents/skills` and `.claude/skills` symlink to `.cursor/skills` — lean catalog applies automatically.
+`.agents/skills` symlink to `.cursor/skills` — lean catalog applies automatically.
 
 Generator markers `<!-- gortex:communities:start -->` — re-sync from Gortex may reintroduce duplicate tables; keep pointers always-on and the full table only under `.cursor/references/`.
 
