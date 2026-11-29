@@ -3,18 +3,18 @@
 Load **Active task** only at session start (or when resuming). Load **Durable project facts** only when the task needs them. Never dump this whole file plus transcripts into the prompt.
 
 ## Active task
-- Goal: Merge cleaned `dev` into `main` via PR 963
-- Branch: main @ f370d792 (synced to origin/main)
-- Relevant files: qqq.cfg (removed), .wt/ (gitlinks removed), .github/workflows/groq-review.yml (removed)
-- Decisions: Junk stripped on `dev` via #964 first; #963 squash-merged (merge commits disabled)
-- Open questions: none
-- Next action: none — #963 merged; local main matches origin
-- Test command:
-- Key symbols:
-- TODOs: none
-- Summary: Dropped accidental files on `dev`, then landed `dev` on `main` as Dev (#963)
+- Goal: Resume-first production cut — implemented on `dev`
+- Branch: dev
+- Relevant files: Makefile, docker-compose.resume*.yml, nginx/locations.resume.conf, nginx/nginx.prod.resume*.conf, client/public/404.html, client/src/utils/publicSurface.ts, docs/operations/deployment.md
+- Decisions: Public cut is `/` + PDF/Markdown + robots; closed paths → custom 404 (SPA + nginx). Mongo stays. Hetzner/DNS deferred (#968). Roadmap board; tools unranked in Later.
+- Open questions: tool order (move cards to Next); Hetzner SKU + domain
+- Next action: optional commit of resume cut; then #968 when buying the box
+- Test command: `make prod-resume-nginx-test`
+- Key symbols: VITE_PUBLIC_SURFACE, prod-resume, prod-resume-cloudflare, prod-resume-nginx-test
+- TODOs: none for this plan
+- Summary: Surface + docs + gitignore done. #966/#967 Done; #968 Now open. Project 5: 18 Later tools.
 
 ## Durable project facts
 - Architecture:
-- Conventions:
+- Conventions: Production tool rollout is tracked on GitHub Issues and a Project board, not a second list in the handbook.
 - Known pitfalls: `main` rulesets require checks `gitleaks` and `dev-source-branch`; those Actions workflows can be `disabled_manually` and then block merges. Repo has `allow_merge_commit: false` (squash/rebase only).

@@ -6,6 +6,7 @@ import SiteLogo from "@/components/brand/SiteLogo.vue";
 import { useCachedApi } from "@/composables/useCachedApi";
 import type { DonationsConfig } from "@/types";
 import { consumeQueryParams } from "@/utils/consumeQueryParams";
+import { isResumeSurface } from "@/utils/publicSurface";
 
 const DonationsBlock = defineAsyncComponent(
   () => import("@/components/donations/DonationsBlock.vue"),
@@ -90,10 +91,18 @@ onUnmounted(() => {
       aria-label="footer"
       class="mb-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 print:hidden"
     >
-      <router-link to="/news" class="nav-link-quiet inline-flex min-h-11 items-center px-1">
+      <router-link
+        v-if="!isResumeSurface"
+        to="/news"
+        class="nav-link-quiet inline-flex min-h-11 items-center px-1"
+      >
         news
       </router-link>
-      <router-link to="/tools" class="nav-link-quiet inline-flex min-h-11 items-center px-1">
+      <router-link
+        v-if="!isResumeSurface"
+        to="/tools"
+        class="nav-link-quiet inline-flex min-h-11 items-center px-1"
+      >
         tools
       </router-link>
       <router-link to="/privacy" class="nav-link-quiet inline-flex min-h-11 items-center px-1">

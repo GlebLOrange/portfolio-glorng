@@ -6,7 +6,7 @@ Use Cloudflare as a thin edge layer in front of the production Docker Compose st
 
 Add the zone in Cloudflare, then move the domain's authoritative nameservers to the Cloudflare nameservers.
 
-Create these proxied records:
+Create these proxied records when the VPS and domain are ready (SKU and DNS are deferred until you pick them):
 
 | Type | Name | Target | Proxy |
 | --- | --- | --- | --- |
@@ -14,7 +14,7 @@ Create these proxied records:
 | `AAAA` | `@` | Hetzner IPv6, if enabled | Enabled |
 | `CNAME` | `www` | root domain | Enabled |
 
-Leave mail records DNS-only if you add email later.
+Leave mail records DNS-only if you add email later. Host firewall: SSH from your admin IP only; 80/443 only from Cloudflare ranges (see [Origin allowlist](#origin-allowlist-host-firewall)).
 
 ## Origin TLS
 
@@ -35,16 +35,18 @@ For a Cloudflare Origin Certificate:
 
    The `deploy/cloudflare/` directory is tracked via `.gitkeep`; `*.pem` / `*.key` stay gitignored.
 
-3. Start production with the Cloudflare overlay:
+3. Start production with the Cloudflare overlay (cache overlay included by Make):
 
    ```bash
    make prod-cloudflare
+   # CV-only public surface:
+   make prod-resume-cloudflare
    ```
 
-The overlay publishes nginx on `443` and mounts the origin cert files:
+The overlay publishes nginx on `443` and mounts the origin cert files. Equivalent of `make prod-cloudflare`:
 
 ```bash
-docker compose -f docker-compose.prod.yml -f docker-compose.cloudflare.yml up --build -d
+docker compose -f docker-compose.prod.yml -f docker-compose.cloudflare.yml -f docker-compose.cache.yml up --build -d
 ```
 
 ### Origin certificate rotation
@@ -53,14 +55,14 @@ Cloudflare Origin Certificates expire (typically 15 years if you pick the max, s
 
 1. Create a replacement certificate in Cloudflare (`SSL/TLS` → `Origin Server`).
 2. Replace `deploy/cloudflare/origin.pem` and `origin.key` on the VPS (`chmod 600`).
-3. Reload nginx: `make prod-cloudflare` (or `docker compose … exec nginx nginx -s reload`).
+3. Reload nginx: `make prod-cloudflare` / `make prod-resume-cloudflare` (or `docker compose … exec nginx nginx -s reload`).
 4. Confirm `curl -I https://your-domain` still returns 200 and SSL/TLS mode stays `Full (strict)`.
 
 ## Real visitor IP
 
 The Cloudflare overlay includes [`nginx/cloudflare_real_ip.conf`](../../nginx/cloudflare_real_ip.conf). nginx rewrites `$remote_addr` from `CF-Connecting-IP` when the peer is in Cloudflare’s published ranges, so `proxy_params.conf` still sets `X-Real-IP` to the visitor. App rate limiting ([`client_ip`](../../server/app/core/rate_limit.py)) then keys per visitor instead of per Cloudflare POP.
 
-This include is **only** mounted for `make prod-cloudflare`. Plain `make prod` must not trust `CF-Connecting-IP`.
+This include is **only** mounted for `make prod-cloudflare` and `make prod-resume-cloudflare`. Plain `make prod` / `make prod-resume` must not trust `CF-Connecting-IP`.
 
 When Cloudflare publishes new IP ranges, update `nginx/cloudflare_real_ip.conf` (and the firewall snippet below) in a PR. Source: [cloudflare.com/ips](https://www.cloudflare.com/ips/).
 
