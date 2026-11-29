@@ -7,7 +7,7 @@ How to change Gleb.Y and open a pull request.
 1. Branch from `main`: `cursor/<short-kebab-description>` (agents) or your own feature branch name.
 2. Make focused changes; avoid unrelated files.
 3. Run targeted checks before pushing (see [Quality checks](/guide/development#quality-checks) and [Testing](/reference/testing)).
-4. Open a PR with a short title and **Summary** + **Test plan** sections.
+4. Open a PR with a short title and **Summary** + **Test plan** sections ([`.github/pull_request_template.md`](../../.github/pull_request_template.md)).
 
 Do not commit or push to `main` unless asked. Never commit `.env` or credentials.
 
