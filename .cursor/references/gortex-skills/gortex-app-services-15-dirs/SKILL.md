@@ -80,7 +80,7 @@ Use this skill when working on files in:
 | `server/app/core/utils.py` | attachment_content_disposition, filename |
 | `server/app/db/seed/__main__.py` | value, _parse_only |
 | `server/app/db/seed/builders/demo.py` | seed, build_recipe_tag_pool, count |
-| `server/app/routers/resume.py` | get_recruiter_profile, download_resume_json, download_resume_markdown |
+| `server/app/routers/resume.py` | get_recruiter_profile, download_resume_json |
 | `server/app/routers/seo.py` | _url_entry, registry, loc, robots_txt, _public_paths, ... |
 | `server/app/schemas/admin_users.py` | UpdateUserPermissionsRequest, value, check_permissions |
 | `server/app/services/fileshare.py` | name, _sanitize_filename |
