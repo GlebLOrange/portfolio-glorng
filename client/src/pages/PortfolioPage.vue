@@ -3,7 +3,7 @@ import { computed, defineAsyncComponent, onMounted, onUnmounted, ref } from "vue
 
 import ContactLinkChip from "@/components/contact/ContactLinkChip.vue";
 import FeedbackModal from "@/components/feedback/FeedbackModal.vue";
-import ChevronIcon from "@/components/icons/ChevronIcon.vue";
+import PaperPlaneIcon from "@/components/icons/PaperPlaneIcon.vue";
 import SectionWrapper from "@/components/layout/SectionWrapper.vue";
 import EducationList from "@/components/resume/EducationList.vue";
 import GitHubReposStrip from "@/components/resume/GitHubReposStrip.vue";
@@ -196,7 +196,7 @@ onUnmounted(() => {
           class="cta-primary inline-flex items-center gap-1.5 print:hidden"
           @click="inquiryOpen = true"
         >
-          <ChevronIcon class-name="size-3.5 shrink-0" />
+          <PaperPlaneIcon class-name="size-3.5 shrink-0" />
           send inquiry
         </button>
       </div>
