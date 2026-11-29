@@ -24,10 +24,11 @@ async def test_platform_services_catalog(client: AsyncClient) -> None:
     assert "services" in data
     assert "categories" in data
     slugs = {s["slug"] for s in data["services"]}
-    assert "tasks" in slugs
+    assert "email" in slugs
     assert "audit" in slugs
     assert "expenses" in slugs
     assert "ai-chat" not in slugs
+    assert "tasks" not in slugs
 
 
 @pytest.mark.asyncio

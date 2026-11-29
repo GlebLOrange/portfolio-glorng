@@ -129,7 +129,7 @@ Typography: IBM Plex Sans; use `font-data` for status codes, counts, and money.
 
 When tabs are shareable, sync with `router.replace({ query: { ...route.query, tab } })`.
 
-Examples: `ExpensesTool` (`?tab=expenses`), `TasksPage` (`?tab=sync`).
+Examples: `ExpensesTool` (`?tab=expenses`).
 
 ## PageShell body width
 

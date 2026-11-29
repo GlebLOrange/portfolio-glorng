@@ -17,7 +17,6 @@ export const TOOLS_PAGE_DEMO_SLUGS = new Set(["recipes"]);
 
 /** Capability extras that show a "yours" chip when listed as tiles. */
 const YOURS_CHIP_SLUGS = new Set([
-  "tasks",
   "expenses",
   "file-share",
   "vid-download",
@@ -40,7 +39,6 @@ const SLUG_TO_GROUP: Record<string, ToolsPageGroupId> = {
   email: "utils",
   "ai-chat": "utils",
   recipes: "content",
-  tasks: "content",
   expenses: "content",
   news: "content",
   "news-sources": "content",
@@ -60,10 +58,9 @@ const SLUG_TO_GROUP: Record<string, ToolsPageGroupId> = {
 const SLUG_ORDER: Record<string, number> = {
   ...Object.fromEntries(SMALL_TOOL_TABS.map((tab, index) => [tab.id, index])),
   expenses: 0,
-  tasks: 1,
-  recipes: 2,
-  news: 3,
-  "news-sources": 4,
+  recipes: 1,
+  news: 2,
+  "news-sources": 3,
   "health-checker": 0,
   "db-maintenance": 1,
   search: 2,
@@ -88,7 +85,7 @@ export function withoutUtilsTabPeers(services: PlatformService[]): PlatformServi
   return services.filter((svc) => !SMALL_TOOL_TAB_SLUGS.has(svc.slug));
 }
 
-/** demo = public six; yours = capability extras (tasks, expenses, …). */
+/** demo = public six; yours = capability extras (expenses, file-share, …). */
 export function toolsPageChipForSlug(slug: string): "demo" | "yours" | undefined {
   // Utils spoiler uses tab pills — chips only apply to tile sections.
   if (SMALL_TOOL_TAB_SLUGS.has(slug)) return undefined;

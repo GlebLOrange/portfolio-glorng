@@ -49,7 +49,6 @@ describe("toolsPageGroups", () => {
     ]);
     expect(sections.find((s) => s.category === "content")?.services.map((t) => t.slug)).toEqual([
       "expenses",
-      "tasks",
       "recipes",
       "news",
       "news-sources",
@@ -59,7 +58,7 @@ describe("toolsPageGroups", () => {
       "feedback",
       "audit",
     ]);
-    expect(PLATFORM_SERVICES.find((t) => t.slug === "tasks")?.category).toBe("productivity");
+    expect(PLATFORM_SERVICES.find((t) => t.slug === "expenses")?.category).toBe("productivity");
     expect(PLATFORM_SERVICES.find((t) => t.slug === "weather")?.category).toBe("utilities");
   });
 
@@ -79,7 +78,7 @@ describe("toolsPageGroups", () => {
     expect(toolsPageChipForSlug("calculator")).toBeUndefined();
     expect(toolsPageChipForSlug("recipes")).toBe("demo");
     expect(toolsPageChipForSlug("url-shortener")).toBeUndefined();
-    expect(toolsPageChipForSlug("tasks")).toBe("yours");
+    expect(toolsPageChipForSlug("expenses")).toBe("yours");
     expect(toolsPageChipForSlug("vid-download")).toBeUndefined();
     expect(toolsPageChipForSlug("data-extract")).toBeUndefined();
     expect(toolsPageChipForSlug("news")).toBeUndefined();
