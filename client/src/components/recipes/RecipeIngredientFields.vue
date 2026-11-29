@@ -93,7 +93,7 @@ function onIngredientPaste(event: ClipboardEvent, index: number): void {
       ingredients ({{ ingredientCount }})
     </summary>
     <div class="space-y-1 border-t border-surface-border px-2 py-2">
-      <ul role="list" class="space-y-1">
+      <ul class="space-y-1">
         <li
           v-for="(_, idx) in ingredients"
           :key="`ingredient-${idx}`"

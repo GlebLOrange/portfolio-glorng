@@ -3,6 +3,7 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router"
 import { WEATHER_ROUTE_NAME } from "@/constants/weather";
 import { usePermissions } from "@/composables/usePermissions";
 import { isAiChatEnabled, isExpensesEnabled } from "@/utils/featureFlags";
+import { isResumeAllowedPath, isResumeSurface } from "@/utils/publicSurface";
 import { installScrollRestore, resolveScrollBehavior } from "@/utils/scrollRestore";
 import { applyRouteSeo } from "@/composables/useRouteSeo";
 import { safeRedirectPath } from "@/utils/safeUrl";
@@ -408,6 +409,15 @@ const router = createRouter({
 installScrollRestore(router);
 
 router.beforeEach(async (to, _from) => {
+  if (isResumeSurface && !isResumeAllowedPath(to.path)) {
+    return {
+      name: "not-found",
+      params: { pathMatch: to.path.split("/").filter(Boolean) },
+      query: to.query,
+      hash: to.hash,
+      replace: true,
+    };
+  }
   if (to.name === "news" && String(to.query.manage ?? "") === "1") {
     return { name: "admin-news", replace: true };
   }

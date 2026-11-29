@@ -16,5 +16,5 @@ Load **Active task** only at session start (or when resuming). Load **Durable pr
 
 ## Durable project facts
 - Architecture:
-- Conventions:
-- Known pitfalls:
+- Conventions: Production tool rollout is tracked on GitHub Issues and a Project board, not a second list in the handbook.
+- Known pitfalls: `main` rulesets require checks `gitleaks` and `dev-source-branch`; those Actions workflows can be `disabled_manually` and then block merges. Repo has `allow_merge_commit: false` (squash/rebase only).

@@ -4,6 +4,7 @@ import { useRoute } from "vue-router";
 
 import StatusBadge from "@/components/ui/StatusBadge.vue";
 import { httpStatusClass } from "@/constants/httpStatusColors";
+import { isResumeSurface } from "@/utils/publicSurface";
 
 type PathContext = {
   title: string;
@@ -56,21 +57,23 @@ const heading = computed(() => context.value?.title ?? "This path isn't on Gleb.
         class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2"
       >
         <RouterLink
-          v-if="context?.showPrivacy"
+          v-if="isResumeSurface || context?.showPrivacy"
           to="/privacy"
           class="nav-link inline-flex min-h-11 items-center text-sm"
         >
           privacy
         </RouterLink>
-        <RouterLink to="/#experience" class="nav-link inline-flex min-h-11 items-center text-sm">
-          experience
-        </RouterLink>
-        <RouterLink to="/tools" class="nav-link inline-flex min-h-11 items-center text-sm">
-          tools
-        </RouterLink>
-        <RouterLink to="/news" class="nav-link inline-flex min-h-11 items-center text-sm">
-          news
-        </RouterLink>
+        <template v-if="!isResumeSurface">
+          <RouterLink to="/#experience" class="nav-link inline-flex min-h-11 items-center text-sm">
+            experience
+          </RouterLink>
+          <RouterLink to="/tools" class="nav-link inline-flex min-h-11 items-center text-sm">
+            tools
+          </RouterLink>
+          <RouterLink to="/news" class="nav-link inline-flex min-h-11 items-center text-sm">
+            news
+          </RouterLink>
+        </template>
       </nav>
     </div>
   </div>

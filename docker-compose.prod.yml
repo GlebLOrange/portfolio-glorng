@@ -261,6 +261,8 @@ services:
       args:
         # OG/Twitter image absolute URLs; fall back to BASE_URL when unset.
         VITE_PUBLIC_ORIGIN: ${VITE_PUBLIC_ORIGIN:-${BASE_URL:-}}
+        # resume = CV-only SPA; unset keeps full nav/router. Set by docker-compose.resume*.yml.
+        VITE_PUBLIC_SURFACE: ${VITE_PUBLIC_SURFACE:-}
         VITE_FIREBASE_ENABLED: ${VITE_FIREBASE_ENABLED:-}
         VITE_FIREBASE_API_KEY: ${VITE_FIREBASE_API_KEY:-}
         VITE_FIREBASE_AUTH_DOMAIN: ${VITE_FIREBASE_AUTH_DOMAIN:-}

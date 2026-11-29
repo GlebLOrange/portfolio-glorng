@@ -7,6 +7,7 @@ import { useAuthStore } from "@/stores/auth";
 import { useScrollLock } from "@/composables/useScrollLock";
 import { PORTFOLIO_SECTION_LINKS } from "@/constants/portfolioSections";
 import { resolveNavSection } from "@/utils/navCurrent";
+import { isResumeSurface } from "@/utils/publicSurface";
 
 const props = defineProps<{
   open: boolean;
@@ -128,47 +129,49 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         portfolio
       </RouterLink>
 
-      <p class="text-label text-surface-muted px-2 py-1 mt-2 mb-1">more</p>
-      <RouterLink
-        to="/news"
-        class="nav-link-quiet nav-item text-sm hover:bg-surface-card"
-        :class="{ 'text-accent-coral': navSection === 'news' }"
-        :aria-current="navSection === 'news' ? 'page' : undefined"
-        @click="emit('close')"
-      >
-        news
-      </RouterLink>
+      <template v-if="!isResumeSurface">
+        <p class="text-label text-surface-muted px-2 py-1 mt-2 mb-1">more</p>
+        <RouterLink
+          to="/news"
+          class="nav-link-quiet nav-item text-sm hover:bg-surface-card"
+          :class="{ 'text-accent-coral': navSection === 'news' }"
+          :aria-current="navSection === 'news' ? 'page' : undefined"
+          @click="emit('close')"
+        >
+          news
+        </RouterLink>
 
-      <RouterLink
-        to="/tools"
-        class="nav-link-quiet nav-item text-sm hover:bg-surface-card"
-        :class="{ 'text-accent-coral': navSection === 'tools' }"
-        :aria-current="navSection === 'tools' ? 'page' : undefined"
-        @click="emit('close')"
-      >
-        tools
-      </RouterLink>
+        <RouterLink
+          to="/tools"
+          class="nav-link-quiet nav-item text-sm hover:bg-surface-card"
+          :class="{ 'text-accent-coral': navSection === 'tools' }"
+          :aria-current="navSection === 'tools' ? 'page' : undefined"
+          @click="emit('close')"
+        >
+          tools
+        </RouterLink>
 
-      <RouterLink
-        v-if="auth.isAuthenticated"
-        to="/settings"
-        class="nav-link-quiet nav-item text-sm hover:bg-surface-card"
-        :class="{ 'text-accent-coral': navSection === 'settings' }"
-        :aria-current="navSection === 'settings' ? 'page' : undefined"
-        @click="emit('close')"
-      >
-        settings
-      </RouterLink>
+        <RouterLink
+          v-if="auth.isAuthenticated"
+          to="/settings"
+          class="nav-link-quiet nav-item text-sm hover:bg-surface-card"
+          :class="{ 'text-accent-coral': navSection === 'settings' }"
+          :aria-current="navSection === 'settings' ? 'page' : undefined"
+          @click="emit('close')"
+        >
+          settings
+        </RouterLink>
 
-      <button
-        v-if="auth.isAuthenticated"
-        type="button"
-        class="nav-link-quiet text-status-error nav-item text-sm hover:bg-surface-card text-left"
-        @click="handleLogout"
-      >
-        <CloseIcon class-name="size-3.5 shrink-0" />
-        logout
-      </button>
+        <button
+          v-if="auth.isAuthenticated"
+          type="button"
+          class="nav-link-quiet text-status-error nav-item text-sm hover:bg-surface-card text-left"
+          @click="handleLogout"
+        >
+          <CloseIcon class-name="size-3.5 shrink-0" />
+          logout
+        </button>
+      </template>
     </div>
   </div>
 </template>

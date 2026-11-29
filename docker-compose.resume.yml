@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-go/refs/heads/main/schema/compose-spec.json
+# Resume-first overlay: SPA build flag + nginx API allowlist.
+# Use with make prod-resume (names services; does not start worker/beat/todobot).
+services:
+  client:
+    build:
+      args:
+        VITE_PUBLIC_SURFACE: resume
+  nginx:
+    volumes:
+      - ./nginx/nginx.prod.resume.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/locations.resume.conf:/etc/nginx/locations.conf:ro

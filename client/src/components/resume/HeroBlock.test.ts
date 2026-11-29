@@ -5,6 +5,7 @@ import HeroBlock from "@/components/resume/HeroBlock.vue";
 
 const toast = vi.fn();
 const apiGet = vi.fn();
+const downloadResumeExport = vi.fn();
 
 vi.mock("@/composables/useNotify", () => ({
   useNotify: () => ({ toast }),
@@ -16,10 +17,22 @@ vi.mock("@/composables/useApi", () => ({
   },
 }));
 
+vi.mock("@/utils/resumeDownload", async () => {
+  const actual = await vi.importActual<typeof import("@/utils/resumeDownload")>(
+    "@/utils/resumeDownload",
+  );
+  return {
+    ...actual,
+    downloadResumeExport: (...args: unknown[]) => downloadResumeExport(...args),
+  };
+});
+
 describe("HeroBlock", () => {
   beforeEach(() => {
     toast.mockReset();
     apiGet.mockReset();
+    downloadResumeExport.mockReset();
+    downloadResumeExport.mockResolvedValue(undefined);
   });
 
   it("uses name and role in the page heading and keeps bio out of the hero", () => {
@@ -61,10 +74,29 @@ describe("HeroBlock", () => {
     expect(wrapper.text()).toContain("I build production APIs");
   });
 
+  it("downloads markdown next to the PDF button", async () => {
+    const wrapper = mount(HeroBlock, {
+      props: {
+        name: "Gleb.Y",
+        title: "Engineer",
+      },
+    });
+
+    expect(wrapper.text()).toContain("download markdown");
+    const mdBtn = wrapper.findAll("button.cta-secondary").find((b) =>
+      b.text().includes("download markdown"),
+    );
+    expect(mdBtn).toBeTruthy();
+    await mdBtn!.trigger("click");
+    await flushPromises();
+
+    expect(downloadResumeExport).toHaveBeenCalledWith("markdown");
+  });
+
   it("offers print fallback instead of auto-printing when PDF fails", async () => {
     window.print = window.print ?? (() => {});
     const printSpy = vi.spyOn(window, "print").mockImplementation(() => {});
-    apiGet.mockRejectedValue(new Error("network"));
+    downloadResumeExport.mockRejectedValue(new Error("network"));
 
     const wrapper = mount(HeroBlock, {
       props: {
@@ -73,7 +105,11 @@ describe("HeroBlock", () => {
       },
     });
 
-    await wrapper.get("button.cta-secondary").trigger("click");
+    const pdfBtn = wrapper.findAll("button.cta-secondary").find((b) =>
+      b.text().includes("download cv"),
+    );
+    expect(pdfBtn).toBeTruthy();
+    await pdfBtn!.trigger("click");
     await flushPromises();
 
     expect(printSpy).not.toHaveBeenCalled();
