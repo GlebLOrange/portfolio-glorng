@@ -8,6 +8,7 @@ from httpx import AsyncClient
 from app.core.deps import get_job_queue_dep
 from app.core.security import (
     create_access_token,
+    create_refresh_token,
     create_reset_token,
     create_verification_token,
     decode_token,
@@ -93,6 +94,27 @@ async def test_login_nonexistent_user(client: AsyncClient) -> None:
         json={"email": "nobody@glorng.dev", "password": STRONG_PASSWORD},
     )
     assert resp.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_login_rejects_non_owner(
+    client: AsyncClient, registry: DatabaseRegistry
+) -> None:
+    """Verified non-admin accounts cannot sign in during admin-only tests."""
+    email = "demo.reader@random.oi"
+    await create_user(
+        registry,
+        email=email,
+        password=STRONG_PASSWORD,
+        permissions=[],
+        is_verified=True,
+    )
+    resp = await client.post(
+        "/api/auth/login",
+        json={"email": email, "password": STRONG_PASSWORD},
+    )
+    assert resp.status_code == 403
+    assert "admin" in resp.json()["detail"].lower()
 
 
 # --- Me ---
@@ -334,13 +356,16 @@ async def test_reset_password_revokes_prior_sessions(
         password=STRONG_PASSWORD,
         permissions=[],
     )
-    login = await client.post(
-        "/api/auth/login",
-        json={"email": user.email, "password": STRONG_PASSWORD},
+    # Mint tokens directly: login is admin-only, but reset still bumps session_version.
+    old_access = create_access_token(
+        str(user.public_id),
+        user_id=user.id,
+        session_version=user.session_version,
     )
-    assert login.status_code == 200
-    old_access = login.cookies["access_token"]
-    old_refresh = login.cookies["refresh_token"]
+    old_refresh = create_refresh_token(
+        str(user.public_id),
+        session_version=user.session_version,
+    )
 
     new_password = "ResetTestPass456!"
     reset = await client.post(

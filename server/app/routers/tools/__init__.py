@@ -14,7 +14,6 @@ from app.routers.tools import (
     password_generator,
     qr_generator,
     recipes,
-    tasks_admin,
     urlshortener,
 )
 from app.settings import get_settings
@@ -35,7 +34,6 @@ for router_module in (
     password_generator,
     qr_generator,
     recipes,
-    tasks_admin,
     urlshortener,
 ):
     tools_router.include_router(router_module.router)

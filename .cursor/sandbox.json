@@ -1,0 +1,5 @@
+{
+  // Ceiling: this checkout only. No sibling repos, no auth files.
+  "type": "workspace_readwrite",
+  "readBoundary": "workspace"
+}

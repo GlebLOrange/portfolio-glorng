@@ -1,4 +1,4 @@
-# Redis integration suite. Invoked from ci.yml after the main gate.
+# Unit suite + redis. Invoked from ci.yml after the main gate.
 name: nightly
 
 on:
@@ -9,6 +9,66 @@ permissions:
   actions: write
 
 jobs:
+  backend-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.15"
+          enable-cache: true
+          cache-dependency-glob: "server/uv.lock"
+      - uses: dtolnay/rust-toolchain@stable
+      - run: uv sync --frozen
+      - name: Prepare test environment
+        run: uv run python tests/prepare_ci_env.py
+      - name: Pytest (unit — exclude integration tier)
+        env:
+          GLORNG_ENV_FILE: ${{ github.workspace }}/server/tests/.env.test
+        run: >-
+          uv run pytest -m "not integration" -v
+          --cov=app
+          --cov-report=term-missing:skip-covered
+          --cov-report=xml:coverage.xml
+          --cov-report=html:htmlcov
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: backend-coverage
+          path: |
+            server/coverage.xml
+            server/htmlcov
+          retention-days: 14
+          if-no-files-found: warn
+
+  frontend-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - name: Vitest with coverage
+        run: npm run test:coverage -- --coverage.reporter=text --coverage.reporter=text-summary --coverage.reporter=html --coverage.reporter=json-summary
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: frontend-coverage
+          path: client/coverage
+          retention-days: 14
+          if-no-files-found: warn
+
   redis-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15

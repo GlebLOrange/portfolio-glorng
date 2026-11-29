@@ -79,7 +79,7 @@ def test_service_enabled_respects_ai_chat_flag(
 ) -> None:
     activate_env_file(monkeypatch, scenario_env(tmp_path, AI_CHAT_ENABLED="false"))
     assert is_service_enabled("ai-chat") is False
-    assert is_service_enabled("tasks") is True
+    assert is_service_enabled("email") is True
     get_settings.cache_clear()
 
 
