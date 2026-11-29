@@ -12,7 +12,7 @@ Definitions live in `.cursor/agents/`. Shared rules live **here** (and Gortex fa
 | Recruiter | [`recruiter.md`](recruiter.md) | Hiring-signal screen |
 | UX | [`ux.md`](ux.md) | Readonly UX/UI/a11y audit |
 
-Code review: [`code-reviewer.md`](code-reviewer.md) (real file here; `.agents/` and `.claude/` symlink to it). Used by Antigravity `/task-loop`.
+Code review: [`code-reviewer.md`](code-reviewer.md) (real file here; `.agents/` may symlink to it). Used by Antigravity `/task-loop`.
 
 ## Orchestration
 
