@@ -14,7 +14,6 @@ backend:
   - docker-compose*.yml
   - .github/workflows/**
   - .env.example
-  - .env.production.example
   - .dockerignore
   - .pre-commit-config.yaml
 

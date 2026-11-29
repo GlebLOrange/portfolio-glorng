@@ -28,7 +28,7 @@ On pull requests, jobs are path-filtered. Pushes to `main` run backend and front
 
 Gate paths:
 
-- **backend** — `server/**`, `shared/**`, `rabbitmq/**`, `deploy/**`, `scripts/**`, `nginx/**`, `Makefile`, `docker-compose*.yml`, `.github/workflows/**`, `.env.example`, `.env.production.example`, `.dockerignore`, `.pre-commit-config.yaml`. Runs Ruff check/format, advisory mypy, and `pytest -m "not integration"` with coverage (mongomock + FakeRedis).
+- **backend** — `server/**`, `shared/**`, `rabbitmq/**`, `deploy/**`, `scripts/**`, `nginx/**`, `Makefile`, `docker-compose*.yml`, `.github/workflows/**`, `.env.example`, `.dockerignore`, `.pre-commit-config.yaml`. Runs Ruff check/format, advisory mypy, and `pytest -m "not integration"` with coverage (mongomock + FakeRedis).
 - **frontend** — `client/**`, `shared/**`, `nginx/**`, `docker-compose*.yml`, `.github/workflows/**`. Runs `npm run lint` / `format:check`, `test:coverage`, `build:check`, and the Playwright built-shell smoke (`e2e/built-shell.spec.ts`, vite preview, no API).
 
 Skip allowlist (both jobs may be skipped and `ci-ok` can still succeed): `docs/**`, `**/*.md`, `**/*.mdc`, GitHub metadata (issue templates, `FUNDING.yml`, `dependabot.yml`, copilot instructions, social preview), `.cursor/**`, `.devcontainer/**`, `.vscode/**`, `postman/**`, editor dotfiles (`.editorconfig`, `.nvmrc`, `.gitignore`, `.ignore`, `.rgignore`, `.cursorignore`), `.gitleaks.toml`, and `LICENSE`. Gitleaks still runs from [`security.yml`](../../.github/workflows/security.yml) on every pull request.
