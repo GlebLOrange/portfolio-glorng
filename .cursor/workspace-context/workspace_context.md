@@ -3,16 +3,16 @@
 Load **Active task** only at session start (or when resuming). Load **Durable project facts** only when the task needs them. Never dump this whole file plus transcripts into the prompt.
 
 ## Active task
-- Goal: Resume-first production cut — implemented on `dev`
-- Branch: dev
-- Relevant files: Makefile, docker-compose.resume*.yml, nginx/locations.resume.conf, nginx/nginx.prod.resume*.conf, client/public/404.html, client/src/utils/publicSurface.ts, docs/operations/deployment.md
-- Decisions: Public cut is `/` + PDF/Markdown + robots; closed paths → custom 404 (SPA + nginx). Mongo stays. Hetzner/DNS deferred (#968). Roadmap board; tools unranked in Later.
-- Open questions: tool order (move cards to Next); Hetzner SKU + domain
-- Next action: optional commit of resume cut; then #968 when buying the box
-- Test command: `make prod-resume-nginx-test`
-- Key symbols: VITE_PUBLIC_SURFACE, prod-resume, prod-resume-cloudflare, prod-resume-nginx-test
-- TODOs: none for this plan
-- Summary: Surface + docs + gitignore done. #966/#967 Done; #968 Now open. Project 5: 18 Later tools.
+- Goal: Restore Gortex MCP tools for this checkout
+- Branch: ai/docs-repo-roles
+- Relevant files: .agents/mcp_config.json, .cursor/mcp.json.example
+- Decisions: Absolute checkout path in gortex mcp --proxy --index and CURSOR_WORKSPACE
+- Open questions: none
+- Next action: Reload Gortex in Cursor MCP settings, then a new chat
+- Test command:
+- Key symbols: CURSOR_WORKSPACE
+- TODOs: Reload MCP; do not commit unless asked
+- Summary: Index was healthy; tools were missing because MCP started without a workspace path
 
 ## Durable project facts
 - Architecture:
