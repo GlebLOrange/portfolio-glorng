@@ -35,7 +35,6 @@ function linkLabel(url: string): string {
   }
   return isExternal(url) ? "live site" : "open";
 }
-
 </script>
 
 <template>

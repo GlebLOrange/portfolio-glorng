@@ -16,12 +16,7 @@ export const TOOLS_PAGE_GROUP_LABELS: Record<ToolsPageGroupId, string> = {
 export const TOOLS_PAGE_DEMO_SLUGS = new Set(["recipes"]);
 
 /** Capability extras that show a "yours" chip when listed as tiles. */
-const YOURS_CHIP_SLUGS = new Set([
-  "expenses",
-  "file-share",
-  "vid-download",
-  "data-extract",
-]);
+const YOURS_CHIP_SLUGS = new Set(["expenses", "file-share", "vid-download", "data-extract"]);
 
 /**
  * Utils tools open as standalone PageShell pages. Content and server stay catalog cards.
