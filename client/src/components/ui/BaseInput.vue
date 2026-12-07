@@ -19,6 +19,7 @@ import {
   FIELD_NOTCH_BG_CLASS,
   FIELD_NOTCH_CLASS,
   FIELD_NOTCH_ROW_CLASS,
+  FIELD_SHELL_BG_CLASS,
   FIELD_WRAPPER_CLASS,
 } from "@/constants/formClasses";
 
@@ -162,7 +163,7 @@ const bareInputClass = computed(() => [
 const shellClass = computed(() => [
   // Inset ring (not border) — content height matches CONTROL_SIZE / icon buttons.
   // Overflow visible when trailing help can open above the shell (top-right tip).
-  "relative flex items-center rounded-lg bg-surface-dark transition-colors",
+  `relative flex items-center rounded-lg ${FIELD_SHELL_BG_CLASS} transition-colors`,
   props.autoWidth ? "w-auto max-w-full" : "w-full",
   showInlineEndLabel.value && props.hint ? "overflow-visible" : "overflow-hidden",
   CONTROL_SIZE, // compact only tightens padding — height always matches BaseButton
@@ -303,7 +304,14 @@ defineExpose({ focus });
           v-if="reserveClear"
           :class="[FIELD_CLEAR_SLOT, showClear ? undefined : FIELD_CLEAR_HIDDEN_CLASS]"
         >
-          <IconCloseButton v-if="showClear" size="field" aria-label="clear" @click="clear" />
+          <IconCloseButton
+            v-if="showClear"
+            intent="clear"
+            size="field"
+            aria-label="clear"
+            @mousedown.prevent
+            @click="clear"
+          />
         </div>
       </div>
     </div>
