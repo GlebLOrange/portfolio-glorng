@@ -12,7 +12,6 @@ const HUB_SLUGS = [
   "news",
   "news-sources",
   "email",
-  "tasks",
   "ai-chat",
   "url-shortener",
   "weather",
@@ -51,7 +50,7 @@ describe("groupAdminHub", () => {
     ]);
     expect(sections.map((section) => section.services.map((service) => service.slug))).toEqual([
       ["news", "news-sources"],
-      ["email", "tasks"],
+      ["email"],
       ["ai-chat", "url-shortener", "weather", "recipes", "health-checker"],
       [...OPERATIONS_SLUGS],
     ]);

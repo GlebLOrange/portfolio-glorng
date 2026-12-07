@@ -19,15 +19,13 @@ const props = withDefaults(
   },
 );
 
-const isFull = computed(() => props.variant === "full");
-
 const src = computed(() => {
   const light = colorThemeResolved.value === "light";
-  if (isFull.value) return "/brand/gy-logo-512.png";
-  return light ? "/brand/gy-mark-simple-light.svg" : "/favicon.svg";
+  if (light) return "/brand/logo-light.png";
+  return "/brand/gy-logo-512.png";
 });
 
-/** Intrinsic size matches SVG viewBox (square mark 100×100 for mark and full). */
+/** Intrinsic size for the square raster mark (mark and full share the same asset). */
 const intrinsicWidth = 100;
 const intrinsicHeight = 100;
 

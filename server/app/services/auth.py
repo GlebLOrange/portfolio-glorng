@@ -35,6 +35,13 @@ def _auth_log_email(email: str) -> str:
     return f"{local[0]}***@{domain}" if domain else "***"
 
 
+def _assert_site_admin(email: str) -> None:
+    """Allow sessions only for the seeded owner (ALLOWED_EMAIL)."""
+    owner = get_settings().ALLOWED_EMAIL.strip().lower()
+    if email.strip().lower() != owner:
+        raise ForbiddenError("Login is limited to the site admin")
+
+
 async def _decode_and_validate(token: str, expected_type: str) -> dict[str, object]:
     """Decode a JWT and verify its type claim, raising UnauthorizedError on failure."""
     try:
@@ -140,6 +147,8 @@ async def login_user(
     if not user.is_verified:
         raise ForbiddenError("Email not verified. Check your inbox.")
 
+    _assert_site_admin(user.email)
+
     access_token = create_access_token(
         str(user.public_id),
         user_id=user.id,
@@ -175,6 +184,7 @@ async def refresh_access_token(
         require_matching_session_version(payload, user.session_version)
     except ValueError:
         raise UnauthorizedError("Token has been revoked") from None
+    _assert_site_admin(user.email)
     new_access = create_access_token(
         str(user.public_id),
         user_id=user.id,

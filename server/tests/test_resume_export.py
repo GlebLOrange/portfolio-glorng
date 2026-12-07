@@ -12,7 +12,6 @@ from app.schemas.resume import ResumeDocument
 from app.services.resume_export import (
     build_recruiter_profile,
     build_share_query,
-    render_resume_markdown,
     resume_json_bytes,
     select_resume,
     skill_id,
@@ -42,19 +41,6 @@ def test_resume_json_round_trip() -> None:
     payload = json.loads(raw.decode("utf-8"))
     doc = ResumeDocument.model_validate(payload)
     assert doc.model_dump(mode="json") == RESUME_DOCUMENT.model_dump(mode="json")
-
-
-def test_resume_markdown_sections() -> None:
-    """Markdown contains populated sections and omits empty education."""
-    markdown = render_resume_markdown(RESUME_DOCUMENT)
-    assert "## Summary" in markdown
-    assert "## Skills" in markdown
-    assert "## Experience" in markdown
-    assert "## Projects" in markdown
-    assert "## Links" in markdown
-    assert "## Education" not in markdown
-    assert "Python" in markdown
-    assert "cookie auth & CSRF" in markdown
 
 
 def test_recruiter_profile_copy() -> None:
@@ -125,16 +111,6 @@ def test_render_resume_html_has_selectable_text() -> None:
     assert "Gleb.Y" in html
     assert "cookie auth &amp; CSRF" in html
     assert "size: A4" in html
-
-
-@pytest.mark.asyncio
-async def test_resume_markdown_download(client: AsyncClient) -> None:
-    """Markdown endpoint returns a downloadable Markdown attachment."""
-    resp = await client.get("/api/resume/markdown")
-    assert resp.status_code == 200
-    assert "text/markdown" in resp.headers["content-type"]
-    assert "gleb.y.cv.md" in resp.headers["content-disposition"]
-    assert "## Skills" in resp.text
 
 
 @pytest.mark.asyncio

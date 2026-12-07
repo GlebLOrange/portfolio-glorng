@@ -35,10 +35,6 @@ function linkLabel(url: string): string {
   }
   return isExternal(url) ? "live site" : "open";
 }
-
-function artSrc(slug: string): string {
-  return projectArtForSlug(slug, colorThemeResolved.value);
-}
 </script>
 
 <template>
@@ -51,7 +47,7 @@ function artSrc(slug: string): string {
     >
       <div class="overflow-hidden">
         <img
-          :src="artSrc(proj.slug)"
+          :src="projectArtForSlug(proj.slug, colorThemeResolved)"
           :alt="`${proj.name} screenshot`"
           class="h-28 w-full object-cover object-center sm:h-32"
           width="640"

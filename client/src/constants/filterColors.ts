@@ -1,5 +1,4 @@
 import { familyBadgeClass } from "@/constants/httpStatusColors";
-import { statusBadgeClass } from "@/constants/taskStatus";
 
 /** Pale 1xx–5xx + muted/neutral (3xx = pale yellow warning). */
 const SEMANTIC = {
@@ -88,6 +87,3 @@ export function logLevelClass(level: string): string {
 export function newsSourceEnabledClass(enabled: boolean): string {
   return enabled ? SEMANTIC.info : SEMANTIC.neutral;
 }
-
-/** Re-export task status badge classes for filter chips. */
-export { statusBadgeClass };

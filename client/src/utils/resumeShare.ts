@@ -1,5 +1,3 @@
-/** Skill / share-URL helpers for the canonical resume payload. */
-
 const PAREN_RE = /\([^)]*\)/g;
 const NON_ALNUM_RE = /[^a-z0-9]+/g;
 
