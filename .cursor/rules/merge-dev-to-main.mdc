@@ -1,31 +1,34 @@
 ---
 description: >-
-  PRs that merge into main must come from the dev branch only
-  (feature work lands on dev first).
+  Feature PRs target `dev`. Only a human opens `dev` → `main`.
+  Agents never open or retarget PRs into `main`.
 alwaysApply: true
 ---
 
-# Merge path: dev → main
+# Merge path: feature → `dev` → `main`
 
-When opening or retargeting a PR **into `main`**, the head branch must be **`dev`**.
+Enforced by [`.github/workflows/dev-source-branch.yml`](../../.github/workflows/dev-source-branch.yml): any PR into `main` whose head is not **`dev`** fails the `dev-source-branch` check.
 
-Enforced by [`.github/workflows/dev-source-branch.yml`](../../.github/workflows/dev-source-branch.yml): any other head (including `ai/*`) fails the `dev-source-branch` check.
+## Do (agents)
 
-## Do
+1. Open feature / `ai/*` PRs with **base `dev`** and head the feature branch.
+2. If a UI action or prompt says “base `main`” for a feature branch, **still use base `dev`** and tell the user why (this gate + human-only `main` merge).
+3. Land work on **`dev`** first. Stop after the feature PR into `dev`.
 
-1. Land feature work on **`dev`** first (merge or PR into `dev`).
-2. When the user asks to merge to **`main`**, open or update a PR with **base `main`** and **head `dev`**.
-3. Keep feature PRs aimed at **`dev`** (or the current integration branch), not `main`.
+## Do (humans only)
 
-## Don’t
+- Open or update the release PR with **base `main`** and **head `dev`** when ready to ship.
 
-- Do **not** open a PR `ai/<slug>` → `main` (or any non-`dev` → `main`).
-- Do **not** push or merge straight to `main` unless the user explicitly overrides this rule.
+## Don’t (agents)
+
+- Do **not** open, retarget, or push a PR into **`main`** (including `ai/*` → `main` and `dev` → `main`).
+- Do **not** merge to `main` unless the user is clearly performing that step themselves and asked only for non-mutating help.
 
 ```text
-# ❌ BAD — fails CI
+# ❌ BAD — fails CI / agent policy
 gh pr create --base main --head ai/my-feature
+gh pr create --base main --head dev   # agents: never
 
-# ✅ GOOD — main only accepts from dev
-gh pr create --base main --head dev
+# ✅ GOOD — feature work
+gh pr create --base dev --head ai/my-feature
 ```
