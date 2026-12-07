@@ -17,9 +17,10 @@ export function useExpenseSort() {
     sortDir.value = key === "date" || key === "amount" ? "desc" : "asc";
   }
 
+  /** Kept for callers; UI sort chrome uses AdminSortableTh SVGs. */
   function sortIndicator(key: ExpenseSortKey): string {
     if (sortKey.value !== key) return "";
-    return sortDir.value === "asc" ? " ↑" : " ↓";
+    return sortDir.value === "asc" ? " ascending" : " descending";
   }
 
   function sortAriaSort(key: ExpenseSortKey): "ascending" | "descending" | "none" {

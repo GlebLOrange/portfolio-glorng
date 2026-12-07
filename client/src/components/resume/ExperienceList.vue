@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChevronIcon from "@/components/icons/ChevronIcon.vue";
 import { Card } from "@/components/ui/card";
 import { PORTFOLIO_CV_TILE_CLASS } from "@/constants/portfolioSections";
 import type { Experience } from "@/types";
@@ -34,7 +35,10 @@ const PROOF_COUNT = 3;
           :key="j"
           class="text-body flex gap-3"
         >
-          <span class="text-accent-golden shrink-0" aria-hidden="true">▸</span>
+          <ChevronIcon
+            direction="right"
+            class-name="mt-0.5 size-3.5 shrink-0 text-accent-golden"
+          />
           <span>{{ highlight }}</span>
         </li>
       </ul>
@@ -53,7 +57,10 @@ const PROOF_COUNT = 3;
             :key="j"
             class="text-body flex gap-3"
           >
-            <span class="text-accent-golden shrink-0" aria-hidden="true">▸</span>
+            <ChevronIcon
+              direction="right"
+              class-name="mt-0.5 size-3.5 shrink-0 text-accent-golden"
+            />
             <span>{{ highlight }}</span>
           </li>
         </ul>

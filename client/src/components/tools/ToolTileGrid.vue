@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { RouterLink } from "vue-router";
 
 import ChevronIcon from "@/components/icons/ChevronIcon.vue";
+import ExternalLinkIcon from "@/components/icons/ExternalLinkIcon.vue";
 import ToolIcon from "@/components/icons/ToolIcon.vue";
 import { Card } from "@/components/ui/card";
 import { publicTileBlurbForSlug, tileHintForSlug } from "@/constants/toolIntros";
@@ -164,9 +165,10 @@ function showAdminDemoChip(tool: PlatformService): boolean {
             <span class="flex min-w-0 flex-wrap items-center gap-2">
               <component :is="tileTitleTag" :class="tileTitleClass">
                 {{ tool.name }}
-                <span v-if="tool.external" class="font-normal text-surface-mid" aria-hidden="true">
-                  ↗
-                </span>
+                <ExternalLinkIcon
+                  v-if="tool.external"
+                  class-name="ml-1 inline-block size-3.5 align-[-0.125em] text-surface-mid"
+                />
               </component>
               <span
                 v-if="showAdminDemoChip(tool)"

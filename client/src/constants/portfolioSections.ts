@@ -12,8 +12,8 @@ export const PORTFOLIO_CV_CHIP_CLASS = "portfolio-cv-chip";
 /** Portfolio CV section anchors — order matches PortfolioPage; used by mobile nav. */
 export const PORTFOLIO_SECTION_LINKS: PortfolioSectionLink[] = [
   { href: "#about", label: "about" },
-  { href: "#experience", label: "experience" },
   { href: "#case-studies", label: "case studies" },
+  { href: "#experience", label: "experience" },
   { href: "#skills", label: "skills" },
   { href: "#education", label: "education" },
   { href: "#contacts", label: "contacts" },
