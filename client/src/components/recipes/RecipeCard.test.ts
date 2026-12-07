@@ -43,13 +43,13 @@ describe("RecipeCard", () => {
     expect(wrapper.findAll("td").length + wrapper.findAll("th").length).toBe(3);
     expect(wrapper.text()).toContain("Tomato Soup");
 
-    const prepChip = wrapper.get('[aria-label="10m prep"]');
-    expect(prepChip.text()).toContain("10m");
-    expect(prepChip.attributes("title")).toBe("10m prep");
+    const prepChip = wrapper.get('[aria-label="Prep time: 10m"]');
+    expect(prepChip.text()).toContain("prep 10m");
+    expect(prepChip.attributes("title")).toBe("Prep time: 10m");
 
-    const cookChip = wrapper.get('[aria-label="20m cook"]');
-    expect(cookChip.text()).toContain("20m");
-    expect(cookChip.attributes("title")).toBe("20m cook");
+    const cookChip = wrapper.get('[aria-label="Cook time: 20m"]');
+    expect(cookChip.text()).toContain("cook 20m");
+    expect(cookChip.attributes("title")).toBe("Cook time: 20m");
 
     const servingsChip = wrapper.get('[aria-label="2 servings"]');
     expect(servingsChip.text()).toContain("2");
@@ -60,14 +60,18 @@ describe("RecipeCard", () => {
     expect(wrapper.findComponent(TagIcon).exists()).toBe(true);
 
     expect(wrapper.text()).toContain("quick");
-    expect(wrapper.text()).not.toContain("10m prep");
+    expect(wrapper.text()).toContain("prep 10m");
+    expect(wrapper.text()).toContain("cook 20m");
     expect(wrapper.text()).not.toContain("2 servings");
+
+    const titleBtn = wrapper.get('button[title="Open Tomato Soup"]');
+    expect(titleBtn.text()).toBe("Tomato Soup");
 
     const metaCell = wrapper.get("td.min-w-0");
     expect(metaCell.classes()).toContain("min-w-0");
-    expect(metaCell.classes()).toContain("max-w-[14rem]");
+    expect(metaCell.classes()).toContain("max-w-[16rem]");
     expect(metaCell.classes()).toContain("overflow-hidden");
-    expect(metaCell.attributes("title")).toBe("10m prep · 20m cook · 2 servings · quick");
+    expect(metaCell.attributes("title")).toBe("prep 10m · cook 20m · 2 servings · quick");
 
     expect(wrapper.find('[aria-label="edit recipe"]').exists()).toBe(false);
   });

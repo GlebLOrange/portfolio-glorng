@@ -225,8 +225,8 @@ html[data-theme="light"] {
   --content: calc(var(--tile) * 2 + var(--tile-gap));
   --page-chrome-offset: 1.5rem;
   /* Fallback only: PageChrome publishes its measured height on <html> (usePageChromeHeight).
-     mt-3 + py-1.5×2 + h-8 ≈ 56px. */
-  --page-chrome-h-fallback: calc(2rem + 0.75rem + 0.75rem);
+     mt-5 + py-2×2 + min-h-11 ≈ 76px. */
+  --page-chrome-h-fallback: calc(3rem + 1rem + 0.75rem);
 }
 
 /** Icon chrome parked in the gutter just past the content shell’s right edge. */
@@ -538,6 +538,11 @@ html[data-theme="light"] {
 
 @utility nav-link-accent {
   @apply nav-link text-surface-light;
+}
+
+/** Current page / crumb: underline bar beyond weight or coral text alone. */
+@utility nav-current {
+  box-shadow: inset 0 -2px 0 var(--color-accent-coral);
 }
 
 /** Secondary chrome — news / tools / login sit quieter than the CV entry. */

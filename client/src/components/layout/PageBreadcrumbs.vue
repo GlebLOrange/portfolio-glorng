@@ -35,9 +35,9 @@ function crumbIconSlug(label: string): string | null {
 function currentClass(linked = false): string {
   const hover = linked ? " transition-colors hover:text-accent-coral" : "";
   if (props.elevated) {
-    return `page-breadcrumb inline-flex h-8 max-w-full items-center gap-1.5 truncate text-sm font-bold leading-none text-surface-light${hover}`;
+    return `page-breadcrumb nav-current inline-flex h-8 max-w-full items-center gap-1.5 truncate text-sm font-bold leading-none text-surface-light${hover}`;
   }
-  return `page-breadcrumb inline-flex items-center gap-1.5 font-medium text-surface-light${hover}`;
+  return `page-breadcrumb nav-current inline-flex items-center gap-1.5 font-medium text-surface-light${hover}`;
 }
 
 const ancestorClass =
@@ -46,7 +46,7 @@ const ancestorClass =
 
 <template>
   <nav aria-label="breadcrumb" class="page-breadcrumb min-w-0">
-    <ol class="flex min-w-0 list-none items-center justify-center gap-2 p-0">
+    <ol class="flex min-w-0 list-none items-center justify-start gap-2 p-0">
       <li
         v-for="(seg, idx) in segments"
         :key="`${idx}:${seg.label}`"

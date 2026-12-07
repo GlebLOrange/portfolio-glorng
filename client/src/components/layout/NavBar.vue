@@ -43,7 +43,8 @@ const themeToggleLabel = computed(() => {
 // Hide on scroll everywhere except while the mobile menu is open so fixed chrome
 // cannot steal taps on hero CTAs (esp. ~375px portfolio after scroll).
 const { isHidden: isHeaderHidden, show: showHeader } = useScrollDirection({
-  disabled: () => mobileOpen.value,
+  // Keep brand + nav pinned on sparse 404 so orientation never scrolls away.
+  disabled: () => mobileOpen.value || route.name === "not-found",
 });
 
 function setPageInert(open: boolean): void {
@@ -132,7 +133,9 @@ async function handleGoHome(): Promise<void> {
             <RouterLink
               to="/"
               class="nav-link-accent nav-item font-medium"
-              :class="{ 'text-accent-coral': navSection === 'portfolio' }"
+              :class="{
+                'text-accent-coral nav-current': navSection === 'portfolio',
+              }"
               :aria-current="navSection === 'portfolio' ? 'page' : undefined"
               @click.prevent="handleGoHome"
             >
@@ -145,7 +148,7 @@ async function handleGoHome(): Promise<void> {
               <RouterLink
                 to="/news"
                 class="nav-link-quiet nav-item"
-                :class="{ 'text-accent-coral': navSection === 'news' }"
+                :class="{ 'text-accent-coral nav-current': navSection === 'news' }"
                 :aria-current="navSection === 'news' ? 'page' : undefined"
               >
                 news
@@ -154,7 +157,7 @@ async function handleGoHome(): Promise<void> {
               <RouterLink
                 to="/tools"
                 class="nav-link-quiet nav-item"
-                :class="{ 'text-accent-coral': navSection === 'tools' }"
+                :class="{ 'text-accent-coral nav-current': navSection === 'tools' }"
                 :aria-current="navSection === 'tools' ? 'page' : undefined"
               >
                 tools
@@ -164,7 +167,7 @@ async function handleGoHome(): Promise<void> {
                 v-if="!auth.isAuthenticated"
                 to="/login"
                 class="nav-link-quiet nav-item"
-                :class="{ 'text-accent-coral': navSection === 'login' }"
+                :class="{ 'text-accent-coral nav-current': navSection === 'login' }"
                 :aria-current="navSection === 'login' ? 'page' : undefined"
               >
                 login
@@ -174,7 +177,9 @@ async function handleGoHome(): Promise<void> {
                 v-if="auth.isAuthenticated"
                 to="/settings"
                 class="nav-link-quiet nav-item"
-                :class="{ 'text-accent-coral': navSection === 'settings' }"
+                :class="{
+                  'text-accent-coral nav-current': navSection === 'settings',
+                }"
                 :aria-current="navSection === 'settings' ? 'page' : undefined"
               >
                 settings

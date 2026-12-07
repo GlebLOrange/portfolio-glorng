@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 
 import AdminTabBar from "@/components/admin/AdminTabBar.vue";
 import PageShell from "@/components/layout/PageShell.vue";
@@ -13,7 +13,13 @@ import { useAiChat } from "@/composables/useAiChat";
 
 const AI_CHAT_TABS = [
   { id: "chat", label: "chat", icon: "queue" as const },
-  { id: "settings", label: "settings", icon: "sync" as const },
+  { id: "settings", label: "settings", icon: "settings" as const },
+] as const;
+
+const STARTER_PROMPTS = [
+  "Summarize what this portfolio stack is good for",
+  "Explain how Groq rate limits show up in this chat",
+  "Draft a short note on streaming SSE chat APIs",
 ] as const;
 
 const PROVIDER_EXAMPLES = [
@@ -40,7 +46,17 @@ const {
   loading,
   clear,
   handleSend,
+  handleStop,
+  applyStarter,
 } = useAiChat(chatEnd);
+
+const canSubmit = computed(
+  () => Boolean(input.value.trim()) && isReady.value && canSend.value && !loading.value,
+);
+
+function openSettings(): void {
+  activeTab.value = "settings";
+}
 </script>
 
 <template>
@@ -54,6 +70,7 @@ const {
       <AdminTabBar
         v-model="activeTab"
         panel-id-prefix="ai-chat"
+        segmented
         :tabs="[...AI_CHAT_TABS]"
         aria-label="ai chat sections"
       />
@@ -78,6 +95,15 @@ const {
         <span v-else-if="!canSend" class="ml-auto text-xs text-status-warning/90">
           superuser only
         </span>
+        <span
+          v-else-if="loading"
+          class="ml-auto inline-flex items-center gap-2 text-xs text-accent-coral"
+          role="status"
+          aria-live="polite"
+        >
+          <span class="size-1.5 animate-pulse rounded-full bg-accent-coral" aria-hidden="true" />
+          streaming
+        </span>
       </div>
 
       <div class="mb-4 flex-1 overflow-y-auto pr-1">
@@ -89,42 +115,81 @@ const {
           user-class="bg-accent-coral/10 border border-accent-coral/20 text-surface-light ml-8"
           assistant-class="bg-surface-dark border border-surface-border text-surface-sage mr-8"
         >
+          <template #empty>
+            <div class="mx-auto flex max-w-lg flex-col items-center gap-3">
+              <div class="flex flex-wrap justify-center gap-2">
+                <ToolbarPillButton
+                  v-for="prompt in STARTER_PROMPTS"
+                  :key="prompt"
+                  type="button"
+                  class="w-auto max-w-full"
+                  :disabled="loading || !isReady || !canSend"
+                  :title="prompt"
+                  @click="applyStarter(prompt)"
+                >
+                  <span class="max-w-[14rem] truncate sm:max-w-[18rem]">{{ prompt }}</span>
+                </ToolbarPillButton>
+              </div>
+              <ToolbarPillButton type="button" class="w-auto" @click="openSettings">
+                model / setup
+              </ToolbarPillButton>
+            </div>
+          </template>
           <template #end>
             <div ref="chatEnd" />
           </template>
         </SearchChatMessages>
       </div>
 
-      <div class="page-tool-actions mb-0 border-t border-surface-border pt-4">
-        <form class="flex w-fit max-w-full items-stretch gap-3" @submit.prevent="handleSend">
-          <!-- Match clear + send stack: h-10 + gap-2 + h-10 -->
-          <BaseTextarea
-            v-model="input"
-            class="min-w-0 [&>div]:box-border [&>div]:min-h-[calc(2.5rem+0.5rem+2.5rem)] [&>div]:items-stretch [&_textarea]:h-full [&_textarea]:min-h-full [&_textarea]:resize-none"
-            :rows="3"
-            auto-width
-            label="message"
-            tip="message the assistant…"
-            @keydown.enter.exact.prevent="handleSend"
-          />
-          <div class="flex flex-col gap-2">
-            <ToolbarPillButton
-              action="delete"
-              type="button"
-              class="w-auto"
+      <div class="border-t border-surface-border pt-4">
+        <form class="flex w-full flex-col gap-2" @submit.prevent="handleSend">
+          <div class="flex w-full min-w-0 items-end gap-2">
+            <BaseTextarea
+              v-model="input"
+              class="min-w-0 flex-1 [&>div]:min-h-[5.5rem] [&>div]:items-stretch [&_textarea]:h-full [&_textarea]:min-h-full [&_textarea]:resize-y"
+              :rows="3"
+              label="message"
+              tip="message the assistant…"
               :disabled="loading"
-              @click="clear"
-            >
-              clear
-            </ToolbarPillButton>
-            <ToolbarPillButton
-              action="save"
-              type="submit"
-              class="w-auto"
-              :disabled="loading || !input.trim() || !isReady || !canSend"
-            >
-              {{ loading ? "…" : "send" }}
-            </ToolbarPillButton>
+              @keydown.enter.exact.prevent="handleSend"
+            />
+            <div class="flex shrink-0 flex-row flex-wrap items-center justify-end gap-2">
+              <ToolbarPillButton
+                action="delete"
+                type="button"
+                class="w-auto"
+                :disabled="loading || (!messages.length && !input.trim())"
+                @click="clear"
+              >
+                clear
+              </ToolbarPillButton>
+              <ToolbarPillButton
+                v-if="loading"
+                action="cancel"
+                type="button"
+                class="w-auto"
+                @click="handleStop"
+              >
+                stop
+              </ToolbarPillButton>
+              <ToolbarPillButton
+                v-else
+                action="save"
+                type="submit"
+                class="w-auto"
+                :disabled="!canSubmit"
+                :selected="canSubmit"
+              >
+                send
+              </ToolbarPillButton>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-surface-mid">
+            <p>Enter to send · Shift+Enter for new line</p>
+            <p v-if="loading" class="inline-flex items-center gap-1.5 text-accent-coral" role="status">
+              <span class="size-1.5 animate-pulse rounded-full bg-accent-coral" aria-hidden="true" />
+              streaming — press stop to cancel
+            </p>
           </div>
         </form>
       </div>
@@ -272,9 +337,9 @@ const {
               class="min-w-0 space-y-2 overflow-hidden rounded-lg border border-surface-border bg-surface-dark p-2.5"
             >
               <p class="text-xs font-medium text-surface-light">{{ example.name }}</p>
-              <pre
-                class="max-w-full whitespace-pre-wrap break-all font-data text-xs text-surface-sage"
-                >{{ example.env }}</pre>
+              <pre class="max-w-full whitespace-pre-wrap break-all font-data text-xs text-surface-sage">{{
+                example.env
+              }}</pre>
             </div>
             <p class="break-words text-xs text-surface-mid">
               Get a key from

@@ -122,7 +122,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
       <RouterLink
         to="/"
         class="nav-link-accent nav-item text-base font-medium hover:bg-surface-card"
-        :class="{ 'text-accent-coral': navSection === 'portfolio' }"
+        :class="{ 'text-accent-coral nav-current': navSection === 'portfolio' }"
         :aria-current="navSection === 'portfolio' ? 'page' : undefined"
         @click.prevent="emit('go-home')"
       >
@@ -134,7 +134,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         <RouterLink
           to="/news"
           class="nav-link-quiet nav-item text-base hover:bg-surface-card"
-          :class="{ 'text-accent-coral': navSection === 'news' }"
+          :class="{ 'text-accent-coral nav-current': navSection === 'news' }"
           :aria-current="navSection === 'news' ? 'page' : undefined"
           @click="emit('close')"
         >
@@ -144,7 +144,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         <RouterLink
           to="/tools"
           class="nav-link-quiet nav-item text-base hover:bg-surface-card"
-          :class="{ 'text-accent-coral': navSection === 'tools' }"
+          :class="{ 'text-accent-coral nav-current': navSection === 'tools' }"
           :aria-current="navSection === 'tools' ? 'page' : undefined"
           @click="emit('close')"
         >
@@ -155,7 +155,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
           v-if="!auth.isAuthenticated"
           to="/login"
           class="nav-link-quiet nav-item text-base hover:bg-surface-card"
-          :class="{ 'text-accent-coral': navSection === 'login' }"
+          :class="{ 'text-accent-coral nav-current': navSection === 'login' }"
           :aria-current="navSection === 'login' ? 'page' : undefined"
           @click="emit('close')"
         >
@@ -166,7 +166,9 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
           v-if="auth.isAuthenticated"
           to="/settings"
           class="nav-link-quiet nav-item text-base hover:bg-surface-card"
-          :class="{ 'text-accent-coral': navSection === 'settings' }"
+          :class="{
+            'text-accent-coral nav-current': navSection === 'settings',
+          }"
           :aria-current="navSection === 'settings' ? 'page' : undefined"
           @click="emit('close')"
         >

@@ -2,7 +2,8 @@
  * @vitest-environment jsdom
  */
 import { mount } from "@vue/test-utils";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { createPinia, setActivePinia } from "pinia";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import EmailTool from "@/pages/admin/tools/EmailTool.vue";
 import { EMAIL_DRAFT_STORAGE_KEY, writeEmailDraft } from "@/utils/emailDraft";
@@ -24,6 +25,10 @@ vi.mock("@/components/layout/PageShell.vue", () => ({
   default: { template: "<div><slot /></div>" },
 }));
 
+beforeEach(() => {
+  setActivePinia(createPinia());
+});
+
 afterEach(() => {
   sessionStorage.clear();
   postMock.mockReset();
@@ -42,7 +47,9 @@ describe("EmailTool", () => {
     await wrapper.get("#email-subject").setValue("Subject");
     await wrapper.get("#email-body").setValue("Body text");
 
-    const previewBtn = wrapper.findAll("button").find((b) => b.text().trim() === "preview");
+    const previewBtn = wrapper
+      .findAll("button")
+      .find((b) => b.text().replace(/\s+/g, " ").trim().endsWith("preview"));
     expect(previewBtn).toBeDefined();
     await previewBtn!.trigger("click");
 

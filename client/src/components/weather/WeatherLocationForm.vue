@@ -37,6 +37,11 @@ async function submit(): Promise<void> {
     saving.value = false;
   }
 }
+
+function clearDraft(): void {
+  city.value = "";
+  error.value = null;
+}
 </script>
 
 <template>
@@ -54,6 +59,7 @@ async function submit(): Promise<void> {
         class="min-w-0 flex-1"
         :minlength="SEARCH_MIN_QUERY_LENGTH"
         :error="error ?? undefined"
+        @keydown.esc.prevent="clearDraft"
       />
       <ToolbarPillButton
         type="submit"

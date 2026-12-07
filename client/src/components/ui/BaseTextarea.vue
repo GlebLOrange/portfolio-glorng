@@ -198,7 +198,7 @@ function clear(): void {
       <span
         v-if="showTip"
         :id="tipId"
-        class="pointer-events-none absolute top-2.5 z-0 text-left text-xs text-surface-mid/65"
+        class="pointer-events-none absolute top-2.5 z-0 text-left text-xs text-surface-mid/85"
         :class="tipInsetClass"
         aria-hidden="true"
       >

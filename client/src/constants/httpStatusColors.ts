@@ -40,10 +40,10 @@ export const ACTION_BUTTON_PAINT = {
 
 const FAMILY_TONE: Record<HttpStatusFamily, FamilyTone> = {
   "1xx": {
-    text: "text-accent-coral/88",
+    text: "text-accent-coral",
     wash: "bg-accent-coral/10",
     tint: "bg-accent-coral/12",
-    border: "border-accent-coral/22",
+    border: "border-accent-coral/40",
     hoverEnabledTint: "hover:enabled:bg-accent-coral/12",
     hoverEnabledBorder: "hover:enabled:border-accent-coral/22",
     hoverEnabledText: "hover:enabled:text-accent-coral/88",

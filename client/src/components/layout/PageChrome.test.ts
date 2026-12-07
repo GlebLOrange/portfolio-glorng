@@ -23,7 +23,7 @@ const stubs = {
 };
 
 describe("PageChrome", () => {
-  it("renders Back outside the chrome bar in the shell gutter", () => {
+  it("renders Back in the shell gutter aligned with to-top / to-bottom", () => {
     const wrapper = mount(PageChrome, {
       props: {
         title: "users",

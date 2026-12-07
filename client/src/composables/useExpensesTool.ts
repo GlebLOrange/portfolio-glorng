@@ -42,12 +42,12 @@ const TAB_ALIASES: Record<string, ExpenseTab> = {
   calculator: "converter",
 };
 
-const TAB_ICONS: Record<ExpenseTab, "calendar" | "queue" | "intakes" | "tag" | "sync"> = {
+const TAB_ICONS: Record<ExpenseTab, "calendar" | "queue" | "intakes" | "tag" | "swap"> = {
   today: "calendar",
   activity: "queue",
   insights: "intakes",
   categories: "tag",
-  converter: "sync",
+  converter: "swap",
 };
 
 export const expenseTabItems = EXPENSE_TABS.map((id) => ({

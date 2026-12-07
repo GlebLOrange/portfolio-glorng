@@ -175,6 +175,8 @@ const shellInputClass = computed(() => [
   "relative z-10 h-full min-h-0 min-w-0 flex-1 overflow-x-auto border-0 bg-transparent px-3 text-left text-sm leading-none text-surface-light outline-none",
   props.type === "number" && "font-data",
   props.type === "search" && "base-input-search",
+  // Native date/datetime picker glyph sits inside the field; keep value clear of it.
+  (props.type === "date" || props.type === "datetime-local") && "pr-9",
 ]);
 const inputAttrs = computed(() => {
   const native = pickNativeAttrs(attrs, ["aria-describedby"]);
@@ -282,7 +284,7 @@ defineExpose({ focus });
         :class="tipInsetClass"
         aria-hidden="true"
       >
-        <span class="min-w-0 flex-1 truncate text-left text-xs text-surface-mid/65">
+        <span class="min-w-0 flex-1 truncate text-left text-xs text-surface-mid/85">
           {{ fieldCopy.tip }}
         </span>
       </span>
@@ -374,5 +376,12 @@ defineExpose({ focus });
 .base-input-search::-webkit-search-decoration {
   -webkit-appearance: none;
   appearance: none;
+}
+
+/* Keep the calendar indicator from overlapping the typed date. */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  margin-inline-end: 0.15rem;
+  cursor: pointer;
 }
 </style>

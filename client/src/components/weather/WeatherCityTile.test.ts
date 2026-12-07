@@ -14,14 +14,34 @@ vi.mock("@/components/weather/WeatherSummaryContent.vue", () => ({
 describe("WeatherCityTile", () => {
   it("emits remove from the close control above the select button", async () => {
     const wrapper = mount(WeatherCityTile, {
-      props: { query: "Paris", removable: true },
+      props: { query: "Paris", removable: true, canSetDefault: true },
     });
 
     const close = wrapper.get('button[aria-label="remove Paris"]');
-    expect(close.classes()).toContain("z-10");
+    expect(close.attributes("disabled")).toBeUndefined();
 
     await close.trigger("click");
     expect(wrapper.emitted("remove")).toHaveLength(1);
+    expect(wrapper.emitted("select")).toBeUndefined();
+  });
+
+  it("keeps remove disabled for the default city", () => {
+    const wrapper = mount(WeatherCityTile, {
+      props: { query: "Wroclaw", removable: false, isDefault: true },
+    });
+
+    const close = wrapper.get('button[aria-label="default location Wroclaw cannot be removed"]');
+    expect(close.attributes("disabled")).toBeDefined();
+  });
+
+  it("emits pin for a guest city that is not default", async () => {
+    const wrapper = mount(WeatherCityTile, {
+      props: { query: "Paris", canSetDefault: true, isDefault: false },
+    });
+
+    const pin = wrapper.get('button[aria-label="set Paris as default location"]');
+    await pin.trigger("click");
+    expect(wrapper.emitted("pin")).toHaveLength(1);
     expect(wrapper.emitted("select")).toBeUndefined();
   });
 

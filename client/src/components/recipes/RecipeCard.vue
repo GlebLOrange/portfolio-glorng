@@ -7,7 +7,6 @@ import UsersIcon from "@/components/icons/UsersIcon.vue";
 import IconCloseButton from "@/components/ui/IconCloseButton.vue";
 import IconEditButton from "@/components/ui/IconEditButton.vue";
 import {
-  ADMIN_ACTIONS_CLASS,
   ADMIN_TD_ACTIONS_CLASS,
   ADMIN_TD_CLASS,
   ADMIN_TH_ROW_CLASS,
@@ -32,10 +31,13 @@ const cookLabel = computed(() => formatRecipeTime(props.recipe.cook_time));
 const firstTag = computed(() => props.recipe.tags[0] ?? "");
 const tagsTitle = computed(() => props.recipe.tags.join(", "));
 
+const prepTitle = computed(() => (prepLabel.value ? `Prep time: ${prepLabel.value}` : ""));
+const cookTitle = computed(() => (cookLabel.value ? `Cook time: ${cookLabel.value}` : ""));
+
 const recipeMetaTitle = computed(() => {
   const parts: string[] = [];
-  if (prepLabel.value) parts.push(`${prepLabel.value} prep`);
-  if (cookLabel.value) parts.push(`${cookLabel.value} cook`);
+  if (prepLabel.value) parts.push(`prep ${prepLabel.value}`);
+  if (cookLabel.value) parts.push(`cook ${cookLabel.value}`);
   if (props.recipe.servings) parts.push(`${props.recipe.servings} servings`);
   if (props.recipe.tags.length) parts.push(tagsTitle.value);
   return parts.join(" · ");
@@ -55,30 +57,37 @@ const hasMeta = computed(() => Boolean(recipeMetaTitle.value));
     @keydown.space.prevent="emit('select', recipe.id)"
   >
     <th :class="ADMIN_TH_ROW_CLASS" scope="row">
-      <p class="truncate text-sm text-surface-light" :title="recipe.title">{{ recipe.title }}</p>
+      <button
+        type="button"
+        class="block w-full truncate text-left text-sm text-surface-light transition-colors hover:text-accent-coral hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+        :title="`Open ${recipe.title}`"
+        @click.stop="emit('select', recipe.id)"
+      >
+        {{ recipe.title }}
+      </button>
     </th>
     <td
-      :class="[ADMIN_TD_CLASS, 'min-w-0 max-w-[14rem] overflow-hidden text-xs text-surface-mid']"
+      :class="[ADMIN_TD_CLASS, 'min-w-0 max-w-[16rem] overflow-hidden text-xs text-surface-mid']"
       :title="recipeMetaTitle || undefined"
     >
       <div v-if="hasMeta" class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         <span
           v-if="prepLabel"
           class="inline-flex min-w-0 items-center gap-1"
-          :title="`${prepLabel} prep`"
-          :aria-label="`${prepLabel} prep`"
+          :title="prepTitle"
+          :aria-label="prepTitle"
         >
           <ClockIcon class-name="size-4 shrink-0" />
-          <span class="truncate">{{ prepLabel }}</span>
+          <span class="truncate">prep {{ prepLabel }}</span>
         </span>
         <span
           v-if="cookLabel"
           class="inline-flex min-w-0 items-center gap-1"
-          :title="`${cookLabel} cook`"
-          :aria-label="`${cookLabel} cook`"
+          :title="cookTitle"
+          :aria-label="cookTitle"
         >
           <ClockIcon class-name="size-4 shrink-0" />
-          <span class="truncate">{{ cookLabel }}</span>
+          <span class="truncate">cook {{ cookLabel }}</span>
         </span>
         <span
           v-if="recipe.servings"
@@ -100,7 +109,7 @@ const hasMeta = computed(() => Boolean(recipeMetaTitle.value));
       <template v-else>—</template>
     </td>
     <td :class="ADMIN_TD_ACTIONS_CLASS" @click.stop @keydown.stop>
-      <div v-if="canWrite" :class="ADMIN_ACTIONS_CLASS">
+      <div v-if="canWrite" class="flex w-full items-center justify-end gap-0.5">
         <IconEditButton aria-label="edit recipe" @click="emit('edit', recipe)" />
         <IconCloseButton aria-label="delete recipe" @click="emit('delete', recipe)" />
       </div>

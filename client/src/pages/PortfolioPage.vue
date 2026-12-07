@@ -4,8 +4,8 @@ import { RouterLink } from "vue-router";
 
 import ContactLinkChip from "@/components/contact/ContactLinkChip.vue";
 import FeedbackModal from "@/components/feedback/FeedbackModal.vue";
-import ChevronIcon from "@/components/icons/ChevronIcon.vue";
 import DownloadIcon from "@/components/icons/DownloadIcon.vue";
+import PaperPlaneIcon from "@/components/icons/PaperPlaneIcon.vue";
 import EducationList from "@/components/resume/EducationList.vue";
 import GitHubReposStrip from "@/components/resume/GitHubReposStrip.vue";
 import PortfolioGlance from "@/components/resume/PortfolioGlance.vue";
@@ -173,7 +173,7 @@ onUnmounted(() => {
 
             <div class="flex flex-wrap gap-3 print:hidden">
               <button type="button" class="cta-hero gap-2" @click="inquiryOpen = true">
-                <ChevronIcon class-name="size-3.5 shrink-0" />
+                <PaperPlaneIcon class-name="size-3.5 shrink-0" />
                 send inquiry
               </button>
               <button
@@ -331,7 +331,7 @@ onUnmounted(() => {
         </p>
         <div class="mb-6 mt-5 flex flex-wrap items-center gap-3">
           <button type="button" class="cta-hero gap-2 print:hidden" @click="inquiryOpen = true">
-            <ChevronIcon class-name="size-3.5 shrink-0" />
+            <PaperPlaneIcon class-name="size-3.5 shrink-0" />
             send inquiry
           </button>
         </div>

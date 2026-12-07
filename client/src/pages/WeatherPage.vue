@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PageShell from "@/components/layout/PageShell.vue";
+import ToolLayout from "@/components/layout/ToolLayout.vue";
 import LocationIcon from "@/components/icons/LocationIcon.vue";
 import WeatherLocationForm from "@/components/weather/WeatherLocationForm.vue";
 import WeatherPinnedCitiesRow from "@/components/weather/WeatherPinnedCitiesRow.vue";
@@ -11,9 +12,11 @@ const {
   locations,
   loading,
   seeding,
+  isAuthenticated,
   isDefaultLocation,
   addLocation,
   removeLocation,
+  setGuestDefaultByQuery,
   canAddLocation,
 } = useWeatherLocations();
 const { activeQuery, setActiveQuery } = useActiveWeatherQuery();
@@ -37,6 +40,14 @@ async function handleRemove(id: number | string): Promise<void> {
 function handleSelect(query: string): void {
   setActiveQuery(query);
 }
+
+function handlePin(query: string): void {
+  if (isAuthenticated.value) {
+    return;
+  }
+  setGuestDefaultByQuery(query);
+  toast("default location updated", "success");
+}
 </script>
 
 <template>
@@ -46,14 +57,14 @@ function handleSelect(query: string): void {
     back-to="/tools"
     body-width="column"
   >
-    <section class="page-tool-actions w-full self-stretch">
+    <ToolLayout>
       <WeatherLocationForm :add-location="handleAdd" :disabled="!canAddLocation">
         <template #heading>
           <LocationIcon class-name="size-4" />
           locations
         </template>
       </WeatherLocationForm>
-    </section>
+    </ToolLayout>
 
     <WeatherPinnedCitiesRow
       class="w-full self-stretch"
@@ -62,8 +73,10 @@ function handleSelect(query: string): void {
       :loading="loading"
       :seeding="seeding"
       :is-default-location="isDefaultLocation"
+      :can-set-default="!isAuthenticated"
       @select="handleSelect"
       @remove="handleRemove"
+      @pin="handlePin"
     />
   </PageShell>
 </template>

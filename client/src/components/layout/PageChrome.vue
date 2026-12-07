@@ -38,9 +38,10 @@ usePageChromeHeight(chromeRoot);
 </script>
 
 <template>
-  <!-- Transparent crumb row under nav; mt adds a little air after the fixed header. -->
-  <div ref="chromeRoot" class="relative -mx-6 mt-3 px-6">
-    <div class="relative flex min-h-8 min-w-0 items-center justify-center py-1.5">
+  <!-- Transparent crumb row under nav; mt + min-h-11 keep crumbs clear of the fixed header
+       and match BackLink control height so nothing clips at the top edge. -->
+  <div ref="chromeRoot" class="relative -mx-6 mt-5 px-6">
+    <div class="relative flex min-h-11 min-w-0 items-center justify-start py-2">
       <PageBreadcrumbs
         :segments="displaySegments"
         :elevated="true"
@@ -57,7 +58,7 @@ usePageChromeHeight(chromeRoot);
       </span>
     </div>
 
-    <!-- Outside the bar — same shell-outside-end gutter as to-top / theme toggle. -->
+    <!-- Same right gutter as theme toggle / to-top / to-bottom (scroll-rail-end). -->
     <BackLink
       v-if="backTo"
       :to="backTo"

@@ -5,12 +5,28 @@ import CalendarIcon from "@/components/icons/CalendarIcon.vue";
 import IntakesIcon from "@/components/icons/IntakesIcon.vue";
 import QueueIcon from "@/components/icons/QueueIcon.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
+import SettingsIcon from "@/components/icons/SettingsIcon.vue";
+import SwapIcon from "@/components/icons/SwapIcon.vue";
 import SyncIcon from "@/components/icons/SyncIcon.vue";
 import TagIcon from "@/components/icons/TagIcon.vue";
 import UsersIcon from "@/components/icons/UsersIcon.vue";
-import { actionFamilyClass, type HttpStatusFamily } from "@/constants/httpStatusColors";
+import {
+  ACTION_PILL_BASE,
+  actionFamilyClass,
+  familyToneClass,
+  type HttpStatusFamily,
+} from "@/constants/httpStatusColors";
 
-export type AdminTabIcon = "queue" | "calendar" | "intakes" | "sync" | "refresh" | "tag" | "users";
+export type AdminTabIcon =
+  | "queue"
+  | "calendar"
+  | "intakes"
+  | "sync"
+  | "swap"
+  | "refresh"
+  | "settings"
+  | "tag"
+  | "users";
 
 export interface AdminTab {
   id: string;
@@ -30,17 +46,26 @@ const props = withDefaults(
     panelIdPrefix?: string;
     /** Drop bottom margin when the bar sits in a shared chrome row. */
     flush?: boolean;
+    /** Group tabs as a segmented control (quiet idle, filled active). */
+    segmented?: boolean;
     ariaLabel?: string;
   }>(),
   {
     panelIdPrefix: "admin-tab",
     flush: false,
+    segmented: false,
     ariaLabel: "admin sections",
   },
 );
 
-const tabClass = (tab: AdminTab): string =>
-  actionFamilyClass(tab.family ?? "1xx", activeTab.value === tab.id);
+const tabClass = (tab: AdminTab): string => {
+  const selected = activeTab.value === tab.id;
+  const family = tab.family ?? "1xx";
+  if (props.segmented) {
+    return `${ACTION_PILL_BASE} ${familyToneClass(family, selected, { quiet: !selected })}`;
+  }
+  return actionFamilyClass(family, selected);
+};
 
 function tabButtonId(tabId: string): string {
   return `${props.panelIdPrefix}-tab-${tabId}`;
@@ -84,7 +109,17 @@ function onTabKeydown(event: KeyboardEvent, index: number): void {
 
 <template>
   <div class="flex min-w-0 flex-wrap items-center gap-2" :class="flush ? undefined : 'mb-6'">
-    <div ref="tablistRef" class="flex flex-wrap gap-2" role="tablist" :aria-label="ariaLabel">
+    <div
+      ref="tablistRef"
+      class="flex flex-wrap gap-2"
+      :class="
+        segmented
+          ? 'rounded-lg border border-surface-border/80 bg-surface-dark p-1 gap-1'
+          : undefined
+      "
+      role="tablist"
+      :aria-label="ariaLabel"
+    >
       <button
         v-for="(tab, index) in tabs"
         :id="tabButtonId(tab.id)"
@@ -102,7 +137,9 @@ function onTabKeydown(event: KeyboardEvent, index: number): void {
         <CalendarIcon v-else-if="tab.icon === 'calendar'" class-name="size-3.5 shrink-0" />
         <IntakesIcon v-else-if="tab.icon === 'intakes'" class-name="size-3.5 shrink-0" />
         <SyncIcon v-else-if="tab.icon === 'sync'" class-name="size-3.5 shrink-0" />
+        <SwapIcon v-else-if="tab.icon === 'swap'" class-name="size-3.5 shrink-0" />
         <RefreshIcon v-else-if="tab.icon === 'refresh'" class-name="size-3.5 shrink-0" />
+        <SettingsIcon v-else-if="tab.icon === 'settings'" class-name="size-3.5 shrink-0" />
         <TagIcon v-else-if="tab.icon === 'tag'" class-name="size-3.5 shrink-0" />
         <UsersIcon v-else-if="tab.icon === 'users'" class-name="size-3.5 shrink-0" />
         {{ tab.label }}

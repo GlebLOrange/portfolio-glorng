@@ -59,7 +59,6 @@ watch(page, () => {
     :breadcrumbs="[{ label: 'news', to: '/news' }]"
     back-to="/"
     body-width="full"
-    description="Curated digest from scheduled RSS ingest — each article links back to its source."
   >
     <ListSkeleton
       v-if="listLoading"

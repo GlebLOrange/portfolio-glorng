@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
+import QueueIcon from "@/components/icons/QueueIcon.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
@@ -99,12 +100,13 @@ const totalParts = computed((): { amount: string; unit: string | null } | null =
           </ul>
           <p v-else class="text-xs text-surface-mid">No expenses this month yet.</p>
           <ToolbarPillButton
-            action="create"
-            class="mt-auto w-full shrink-0"
-            :aria-label="`open recent activity, ${expenseTotal} items`"
+            :icon="false"
+            class="mt-auto w-full shrink-0 gap-1.5"
+            :aria-label="`view activity, ${expenseTotal} items`"
             @click="emit('openActivity')"
           >
-            recent activity
+            <QueueIcon class-name="size-3.5 shrink-0" />
+            view activity
           </ToolbarPillButton>
         </div>
       </div>
