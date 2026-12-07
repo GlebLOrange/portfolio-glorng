@@ -172,7 +172,6 @@ media/
 
 # Local git worktrees
 .worktrees/
-.wt/
 
 # Gortex Mermaid dumps
 docs/architecture/*.mermaid
@@ -192,9 +191,13 @@ skills-lock.json
 !.agents/workflows/
 !.agents/workflows/**
 
-# Local agent / IDE trees (not tracked)
-.claude/
-.kimicode/
+.claude/*
+!.claude/skills
+!.claude/agents/
+!.claude/agents/**
+!.claude/commands/
+!.claude/commands/**
+!.claude/settings.json
 
 # MCP configs are machine-local; commit *.example with placeholders
 .cursor/mcp.json

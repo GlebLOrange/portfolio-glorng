@@ -202,7 +202,7 @@ make prod-resume-cloudflare
 | Piece | Behavior |
 |-------|----------|
 | SPA | `VITE_PUBLIC_SURFACE=resume` — nav is portfolio only; router allows `/` and `/privacy`; other paths render the not-found page (Home + privacy only) |
-| nginx | [`locations.resume.conf`](../../nginx/locations.resume.conf) proxies `GET`/`HEAD` `/api/resume`, `/api/resume/pdf`, `/api/resume/markdown`, `/api/github/repos`, `/api/health`, and `/robots.txt`. `/sitemap.xml`, `/og/`, `/amp`, other `/api/*`, `/s/`, `/f/`, `/media/` → custom [`404.html`](../../client/public/404.html) with status 404 |
+| nginx | [`locations.resume.conf`](../../nginx/locations.resume.conf) proxies `GET`/`HEAD` `/api/resume`, `/api/resume/pdf`, `/api/github/repos`, `/api/health`, and `/robots.txt`. `/sitemap.xml`, `/og/`, `/amp`, other `/api/*`, `/s/`, `/f/`, `/media/` → custom [`404.html`](../../client/public/404.html) with status 404 |
 | Headers | Still mounts [`security_headers.prod.conf`](../../nginx/security_headers.prod.conf) + HSTS (same as full prod) |
 | Services | `mongodb`, `redis`, `redis-cache`, `rabbitmq`, `migrate`, `server`, `client`, `nginx` — no `worker`, `beat`, or `todobot` |
 | Database | MongoDB stays primary (`PRIMARY_DATABASE=mongodb`). Postgres stays optional and off on this cut |

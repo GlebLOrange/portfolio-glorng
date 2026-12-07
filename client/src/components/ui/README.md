@@ -24,17 +24,26 @@ Product chrome uses **three roles** from the Material sheet: primary wash, surfa
 
 | User action | `BaseButton` `variant` | `action` on pill / icon / menu | Look |
 |---|---|---|---|
-| Create / Add / Primary | `create` / `add` / `primary` | `create` / `add` | Pale primary wash (`accent-coral` aliases `--color-primary`) |
-| Save / submit / confirm | `save` (alias: `success`) | `save` | Same primary wash |
-| Edit / update | `edit` | `edit` | Surface secondary (outline card) |
-| Remove / delete | `delete` or `remove` | `delete` / `remove` | Pale error wash (`danger` prop = error legacy) |
-| Cancel / dismiss | `cancel` | `cancel` | Ghost (muted until hover) |
-| Neutral (OAuth, unlink, promote) | `secondary` | — (or explicit `family` for HTTP tabs) | Grayscale surface |
-| Tertiary / filter clear | `ghost` (+ optional `quiet`) | — | Muted until hover |
+| Create / Add | `create` / `add` | `create` / `add` | Pale primary wash + Plus icon |
+| Primary (auth / generic) | `primary` | — | Pale primary wash, **no** default icon |
+| Save / submit / confirm | `save` (alias: `success`) | `save` | Same primary wash + Check icon |
+| Edit / update | `edit` | `edit` | Surface secondary + Pencil |
+| Remove / delete | `delete` or `remove` | `delete` / `remove` | Pale error wash + Trash |
+| Cancel / dismiss | `cancel` | `cancel` | Ghost + Close |
+| Neutral (OAuth, unlink, promote) | `secondary` | — (or explicit `family` for HTTP tabs) | Grayscale surface, no default icon |
+| Tertiary / filter clear | `ghost` (+ optional `quiet`) | — | Muted until hover, no default icon |
 
 **Examples:** `variant="cancel"` + `variant="save"` in form footers; `action="create"` on `+ task` pills; `variant="delete"` on confirm dialogs with `danger`.
 
-Auth login/register submits may stay `primary`. Marketing `cta-*` stays separate. Do not invent new hex colors.
+Auth login/register submits may stay `primary` (no auto checkmark — use `save` when you want Check). Marketing `cta-*` stays separate. Do not invent new hex colors.
+
+### Action SVG kit
+
+Defaults live in `constants/actionButtonIcons.ts`. Rules:
+
+- **Chevron** — expand/collapse and real menus only (`BaseDropdownMenu`, `AdminFilterDropdown`, `<details>`). Never on marketing inquire CTAs.
+- **Contact CTAs** — `EnvelopeIcon` (“get in touch”), `PaperPlaneIcon` (“send inquiry”), `DownloadIcon` (“download cv”).
+- **`primary`** — no mapped icon; slot an icon or use `save` for confirm-with-check.
 
 HTTP **status badges** and log rows still use 1xx–5xx families (`status-success`, `status-warning`, …). Legacy `accent-red` / `accent-amber` map to error / warning.
 
@@ -129,7 +138,7 @@ Typography: IBM Plex Sans; use `font-data` for status codes, counts, and money.
 
 When tabs are shareable, sync with `router.replace({ query: { ...route.query, tab } })`.
 
-Examples: `ExpensesTool` (`?tab=expenses`), `TasksPage` (`?tab=sync`).
+Examples: `ExpensesTool` (`?tab=expenses`).
 
 ## PageShell body width
 

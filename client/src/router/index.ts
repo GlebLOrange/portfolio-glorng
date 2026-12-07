@@ -323,12 +323,6 @@ const routes: RouteRecordRaw[] = [
     },
   },
   {
-    path: "/tasks",
-    name: "tool-tasks",
-    component: () => import("@/pages/admin/tools/TasksPage.vue"),
-    meta: { requiresAuth: true, scrollRestore: "volatile", title: "Tasks", noindex: true },
-  },
-  {
     path: "/expenses",
     name: "tool-expenses",
     component: () => import("@/pages/admin/tools/ExpensesTool.vue"),
@@ -378,7 +372,6 @@ const routes: RouteRecordRaw[] = [
 ];
 
 const TOOL_ROUTE_SLUGS: Partial<Record<string, string>> = {
-  "tool-tasks": "tasks",
   "tool-expenses": "expenses",
   "tool-file-share": "file-share",
   "tool-email": "email",

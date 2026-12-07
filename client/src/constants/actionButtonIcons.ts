@@ -19,6 +19,6 @@ export const ACTION_BUTTON_ICON: Partial<Record<BaseButtonVariant, Component>> =
   remove: TrashIcon,
   delete: TrashIcon,
   cancel: CloseIcon,
-  primary: CheckIcon,
+  // primary / secondary / ghost: no default icon — use save for confirm, or slot an icon
   success: CheckIcon,
 };

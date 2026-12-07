@@ -7,7 +7,7 @@ How to change Gleb.Y and open a pull request.
 1. Branch from `main`: `cursor/<short-kebab-description>` (agents) or your own feature branch name.
 2. Make focused changes; avoid unrelated files.
 3. Run targeted checks before pushing (see [Quality checks](/guide/development#quality-checks) and [Testing](/reference/testing)).
-4. Open a PR with a short title and **Summary** + **Test plan** sections.
+4. Open a PR with a short title and **Summary** + **Test plan** sections ([`.github/pull_request_template.md`](../../.github/pull_request_template.md)).
 
 Do not commit or push to `main` unless asked. Never commit `.env` or credentials.
 
@@ -29,9 +29,7 @@ Do not commit or push to `main` unless asked. Never commit `.env` or credentials
 
 Backend, frontend, and local full-gate commands: [Development → Quality checks](/guide/development#quality-checks).
 
-`make check` is a local convenience gate — CI also runs coverage, `not integration`, postgres, e2e, and docs freshness. Workflow: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Testing tiers: [Testing](/reference/testing).
-
-Merge gates (`ci-ok`, `gitleaks`) are **disabled during development**; turn them on before production — [DevOps checklist](/operations/devops-checklist#development-vs-production-github--cicd).
+`make check` is a local convenience gate. Remote CI (lint, unit, build, redis, gitleaks) runs only after a protected `dev` → `main` merge — [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Feature branches have no Actions test/build automation. Testing tiers: [Testing](/reference/testing). Trigger matrix: [DevOps checklist](/operations/devops-checklist#github--cicd-triggers).
 
 ## Pre-commit
 
@@ -59,6 +57,10 @@ When changing behavior, update the relevant page under `docs/` (see the ownershi
 ```bash
 make docs-build
 ```
+
+## Community
+
+Participation is covered by the [Contributor Covenant Code of Conduct](../../CODE_OF_CONDUCT.md).
 
 ## Security
 

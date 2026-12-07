@@ -2,11 +2,11 @@
 
 One-way pipeline: **Telegram (or admin) → Task (Postgres) → Google Calendar**. Calendar edits do not flow back. The join key everywhere is `telegram_user_id`.
 
-2026-10-30: Static create reminders — every task gets **90 / 60 / 30 min before + at start** (Telegram + Calendar popups). No create-time picker; confirm/admin UI only shows the fixed set. Caller `reminder_minutes` on create is ignored.
+30 October 2026: Static create reminders — every task gets **90 / 60 / 30 min before + at start** (Telegram + Calendar popups). No create-time picker; confirm/admin UI only shows the fixed set. Caller `reminder_minutes` on create is ignored.
 
-2026-10-30: Todobot Steps 1–7 (unlocked proposals) — Welcome: counters + TZ, empty tips, edit-in-place, inline CTAs, keep 6 reply keys. Quick: Working…, Guided pickers for clarify, cancel after 3 fails (suggest Guided), field-level Edit (no reminder step). Guided: Back/Cancel each step, block past times, bot-local dates. Oneshot: auto-save with same static reminders; pickers + Cancel on clarify. My tasks: Overdue section, Mark Done, edit title/location/notes/when. Calendar: status hub (Sync/Reconnect/month), interactive day buttons, sync on Calendar open. Reminders: ownership check, allow Complete from reminder, postpone presets+custom + recreate at-start, snooze ping-only, strip keyboard after action.
+30 October 2026: Todobot Steps 1–7 (unlocked proposals) — Welcome: counters + TZ, empty tips, edit-in-place, inline CTAs, keep 6 reply keys. Quick: Working…, Guided pickers for clarify, cancel after 3 fails (suggest Guided), field-level Edit (no reminder step). Guided: Back/Cancel each step, block past times, bot-local dates. Oneshot: auto-save with same static reminders; pickers + Cancel on clarify. My tasks: Overdue section, Mark Done, edit title/location/notes/when. Calendar: status hub (Sync/Reconnect/month), interactive day buttons, sync on Calendar open. Reminders: ownership check, allow Complete from reminder, postpone presets+custom + recreate at-start, snooze ping-only, strip keyboard after action.
 
-2026-10-26: My tasks opens a two-level menu (sync that user's outbound calendar queue → one screen of the 7 closest pending tasks → detail with Remove/Edit/Back/Main). Remove is `cancelled` or `not_completed`. Edit expanded 2026-10-30. Web Tasks **calendar** tab uses month grid + `?date=`; `GET /tools/tasks` accepts optional `start`/`end`.
+26 October 2026: My tasks opens a two-level menu (sync that user's outbound calendar queue → one screen of the 7 closest pending tasks → detail with Remove/Edit/Back/Main). Remove is `cancelled` or `not_completed`. Edit expanded 30 October 2026.
 
 ```mermaid
 flowchart LR
@@ -41,8 +41,6 @@ Routers: `start`, `task_create`, `task_manage`, `reminder`, `calendar`, `oneshot
 ## Who can use the bot
 
 [`AllowedUserMiddleware`](../../server/app/todobot/middlewares/auth.py) drops **Message** events when `TELEGRAM_ALLOWED_USER_ID` is set and `from_user.id` does not match. Single-owner personal bot.
-
-Admin API create falls back to the same id: `telegram_user_id or TELEGRAM_ALLOWED_USER_ID` in [`tasks_admin.py`](../../server/app/routers/tools/tasks_admin.py).
 
 ## Identity link: `telegram_user_id`
 
@@ -98,11 +96,11 @@ Post-create Telegram copy (oneshot + Quick/Guided) reflects that drain outcome: 
 
 Welcome (`/start`) shows calendar status and counters; open the task list via **list tasks**.
 
-Other create entry points (same service path): admin `POST /api/tools/tasks` and intake confirm from the service layer.
+Other create entry points (same service path): intake confirm from the service layer.
 
 ## My tasks navigation
 
-**My tasks** / `/tasks` (`task_manage`):
+**My tasks** / Telegram `/tasks` (`task_manage`):
 
 1. Sync this Telegram user's pending outbound calendar rows (CREATE for unsynced; arm + drain that user's queue only).
 2. Replace the previous My tasks screen with up to 7 closest pending tasks, **Overdue** above **Upcoming**.
@@ -147,12 +145,7 @@ Two ways drain runs:
 
 - **Immediate**: `enqueue_calendar_sync` → `_kick_calendar_sync_drain` (in-process `await process_sync_queue()` — works without a Celery worker; see [Development](/guide/development))
 - **Periodic**: Celery beat `process-sync-queue` every **2 minutes** when worker is running and eager is off
-
-Admin ops ([`tasks_admin.py`](../../server/app/routers/tools/tasks_admin.py) + Vue [`TasksSyncPanel.vue`](../../client/src/components/tasks/TasksSyncPanel.vue)):
-
-- `GET /api/tools/tasks/sync-queue` — list queue
-- `POST /api/tools/tasks/sync-queue/process` — arm pending + kick drain (“Sync now”)
-- `POST /api/tools/tasks/{id}/retry-sync` — reset failed rows for a task, then kick
+- **Ops job**: `make sync` / db-maintenance “calendar sync” drains one batch (max 10)
 
 What gets written to Google: event `summary=title`, start=`scheduled_at`, end=`scheduled_at + 30 minutes` (UTC), description/location, custom popup reminders (including 0-minute). `CREATE` stores `google_event_id` on the task.
 
@@ -165,8 +158,8 @@ What gets written to Google: event `summary=title`, start=`scheduled_at`, end=`s
 - **Tasks** = source of truth
 - **google_sync_queue** = durable outbox Task → Calendar
 - **Celery** = Telegram reminder delivery + periodic sync/overdue cleanup
-- **2026-10-26:** Priority-1 capture is an idle one-shot message (title + day + time) → local task + 30-minute Calendar event + at-start Telegram reminder. No Google Tasks API. `/month` is a text busy-day grid, not a site calendar.
-- **2026-10-25:** Sync now only drains pending queue rows — it does not backfill tasks that never got a CREATE enqueue (e.g. seed via plain `create_task`). Calendar create on task save requires `create_with_sync` + linked Google creds; Telegram “notify” is confirm reply + scheduled reminders, not a sync ack.
+- **26 October 2026:** Priority-1 capture is an idle one-shot message (title + day + time) → local task + 30-minute Calendar event + at-start Telegram reminder. No Google Tasks API. `/month` is a text busy-day grid, not a site calendar.
+- **25 October 2026:** Sync now only drains pending queue rows — it does not backfill tasks that never got a CREATE enqueue (e.g. seed via plain `create_task`). Calendar create on task save requires `create_with_sync` + linked Google creds; Telegram “notify” is confirm reply + scheduled reminders, not a sync ack.
 
 ## Related
 

@@ -16,7 +16,7 @@ export interface PlatformService {
 /** /admin hub sections. Labels are sentence case; slugs are the tile order. */
 const ADMIN_HUB_SECTIONS = [
   { category: "content", label: "Content", slugs: ["news", "news-sources"] },
-  { category: "productivity", label: "Productivity", slugs: ["email", "tasks"] },
+  { category: "productivity", label: "Productivity", slugs: ["email"] },
   {
     category: "utilities",
     label: "Utilities",
@@ -39,7 +39,6 @@ export const ADMIN_HUB_DEMO_SLUGS = new Set<string>(["ai-chat", "url-shortener",
 
 /** Capability tools listed on /tools for signed-in users (alongside public tools). */
 export const TOOLS_PAGE_EXTRA_SLUGS = new Set([
-  "tasks",
   "expenses",
   "file-share",
   "data-extract",
@@ -48,18 +47,6 @@ export const TOOLS_PAGE_EXTRA_SLUGS = new Set([
 
 /** Static fallback when API is unavailable; kept in sync with server registry. */
 export const PLATFORM_SERVICES: PlatformService[] = [
-  {
-    slug: "tasks",
-    name: "tasks",
-    category: "productivity",
-    categoryLabel: "productivity",
-    description: "manage todobot tasks and reminders",
-    apiPrefix: "/tasks",
-    adminRoute: "/tasks",
-    icon: "",
-    capabilities: ["read"],
-    external: false,
-  },
   {
     slug: "email",
     name: "email",
