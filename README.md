@@ -4,7 +4,7 @@
 [![Security](https://github.com/GlebLOrange/portfolio-glorng/actions/workflows/security.yml/badge.svg)](https://github.com/GlebLOrange/portfolio-glorng/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Minimal, monospace-styled developer portfolio built with FastAPI + Vue 3 + MongoDB + Redis, fully containerized with Docker. The same domain services power the public site, admin panel, Telegram todobot, and background workers.
+Minimal developer portfolio (IBM Plex Sans) built with FastAPI + Vue 3 + MongoDB + Redis, fully containerized with Docker. The same domain services power the public site, admin panel, Telegram todobot, and background workers.
 
 **Live handbook:** [gleblorange.github.io/portfolio-glorng](https://gleblorange.github.io/portfolio-glorng/)  
 **Source:** [github.com/GlebLOrange/portfolio-glorng](https://github.com/GlebLOrange/portfolio-glorng)

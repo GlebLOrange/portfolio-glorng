@@ -155,7 +155,7 @@ watch(
 
 <template>
   <div class="portfolio-cv bg-page text-surface-light" :aria-busy="loading">
-    <div v-if="apiError" class="mx-auto max-w-6xl px-6 pt-6 print:hidden lg:px-16">
+    <div v-if="apiError" class="mx-auto max-w-5xl px-6 pt-6 print:hidden">
       <ErrorState
         message="Using cached portfolio data — live sync unavailable."
         show-retry
@@ -167,7 +167,7 @@ watch(
 
     <div
       v-if="ignoredNote"
-      class="mx-auto max-w-6xl px-6 pt-4 print:hidden lg:px-16"
+      class="mx-auto max-w-5xl px-6 pt-4 print:hidden"
       role="status"
     >
       <p class="text-meta rounded-lg border border-surface-border bg-surface-card px-3 py-2">
@@ -175,20 +175,20 @@ watch(
       </p>
     </div>
 
-    <div class="mx-auto max-w-6xl px-6 py-12 lg:px-16">
+    <div class="mx-auto max-w-5xl px-6 py-12">
       <header
         class="mb-10 overflow-hidden rounded-lg border border-surface-border bg-surface-card"
       >
         <div class="grid gap-8 px-6 py-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:px-8 lg:py-12">
           <div class="space-y-6">
             <div class="space-y-3">
-              <h1 class="max-w-3xl text-pretty text-5xl font-bold tracking-tight text-surface-light">
+              <h1 class="max-w-3xl text-pretty text-3xl font-bold tracking-tight text-surface-light">
                 {{ resume.name }}
               </h1>
-              <p class="max-w-3xl text-[1.375rem] font-medium leading-snug text-tertiary">
+              <p class="max-w-3xl text-xl font-medium leading-snug text-tertiary">
                 {{ resume.title }}
               </p>
-              <p v-if="resume.tagline" class="max-w-3xl text-lg leading-8 text-surface-muted">
+              <p v-if="resume.tagline" class="max-w-3xl text-lg leading-8 text-surface-sage">
                 {{ resume.tagline }}
               </p>
             </div>
@@ -217,7 +217,7 @@ watch(
             <p class="mt-3 text-lg font-semibold text-surface-light">
               {{ resume.availability || "Open to full-time / contract" }}
             </p>
-            <p class="mt-2 text-sm leading-6 text-surface-muted">
+            <p class="mt-2 text-sm leading-6 text-surface-sage">
               EU timezone · usually reply within 24h
             </p>
             <p v-if="resume.location" class="mt-5 text-sm font-medium text-surface-sage">
@@ -225,7 +225,7 @@ watch(
             </p>
             <p
               v-if="currentRole"
-              class="mt-6 border-t border-surface-border pt-5 text-sm leading-6 text-surface-muted"
+              class="mt-6 border-t border-surface-border pt-5 text-sm leading-6 text-surface-sage"
             >
               now: {{ currentRole.role }} · {{ currentRole.company }} · {{ currentRole.period }}
             </p>
@@ -262,8 +262,8 @@ watch(
         class="mb-10 scroll-mt-28 rounded-lg border border-surface-border bg-surface-card p-6 lg:p-8"
       >
         <div class="mb-5 flex items-center gap-2">
-          <span class="h-4 w-1 shrink-0 rounded-[1px] bg-custom" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-custom">case studies</h2>
+          <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">case studies</h2>
         </div>
         <Suspense>
           <CaseStudies :projects="resume.projects" />
@@ -279,8 +279,8 @@ watch(
         class="mb-10 scroll-mt-28 rounded-lg border border-surface-border bg-surface-card p-6 lg:p-8"
       >
         <div class="mb-5 flex items-center gap-2">
-          <span class="h-4 w-1 shrink-0 rounded-[1px] bg-primary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-primary">experience</h2>
+          <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">experience</h2>
         </div>
         <Suspense>
           <ExperienceList :experience="resume.experience" />
@@ -308,8 +308,8 @@ watch(
         class="mb-10 scroll-mt-28 rounded-lg border border-surface-border bg-surface-card p-6 lg:p-8"
       >
         <div class="mb-5 flex items-center gap-2">
-          <span class="h-4 w-1 shrink-0 rounded-[1px] bg-custom" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-custom">education</h2>
+          <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">education</h2>
         </div>
         <EducationList :education="education" />
       </section>
@@ -357,15 +357,12 @@ watch(
         class="scroll-mt-28 rounded-lg border border-surface-border bg-surface-card p-6 lg:p-8"
       >
         <div class="mb-5 flex items-center gap-2">
-          <span class="h-4 w-1 shrink-0 rounded-[1px] bg-status-error" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-status-error">
+          <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">
             contacts
           </h2>
         </div>
-        <p class="mb-3 max-w-2xl text-base leading-8 text-surface-sage">
-          open to full-time and contract — usually reply within 24h (EU timezone)
-        </p>
-        <div class="mb-6 mt-5 flex flex-wrap items-center gap-3">
+        <div class="mb-6 flex flex-wrap items-center gap-3">
           <button type="button" class="cta-hero gap-2 print:hidden" @click="inquiryOpen = true">
             <PaperPlaneIcon class-name="size-3.5 shrink-0" />
             send inquiry

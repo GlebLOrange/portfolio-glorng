@@ -8,7 +8,7 @@ const CHART_COLOR_VARS = [
   ["--color-status-error", "#ffb4ab"],
   ["--color-status-critical", "#ffdad7"],
   ["--color-surface-mid", "#8b949e"],
-  ["--color-surface-muted", "#6e7681"],
+  ["--color-surface-muted", "#8b949e"],
   ["--color-surface-border", "#373e47"],
 ] as const;
 

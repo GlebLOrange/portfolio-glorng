@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChevronIcon from "@/components/icons/ChevronIcon.vue";
 import { FOCUS_RING_DEFAULT } from "@/constants/httpStatusColors";
 
 const props = withDefaults(
@@ -59,11 +60,11 @@ function onToggle(event: Event): void {
 
   <details v-else :id="id" :open="open" :class="DETAILS_CLASS" @toggle="onToggle">
     <summary :class="SUMMARY_CLASS">
-      <span
-        class="inline-block text-surface-mid transition-transform duration-200 motion-reduce:transition-none group-open:rotate-90"
-        aria-hidden="true"
-        >▸</span
-      >
+      <ChevronIcon
+        direction="right"
+        :open="open"
+        class-name="size-3.5 text-surface-mid"
+      />
       <!-- No heading inside <summary> (AT drops/duplicates it); label once, count in the name. -->
       <span class="text-sm font-semibold text-surface-light" data-section-label>{{ label }}</span>
       <span class="ml-auto text-xs font-medium text-text-muted" aria-hidden="true">{{
