@@ -6,13 +6,7 @@
  * machine state ever needs to show up here.
  */
 
-export const AI_CATALOGUE_SECTION_IDS = [
-  "skills",
-  "personas",
-  "mcp",
-  "plugins",
-  "rules",
-] as const;
+export const AI_CATALOGUE_SECTION_IDS = ["skills", "personas", "mcp", "plugins", "rules"] as const;
 
 export type AiCatalogueSectionId = (typeof AI_CATALOGUE_SECTION_IDS)[number];
 
@@ -71,7 +65,8 @@ export const AI_CATALOGUE_ITEMS: readonly AiCatalogueItem[] = [
     id: "skill-client-ui",
     section: "skills",
     name: "client-ui",
-    description: "toss-style visual language plus ux and accessibility priorities for the vue client.",
+    description:
+      "toss-style visual language plus ux and accessibility priorities for the vue client.",
     status: "on",
     tags: ["ui", "a11y"],
     source: ".cursor/skills/client-ui/SKILL.md",
@@ -89,7 +84,8 @@ export const AI_CATALOGUE_ITEMS: readonly AiCatalogueItem[] = [
     id: "skill-saving-workspace-context",
     section: "skills",
     name: "saving-workspace-context",
-    description: "saves a short active-task slice for the next session; durable facts stay elsewhere.",
+    description:
+      "saves a short active-task slice for the next session; durable facts stay elsewhere.",
     status: "on",
     tags: ["context"],
     source: ".cursor/skills/saving-workspace-context/SKILL.md",

@@ -172,7 +172,7 @@ TASK_TITLES = (
 )
 
 WRITER_TOOL_SLUGS = frozenset(
-    {"recipes", "expenses", "tasks", "url-shortener", "feedback"},
+    {"recipes", "expenses", "url-shortener", "feedback"},
 )
 
 SHORT_URL_TARGETS = (

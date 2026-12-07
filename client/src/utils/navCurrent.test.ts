@@ -16,7 +16,7 @@ describe("resolveNavSection", () => {
     expect(resolveNavSection("/tools")).toBe("tools");
     expect(resolveNavSection("/weather")).toBe("tools");
     expect(resolveNavSection("/calculator")).toBe("tools");
-    expect(resolveNavSection("/tasks")).toBe("tools");
+    expect(resolveNavSection("/expenses")).toBe("tools");
   });
 
   it("marks admin for admin hub and nested admin routes", () => {

@@ -9,7 +9,6 @@ Auto-generated from [`server/app/platform/registry.py`](../../server/app/platfor
 
 | Slug | Category | API prefix | Admin route | Public | Public route | Capabilities |
 |------|----------|------------|-------------|--------|--------------|--------------|
-| tasks | productivity | `/tasks` | `/tasks` | no | — | read |
 | email | productivity | `/email` | `/tools/send-email` | no | — | write |
 | expenses | productivity | `/expenses` | `/expenses` | no | — | read, write |
 | recipes | content | `/recipes` | `/recipes` | yes | — | read, write |
