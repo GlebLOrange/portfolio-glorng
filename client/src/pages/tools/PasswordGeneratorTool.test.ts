@@ -35,27 +35,27 @@ describe("PasswordGeneratorTool", () => {
     vi.mocked(api.post).mockClear();
   });
 
-  it("renders with options dropdown first, then length input, then generate button and reset button", () => {
+  it("renders length input with visible label, charset chips, and generate button",
+ () => {
     const wrapper = mount(PasswordGeneratorTool, mountOptions);
 
     const form = wrapper.find("form");
     expect(form.exists()).toBe(true);
 
-    const filterDropdown = wrapper.findComponent({ name: "AdminFilterDropdown" });
     const lengthInput = wrapper.findAllComponents({ name: "BaseInput" })[0];
-    const iconActionButton = wrapper.findComponent({ name: "IconActionButton" });
-
-    expect(filterDropdown.exists()).toBe(true);
     expect(lengthInput?.exists()).toBe(true);
-    expect(iconActionButton.exists()).toBe(true);
     expect(lengthInput?.props("label")).toBe("length");
-    expect(
-      filterDropdown.element.compareDocumentPosition(lengthInput!.element) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(lengthInput?.props("prefix")).toBe("length");
+
+    const charsetGroup = wrapper.get('[aria-label="character sets"]');
+    expect(charsetGroup.findAll("button[aria-pressed]").length).toBeGreaterThanOrEqual(4);
+
+    const generateBtn = form.find('button[type="submit"]');
+    expect(generateBtn.exists()).toBe(true);
+    expect(generateBtn.text()).toContain("generate");
   });
 
-  it("auto-generates a masked password on mount", async () => {
+  it("auto-generates a visible password on mount with a strength badge", async () => {
     const wrapper = mount(PasswordGeneratorTool, mountOptions);
 
     await vi.waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
@@ -65,24 +65,41 @@ describe("PasswordGeneratorTool", () => {
 
     const passwordInput = wrapper.findAllComponents({ name: "BaseInput" })[1];
     expect(passwordInput?.props("label")).toBe("password");
-    expect(String(passwordInput?.props("modelValue") ?? "")).toMatch(/^•+$/);
+    expect(String(passwordInput?.props("modelValue") ?? "")).toBe("generated_test_pass_123!");
+    expect(wrapper.get('[role="status"]').text().toLowerCase()).toMatch(/strong|good|fair|weak/);
   });
 
-  it("resets options and forgets generated password when reset button is clicked", async () => {
+  it("regenerates from the output-bar refresh control", async () => {
+    const wrapper = mount(PasswordGeneratorTool, mountOptions);
+
+    await vi.waitFor(() =>
+      expect(wrapper.findAllComponents({ name: "BaseInput" })).toHaveLength(2),
+    );
+    vi.mocked(api.post).mockClear();
+
+    const regenerate = wrapper.get('button[aria-label="regenerate password"]');
+    await regenerate.trigger("click");
+    await vi.waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
+  });
+
+  it("toggles character sets without a dropdown", async () => {
     const wrapper = mount(PasswordGeneratorTool, mountOptions);
 
     await vi.waitFor(() =>
       expect(wrapper.findAllComponents({ name: "BaseInput" })).toHaveLength(2),
     );
 
-    const resetButton = wrapper.findComponent({ name: "IconActionButton" });
-    await resetButton.trigger("click");
+    const upper = wrapper
+      .findAll("button[aria-pressed]")
+      .find((btn) => btn.attributes("aria-label") === "uppercase (A-Z)");
+    expect(upper).toBeTruthy();
+    expect(upper!.attributes("aria-pressed")).toBe("true");
+    await upper!.trigger("click");
     await nextTick();
-
-    expect(wrapper.findAllComponents({ name: "BaseInput" })).toHaveLength(1);
+    expect(upper!.attributes("aria-pressed")).toBe("false");
   });
 
-  it("forgets generated password on field clear without resetting options", async () => {
+  it("forgets generated password on field clear without resetting charset chips", async () => {
     const wrapper = mount(PasswordGeneratorTool, {
       ...mountOptions,
       attachTo: document.body,
@@ -92,17 +109,12 @@ describe("PasswordGeneratorTool", () => {
       expect(wrapper.findAllComponents({ name: "BaseInput" })).toHaveLength(2),
     );
 
-    const filterTrigger = wrapper.get('button[aria-haspopup="dialog"]');
-    await filterTrigger.trigger("click");
-    await nextTick();
-
-    const uppercaseChip = wrapper
+    const upper = wrapper
       .findAll("button[aria-pressed]")
-      .find((btn) => btn.text().trim() === "uppercase");
-    expect(uppercaseChip).toBeTruthy();
-    await uppercaseChip!.trigger("click");
+      .find((btn) => btn.attributes("aria-label") === "uppercase (A-Z)");
+    await upper!.trigger("click");
     await nextTick();
-    expect(uppercaseChip!.attributes("aria-pressed")).toBe("false");
+    expect(upper!.attributes("aria-pressed")).toBe("false");
 
     const clearButton = wrapper.get('button[aria-label="clear"]');
     await clearButton.trigger("click");
@@ -110,12 +122,10 @@ describe("PasswordGeneratorTool", () => {
 
     expect(wrapper.findAllComponents({ name: "BaseInput" })).toHaveLength(1);
 
-    await filterTrigger.trigger("click");
-    await nextTick();
-    const uppercaseAfter = wrapper
+    const upperAfter = wrapper
       .findAll("button[aria-pressed]")
-      .find((btn) => btn.text().trim() === "uppercase");
-    expect(uppercaseAfter?.attributes("aria-pressed")).toBe("false");
+      .find((btn) => btn.attributes("aria-label") === "uppercase (A-Z)");
+    expect(upperAfter?.attributes("aria-pressed")).toBe("false");
 
     wrapper.unmount();
   });

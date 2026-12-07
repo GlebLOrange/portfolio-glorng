@@ -15,6 +15,7 @@ import {
   FIELD_NOTCH_BG_CLASS,
   FIELD_NOTCH_CLASS,
   FIELD_NOTCH_ROW_CLASS,
+  FIELD_SHELL_BG_CLASS,
   FIELD_WRAPPER_CLASS,
   TEXTAREA_CLASS,
   TEXTAREA_CLASS_COMPACT,
@@ -121,7 +122,7 @@ const bareClass = computed(() => [
 ]);
 const shellClass = computed(() => [
   // Inset ring (not border) — matches BaseInput field chrome.
-  "relative flex items-start rounded-lg bg-surface-dark transition-colors",
+  `relative flex items-start rounded-lg ${FIELD_SHELL_BG_CLASS} transition-colors`,
   props.autoWidth ? "w-auto max-w-full" : "w-full",
   showInlineEndLabel.value && props.hint ? "overflow-visible" : "overflow-hidden",
   props.error
@@ -197,7 +198,7 @@ function clear(): void {
       <span
         v-if="showTip"
         :id="tipId"
-        class="pointer-events-none absolute top-2.5 z-0 text-left text-xs text-surface-mid/65"
+        class="pointer-events-none absolute top-2.5 z-0 text-left text-xs text-surface-mid/85"
         :class="tipInsetClass"
         aria-hidden="true"
       >
@@ -221,7 +222,14 @@ function clear(): void {
           class="flex h-11 w-11 items-center justify-center"
           :class="showClear ? undefined : FIELD_CLEAR_HIDDEN_CLASS"
         >
-          <IconCloseButton v-if="showClear" size="field" aria-label="clear" @click="clear" />
+          <IconCloseButton
+            v-if="showClear"
+            intent="clear"
+            size="field"
+            aria-label="clear"
+            @mousedown.prevent
+            @click="clear"
+          />
         </div>
       </div>
     </div>

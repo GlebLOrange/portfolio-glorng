@@ -91,22 +91,20 @@ onMounted(() => {
     <template v-else>
       <div v-if="canWrite" class="page-tool-actions">
         <form
-          class="flex w-full min-w-0 flex-wrap items-center justify-between gap-2"
+          class="flex w-full min-w-0 flex-wrap items-end justify-between gap-2"
           @submit.prevent="createMonitor"
         >
           <BaseInput
             v-model="newUrl"
-            class="min-w-0"
+            class="min-w-0 flex-1"
             compact
-            auto-width
             label="url"
             tip="example.com or https://…"
           />
           <BaseInput
             v-model="newLabel"
-            class="min-w-0"
+            class="min-w-0 flex-1"
             compact
-            auto-width
             label="label"
             tip="optional"
           />

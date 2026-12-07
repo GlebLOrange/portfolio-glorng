@@ -168,13 +168,15 @@ async function savePassword(): Promise<void> {
     back-to="/"
     body-width="column"
   >
-    <div class="page-tool-actions page-tool-actions-stack gap-6">
+    <div class="page-tool-actions page-tool-actions-stack mx-auto w-full max-w-xl gap-6">
       <section
         id="profile"
-        class="scroll-mt-40 md:scroll-mt-44"
+        class="scroll-mt-40 rounded-lg border border-surface-border bg-surface-card p-6 md:scroll-mt-44"
         aria-labelledby="settings-profile-heading"
       >
-        <h2 id="settings-profile-heading" class="mb-2 text-xs text-surface-mid">profile</h2>
+        <h2 id="settings-profile-heading" class="mb-2 text-xs font-semibold tracking-[0.24em] text-tertiary">
+          profile
+        </h2>
         <SettingsPreferencesSection
           v-model:display-name="displayName"
           v-model:timezone="timezone"
@@ -187,10 +189,12 @@ async function savePassword(): Promise<void> {
 
       <section
         id="account"
-        class="scroll-mt-40 md:scroll-mt-44"
+        class="scroll-mt-40 rounded-lg border border-surface-border bg-surface-card p-6 md:scroll-mt-44"
         aria-labelledby="settings-account-heading"
       >
-        <h2 id="settings-account-heading" class="mb-2 text-xs text-surface-mid">account</h2>
+        <h2 id="settings-account-heading" class="mb-2 text-xs font-semibold tracking-[0.24em] text-tertiary">
+          account
+        </h2>
         <SettingsAccountSection
           v-model:new-email="newEmail"
           v-model:email-password="emailPassword"
@@ -211,19 +215,34 @@ async function savePassword(): Promise<void> {
     </div>
 
     <template #footer>
-      <div class="flex w-full flex-col gap-4 pt-6">
-        <Card v-if="accessibleTools.length" variant="compact">
+      <div class="mx-auto flex w-full max-w-xl flex-col gap-6 pt-6">
+        <Card
+          v-if="accessibleTools.length"
+          variant="compact"
+          class="border border-surface-border"
+        >
           <CardBody>
             <details class="group">
               <summary
-                class="flex cursor-pointer list-none items-center justify-between gap-2 rounded text-sm font-medium text-surface-light marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 [&::-webkit-details-marker]:hidden"
+                class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-1 text-sm font-medium text-surface-light marker:content-none hover:bg-surface-grid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 group-open:bg-surface-grid [&::-webkit-details-marker]:hidden"
               >
-                <span class="underline-offset-2 group-open:underline">tools you can open</span>
+                <span class="inline-flex items-center gap-2">
+                  <span>tools you can open</span>
+                  <span class="text-xs font-normal text-surface-mid group-open:hidden"
+                    >closed</span
+                  >
+                  <span class="hidden text-xs font-normal text-surface-mid group-open:inline"
+                    >open</span
+                  >
+                </span>
                 <ChevronIcon
-                  class-name="size-3.5 text-surface-mid transition-transform group-open:rotate-180"
+                  class-name="size-3.5 shrink-0 text-surface-mid transition-transform group-open:rotate-180"
                 />
               </summary>
-              <ul class="mt-3 flex flex-wrap gap-x-3 gap-y-2">
+              <ul
+                class="mt-3 flex flex-wrap gap-x-3 gap-y-2 border-t border-surface-border pt-3"
+                aria-label="tools you can open"
+              >
                 <li v-for="tool in accessibleTools" :key="tool.slug">
                   <RouterLink :to="tool.adminRoute" class="nav-link text-sm">
                     {{ tool.name }}
@@ -236,7 +255,7 @@ async function savePassword(): Promise<void> {
 
         <section
           id="privacy"
-          class="scroll-mt-40 md:scroll-mt-44"
+          class="scroll-mt-40 border-t border-surface-border pt-4 md:scroll-mt-44"
           aria-labelledby="settings-privacy-heading"
         >
           <h2 id="settings-privacy-heading" class="sr-only">privacy</h2>

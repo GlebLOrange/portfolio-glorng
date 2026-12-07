@@ -70,8 +70,9 @@ describe("ExpenseQuickAdd", () => {
 
     expect(wrapper.text()).toContain("quick add");
     expect(wrapper.text()).toContain("smart text");
-    expect(wrapper.text()).toContain("name");
+    expect(wrapper.text()).toContain("description");
     expect(wrapper.text()).toContain("amount");
+    expect(wrapper.text()).toContain("PLN");
     expect(wrapper.text()).toContain("date");
     expect(wrapper.text()).toContain("category");
     expect(wrapper.text()).toContain("save");

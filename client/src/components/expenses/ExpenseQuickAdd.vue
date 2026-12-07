@@ -131,9 +131,13 @@ defineExpose({ focusEntry, focusSmartText, clearSmartText });
 
 <template>
   <div class="flex flex-col gap-3">
-    <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="add expense mode">
+    <div
+      class="inline-flex flex-wrap gap-1 rounded-lg border border-surface-border/80 bg-surface-dark p-1"
+      role="tablist"
+      aria-label="add expense mode"
+    >
       <ToolbarPillButton
-        action="create"
+        :icon="false"
         :selected="!smartTextOpen"
         role="tab"
         :aria-selected="!smartTextOpen"
@@ -143,7 +147,7 @@ defineExpose({ focusEntry, focusSmartText, clearSmartText });
         quick add
       </ToolbarPillButton>
       <ToolbarPillButton
-        action="create"
+        :icon="false"
         :selected="smartTextOpen"
         role="tab"
         :aria-selected="smartTextOpen"
@@ -158,7 +162,7 @@ defineExpose({ focusEntry, focusSmartText, clearSmartText });
       v-show="!smartTextOpen"
       id="expense-quick-add-panel"
       role="tabpanel"
-      class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(9rem,11rem)_minmax(14rem,1.6fr)_minmax(10rem,12rem)_minmax(9.5rem,11rem)_auto] lg:items-end"
+      class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(9rem,11rem)_minmax(14rem,1.6fr)_minmax(10rem,12rem)_minmax(12.5rem,15rem)_auto] lg:items-end"
       @submit.prevent="emit('submit')"
     >
       <BaseInput
@@ -169,7 +173,9 @@ defineExpose({ focusEntry, focusSmartText, clearSmartText });
         step="any"
         min="0.01"
         label="amount"
-        placeholder="0.00"
+        label-align="start"
+        :prefix="currency"
+        tip="0.00"
         inputmode="decimal"
         class="min-w-0"
         :error="amountError ?? undefined"
@@ -178,8 +184,9 @@ defineExpose({ focusEntry, focusSmartText, clearSmartText });
         <BaseInput
           id="expense-quick-name"
           v-model="product"
-          label="name"
-          placeholder="e.g. groceries"
+          label="description"
+          label-align="start"
+          tip="e.g. groceries"
           autocomplete="off"
           class="min-w-0"
           :error="nameError ?? undefined"
@@ -214,7 +221,14 @@ defineExpose({ focusEntry, focusSmartText, clearSmartText });
         <option value="">—</option>
         <option v-for="cat in categoryOptions" :key="cat" :value="cat">{{ cat }}</option>
       </BaseSelect>
-      <BaseInput v-model="expenseDate" type="date" label="date" class="min-w-0 w-full" />
+      <BaseInput
+        v-model="expenseDate"
+        type="date"
+        label="date"
+        label-align="start"
+        :clearable="false"
+        class="min-w-0 w-full"
+      />
       <ToolbarPillButton
         type="submit"
         action="save"

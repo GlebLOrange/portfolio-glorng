@@ -96,16 +96,16 @@ describe("expenses layout restore", () => {
       },
     });
 
-    expect(wrapper.text()).toContain("Spent on");
+    expect(wrapper.text()).toContain("spent on");
     expect(wrapper.text()).toContain("September 2026");
     expect(wrapper.text()).toContain("total");
     expect(wrapper.text()).toContain("120.00 PLN");
-    expect(wrapper.text()).toContain("recent activity");
+    expect(wrapper.text()).toContain("view activity");
     expect(wrapper.text()).not.toContain("Top Category");
 
     const activityButton = wrapper
       .findAll("button")
-      .find((btn) => btn.text().includes("recent activity"));
+      .find((btn) => btn.text().includes("view activity"));
     expect(activityButton).toBeTruthy();
     await activityButton!.trigger("click");
     expect(wrapper.emitted("openActivity")).toHaveLength(1);
@@ -132,7 +132,7 @@ describe("expenses layout restore", () => {
     });
 
     expect(wrapper.find("section[aria-label='expense period summary']").exists()).toBe(true);
-    expect(wrapper.text()).toContain("Spent on");
+    expect(wrapper.text()).toContain("spent on");
     expect(wrapper.text()).toContain("this month");
   });
 });

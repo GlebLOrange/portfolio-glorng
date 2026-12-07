@@ -1,4 +1,4 @@
-<!-- Target feature PRs at `dev`. PRs into `main` must use head `dev`. -->
+<!-- Feature / ai/* PRs: base `dev`. Only a human opens `dev` → `main`. -->
 
 ## Summary
 

@@ -2,18 +2,18 @@
 
 /** Dark-theme M3 fallbacks (match main.css :root / data-theme=dark). */
 const CHART_COLOR_VARS = [
-  ["--color-accent-coral", "#cfbdfe"],
-  ["--color-status-success", "#a8d08d"],
+  ["--color-accent-coral", "#d97724"],
+  ["--color-status-success", "#86efac"],
   ["--color-status-warning", "#e8c468"],
   ["--color-status-error", "#ffb4ab"],
   ["--color-status-critical", "#ffdad7"],
-  ["--color-surface-mid", "#938f99"],
-  ["--color-surface-muted", "#79747e"],
-  ["--color-surface-border", "#49454e"],
+  ["--color-surface-mid", "#8b949e"],
+  ["--color-surface-muted", "#6e7681"],
+  ["--color-surface-border", "#373e47"],
 ] as const;
 
-const CHART_GRID_FALLBACK = "#2b2930";
-const CHART_TEXT_FALLBACK = "#938f99";
+const CHART_GRID_FALLBACK = "#2b313a";
+const CHART_TEXT_FALLBACK = "#8b949e";
 const FONT_FAMILY = "IBM Plex Sans, Segoe UI, system-ui, sans-serif";
 
 function cssVar(name: string, fallback: string): string {

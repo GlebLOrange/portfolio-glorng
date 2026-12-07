@@ -109,7 +109,7 @@ function servicePermissionSummary(service: PlatformService): string {
       </div>
 
       <section v-for="section in sections" :key="section.category" class="space-y-2">
-        <h3 class="text-meta mb-2 uppercase tracking-wider">
+        <h3 class="text-meta mb-2 tracking-wider">
           {{ section.label }}
         </h3>
         <div

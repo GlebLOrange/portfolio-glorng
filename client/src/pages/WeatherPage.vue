@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PageShell from "@/components/layout/PageShell.vue";
+import ToolLayout from "@/components/layout/ToolLayout.vue";
 import LocationIcon from "@/components/icons/LocationIcon.vue";
 import WeatherLocationForm from "@/components/weather/WeatherLocationForm.vue";
 import WeatherPinnedCitiesRow from "@/components/weather/WeatherPinnedCitiesRow.vue";
@@ -11,11 +12,12 @@ const {
   locations,
   loading,
   seeding,
+  isAuthenticated,
   isDefaultLocation,
   addLocation,
   removeLocation,
+  setGuestDefaultByQuery,
   canAddLocation,
-  guestLimitMessage,
 } = useWeatherLocations();
 const { activeQuery, setActiveQuery } = useActiveWeatherQuery();
 const { toast } = useNotify();
@@ -38,6 +40,14 @@ async function handleRemove(id: number | string): Promise<void> {
 function handleSelect(query: string): void {
   setActiveQuery(query);
 }
+
+function handlePin(query: string): void {
+  if (isAuthenticated.value) {
+    return;
+  }
+  setGuestDefaultByQuery(query);
+  toast("default location updated", "success");
+}
 </script>
 
 <template>
@@ -47,21 +57,14 @@ function handleSelect(query: string): void {
     back-to="/tools"
     body-width="column"
   >
-    <p v-if="guestLimitMessage" class="mb-4 w-full self-stretch text-xs text-surface-mid">
-      Pinned cities stay in this browser.
-    </p>
-    <section class="page-tool-actions w-full self-stretch">
-      <WeatherLocationForm
-        :add-location="handleAdd"
-        :disabled="!canAddLocation"
-        :helper-text="guestLimitMessage"
-      >
+    <ToolLayout>
+      <WeatherLocationForm :add-location="handleAdd" :disabled="!canAddLocation">
         <template #heading>
-          <LocationIcon class-name="size-5" />
+          <LocationIcon class-name="size-4" />
           locations
         </template>
       </WeatherLocationForm>
-    </section>
+    </ToolLayout>
 
     <WeatherPinnedCitiesRow
       class="w-full self-stretch"
@@ -70,8 +73,10 @@ function handleSelect(query: string): void {
       :loading="loading"
       :seeding="seeding"
       :is-default-location="isDefaultLocation"
+      :can-set-default="!isAuthenticated"
       @select="handleSelect"
       @remove="handleRemove"
+      @pin="handlePin"
     />
   </PageShell>
 </template>

@@ -9,6 +9,7 @@ import AdminTabBar from "@/components/admin/AdminTabBar.vue";
 import PageShell from "@/components/layout/PageShell.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseSelect from "@/components/ui/BaseSelect.vue";
+import DownloadIcon from "@/components/icons/DownloadIcon.vue";
 import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
 import { useExpensesTool, type ExpenseQuickAddTarget } from "@/composables/useExpensesTool";
 import { usePermissions } from "@/composables/usePermissions";
@@ -152,11 +153,15 @@ function focusAddFromInsights(): void {
           >
             <template #end>
               <ToolbarPillButton
-                action="save"
-                class="w-auto"
-                :disabled="exporting"
+                :icon="false"
+                class="w-auto gap-1.5"
+                :disabled="exporting || expenseTotal < 1"
+                :title="
+                  expenseTotal < 1 ? 'nothing to export this month' : 'download expenses as csv'
+                "
                 @click="exportCsv"
               >
+                <DownloadIcon class-name="size-3.5 shrink-0" />
                 {{ exporting ? "exporting…" : "export csv" }}
               </ToolbarPillButton>
             </template>

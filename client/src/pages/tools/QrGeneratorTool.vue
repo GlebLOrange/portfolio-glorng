@@ -7,19 +7,21 @@ import AdminListFooter from "@/components/admin/AdminListFooter.vue";
 import AdminListSkeleton from "@/components/admin/AdminListSkeleton.vue";
 import QrLibraryListItem from "@/components/admin/QrLibraryListItem.vue";
 import PageShell from "@/components/layout/PageShell.vue";
+import ToolLayout from "@/components/layout/ToolLayout.vue";
 import DownloadIcon from "@/components/icons/DownloadIcon.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseSelect from "@/components/ui/BaseSelect.vue";
-import BaseTextarea from "@/components/ui/BaseTextarea.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import { Card } from "@/components/ui/card";
 import { ADMIN_TH_CLASS } from "@/constants/adminDataTable";
 import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
+import { useClipboard } from "@/composables/useClipboard";
 import { useQrLibrary } from "@/composables/useQrLibrary";
 import type { QrErrorLevel, QrGenerateResponse, QrListItem, QrStoredItem } from "@/types";
+import { contentPreview } from "@/utils/guestQrLibrary";
 
 const route = useRoute();
 const content = ref("");
@@ -33,7 +35,6 @@ const {
   isLocalMode,
   canReadLibrary,
   canWriteLibrary,
-  guestLimitLabel,
   loadOne,
   loadList,
   remove,
@@ -52,6 +53,7 @@ const {
 
 const { loading: creating, run: runCreate } = useApiAction();
 const { loading: savingLibrary, run: runSaveLibrary } = useApiAction();
+const { copy } = useClipboard();
 const saveError = ref("");
 
 const canCreate = computed(() => Boolean(content.value.trim()) && !creating.value);
@@ -66,12 +68,26 @@ const isEditing = computed(() => editingId.value != null);
 const pageDescription = computed(() => {
   const base =
     "Quick generate does not store anything on the server — download the SVG if you need it later.";
-  if (isLocalMode.value) {
-    return `${base} Saved codes stay in this browser.`;
-  }
   return canWriteLibrary.value
     ? `${base} Save to your library to reuse codes (your list only).`
     : base;
+});
+
+const previewCaption = computed(() => {
+  const preview =
+    generated.value?.content_preview || contentPreview(content.value.trim()) || "—";
+  const level = generated.value?.error_level ?? errorLevel.value;
+  return `${preview} · level ${level}`;
+});
+
+const downloadName = computed(() => {
+  const raw = (generated.value?.label || label.value || "qr-code").trim() || "qr-code";
+  const slug = raw
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40);
+  return `${slug || "qr-code"}.svg`;
 });
 
 function payloadBody() {
@@ -104,6 +120,20 @@ function clearEditSession(): void {
   label.value = "";
   errorLevel.value = "M";
   generated.value = null;
+}
+
+function applyThisSitePreset(): void {
+  content.value = `${window.location.origin}/`;
+  label.value = "this site";
+}
+
+/** Prefer updating an existing row with the same payload instead of creating duplicates. */
+function findDuplicateLibraryId(trimmed: string, level: QrErrorLevel): number | null {
+  const preview = contentPreview(trimmed);
+  const match = items.value.find(
+    (item) => item.error_level === level && item.content_preview === preview,
+  );
+  return match?.id ?? null;
 }
 
 async function openSaved(id: number): Promise<void> {
@@ -149,6 +179,11 @@ async function ensureGeneratedSvg(): Promise<string | null> {
 async function saveToLibrary(): Promise<void> {
   if (!canWriteLibrary.value || !content.value.trim()) return;
   saveError.value = "";
+  const trimmed = content.value.trim();
+  const duplicateId = findDuplicateLibraryId(trimmed, errorLevel.value);
+  if (editingId.value == null && duplicateId != null) {
+    editingId.value = duplicateId;
+  }
   const isUpdate = editingId.value != null;
 
   if (isLocalMode.value) {
@@ -161,7 +196,7 @@ async function saveToLibrary(): Promise<void> {
       async () => {
         const local = saveLocal({
           id: editingId.value,
-          content: content.value.trim(),
+          content: trimmed,
           label: label.value.trim() || null,
           error_level: errorLevel.value,
           svg,
@@ -205,6 +240,10 @@ async function selectSaved(item: QrListItem): Promise<void> {
   await openSaved(item.id);
 }
 
+async function copySaved(item: QrListItem): Promise<void> {
+  await copy(item.content_preview);
+}
+
 async function deleteSaved(id: number): Promise<void> {
   deletingId.value = id;
   const ok = await remove(id);
@@ -225,7 +264,7 @@ function downloadSvg(): void {
   if (!previewUrl.value) return;
   const anchor = document.createElement("a");
   anchor.href = previewUrl.value;
-  anchor.download = "qr-code.svg";
+  anchor.download = downloadName.value;
   anchor.click();
 }
 
@@ -235,8 +274,7 @@ const previewAlt = computed(
 
 onMounted(() => {
   if (!content.value.trim()) {
-    content.value = `${window.location.origin}/`;
-    label.value = "this site";
+    applyThisSitePreset();
     void createQr();
   }
   void loadSavedFromQuery();
@@ -251,26 +289,28 @@ onMounted(() => {
     back-to="/tools"
     body-width="column"
   >
+    <ToolLayout>
     <div class="flex w-full min-w-0 flex-col gap-6 self-stretch">
       <p class="text-xs text-surface-mid">{{ pageDescription }}</p>
-      <div class="grid min-w-0 gap-4 lg:grid-cols-2">
-        <div class="page-tool-actions mb-0">
-          <Card variant="ghost" class="min-w-0 w-auto max-w-full">
-            <form id="qr-generator-form" class="space-y-2" @submit.prevent="createQr">
+      <div class="grid min-w-0 w-full gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
+        <div class="w-full min-w-0">
+          <Card variant="ghost" class="min-w-0 w-full max-w-full">
+            <form id="qr-generator-form" class="space-y-3" @submit.prevent="createQr">
               <div class="flex flex-wrap gap-2">
                 <BaseInput
                   v-model="label"
                   label="label (optional)"
-                  placeholder="My link"
-                  class="min-w-0"
+                  label-align="start"
+                  tip="My link"
+                  class="min-w-0 flex-1 basis-40"
                   maxlength="120"
                   compact
-                  auto-width
                 />
                 <BaseSelect
                   v-model="errorLevel"
                   label="error correction"
-                  class="min-w-[10rem] w-auto"
+                  label-align="start"
+                  class="min-w-[10rem] w-auto shrink-0"
                   compact
                 >
                   <option value="L">L (~7%)</option>
@@ -279,16 +319,43 @@ onMounted(() => {
                   <option value="H">H (~30%)</option>
                 </BaseSelect>
               </div>
-              <BaseTextarea
+
+              <BaseInput
                 v-model="content"
                 label="payload"
-                :rows="2"
+                label-align="start"
+                tip="URL, text, Wi‑Fi string, etc."
                 maxlength="2000"
-                placeholder="URL, text, Wi‑Fi string, etc."
                 compact
-                auto-width
+                class="w-full"
+                required
               />
+
               <div class="flex flex-wrap items-center gap-2">
+                <BaseButton
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  :icon="false"
+                  class="w-auto"
+                  @click="applyThisSitePreset"
+                >
+                  use this site
+                </BaseButton>
+                <p class="text-xs text-surface-muted">optional preset — fills payload with this origin</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 border-t border-surface-border/60 pt-3">
+                <BaseButton
+                  variant="primary"
+                  type="submit"
+                  :icon="false"
+                  class="w-auto gap-1.5"
+                  :disabled="!canCreate"
+                >
+                  <RefreshIcon class-name="size-4 shrink-0" />
+                  {{ creating ? "generating…" : "generate qr" }}
+                </BaseButton>
                 <BaseButton
                   v-if="isEditing"
                   variant="cancel"
@@ -298,8 +365,14 @@ onMounted(() => {
                 >
                   new / discard
                 </BaseButton>
+              </div>
+
+              <div
+                v-if="canWriteLibrary"
+                class="flex flex-wrap items-center gap-2 border-t border-surface-border/60 pt-3"
+              >
+                <p class="mr-auto text-xs text-surface-muted">library</p>
                 <BaseButton
-                  v-if="canWriteLibrary"
                   variant="save"
                   type="button"
                   class="w-auto"
@@ -310,27 +383,8 @@ onMounted(() => {
                     savingLibrary ? "saving…" : isEditing ? "update saved qr" : "save to library"
                   }}
                 </BaseButton>
-                <BaseButton
-                  v-if="previewUrl"
-                  variant="ghost"
-                  type="button"
-                  class="w-auto gap-1.5"
-                  @click="downloadSvg"
-                >
-                  <DownloadIcon class-name="size-3.5 shrink-0" />
-                  download svg
-                </BaseButton>
-                <BaseButton
-                  variant="primary"
-                  type="submit"
-                  :icon="false"
-                  class="w-auto gap-1.5"
-                  :disabled="!canCreate"
-                >
-                  <RefreshIcon class-name="size-3.5 shrink-0" />
-                  {{ creating ? "generating…" : "generate qr" }}
-                </BaseButton>
               </div>
+
               <p v-if="detailLoading" class="text-xs text-surface-mid">Loading saved code…</p>
               <p v-if="saveError" class="text-xs text-status-error" role="alert">{{ saveError }}</p>
             </form>
@@ -339,12 +393,15 @@ onMounted(() => {
 
         <Card
           variant="ghost"
-          class="flex w-full max-w-64 shrink-0 flex-col items-stretch self-center p-0 lg:self-start"
+          class="flex w-full max-w-full shrink-0 flex-col gap-3 p-0 lg:justify-self-end"
         >
-          <div class="aspect-square w-full">
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">preview</h2>
+          <div
+            class="flex aspect-square w-full items-center justify-center rounded-lg border border-surface-border bg-white p-4"
+          >
             <p
               v-if="!previewUrl"
-              class="flex h-full items-center justify-center px-3 text-center text-sm text-surface-mid"
+              class="px-3 text-center text-sm text-surface-mid"
             >
               Generate a code to preview it here.
             </p>
@@ -354,9 +411,23 @@ onMounted(() => {
               :alt="previewAlt"
               width="256"
               height="256"
-              class="h-full w-full rounded-md bg-white p-2 object-contain"
+              class="h-full w-full object-contain"
             />
           </div>
+          <p class="truncate text-xs text-surface-mid" :title="previewCaption">
+            {{ previewCaption }}
+          </p>
+          <BaseButton
+            v-if="previewUrl"
+            variant="secondary"
+            type="button"
+            class="w-full gap-1.5"
+            :icon="false"
+            @click="downloadSvg"
+          >
+            <DownloadIcon class-name="size-4 shrink-0" />
+            download svg
+          </BaseButton>
         </Card>
       </div>
 
@@ -365,9 +436,6 @@ onMounted(() => {
         class="w-full min-w-0 self-stretch"
         aria-label="saved QR codes"
       >
-        <p v-if="guestLimitLabel" class="mb-2 text-xs text-surface-mid" role="status">
-          {{ guestLimitLabel }}
-        </p>
         <AdminListSkeleton v-if="listLoading && items.length === 0" />
         <EmptyState
           v-else-if="!listLoading && items.length === 0"
@@ -390,12 +458,14 @@ onMounted(() => {
               :can-write="canWriteLibrary"
               :deleting="deleting && deletingId === item.id"
               @select="selectSaved(item)"
+              @copy="copySaved(item)"
               @delete="deleteSaved(item.id)"
             />
           </AdminDataTable>
         </div>
       </section>
     </div>
+    </ToolLayout>
     <template #footer>
       <AdminListFooter
         v-if="canReadLibrary && items.length > 0"

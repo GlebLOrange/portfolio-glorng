@@ -40,10 +40,10 @@ export const ACTION_BUTTON_PAINT = {
 
 const FAMILY_TONE: Record<HttpStatusFamily, FamilyTone> = {
   "1xx": {
-    text: "text-accent-coral/88",
+    text: "text-accent-coral",
     wash: "bg-accent-coral/10",
     tint: "bg-accent-coral/12",
-    border: "border-accent-coral/22",
+    border: "border-accent-coral/40",
     hoverEnabledTint: "hover:enabled:bg-accent-coral/12",
     hoverEnabledBorder: "hover:enabled:border-accent-coral/22",
     hoverEnabledText: "hover:enabled:text-accent-coral/88",
@@ -239,7 +239,13 @@ export type IconActionClassOptions = {
   size?: "md" | "field";
   /** Idle bg transparent; hover/focus add family wash (clear/edit/remove/copy). */
   transparentIdle?: boolean;
+  /** Reversible field clear — muted idle, grayscale hover (not 4xx). */
+  neutral?: boolean;
 };
+
+/** Neutral ghost paint for in-field clear (inherits shell fill). */
+const ICON_ACTION_NEUTRAL =
+  "border-transparent bg-transparent text-surface-light/80 hover:enabled:border-surface-light/40 hover:enabled:bg-surface-light/10 hover:enabled:text-surface-light active:enabled:bg-surface-light/15 focus-visible:border-surface-light/40 focus-visible:bg-surface-light/10 focus-visible:text-surface-light focus-visible:ring-2 focus-visible:ring-accent-coral/50";
 
 /**
  * Classes for square icon chrome (back, pagination, edit, clear).
@@ -250,8 +256,11 @@ export function iconActionClass(
   selected = false,
   opts: IconActionClassOptions = {},
 ): string {
-  const resolved: HttpStatusFamily = opts.danger ? "4xx" : family;
   const sizeCls = opts.size === "field" ? CONTROL_SIZE_ICON_FIELD : ICON_ACTION_SIZE;
+  if (opts.neutral) {
+    return `${sizeCls} ${ICON_ACTION_NEUTRAL}`;
+  }
+  const resolved: HttpStatusFamily = opts.danger ? "4xx" : family;
   return `${sizeCls} ${familyToneClass(resolved, selected, {
     quiet: opts.quiet,
     anchor: opts.anchor,

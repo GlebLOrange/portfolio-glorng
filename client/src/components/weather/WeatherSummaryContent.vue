@@ -9,6 +9,7 @@ import { useLiveLocalTime } from "@/composables/useLiveLocalTime";
 import { useWeatherConfig } from "@/composables/useWeatherConfig";
 import { useWeatherLookup } from "@/composables/useWeatherLookup";
 import {
+  formatTempC,
   weatherConditionKind,
   weatherIanaTimezone,
   weatherLocationLabel,
@@ -44,14 +45,15 @@ const skeletonClass = computed(() => {
   return undefined;
 });
 
-const timeClass = computed(() => {
-  if (props.dense) {
-    return "text-2xl font-bold text-surface-light tabular-nums tracking-tight";
-  }
-  return "text-2xl sm:text-3xl font-bold text-surface-light tabular-nums tracking-tight";
-});
+const timeClass = computed(() => "text-sm text-surface-mid tabular-nums tracking-tight");
 
-const dateClass = computed(() => "text-sm text-surface-mid");
+const dateClass = computed(() => "text-xs text-surface-muted");
+
+const temperatureClass = computed(() =>
+  props.dense
+    ? "font-data text-3xl font-bold leading-none text-accent-coral tabular-nums tracking-tight"
+    : "font-data text-3xl sm:text-4xl font-bold leading-none text-accent-coral tabular-nums tracking-tight",
+);
 
 const conditionsClass = computed(() => {
   const base = "flex items-center gap-1.5 min-w-0 text-sm text-surface-mid";
@@ -75,7 +77,7 @@ const locationLabel = computed(() => (weather.value ? weatherLocationLabel(weath
 
 const currentCondition = computed(() => weather.value?.current_condition?.[0]);
 
-const temperature = computed(() => currentCondition.value?.temp_C ?? "—");
+const temperature = computed(() => formatTempC(currentCondition.value?.temp_C));
 
 const conditionText = computed(() => currentCondition.value?.weatherDesc?.[0]?.value ?? "");
 
@@ -109,9 +111,10 @@ onMounted(async () => {
 <template>
   <div :class="rootClass">
     <div v-if="loading" class="space-y-1.5 animate-pulse" :class="stackClass" aria-busy="true">
-      <div class="h-8 w-24 rounded bg-surface-border/60" :class="skeletonClass" />
+      <div class="h-4 w-16 rounded bg-surface-border/40" :class="skeletonClass" />
+      <div class="h-3 w-24 rounded bg-surface-border/30" :class="skeletonClass" />
+      <div class="h-10 w-20 rounded bg-surface-border/60" :class="skeletonClass" />
       <div class="h-4 w-28 rounded bg-surface-border/40" :class="skeletonClass" />
-      <div class="h-4 w-40 rounded bg-surface-border/40" :class="skeletonClass" />
     </div>
 
     <div v-else-if="error" class="text-sm space-y-2" :class="stackClass">
@@ -124,9 +127,9 @@ onMounted(async () => {
 
     <div
       v-else-if="weather"
-      class="flex w-full max-w-full flex-col gap-0.5 min-w-0"
+      class="flex w-full max-w-full flex-col gap-1 min-w-0"
       :class="stackClass"
-      :aria-label="liveTime ? `local time ${liveTime}` : undefined"
+      :aria-label="conditionsAriaLabel"
     >
       <time v-if="liveTime" :datetime="liveDateTime ?? undefined" :class="timeClass" role="timer">
         {{ liveTime }}
@@ -134,20 +137,21 @@ onMounted(async () => {
       <time v-if="liveDate" :datetime="liveDateIso ?? undefined" :class="dateClass">
         {{ liveDate }}
       </time>
-      <p :class="conditionsClass" :aria-label="conditionsAriaLabel">
+      <p :class="temperatureClass" aria-hidden="true">
+        <span>{{ temperature }}</span
+        ><span class="ml-0.5 text-base font-semibold text-accent-coral/80">°C</span>
+      </p>
+      <p :class="conditionsClass">
         <WeatherConditionIcon
           :kind="weatherKind"
-          class-name="size-4 inline-block align-[-0.125em]"
+          class-name="size-4 inline-block align-[-0.125em] shrink-0"
         />
-        <span class="font-bold font-data text-accent-coral tabular-nums shrink-0"
-          >{{ temperature }}°C</span
-        >
+        <span v-if="conditionText" class="truncate text-surface-mid">{{ conditionText }}</span>
         <span aria-hidden="true" class="text-surface-muted">·</span>
         <span class="inline-flex min-w-0 items-center gap-1 truncate text-surface-light">
           <LocationIcon class-name="size-3.5 shrink-0" />
           <span class="truncate">{{ locationLabel }}</span>
         </span>
-        <span v-if="conditionText" class="sr-only">{{ conditionText }}</span>
       </p>
     </div>
 

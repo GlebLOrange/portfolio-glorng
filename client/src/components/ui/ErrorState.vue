@@ -33,8 +33,8 @@ const emit = defineEmits<{ retry: [] }>();
       class="gap-1.5"
       @click="emit('retry')"
     >
-      <SyncIcon v-if="retryIcon === 'sync'" class-name="size-3.5" />
-      <RefreshIcon v-else class-name="size-3.5" />
+      <SyncIcon v-if="retryIcon === 'sync'" class-name="size-4" />
+      <RefreshIcon v-else class-name="size-4" />
       {{ retryLabel }}
     </BaseButton>
   </Card>

@@ -132,6 +132,18 @@ Check:
 - Cloudflare SSL/TLS mode shows `Full (strict)`.
 - Rate-limit / request logs show visitor IPs (not Cloudflare POP addresses).
 
+## Workers Builds GitHub check (noise)
+
+This repo is **not** a Cloudflare Worker: production is Docker/nginx on a VPS. If GitHub shows a red **`Workers Builds: portfolio-glorng`** check that fails in ~0s on every PR, a Workers project is still Git-connected for preview builds while there is no `wrangler.toml` to build.
+
+Turn it off in the Cloudflare dashboard (needs account login; not fixable from this tree):
+
+1. Open [Workers & Pages → `portfolio-glorng`](https://dash.cloudflare.com/) → **Settings** → **Builds**.
+2. **Previews** tab → disable **Builds for Preview branches** (on by default; posts the PR check).
+3. If this Worker was only created for the GitHub app and is unused, **Disconnect** the GitHub repository (or delete the Worker) so the check stops appearing.
+
+Do **not** add a stub Worker here just to green the check — the edge path for this site is proxied origin TLS, not Workers.
+
 ## Deferred Hardening
 
 After the minimal setup is stable, consider:

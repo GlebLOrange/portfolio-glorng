@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 
-import AuthPageShell from "@/components/auth/AuthPageShell.vue";
+import PageShell from "@/components/layout/PageShell.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import { useNotify } from "@/composables/useNotify";
@@ -74,90 +74,101 @@ async function handleLogin(): Promise<void> {
 </script>
 
 <template>
-  <AuthPageShell title="login" variant="login" back-to="/">
-    <section
-      class="overflow-hidden rounded-3xl border border-orange-200/60 bg-gradient-to-br from-neutral-50 via-white to-orange-50 text-stone-900 shadow-sm"
-    >
-      <div class="border-b border-orange-200/60 bg-white/70 px-6 py-5">
-        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-orange-700">admin-only</p>
-        <h2 class="mt-2 text-pretty text-3xl font-bold tracking-tight text-stone-950">
-          Sign in for tests
-        </h2>
-        <p class="mt-3 text-sm leading-6 text-stone-600">
-          Public registration is closed. Only the seeded site admin can start a session.
-        </p>
-      </div>
+  <PageShell
+    title="login"
+    :breadcrumbs="[{ label: 'login', to: '/login' }]"
+    back-to="/"
+    body-width="column"
+    omit-heading
+  >
+    <div class="mx-auto w-full max-w-sm">
+      <section
+        class="overflow-hidden rounded-lg border border-surface-border bg-surface-card text-surface-light"
+      >
+        <div class="border-b border-surface-border bg-surface-card px-6 py-5">
+          <p class="text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">admin-only</p>
+          <h1 class="mt-2 text-pretty text-3xl font-bold tracking-tight text-surface-light">
+            Sign in for tests
+          </h1>
+          <p class="mt-3 text-sm leading-6 text-surface-muted">
+            Public registration is closed. Only the seeded site admin can start a session.
+          </p>
+        </div>
 
-      <div class="space-y-6 px-6 py-6">
-        <div
-          class="rounded-2xl border border-orange-200/50 bg-orange-50/50 p-4 text-sm leading-6 text-stone-700"
-        >
-          <p class="font-medium text-stone-900">Operator sign-in for this site.</p>
-          <p class="mt-1">
-            Need the public view instead?
-            <RouterLink
-              to="/"
-              class="font-medium text-orange-700 underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-orange-400/50"
+        <div class="space-y-6 px-6 py-6">
+          <div
+            class="rounded-lg border border-surface-border bg-surface-grid p-4 text-sm leading-6 text-surface-sage"
+          >
+            <p class="font-medium text-surface-light">Operator sign-in for this site.</p>
+            <p class="mt-1">
+              Need the public view instead?
+              <RouterLink
+                to="/"
+                class="font-medium text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+              >
+                Back to the portfolio
+              </RouterLink>
+            </p>
+          </div>
+
+          <form ref="loginForm" class="space-y-4" @submit.prevent="handleLogin">
+            <BaseInput
+              v-model="email"
+              type="email"
+              name="email"
+              autocomplete="email"
+              spellcheck="false"
+              label="email"
+              aria-label="email"
+              placeholder="you@example.com…"
+              :tone="emailTone"
+              :error="emailError"
+              required
+            />
+            <BaseInput
+              v-model="password"
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              label="password"
+              aria-label="password"
+              placeholder="••••••••"
+              required
+            />
+            <p
+              v-if="formError"
+              ref="formErrorAlert"
+              class="rounded-lg border border-status-error/40 bg-error-container/40 px-3 py-2 text-xs text-status-error"
+              role="alert"
+              tabindex="-1"
             >
-              Back to the portfolio
+              {{ formError }}
+            </p>
+            <BaseButton
+              type="submit"
+              variant="primary"
+              class="w-full"
+              :loading="loading"
+              :disabled="loading"
+              :icon="false"
+            >
+              {{ loading ? "signing in…" : "login" }}
+            </BaseButton>
+          </form>
+
+          <div
+            class="flex min-w-0 flex-wrap items-center justify-between gap-2 text-xs text-surface-muted"
+          >
+            <RouterLink
+              to="/forgot-password"
+              class="text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+            >
+              forgot password?
             </RouterLink>
-          </p>
+            <span class="min-w-0">No register link — accounts are seeded by the owner.</span>
+          </div>
         </div>
-
-        <form ref="loginForm" class="space-y-4" @submit.prevent="handleLogin">
-          <BaseInput
-            v-model="email"
-            type="email"
-            name="email"
-            autocomplete="email"
-            spellcheck="false"
-            label="email"
-            aria-label="email"
-            placeholder="you@example.com…"
-            :tone="emailTone"
-            :error="emailError"
-            required
-          />
-          <BaseInput
-            v-model="password"
-            type="password"
-            name="password"
-            autocomplete="current-password"
-            label="password"
-            aria-label="password"
-            placeholder="••••••••"
-            required
-          />
-          <p
-            v-if="formError"
-            ref="formErrorAlert"
-            class="rounded-xl border border-rose-300/60 bg-rose-50 px-3 py-2 text-xs text-rose-700"
-            role="alert"
-            tabindex="-1"
-          >
-            {{ formError }}
-          </p>
-          <BaseButton
-            type="submit"
-            variant="primary"
-            class="w-full !border-orange-500 !bg-orange-500 !text-white hover:!bg-orange-400"
-            :loading="loading"
-            :disabled="loading"
-          >
-            {{ loading ? "signing in…" : "login" }}
-          </BaseButton>
-        </form>
-
-        <div class="flex min-w-0 flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
-          <RouterLink
-            to="/forgot-password"
-            class="text-orange-700 underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-orange-400/50"
-          >
-            forgot password?
-          </RouterLink>
-          <span class="min-w-0">No register link — accounts are seeded by the owner.</span>
-        </div>
-      </div>
-    </section>
-  </AuthPageShell>
+      </section>
+    </div>
+  </PageShell>
 </template>

@@ -53,6 +53,7 @@ export function useRecipes() {
   const total = ref(0);
   const totalPages = ref(0);
   const search = ref("");
+  const tag = ref("");
   const sort = ref<RecipeSort>("title_asc");
   const page = ref(1);
   const selectedRecipe = ref<Recipe | null>(null);
@@ -74,7 +75,10 @@ export function useRecipes() {
     () => selectedRecipeId.value !== null || selectedRecipe.value !== null,
   );
   const hasNextPage = computed(() => page.value < totalPages.value);
-  const hasFilters = computed(() => Boolean(effectiveSearchQuery(search.value)));
+  const effectiveTag = computed(() => tag.value.trim());
+  const hasFilters = computed(
+    () => Boolean(effectiveSearchQuery(search.value)) || Boolean(effectiveTag.value),
+  );
   const effectiveSearch = computed(() => effectiveSearchQuery(search.value) ?? "");
   const recipeCountLabel = computed(() => {
     const n = total.value;
@@ -115,6 +119,7 @@ export function useRecipes() {
     };
     const q = effectiveSearchQuery(search.value);
     if (q) params.search = q;
+    if (effectiveTag.value) params.tag = effectiveTag.value;
 
     const data = await runList(
       async () => {
@@ -331,7 +336,7 @@ export function useRecipes() {
   }
 
   let debounceTimer: ReturnType<typeof setTimeout> | undefined;
-  watch(effectiveSearch, () => {
+  watch([effectiveSearch, effectiveTag], () => {
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
       page.value = 1;
@@ -378,6 +383,7 @@ export function useRecipes() {
     total,
     totalPages,
     search,
+    tag,
     sort,
     page,
     selectedRecipe,
