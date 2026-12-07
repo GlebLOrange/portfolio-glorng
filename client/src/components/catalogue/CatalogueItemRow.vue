@@ -3,10 +3,7 @@ import { computed } from "vue";
 
 import StatusBadge from "@/components/ui/StatusBadge.vue";
 import type { AiCatalogueItem } from "@/constants/aiCatalogue";
-import {
-  aiCatalogueStatusClass,
-  formatAiCatalogueMetadata,
-} from "@/utils/aiCatalogue";
+import { aiCatalogueStatusClass, formatAiCatalogueMetadata } from "@/utils/aiCatalogue";
 
 const props = defineProps<{
   item: AiCatalogueItem;
@@ -21,7 +18,11 @@ const statusClass = computed(() => aiCatalogueStatusClass(props.item.status));
     <div class="min-w-0 flex-1">
       <div class="flex items-baseline gap-2">
         <span class="truncate text-sm font-semibold text-surface-light">{{ item.name }}</span>
-        <StatusBadge class="ml-auto shrink-0 sm:hidden" :label="item.status" :class-name="statusClass" />
+        <StatusBadge
+          class="ml-auto shrink-0 sm:hidden"
+          :label="item.status"
+          :class-name="statusClass"
+        />
       </div>
       <p v-if="item.description" class="mt-0.5 truncate text-sm text-surface-mid">
         {{ item.description }}

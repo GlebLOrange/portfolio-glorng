@@ -174,8 +174,8 @@ Day-to-day retention and probe exclusion: [Logging](/operations/logging).
 
 - Never commit `.env` (see [Configuration](/reference/configuration))
 - Production/staging startup validates strength of `JWT_SECRET`, `FERNET_SECRET` (must differ from `JWT_SECRET`), `RABBITMQ_PASSWORD`, `POSTGRES_PASSWORD`, and the password embedded in `REDIS_URL` — see [`server/app/settings.py`](../../server/app/settings.py)
-- Weekly Dependabot updates for `/server` (uv + Docker), `/client` (npm + Docker), `/docs` (npm), and GitHub Actions; [`security.yml`](../../.github/workflows/security.yml) runs gitleaks on every PR/push, and blocking pip-audit / npm-audit checks on schedule or when lockfiles change
-- **Development:** GitHub branch ruleset / required checks are **disabled** so CI stays advisory. **Before production:** enable `main-protection` (require `ci-ok` + `gitleaks`), keep Actions token permissions read-only, and set any deploy secrets — full matrix in [DevOps checklist](/operations/devops-checklist#development-vs-production-github--cicd)
+- Weekly Dependabot updates for `/server` (uv + Docker), `/client` (npm + Docker), `/docs` (npm), and GitHub Actions; [`security.yml`](../../.github/workflows/security.yml) runs gitleaks (and path-filtered pip-audit / npm-audit) only after a gated `dev` → `main` merge
+- Branch rulesets keep `main` PR-only and require head **`dev`**; Actions test/build/scan automation does not run on other branches — full matrix in [DevOps checklist](/operations/devops-checklist#github--cicd-triggers)
 
 ## Risk register
 

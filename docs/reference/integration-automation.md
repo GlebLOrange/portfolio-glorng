@@ -32,15 +32,10 @@ REFRESH=$(echo "$TOKENS" | jq -r .refresh_token)
 
 curl -s "$BASE/api/auth/me" -H "Authorization: Bearer $ACCESS" | jq '.permissions'
 
-curl -s -X POST "$BASE/api/tools/tasks" \
-  -H "Authorization: Bearer $ACCESS" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "title": "From automation",
-    "scheduled_at": "2026-06-08T10:00:00Z",
-    "description": "Created via curl"
-  }' | jq .
+curl -s "$BASE/api/tools/expenses?limit=5" \
+  -H "Authorization: Bearer $ACCESS" | jq .
 ```
+
 
 ### Refresh before expiry
 
@@ -138,7 +133,7 @@ stripe listen --forward-to localhost:8000/api/donations/webhook
 
 1. **Schedule Trigger** (e.g. daily 08:00)
 2. **HTTP Request** — POST `/api/auth/login`, store `access_token` in workflow static data
-3. **HTTP Request** — GET `/api/tools/tasks` with Bearer header
+3. **HTTP Request** — GET `/api/tools/expenses?limit=5` with Bearer header
 4. **HTTP Request** — GET `/api/time-date-weather-location/lookup/Warsaw` (no auth)
 5. **Merge** — combine into digest; optional Telegram or email node
 

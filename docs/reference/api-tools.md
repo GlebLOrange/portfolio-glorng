@@ -19,7 +19,6 @@ flowchart LR
     Feedback["POST /api/feedback"]
   end
   subgraph admin [Admin_JWT_plus_capability]
-    Tasks["/api/tools/tasks/*"]
     Expenses["/api/tools/expenses/*"]
     QrLib["/api/tools/qr-generator/library/*"]
     AiChat["/api/tools/ai-chat/*"]
@@ -45,7 +44,7 @@ Regenerate after router or registry changes: `make docs-generate`.
 
 - **Public tools** appear on **`/tools`** ([`ToolsPage.vue`](../../client/src/pages/ToolsPage.vue)) and are rate-limited. Capability gates still apply on write paths where noted in OpenAPI summaries.
 - **QR generator:** public `POST /api/tools/qr-generator` (ephemeral inline SVG). Owner library at `/api/tools/qr-generator/library` (`GET` list preview-only, `POST`/`PATCH`/`DELETE`, `GET /{id}`, `GET /{id}/svg`) requires `qr-generator:read` / `write`.
-- **Admin hub** lives under **`/admin/*`** (feedback, audit-logs, app-logs, search, ai-chat, api docs, users). Send email is **`/tools/send-email`** (old `/admin/send-email` redirects). Capability tools use top-level paths (`/tasks`, `/expenses`, `/news`, …). API prefix is usually **`/api/tools/<slug>`** (feedback uses **`/api/feedback`**; news sources are **`/api/tools/news/sources`**).
+- **Admin hub** lives under **`/admin/*`** (feedback, audit-logs, app-logs, search, ai-chat, api docs, users). Send email is **`/tools/send-email`** (old `/admin/send-email` redirects). Capability tools use top-level paths (`/expenses`, `/news`, …). API prefix is usually **`/api/tools/<slug>`** (feedback uses **`/api/feedback`**; news sources are **`/api/tools/news/sources`**).
 - **AI chat** requires `platform:superuser` plus `AI_CHAT_ENABLED` + `GROQ_API_KEY`.
 
 See the [architecture inventory](/generated/architecture-inventory) for slug, capability, and route columns.
@@ -65,7 +64,7 @@ These reuse the same service layer but are not REST “site API tools”:
 - **Telegram todobot** — tasks, reminders, Google Calendar OAuth, quick expenses (`/spend`, `/expenses`)
 - **Celery worker/beat** — reminders, calendar sync queue drain, cleanup
 
-Flow detail: [Telegram + tasks + calendar sync](/guide/telegram-tasks-calendar). Admin task sync endpoints: `GET/POST /api/tools/tasks/sync-queue`, `POST /api/tools/tasks/{id}/retry-sync`.
+Flow detail: [Telegram + tasks + calendar sync](/guide/telegram-tasks-calendar). Drain a sync batch with `make sync` or the db-maintenance calendar-sync job.
 
 ## Discover what is enabled on your deploy
 
