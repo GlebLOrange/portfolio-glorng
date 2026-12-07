@@ -15,7 +15,6 @@ const {
   addLocation,
   removeLocation,
   canAddLocation,
-  guestLimitMessage,
 } = useWeatherLocations();
 const { activeQuery, setActiveQuery } = useActiveWeatherQuery();
 const { toast } = useNotify();
@@ -47,17 +46,10 @@ function handleSelect(query: string): void {
     back-to="/tools"
     body-width="column"
   >
-    <p v-if="guestLimitMessage" class="mb-4 w-full self-stretch text-xs text-surface-mid">
-      Pinned cities stay in this browser.
-    </p>
     <section class="page-tool-actions w-full self-stretch">
-      <WeatherLocationForm
-        :add-location="handleAdd"
-        :disabled="!canAddLocation"
-        :helper-text="guestLimitMessage"
-      >
+      <WeatherLocationForm :add-location="handleAdd" :disabled="!canAddLocation">
         <template #heading>
-          <LocationIcon class-name="size-5" />
+          <LocationIcon class-name="size-4" />
           locations
         </template>
       </WeatherLocationForm>

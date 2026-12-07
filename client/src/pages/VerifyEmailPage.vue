@@ -38,38 +38,41 @@ onMounted(async () => {
 <template>
   <AuthPageShell
     title="email verification"
+    title-to="/verify-email"
     max-width="md"
     :back-to="status === 'error' ? '/login' : undefined"
     title-align="center"
   >
-    <div
-      :role="status === 'error' ? 'alert' : 'status'"
-      :aria-live="status === 'error' ? 'assertive' : 'polite'"
-      :aria-busy="status === 'loading'"
-      class="text-sm text-center"
-      :class="{
-        'text-surface-mid': status === 'loading',
-        'text-status-success': status === 'success',
-        'text-status-error': status === 'error',
-      }"
-    >
-      <p v-if="status === 'loading'">Verifying your email…</p>
-      <p v-else-if="status === 'success'">{{ message }}</p>
-      <template v-else>
-        <p>{{ message }}</p>
-        <p class="mt-2 text-surface-mid">Link expired or invalid — request another from login.</p>
-      </template>
-    </div>
+    <section class="overflow-hidden rounded-lg border border-surface-border bg-surface-card p-6">
+      <div
+        :role="status === 'error' ? 'alert' : 'status'"
+        :aria-live="status === 'error' ? 'assertive' : 'polite'"
+        :aria-busy="status === 'loading'"
+        class="text-sm text-center"
+        :class="{
+          'text-surface-mid': status === 'loading',
+          'text-status-success': status === 'success',
+          'text-status-error': status === 'error',
+        }"
+      >
+        <p v-if="status === 'loading'">Verifying your email…</p>
+        <p v-else-if="status === 'success'">{{ message }}</p>
+        <template v-else>
+          <p>{{ message }}</p>
+          <p class="mt-2 text-surface-mid">Link expired or invalid — request another from login.</p>
+        </template>
+      </div>
 
-    <BaseButton
-      v-if="status !== 'loading'"
-      type="button"
-      variant="primary"
-      size="lg"
-      class="w-full mt-4"
-      @click="router.push('/login')"
-    >
-      continue to login
-    </BaseButton>
+      <BaseButton
+        v-if="status !== 'loading'"
+        type="button"
+        variant="primary"
+        size="lg"
+        class="mt-4 w-full"
+        @click="router.push('/login')"
+      >
+        continue to login
+      </BaseButton>
+    </section>
   </AuthPageShell>
 </template>

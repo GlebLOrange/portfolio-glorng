@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 
+import ChevronIcon from "@/components/icons/ChevronIcon.vue";
 import ToolIcon from "@/components/icons/ToolIcon.vue";
 import { Card } from "@/components/ui/card";
 import { publicTileBlurbForSlug, tileHintForSlug } from "@/constants/toolIntros";
@@ -185,19 +186,10 @@ function showAdminDemoChip(tool: PlatformService): boolean {
             </p>
             <span v-if="tool.external" class="sr-only">opens in a new tab</span>
           </span>
-          <svg
-            class="page-tile-chevron pointer-events-none h-4 w-4 shrink-0 text-surface-mid transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-surface-light group-focus-visible:translate-x-0.5 group-focus-visible:text-surface-light"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.75"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="m9 6 6 6-6 6" />
-          </svg>
+          <ChevronIcon
+            direction="right"
+            class-name="page-tile-chevron pointer-events-none size-4 text-surface-mid duration-200 group-hover:translate-x-0.5 group-hover:text-surface-light group-focus-visible:translate-x-0.5 group-focus-visible:text-surface-light"
+          />
         </Card>
       </component>
     </div>

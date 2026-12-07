@@ -101,7 +101,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
     v-if="open"
     id="nav-mobile-menu"
     ref="menuRoot"
-    class="md:hidden border-t border-surface-border bg-surface-dark/95 backdrop-blur-md"
+    class="md:hidden border-t border-surface-border bg-surface-card"
   >
     <div class="mx-auto flex max-w-5xl flex-col nav-menu px-6 py-4">
       <template v-if="isPortfolio">
@@ -133,7 +133,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         <p class="text-label text-surface-muted px-2 py-1 mt-2 mb-1">more</p>
         <RouterLink
           to="/news"
-          class="nav-link-quiet nav-item text-sm hover:bg-surface-card"
+          class="nav-link-quiet nav-item text-base hover:bg-surface-card"
           :class="{ 'text-accent-coral': navSection === 'news' }"
           :aria-current="navSection === 'news' ? 'page' : undefined"
           @click="emit('close')"
@@ -143,7 +143,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
 
         <RouterLink
           to="/tools"
-          class="nav-link-quiet nav-item text-sm hover:bg-surface-card"
+          class="nav-link-quiet nav-item text-base hover:bg-surface-card"
           :class="{ 'text-accent-coral': navSection === 'tools' }"
           :aria-current="navSection === 'tools' ? 'page' : undefined"
           @click="emit('close')"
@@ -152,9 +152,20 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         </RouterLink>
 
         <RouterLink
+          v-if="!auth.isAuthenticated"
+          to="/login"
+          class="nav-link-quiet nav-item text-base hover:bg-surface-card"
+          :class="{ 'text-accent-coral': navSection === 'login' }"
+          :aria-current="navSection === 'login' ? 'page' : undefined"
+          @click="emit('close')"
+        >
+          login
+        </RouterLink>
+
+        <RouterLink
           v-if="auth.isAuthenticated"
           to="/settings"
-          class="nav-link-quiet nav-item text-sm hover:bg-surface-card"
+          class="nav-link-quiet nav-item text-base hover:bg-surface-card"
           :class="{ 'text-accent-coral': navSection === 'settings' }"
           :aria-current="navSection === 'settings' ? 'page' : undefined"
           @click="emit('close')"
@@ -165,10 +176,10 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         <button
           v-if="auth.isAuthenticated"
           type="button"
-          class="nav-link-quiet text-status-error nav-item text-sm hover:bg-surface-card text-left"
+          class="nav-link-quiet text-status-error nav-item text-base hover:bg-surface-card text-left"
           @click="handleLogout"
         >
-          <CloseIcon class-name="size-3.5 shrink-0" />
+          <CloseIcon class-name="size-4 shrink-0" />
           logout
         </button>
       </template>

@@ -104,7 +104,7 @@ function buttonAriaLabel(val: string): string | undefined {
     body-width="column"
   >
     <div class="page-tool-actions">
-      <Card class="w-auto max-w-full">
+      <Card class="w-full max-w-full">
         <div
           class="mb-4 rounded-lg bg-surface-dark p-4 text-right"
           role="status"

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 withDefaults(
   defineProps<{
-    /** Tailwind size class (default size-4). */
+    /** Tailwind size class (default size-3.5). */
     className?: string;
     /** Crossed-out eye when the value is visible (hide action). */
     off?: boolean;
   }>(),
   {
-    className: "size-4",
+    className: "size-3.5",
     off: false,
   },
 );

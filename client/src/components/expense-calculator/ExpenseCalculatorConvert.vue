@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from "vue";
 
+import SwapIcon from "@/components/icons/SwapIcon.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseSelect from "@/components/ui/BaseSelect.vue";
 import FieldHelp from "@/components/ui/FieldHelp.vue";
@@ -132,7 +133,7 @@ watch(
   <div class="flex min-w-0 flex-col gap-3">
     <div class="flex items-center justify-start gap-1">
       <p class="text-xs text-surface-mid">
-        Live EUR, USD, PLN, and BYN rates. Amount and pair stay on this device.
+        Live EUR, USD, PLN, and BYN rates.
       </p>
       <FieldHelp v-if="ratesHelpText" :text="ratesHelpText" />
     </div>
@@ -157,21 +158,7 @@ watch(
       </BaseSelect>
       <div class="flex shrink-0 items-center self-stretch pb-0.5">
         <IconActionButton action="create" aria-label="swap currencies" @click="swapCurrencies">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="size-4"
-            aria-hidden="true"
-          >
-            <path d="M8 8 4 12l4 4" />
-            <path d="M4 12h16" />
-            <path d="M16 8l4 4-4 4" />
-          </svg>
+          <SwapIcon class-name="size-4" />
         </IconActionButton>
       </div>
       <BaseSelect

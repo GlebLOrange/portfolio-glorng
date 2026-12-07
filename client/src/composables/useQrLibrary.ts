@@ -10,7 +10,6 @@ import {
   createGuestQr,
   deleteGuestQr,
   GUEST_QR_LIBRARY_KEY,
-  guestQrLimitMessage,
   sanitizeGuestQrLibrary,
   toGuestQrListItem,
   updateGuestQr,
@@ -47,12 +46,6 @@ export function useQrLibrary() {
 
   const hasNextPage = computed(() => page.value < totalPages.value);
   const hasPreviousPage = computed(() => page.value > 1);
-  const guestLimitLabel = computed(() =>
-    isLocalMode.value && guestItems.value.length > 0
-      ? guestQrLimitMessage(guestItems.value.length)
-      : null,
-  );
-
   function syncLocalPage(): void {
     const all = guestItems.value;
     total.value = all.length;
@@ -155,7 +148,6 @@ export function useQrLibrary() {
     isLocalMode,
     canReadLibrary,
     canWriteLibrary,
-    guestLimitLabel,
     items,
     page,
     total,

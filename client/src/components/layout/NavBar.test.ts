@@ -71,4 +71,32 @@ describe("NavBar", () => {
     expect(home.find("img").attributes("aria-hidden")).toBe("true");
     expect(home.text()).not.toContain("Gleb.Y");
   });
+
+  it("shows login in the desktop menu when signed out", async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: "/", component: { template: "<div />" } },
+        { path: "/login", component: { template: "<div />" } },
+        { path: "/tools", component: { template: "<div />" } },
+        { path: "/news", component: { template: "<div />" } },
+      ],
+    });
+    await router.push("/");
+    await router.isReady();
+
+    const wrapper = mount(NavBar, {
+      global: {
+        plugins: [router],
+        stubs: {
+          NavMobileMenu: true,
+          IconActionButton: true,
+        },
+      },
+    });
+
+    const login = wrapper.get('a[href="/login"]');
+    expect(login.text()).toContain("login");
+    expect(login.classes()).toContain("nav-link-quiet");
+  });
 });

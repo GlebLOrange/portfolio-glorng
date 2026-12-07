@@ -23,7 +23,7 @@ const stubs = {
 };
 
 describe("PageChrome", () => {
-  it("renders Back in the breadcrumb row at the shell outer edge", () => {
+  it("renders Back outside the chrome bar in the shell gutter", () => {
     const wrapper = mount(PageChrome, {
       props: {
         title: "users",
@@ -35,7 +35,7 @@ describe("PageChrome", () => {
     const back = wrapper.get("[data-testid=back]");
     expect(back.attributes("href")).toBe("/admin");
     expect(back.classes()).toEqual(
-      expect.arrayContaining(["shell-outside-end", "!-right-6", "top-1/2", "-translate-y-1/2"]),
+      expect.arrayContaining(["shell-outside-end", "top-1/2", "-translate-y-1/2"]),
     );
     expect(back.element.parentElement?.querySelector("[data-testid=crumbs]")).not.toBeNull();
   });
@@ -118,7 +118,7 @@ describe("PageChrome", () => {
     });
 
     const pin = wrapper.get('[data-testid="page-chrome-help"]');
-    expect(pin.classes()).toEqual(expect.arrayContaining(["absolute", "bottom-2", "right-0"]));
+    expect(pin.classes()).toEqual(expect.arrayContaining(["inline-flex", "shrink-0"]));
     const help = pin.get('[data-testid="field-help"]');
     expect(help.attributes("data-text")).toBe("backs up mongo, redis, and media.");
     expect(help.attributes("data-size")).toBe("sm");

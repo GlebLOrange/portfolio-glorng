@@ -68,7 +68,7 @@ const hasMeta = computed(() => Boolean(recipeMetaTitle.value));
           :title="`${prepLabel} prep`"
           :aria-label="`${prepLabel} prep`"
         >
-          <ClockIcon class-name="size-3.5 shrink-0" />
+          <ClockIcon class-name="size-4 shrink-0" />
           <span class="truncate">{{ prepLabel }}</span>
         </span>
         <span
@@ -77,7 +77,7 @@ const hasMeta = computed(() => Boolean(recipeMetaTitle.value));
           :title="`${cookLabel} cook`"
           :aria-label="`${cookLabel} cook`"
         >
-          <ClockIcon class-name="size-3.5 shrink-0" />
+          <ClockIcon class-name="size-4 shrink-0" />
           <span class="truncate">{{ cookLabel }}</span>
         </span>
         <span
@@ -85,7 +85,7 @@ const hasMeta = computed(() => Boolean(recipeMetaTitle.value));
           class="inline-flex min-w-0 items-center gap-1"
           :aria-label="`${recipe.servings} servings`"
         >
-          <UsersIcon class-name="size-3.5 shrink-0" />
+          <UsersIcon class-name="size-4 shrink-0" />
           <span class="truncate">{{ recipe.servings }}</span>
         </span>
         <span
@@ -93,7 +93,7 @@ const hasMeta = computed(() => Boolean(recipeMetaTitle.value));
           class="inline-flex min-w-0 max-w-full items-center gap-1"
           :title="tagsTitle"
         >
-          <TagIcon class-name="size-3.5 shrink-0" />
+          <TagIcon class-name="size-4 shrink-0" />
           <span class="truncate">{{ firstTag }}</span>
         </span>
       </div>

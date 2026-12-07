@@ -183,7 +183,7 @@ onMounted(() => {
               title="reset state & clear password"
               @click="resetState"
             >
-              <RefreshIcon class-name="size-3.5" />
+              <RefreshIcon class-name="size-4" />
             </IconActionButton>
           </div>
 

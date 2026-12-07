@@ -79,7 +79,7 @@ onBeforeUnmount(() => {
             @focus="showPreview"
             @blur="scheduleHidePreview"
           >
-            <QuestionIcon class-name="size-3.5" />
+            <QuestionIcon class-name="size-4" />
           </ToolbarPillButton>
         </span>
         <slot name="trailing" />

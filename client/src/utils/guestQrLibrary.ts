@@ -11,8 +11,8 @@ const MAX_CONTENT_LENGTH = 2000;
 const MAX_LABEL_LENGTH = 120;
 const ERROR_LEVELS = new Set<QrErrorLevel>(["L", "M", "Q", "H"]);
 
-export function guestQrLimitMessage(currentCount: number): string {
-  return `${currentCount}/${MAX_GUEST_QR_CODES} QR codes saved in your browser`;
+export function guestQrLimitMessage(_currentCount?: number): string {
+  return "limit reached";
 }
 
 function isErrorLevel(value: unknown): value is QrErrorLevel {

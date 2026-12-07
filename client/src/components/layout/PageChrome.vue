@@ -16,7 +16,7 @@ const props = withDefaults(
     backTo?: RouteLocationRaw;
     /** Skip sr-only h1 when the page renders its own visible heading. */
     omitHeading?: boolean;
-    /** Optional page help; shown as ? in the chrome bottom-right. */
+    /** Optional page help; shown as ? at the end of the crumb row. */
     description?: string;
   }>(),
   {
@@ -38,34 +38,30 @@ usePageChromeHeight(chromeRoot);
 </script>
 
 <template>
-  <div
-    ref="chromeRoot"
-    class="relative border-b border-surface-border bg-surface-dark/80 backdrop-blur-md"
-  >
-    <div class="relative my-[15px] flex min-h-10 min-w-0 items-center gap-3">
-      <div class="flex min-w-0 flex-1 flex-col justify-center">
-        <div class="flex h-10 items-center">
-          <PageBreadcrumbs :segments="displaySegments" :elevated="true" class="min-w-0" />
-        </div>
-        <!-- Breadcrumbs are the visible chrome title; keep a real h1 for outline/AT -->
-        <h1 v-if="!omitHeading" class="sr-only">{{ title }}</h1>
-      </div>
-
-      <!-- !-right-6 reaches the shell outer edge; top-1/2 centers on the breadcrumb row. -->
-      <BackLink
-        v-if="backTo"
-        :to="backTo"
-        class="shell-outside-end !-right-6 top-1/2 -translate-y-1/2"
+  <!-- Transparent crumb row under nav; mt adds a little air after the fixed header. -->
+  <div ref="chromeRoot" class="relative -mx-6 mt-3 px-6">
+    <div class="relative flex min-h-8 min-w-0 items-center justify-center py-1.5">
+      <PageBreadcrumbs
+        :segments="displaySegments"
+        :elevated="true"
+        class="min-w-0 max-w-full"
       />
+      <!-- Breadcrumbs are the visible chrome title; keep a real h1 for outline/AT -->
+      <h1 v-if="!omitHeading" class="sr-only">{{ title }}</h1>
+      <span
+        v-if="description"
+        data-testid="page-chrome-help"
+        class="absolute right-0 top-1/2 inline-flex -translate-y-1/2 shrink-0"
+      >
+        <FieldHelp size="sm" align="end" placement="top" :text="description" />
+      </span>
     </div>
 
-    <!-- Wrapper owns absolute pins; FieldHelp root is relative for its tip. -->
-    <span
-      v-if="description"
-      data-testid="page-chrome-help"
-      class="absolute bottom-2 right-0 inline-flex"
-    >
-      <FieldHelp size="sm" align="end" placement="top" :text="description" />
-    </span>
+    <!-- Outside the bar — same shell-outside-end gutter as to-top / theme toggle. -->
+    <BackLink
+      v-if="backTo"
+      :to="backTo"
+      class="shell-outside-end top-1/2 -translate-y-1/2"
+    />
   </div>
 </template>

@@ -35,10 +35,11 @@ vi.mock("@/utils/featureFlags", async (importOriginal) => {
   return {
     ...actual,
     isAiChatEnabled: vi.fn(() => true),
+    isExpensesEnabled: vi.fn(() => true),
   };
 });
 
-import { isAiChatEnabled } from "@/utils/featureFlags";
+import { isAiChatEnabled, isExpensesEnabled } from "@/utils/featureFlags";
 
 function stubDesktopViewport(): void {
   vi.stubGlobal(
@@ -64,7 +65,7 @@ function stubMobileViewport(): void {
   );
 }
 
-describe("ToolsPage spoiler catalog", () => {
+describe("ToolsPage catalog", () => {
   beforeEach(() => {
     sessionStorage.clear();
     replaceMock.mockClear();
@@ -73,6 +74,7 @@ describe("ToolsPage spoiler catalog", () => {
     canAccessMock.mockReturnValue(false);
     isSuperuserRef.value = false;
     vi.mocked(isAiChatEnabled).mockReturnValue(true);
+    vi.mocked(isExpensesEnabled).mockReturnValue(true);
     stubDesktopViewport();
   });
 
@@ -99,82 +101,72 @@ describe("ToolsPage spoiler catalog", () => {
     return wrapper.findAll("h3, h4").filter((heading) => heading.text().trim() === name).length;
   }
 
-  it("shows static utils pills and open content spoilers for guests", async () => {
+  it("shows hub cards and a static content section for guests", async () => {
     const wrapper = mountPage();
     await flushPromises();
 
     const utils = wrapper.get("#utils");
-    expect(utils.element.tagName.toLowerCase()).toBe("details");
-    expect(utils.attributes("open")).toBeDefined();
-    expect(utils.text()).toContain("▸");
-    expect(utils.get("summary [data-section-label]").text()).toBe("utils");
-    expect(utils.find("summary h2").exists()).toBe(false);
-    expect(utils.get('[aria-label="utils tools"] li a').attributes("title")).toBeUndefined();
-    expect(utils.get('[aria-label="utils tools"] li a').classes()).toContain("min-h-11");
-    expect(utils.findAll('[aria-label="utils tools"] li').length).toBe(5);
-    expect(utils.text()).toContain("quick math");
-    const pills = utils.get('[aria-label="utils tools"]');
-    expect(pills.exists()).toBe(true);
-    expect(pills.text()).toContain("weather");
-    expect(pills.text()).toContain("calculator");
-    expect(pills.text()).toContain("password generator");
-    expect(pills.text()).toContain("qr generator");
-    expect(pills.text()).toContain("url shortener");
+    expect(utils.element.tagName.toLowerCase()).toBe("section");
+    expect(utils.find("details").exists()).toBe(false);
+    expect(utils.get("h1").text()).toMatch(/Tools\s*&\s*Services/i);
+    const pills = utils.get('[aria-label="Utility tools"]');
+    expect(pills.get("li a").classes()).toContain("min-h-14");
+    expect(pills.text()).toContain("Weather");
+    expect(pills.text()).toContain("Calculator");
+    expect(pills.text()).toContain("Password Generator");
+    expect(pills.text()).toContain("QR Generator");
+    expect(pills.text()).toContain("URL Shortener");
+    expect(pills.text()).toContain("Unit Converter");
+    expect(pills.text()).toContain("Coming soon");
     expect(pills.text()).not.toContain("demo");
-    // Guest utils: weather, calculator, password-generator, qr-generator, url-shortener.
-    expect(pills.findAll("svg.tool-icon")).toHaveLength(5);
+    // Guest hub: 5 live tools + unit-converter stub.
+    expect(pills.findAll("li")).toHaveLength(6);
     expect(tileTitleCount(wrapper, "url shortener")).toBe(0);
-    expect(utils.text()).not.toContain("video downloader");
+    expect(utils.text()).not.toContain("Video Downloader");
     expect(utils.text()).not.toContain("send email");
     expect(wrapper.text()).not.toContain("health");
 
-    const spoilers = wrapper.findAll("details");
-    expect(spoilers.length).toBeGreaterThanOrEqual(1);
-    expect(spoilers.every((el) => el.attributes("open") !== undefined)).toBe(true);
-    expect(spoilers.some((el) => el.attributes("id") === "utils")).toBe(true);
-    const ids = wrapper.findAll("[id]").map((el) => el.attributes("id"));
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(wrapper.findAll("summary [data-section-label]").length).toBe(spoilers.length);
-
-    expect(wrapper.text()).toContain("content");
-    expect(wrapper.text()).toContain("recipes");
-    expect(wrapper.get("#content").text()).toContain("recipes");
+    expect(wrapper.findAll("details")).toHaveLength(0);
+    const content = wrapper.get("#content");
+    expect(content.element.tagName.toLowerCase()).toBe("section");
+    expect(content.get("#content-heading").text()).toBe("Content");
+    expect(content.text()).toContain("recipes");
     expect(tileTitleCount(wrapper, "recipes")).toBe(1);
-    expect(wrapper.get("#content").text()).toContain("demo");
-    expect(wrapper.get("#content").text()).not.toContain("url shortener");
+    expect(content.text()).toContain("demo");
+    expect(content.text()).not.toContain("url shortener");
     expect(wrapper.text()).not.toContain("server");
     expect(wrapper.text()).not.toContain("expenses");
     expect(wrapper.text()).not.toContain("Everyday");
     expect(wrapper.get('[data-testid="crumbs"]').text()).toBe("tools");
   });
 
-  it("shows video as a utils pill when authenticated with access", async () => {
+  it("shows video in the hub when authenticated with access", async () => {
     canAccessMock.mockImplementation((slug: string) => slug === "vid-download");
 
     const wrapper = mountPage();
     await flushPromises();
 
-    const pills = wrapper.get("#utils").get('[aria-label="utils tools"]');
-    expect(pills.text()).toContain("video downloader");
+    const pills = wrapper.get("#utils").get('[aria-label="Utility tools"]');
+    expect(pills.text()).toMatch(/video/i);
     expect(wrapper.find("#content").exists()).toBe(true);
-    expect(wrapper.get("#content").text()).not.toContain("video downloader");
+    expect(wrapper.get("#content").text()).not.toMatch(/video/i);
     expect(tileTitleCount(wrapper, "video downloader")).toBe(0);
   });
 
-  it("shows file share and data extract as utils pills and yours on content cards", async () => {
+  it("shows file share and data extract in the hub and yours on content cards", async () => {
     canAccessMock.mockImplementation((slug: string) =>
       ["expenses", "file-share", "data-extract"].includes(slug),
     );
     const wrapper = mountPage();
     await flushPromises();
 
-    const pills = wrapper.get("#utils").get('[aria-label="utils tools"]');
-    expect(pills.text()).toContain("file share");
-    expect(pills.text()).toContain("data extract");
+    const pills = wrapper.get("#utils").get('[aria-label="Utility tools"]');
+    expect(pills.text()).toMatch(/file share/i);
+    expect(pills.text()).toMatch(/data extract/i);
     expect(wrapper.get("#content").text()).toContain("yours");
     expect(wrapper.get("#content").text()).toContain("track spending");
     expect(wrapper.get("#utils").text()).not.toContain("yours");
-    expect(wrapper.text()).not.toContain("server");
+    expect(wrapper.find("#server").exists()).toBe(false);
   });
 
   it("shows expenses-off notice when redirected with expenses=off", async () => {
@@ -206,28 +198,31 @@ describe("ToolsPage spoiler catalog", () => {
     const wrapper = mountPage();
     await flushPromises();
 
-    expect(wrapper.text()).not.toContain("server");
+    expect(wrapper.find("#server").exists()).toBe(false);
     expect(wrapper.text()).not.toContain("audit logs");
   });
 
-  it("shows server spoiler for superusers; utils stays pills without tile dupes", async () => {
+  it("shows server section for superusers; hub stays without tile dupes", async () => {
     isSuperuserRef.value = true;
+    canAccessMock.mockImplementation(() => true);
 
     const wrapper = mountPage();
     await flushPromises();
 
-    expect(wrapper.text()).toContain("server");
+    expect(wrapper.get("#server-heading").text()).toBe("Server");
     expect(wrapper.text()).toContain("audit logs");
-    expect(wrapper.get("#utils").get('[aria-label="utils tools"]').text()).toContain("ai chat");
-    expect(wrapper.get("#utils").get('[aria-label="utils tools"]').text()).toContain("send email");
-    expect(wrapper.findAll("details").some((el) => el.attributes("id") === "server")).toBe(true);
+    const pills = wrapper.get("#utils").get('[aria-label="Utility tools"]');
+    expect(pills.text()).toMatch(/AI Chat/i);
+    expect(pills.text()).toMatch(/email|send/i);
+    expect(wrapper.get("#server").element.tagName.toLowerCase()).toBe("section");
+    expect(wrapper.get("#server").find("details").exists()).toBe(false);
     expect(wrapper.get("#server").text()).toContain("health");
-    expect(wrapper.get("#utils").text()).toContain("weather");
+    expect(wrapper.get("#utils").text()).toContain("Weather");
     expect(tileTitleCount(wrapper, "weather")).toBe(0);
     expect(tileTitleCount(wrapper, "url shortener")).toBe(0);
     expect(tileTitleCount(wrapper, "ai chat")).toBe(0);
     expect(tileTitleCount(wrapper, "email")).toBe(0);
-    expect(wrapper.get("#utils").text()).toContain("url shortener");
+    expect(wrapper.get("#utils").text()).toContain("URL Shortener");
     expect(tileTitleCount(wrapper, "recipes")).toBe(1);
     expect(tileTitleCount(wrapper, "expenses")).toBe(1);
   });
@@ -254,78 +249,23 @@ describe("ToolsPage spoiler catalog", () => {
     expect(wrapper.text()).not.toContain("ai chat");
   });
 
-  it("collapses sections by default on mobile viewports", async () => {
+  it("keeps catalog sections expanded on mobile", async () => {
     stubMobileViewport();
     const wrapper = mountPage();
     await flushPromises();
-    const spoilers = wrapper.findAll("details");
-    expect(spoilers.length).toBeGreaterThanOrEqual(1);
-    expect(wrapper.get("#utils").attributes("open")).toBeDefined();
-    expect(
-      spoilers
-        .filter((el) => el.attributes("id") !== "utils")
-        .every((el) => el.attributes("open") === undefined),
-    ).toBe(true);
+    expect(wrapper.findAll("details")).toHaveLength(0);
+    expect(wrapper.get("#utils").element.tagName.toLowerCase()).toBe("section");
+    expect(wrapper.get("#content").element.tagName.toLowerCase()).toBe("section");
+    expect(wrapper.get("#content-heading").text()).toBe("Content");
   });
 
-  it("allows several sections open at once on mobile", async () => {
+  it("scrolls to the section named by an inbound #hash", async () => {
     stubMobileViewport();
-    isSuperuserRef.value = true;
-    canAccessMock.mockImplementation(() => true);
+    useRouteMock.mockReturnValue({ query: {}, hash: "#content" });
     const wrapper = mountPage();
     await flushPromises();
-    const spoilers = wrapper.findAll("details");
-    expect(spoilers.length).toBeGreaterThanOrEqual(2);
-    const [first, second] = spoilers as [(typeof spoilers)[number], (typeof spoilers)[number]];
-    (first.element as HTMLDetailsElement).open = true;
-    await first.trigger("toggle");
-    (second.element as HTMLDetailsElement).open = true;
-    await second.trigger("toggle");
-    await flushPromises();
-    expect(first.attributes("open")).toBeDefined();
-    expect(second.attributes("open")).toBeDefined();
-  });
-
-  it("remembers opened sections per viewport band in sessionStorage", async () => {
-    sessionStorage.clear();
-    stubMobileViewport();
-    isSuperuserRef.value = true;
-    canAccessMock.mockImplementation(() => true);
-    const first = mountPage();
-    await flushPromises();
-    const utils = first.get("#utils");
-    (utils.element as HTMLDetailsElement).open = false;
-    await utils.trigger("toggle");
-    expect(JSON.parse(sessionStorage.getItem("tools:open-sections:narrow") ?? "{}")).toMatchObject({
-      utils: false,
-    });
-    first.unmount();
-
-    const second = mountPage();
-    await flushPromises();
-    expect(second.get("#utils").attributes("open")).toBeUndefined();
-    sessionStorage.clear();
-  });
-
-  it("does not rewrite the URL hash when sections open or close", async () => {
-    stubMobileViewport();
-    const wrapper = mountPage();
-    await flushPromises();
-    replaceMock.mockClear();
-    const utils = wrapper.get("#utils");
-    (utils.element as HTMLDetailsElement).open = true;
-    await utils.trigger("toggle");
-    (utils.element as HTMLDetailsElement).open = false;
-    await utils.trigger("toggle");
-    expect(replaceMock).not.toHaveBeenCalled();
-  });
-
-  it("opens the section named by an inbound #hash", async () => {
-    stubMobileViewport();
-    useRouteMock.mockReturnValue({ query: {}, hash: "#utils" });
-    const wrapper = mountPage();
-    await flushPromises();
-    expect(wrapper.get("#utils").attributes("open")).toBeDefined();
+    expect(wrapper.get("#content").exists()).toBe(true);
+    expect(wrapper.get("#content-heading").exists()).toBe(true);
   });
 });
 

@@ -33,7 +33,6 @@ const {
   isLocalMode,
   canReadLibrary,
   canWriteLibrary,
-  guestLimitLabel,
   loadOne,
   loadList,
   remove,
@@ -66,9 +65,6 @@ const isEditing = computed(() => editingId.value != null);
 const pageDescription = computed(() => {
   const base =
     "Quick generate does not store anything on the server — download the SVG if you need it later.";
-  if (isLocalMode.value) {
-    return `${base} Saved codes stay in this browser.`;
-  }
   return canWriteLibrary.value
     ? `${base} Save to your library to reuse codes (your list only).`
     : base;
@@ -253,9 +249,9 @@ onMounted(() => {
   >
     <div class="flex w-full min-w-0 flex-col gap-6 self-stretch">
       <p class="text-xs text-surface-mid">{{ pageDescription }}</p>
-      <div class="grid min-w-0 gap-4 lg:grid-cols-2">
-        <div class="page-tool-actions mb-0">
-          <Card variant="ghost" class="min-w-0 w-auto max-w-full">
+      <div class="grid min-w-0 w-full gap-4 lg:grid-cols-2">
+        <div class="w-full min-w-0">
+          <Card variant="ghost" class="min-w-0 w-full max-w-full">
             <form id="qr-generator-form" class="space-y-2" @submit.prevent="createQr">
               <div class="flex flex-wrap gap-2">
                 <BaseInput
@@ -317,7 +313,7 @@ onMounted(() => {
                   class="w-auto gap-1.5"
                   @click="downloadSvg"
                 >
-                  <DownloadIcon class-name="size-3.5 shrink-0" />
+                  <DownloadIcon class-name="size-4 shrink-0" />
                   download svg
                 </BaseButton>
                 <BaseButton
@@ -327,7 +323,7 @@ onMounted(() => {
                   class="w-auto gap-1.5"
                   :disabled="!canCreate"
                 >
-                  <RefreshIcon class-name="size-3.5 shrink-0" />
+                  <RefreshIcon class-name="size-4 shrink-0" />
                   {{ creating ? "generating…" : "generate qr" }}
                 </BaseButton>
               </div>
@@ -339,7 +335,7 @@ onMounted(() => {
 
         <Card
           variant="ghost"
-          class="flex w-full max-w-64 shrink-0 flex-col items-stretch self-center p-0 lg:self-start"
+          class="flex w-full max-w-full shrink-0 flex-col items-stretch p-0 lg:max-w-64 lg:justify-self-end"
         >
           <div class="aspect-square w-full">
             <p
@@ -365,9 +361,6 @@ onMounted(() => {
         class="w-full min-w-0 self-stretch"
         aria-label="saved QR codes"
       >
-        <p v-if="guestLimitLabel" class="mb-2 text-xs text-surface-mid" role="status">
-          {{ guestLimitLabel }}
-        </p>
         <AdminListSkeleton v-if="listLoading && items.length === 0" />
         <EmptyState
           v-else-if="!listLoading && items.length === 0"

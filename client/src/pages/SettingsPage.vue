@@ -171,10 +171,12 @@ async function savePassword(): Promise<void> {
     <div class="page-tool-actions page-tool-actions-stack gap-6">
       <section
         id="profile"
-        class="scroll-mt-40 md:scroll-mt-44"
+        class="scroll-mt-40 rounded-lg border border-surface-border bg-surface-card p-6 md:scroll-mt-44"
         aria-labelledby="settings-profile-heading"
       >
-        <h2 id="settings-profile-heading" class="mb-2 text-xs text-surface-mid">profile</h2>
+        <h2 id="settings-profile-heading" class="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">
+          profile
+        </h2>
         <SettingsPreferencesSection
           v-model:display-name="displayName"
           v-model:timezone="timezone"
@@ -187,10 +189,12 @@ async function savePassword(): Promise<void> {
 
       <section
         id="account"
-        class="scroll-mt-40 md:scroll-mt-44"
+        class="scroll-mt-40 rounded-lg border border-surface-border bg-surface-card p-6 md:scroll-mt-44"
         aria-labelledby="settings-account-heading"
       >
-        <h2 id="settings-account-heading" class="mb-2 text-xs text-surface-mid">account</h2>
+        <h2 id="settings-account-heading" class="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">
+          account
+        </h2>
         <SettingsAccountSection
           v-model:new-email="newEmail"
           v-model:email-password="emailPassword"

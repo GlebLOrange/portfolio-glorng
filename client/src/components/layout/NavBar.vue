@@ -5,6 +5,8 @@ import { useRoute, useRouter } from "vue-router";
 import SiteLogo from "@/components/brand/SiteLogo.vue";
 import CloseIcon from "@/components/icons/CloseIcon.vue";
 import MenuIcon from "@/components/icons/MenuIcon.vue";
+import MoonIcon from "@/components/icons/MoonIcon.vue";
+import SunIcon from "@/components/icons/SunIcon.vue";
 import NavMobileMenu from "@/components/layout/NavMobileMenu.vue";
 import IconActionButton from "@/components/ui/IconActionButton.vue";
 import { useColorTheme } from "@/composables/useColorTheme";
@@ -110,16 +112,16 @@ async function handleGoHome(): Promise<void> {
     <header
       id="site-header"
       ref="headerEl"
-      class="fixed left-0 right-0 top-0 z-40 bg-surface-dark/80 backdrop-blur-md transition-transform duration-200 pt-[env(safe-area-inset-top)]"
+      class="fixed left-0 right-0 top-0 z-40 border-b border-surface-border bg-surface-card transition-transform duration-200 pt-[env(safe-area-inset-top)]"
       :class="isHeaderHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'"
     >
-      <nav aria-label="main navigation" class="border-b border-surface-border">
+      <nav aria-label="main navigation">
         <div
           class="relative mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-[15px]"
         >
           <RouterLink
             to="/"
-            class="inline-flex min-h-11 min-w-11 items-center justify-center text-surface-light"
+            class="inline-flex min-h-11 min-w-11 items-center justify-center text-tertiary"
             aria-label="gleb.y home"
             @click.prevent="handleGoHome"
           >
@@ -159,6 +161,16 @@ async function handleGoHome(): Promise<void> {
               </RouterLink>
 
               <RouterLink
+                v-if="!auth.isAuthenticated"
+                to="/login"
+                class="nav-link-quiet nav-item"
+                :class="{ 'text-accent-coral': navSection === 'login' }"
+                :aria-current="navSection === 'login' ? 'page' : undefined"
+              >
+                login
+              </RouterLink>
+
+              <RouterLink
                 v-if="auth.isAuthenticated"
                 to="/settings"
                 class="nav-link-quiet nav-item"
@@ -174,7 +186,7 @@ async function handleGoHome(): Promise<void> {
                 class="nav-link-quiet text-status-error nav-item"
                 @click="handleLogout"
               >
-                <CloseIcon class-name="size-3.5 shrink-0" />
+                <CloseIcon class-name="size-4 shrink-0" />
                 logout
               </button>
             </template>
@@ -188,38 +200,8 @@ async function handleGoHome(): Promise<void> {
             @click="cyclePreference()"
           >
             <!-- sun = light, moon = dark -->
-            <svg
-              v-if="colorThemePreference === 'light'"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              class="size-4"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="4" />
-              <path
-                stroke-linecap="round"
-                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
-              />
-            </svg>
-            <svg
-              v-else
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              class="size-4"
-              aria-hidden="true"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M21 14.5A8.5 8.5 0 1 1 11.5 3 7 7 0 0 0 21 14.5z"
-              />
-            </svg>
+            <SunIcon v-if="colorThemePreference === 'light'" class-name="size-4" />
+            <MoonIcon v-else class-name="size-4" />
           </IconActionButton>
 
           <div class="flex md:hidden items-center gap-2">
@@ -229,38 +211,8 @@ async function handleGoHome(): Promise<void> {
               :title="themeToggleLabel"
               @click="cyclePreference()"
             >
-              <svg
-                v-if="colorThemePreference === 'light'"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                class="size-4"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="4" />
-                <path
-                  stroke-linecap="round"
-                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
-                />
-              </svg>
-              <svg
-                v-else
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                class="size-4"
-                aria-hidden="true"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M21 14.5A8.5 8.5 0 1 1 11.5 3 7 7 0 0 0 21 14.5z"
-                />
-              </svg>
+              <SunIcon v-if="colorThemePreference === 'light'" class-name="size-4" />
+              <MoonIcon v-else class-name="size-4" />
             </IconActionButton>
             <button
               ref="menuToggleButton"

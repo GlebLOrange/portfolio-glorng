@@ -139,21 +139,22 @@ const showRecipesPager = computed(
     body-width="column"
     description="Personal recipe list with cook mode."
   >
-    <div v-if="!isAuthenticated" class="min-w-0 space-y-3" aria-label="sample recipes">
-      <p class="text-sm text-surface-mid">sample recipes</p>
-      <ul class="space-y-2">
-        <li
+    <div v-if="!isAuthenticated" class="w-full min-w-0 self-stretch" aria-label="sample recipes">
+      <p class="mb-3 text-sm text-surface-mid">sample recipes</p>
+      <AdminDataTable table-label="sample recipes">
+        <template #header>
+          <th :class="ADMIN_TH_CLASS" scope="col">title</th>
+          <th :class="ADMIN_TH_CLASS" scope="col">meta</th>
+          <th :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">actions</th>
+        </template>
+        <RecipeCard
           v-for="recipe in SAMPLE_RECIPES"
           :key="recipe.id"
-          class="rounded-lg border border-transparent bg-surface-card px-3 py-3"
-        >
-          <p class="text-sm font-medium text-surface-light">{{ recipe.title }}</p>
-          <p class="mt-0.5 text-xs text-surface-mid">
-            {{ recipe.tags.join(", ") }}
-            <span v-if="recipe.prep_time"> · {{ recipe.prep_time }}m prep</span>
-          </p>
-        </li>
-      </ul>
+          :recipe="recipe"
+          :can-write="false"
+          @select="() => {}"
+        />
+      </AdminDataTable>
     </div>
     <RecipeFilters v-else v-model:search="search">
       <template v-if="canWrite" #actions>
@@ -219,7 +220,7 @@ const showRecipesPager = computed(
       >
         <template v-if="hasFilters" #action>
           <BaseButton variant="ghost" size="sm" class="gap-1.5" @click="clearFilters">
-            <CloseIcon class-name="size-3.5 shrink-0" />
+            <CloseIcon class-name="size-4 shrink-0" />
             clear filters
           </BaseButton>
         </template>
