@@ -49,7 +49,7 @@ test.describe("public pages", () => {
     await expect(page.getByRole("link", { name: /calculator/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /password generator/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /url shortener/i })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /^Content$/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^content$/ })).toBeVisible();
     await expect(page.getByRole("button", { name: /search tools/i })).toBeVisible();
     await page.getByRole("button", { name: /search tools/i }).click();
     await expect(page.getByLabel(/search tools/i)).toBeVisible();

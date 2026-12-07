@@ -28,12 +28,6 @@ const DETAILS_CLASS =
 const SECTION_CLASS =
   "scroll-mt-[calc(var(--page-chrome-h,var(--page-chrome-h-fallback))+4.25rem)] space-y-5";
 
-/** Hub-style title: "content" → "Content". */
-function displayLabel(label: string): string {
-  if (!label) return label;
-  return label[0]!.toUpperCase() + label.slice(1);
-}
-
 function countLabel(count: number): string {
   const noun = props.countNoun;
   return count === 1 ? `1 ${noun}` : `${count} ${noun}s`;
@@ -52,9 +46,9 @@ function onToggle(event: Event): void {
       <h2
         :id="`${id}-heading`"
         tabindex="-1"
-        class="min-w-0 flex-1 truncate text-xl font-bold text-surface-light outline-none sm:text-2xl"
+        class="min-w-0 flex-1 truncate text-sm font-semibold text-surface-sage outline-none"
       >
-        {{ displayLabel(label) }}
+        {{ label }}
       </h2>
       <span class="sr-only">, {{ countLabel(count) }}</span>
     </div>

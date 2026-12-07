@@ -174,7 +174,7 @@ async function savePassword(): Promise<void> {
         class="scroll-mt-40 rounded-lg border border-surface-border bg-surface-card p-6 md:scroll-mt-44"
         aria-labelledby="settings-profile-heading"
       >
-        <h2 id="settings-profile-heading" class="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">
+        <h2 id="settings-profile-heading" class="mb-2 text-xs font-semibold tracking-[0.24em] text-tertiary">
           profile
         </h2>
         <SettingsPreferencesSection
@@ -192,7 +192,7 @@ async function savePassword(): Promise<void> {
         class="scroll-mt-40 rounded-lg border border-surface-border bg-surface-card p-6 md:scroll-mt-44"
         aria-labelledby="settings-account-heading"
       >
-        <h2 id="settings-account-heading" class="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">
+        <h2 id="settings-account-heading" class="mb-2 text-xs font-semibold tracking-[0.24em] text-tertiary">
           account
         </h2>
         <SettingsAccountSection

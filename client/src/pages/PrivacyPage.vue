@@ -26,7 +26,7 @@ function openPreferences() {
     <p class="text-surface-muted text-sm mb-10">Last updated: May 26, 2026</p>
 
     <section class="mb-10">
-      <h2 class="text-xl font-semibold text-accent-coral mb-3">What data is collected</h2>
+      <h2 class="text-xl font-semibold text-accent-coral mb-3">what data is collected</h2>
       <p class="text-surface-sage leading-relaxed mb-3">
         This site collects minimal data to keep things running and to understand how visitors use
         it.
@@ -59,7 +59,7 @@ function openPreferences() {
     </section>
 
     <section class="mb-10">
-      <h2 class="text-xl font-semibold text-accent-coral mb-3">Cookies used</h2>
+      <h2 class="text-xl font-semibold text-accent-coral mb-3">cookies used</h2>
       <div class="overflow-x-auto">
         <table
           class="w-full text-sm text-left border border-surface-border rounded-lg overflow-hidden"
@@ -98,7 +98,7 @@ function openPreferences() {
     </section>
 
     <section class="mb-10">
-      <h2 class="text-xl font-semibold text-accent-coral mb-3">Your choices</h2>
+      <h2 class="text-xl font-semibold text-accent-coral mb-3">your choices</h2>
       <p class="text-surface-sage leading-relaxed">
         You can change your cookie preferences at any time by opening the
         <button
@@ -123,7 +123,7 @@ function openPreferences() {
     </section>
 
     <section class="mb-10">
-      <h2 class="text-xl font-semibold text-accent-coral mb-3">Third parties</h2>
+      <h2 class="text-xl font-semibold text-accent-coral mb-3">third parties</h2>
       <ul class="list-disc list-inside text-surface-sage space-y-1.5 ml-2">
         <li v-if="isFirebaseAnalyticsEnabled">
           <a
@@ -149,7 +149,7 @@ function openPreferences() {
     </section>
 
     <section class="mb-10">
-      <h2 class="text-xl font-semibold text-accent-coral mb-3">Contact</h2>
+      <h2 class="text-xl font-semibold text-accent-coral mb-3">contact</h2>
       <p class="text-surface-sage leading-relaxed mb-3">
         Questions about this policy? Reach out through any of these:
       </p>

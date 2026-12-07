@@ -54,7 +54,7 @@ const totalParts = computed((): { amount: string; unit: string | null } | null =
   <section aria-label="expense period summary">
     <Card variant="compact" class="flex flex-col gap-3">
       <h2 class="min-w-0 text-base font-semibold text-surface-light">
-        Spent on
+        spent on
         <span v-if="monthLabel">{{ monthLabel }}</span>
         <span v-else class="text-surface-mid">…</span>
       </h2>

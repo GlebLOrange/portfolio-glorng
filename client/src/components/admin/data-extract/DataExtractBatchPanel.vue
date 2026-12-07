@@ -82,7 +82,7 @@ const emit = defineEmits<{
     <Card v-if="importResult" class="mb-6 space-y-3">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 class="text-lg font-semibold text-surface-light">Import batch</h2>
+          <h2 class="text-lg font-semibold text-surface-light">import batch</h2>
           <p class="text-sm text-surface-mid">{{ importSummary }}</p>
           <p v-if="importResult.error_count > 0" class="font-data text-xs text-status-warning">
             {{ importResult.error_count }} row(s) failed parsing and were stored with errors.

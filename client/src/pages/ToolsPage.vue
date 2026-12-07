@@ -157,9 +157,8 @@ function sectionCount(section: ToolsPageSection): number {
 </script>
 
 <template>
-  <!-- Hub title uses mockup casing; breadcrumbs stay lowercase site voice. -->
   <PageShell
-    title="Tools & Services"
+    title="tools & services"
     :breadcrumbs="[{ label: 'tools', to: '/tools' }]"
     back-to="/"
     body-width="column"

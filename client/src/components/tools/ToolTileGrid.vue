@@ -64,10 +64,15 @@ const headingClass = computed(() =>
 
 const tileTitleTag = computed(() => (props.categoryHeading === "h3" ? "h4" : "h3"));
 
-const iconChipClass = computed(() => {
-  if (isPublicPresentation.value) return "h-11 w-11";
-  return props.density === "compact" ? "h-9 w-9" : "h-10 w-10";
-});
+const iconChipClass = computed(() =>
+  props.density === "compact" ? "h-9 w-9" : "h-10 w-10",
+);
+
+const tileTitleClass = computed(() =>
+  isPublicPresentation.value
+    ? "m-0 min-w-0 font-semibold leading-snug break-words text-accent-coral"
+    : "text-sm font-semibold leading-snug break-words text-surface-light",
+);
 
 function tileTo(tool: PlatformService): string {
   if (isAdminPresentation.value) return tool.adminRoute;
@@ -145,18 +150,19 @@ function showAdminDemoChip(tool: PlatformService): boolean {
       >
         <Card hoverable class="page-tile-card h-full w-full">
           <span
-            class="grid shrink-0 place-items-center rounded-lg bg-surface-grid text-surface-light"
-            :class="iconChipClass"
+            class="grid shrink-0 place-items-center rounded-lg"
+            :class="
+              isPublicPresentation
+                ? 'size-10 bg-accent-coral/10 text-accent-coral'
+                : ['bg-surface-grid text-surface-light', iconChipClass]
+            "
             aria-hidden="true"
           >
             <ToolIcon :slug="tool.slug" class="h-5 w-5" />
           </span>
           <span class="min-w-0 flex-1">
             <span class="flex min-w-0 flex-wrap items-center gap-2">
-              <component
-                :is="tileTitleTag"
-                class="text-sm font-semibold leading-snug break-words text-surface-light"
-              >
+              <component :is="tileTitleTag" :class="tileTitleClass">
                 {{ tool.name }}
                 <span v-if="tool.external" class="font-normal text-surface-mid" aria-hidden="true">
                   ↗
@@ -177,9 +183,13 @@ function showAdminDemoChip(tool: PlatformService): boolean {
             </span>
             <p
               v-if="tileHint(tool)"
-              class="mt-0.5 text-xs leading-snug break-words text-surface-mid"
               :class="
-                isAdminPresentation ? 'line-clamp-1' : isPublicPresentation ? '' : 'line-clamp-2'
+                isPublicPresentation
+                  ? 'sr-only'
+                  : [
+                      'mt-0.5 text-xs leading-snug break-words text-surface-mid',
+                      isAdminPresentation ? 'line-clamp-1' : 'line-clamp-2',
+                    ]
               "
             >
               {{ tileHint(tool) }}
@@ -187,6 +197,7 @@ function showAdminDemoChip(tool: PlatformService): boolean {
             <span v-if="tool.external" class="sr-only">opens in a new tab</span>
           </span>
           <ChevronIcon
+            v-if="!isPublicPresentation"
             direction="right"
             class-name="page-tile-chevron pointer-events-none size-4 text-surface-mid duration-200 group-hover:translate-x-0.5 group-hover:text-surface-light group-focus-visible:translate-x-0.5 group-focus-visible:text-surface-light"
           />

@@ -38,7 +38,7 @@ describe("PrivacyPage", () => {
     });
 
     expect(wrapper.get("h1").text()).toBe("privacy policy");
-    expect(wrapper.text()).toContain("What data is collected");
+    expect(wrapper.text()).toContain("what data is collected");
     expect(wrapper.text()).toContain("Cookies used");
     expect(wrapper.text()).toContain("cc_cookie");
     expect(wrapper.text()).toContain(

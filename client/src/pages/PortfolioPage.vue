@@ -230,7 +230,7 @@ onUnmounted(() => {
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">ABOUT</h2>
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">about</h2>
         </div>
         <div class="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
           <div class="space-y-4">
@@ -259,7 +259,7 @@ onUnmounted(() => {
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-custom" aria-hidden="true" />
-          <h2 class="text-xs font-semibold uppercase tracking-[0.24em] text-custom">CASE STUDIES</h2>
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-custom">case studies</h2>
         </div>
         <Suspense>
           <CaseStudies :projects="resume.projects" />
@@ -280,7 +280,7 @@ onUnmounted(() => {
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-primary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold uppercase tracking-[0.24em] text-primary">EXPERIENCE</h2>
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-primary">experience</h2>
         </div>
         <Suspense>
           <ExperienceList :experience="resume.experience" />
@@ -298,7 +298,7 @@ onUnmounted(() => {
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">SKILLS</h2>
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">skills</h2>
         </div>
         <SkillsGrid :skills="resume.skills" />
       </section>
@@ -310,7 +310,7 @@ onUnmounted(() => {
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-custom" aria-hidden="true" />
-          <h2 class="text-xs font-semibold uppercase tracking-[0.24em] text-custom">EDUCATION</h2>
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-custom">education</h2>
         </div>
         <EducationList :education="education" />
       </section>
@@ -321,8 +321,8 @@ onUnmounted(() => {
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-status-error" aria-hidden="true" />
-          <h2 class="text-xs font-semibold uppercase tracking-[0.24em] text-status-error">
-            CONTACTS
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-status-error">
+            contacts
           </h2>
         </div>
         <p class="max-w-2xl text-base leading-8 text-surface-sage">

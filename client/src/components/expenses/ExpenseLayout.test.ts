@@ -96,7 +96,7 @@ describe("expenses layout restore", () => {
       },
     });
 
-    expect(wrapper.text()).toContain("Spent on");
+    expect(wrapper.text()).toContain("spent on");
     expect(wrapper.text()).toContain("September 2026");
     expect(wrapper.text()).toContain("total");
     expect(wrapper.text()).toContain("120.00 PLN");
@@ -132,7 +132,7 @@ describe("expenses layout restore", () => {
     });
 
     expect(wrapper.find("section[aria-label='expense period summary']").exists()).toBe(true);
-    expect(wrapper.text()).toContain("Spent on");
+    expect(wrapper.text()).toContain("spent on");
     expect(wrapper.text()).toContain("this month");
   });
 });

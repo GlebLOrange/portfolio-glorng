@@ -111,12 +111,12 @@ describe("ToolsPage catalog", () => {
     expect(utils.get("h1").text()).toMatch(/Tools\s*&\s*Services/i);
     const pills = utils.get('[aria-label="Utility tools"]');
     expect(pills.get("li a").classes()).toContain("min-h-14");
-    expect(pills.text()).toContain("Weather");
-    expect(pills.text()).toContain("Calculator");
-    expect(pills.text()).toContain("Password Generator");
-    expect(pills.text()).toContain("QR Generator");
-    expect(pills.text()).toContain("URL Shortener");
-    expect(pills.text()).toContain("Unit Converter");
+    expect(pills.text()).toContain("weather");
+    expect(pills.text()).toContain("calculator");
+    expect(pills.text()).toContain("password generator");
+    expect(pills.text()).toContain("qr generator");
+    expect(pills.text()).toContain("url shortener");
+    expect(pills.text()).toContain("unit converter");
     expect(pills.text()).toContain("Coming soon");
     expect(pills.text()).not.toContain("demo");
     // Guest hub: 5 live tools + unit-converter stub.
@@ -129,7 +129,7 @@ describe("ToolsPage catalog", () => {
     expect(wrapper.findAll("details")).toHaveLength(0);
     const content = wrapper.get("#content");
     expect(content.element.tagName.toLowerCase()).toBe("section");
-    expect(content.get("#content-heading").text()).toBe("Content");
+    expect(content.get("#content-heading").text()).toBe("content");
     expect(content.text()).toContain("recipes");
     expect(tileTitleCount(wrapper, "recipes")).toBe(1);
     expect(content.text()).toContain("demo");
@@ -209,7 +209,7 @@ describe("ToolsPage catalog", () => {
     const wrapper = mountPage();
     await flushPromises();
 
-    expect(wrapper.get("#server-heading").text()).toBe("Server");
+    expect(wrapper.get("#server-heading").text()).toBe("server");
     expect(wrapper.text()).toContain("audit logs");
     const pills = wrapper.get("#utils").get('[aria-label="Utility tools"]');
     expect(pills.text()).toMatch(/AI Chat/i);
@@ -217,12 +217,12 @@ describe("ToolsPage catalog", () => {
     expect(wrapper.get("#server").element.tagName.toLowerCase()).toBe("section");
     expect(wrapper.get("#server").find("details").exists()).toBe(false);
     expect(wrapper.get("#server").text()).toContain("health");
-    expect(wrapper.get("#utils").text()).toContain("Weather");
+    expect(wrapper.get("#utils").text()).toContain("weather");
     expect(tileTitleCount(wrapper, "weather")).toBe(0);
     expect(tileTitleCount(wrapper, "url shortener")).toBe(0);
     expect(tileTitleCount(wrapper, "ai chat")).toBe(0);
     expect(tileTitleCount(wrapper, "email")).toBe(0);
-    expect(wrapper.get("#utils").text()).toContain("URL Shortener");
+    expect(wrapper.get("#utils").text()).toContain("url shortener");
     expect(tileTitleCount(wrapper, "recipes")).toBe(1);
     expect(tileTitleCount(wrapper, "expenses")).toBe(1);
   });
@@ -256,7 +256,7 @@ describe("ToolsPage catalog", () => {
     expect(wrapper.findAll("details")).toHaveLength(0);
     expect(wrapper.get("#utils").element.tagName.toLowerCase()).toBe("section");
     expect(wrapper.get("#content").element.tagName.toLowerCase()).toBe("section");
-    expect(wrapper.get("#content-heading").text()).toBe("Content");
+    expect(wrapper.get("#content-heading").text()).toBe("content");
   });
 
   it("scrolls to the section named by an inbound #hash", async () => {

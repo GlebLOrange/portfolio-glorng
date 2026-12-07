@@ -28,7 +28,7 @@ const emit = defineEmits<{
   <Card class="space-y-4">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h2 class="text-lg font-semibold text-surface-light">Results</h2>
+        <h2 class="text-lg font-semibold text-surface-light">results</h2>
         <p class="mt-1 text-xs text-surface-mid">{{ metaSummary }}</p>
       </div>
       <div class="flex gap-2">

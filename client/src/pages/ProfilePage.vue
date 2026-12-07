@@ -240,7 +240,7 @@ watch(
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">ABOUT</h2>
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">about</h2>
         </div>
         <p v-if="resume.bio" class="mb-4 max-w-3xl text-pretty text-base leading-8 text-surface-sage">
           {{ resume.bio }}
@@ -263,7 +263,7 @@ watch(
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-custom" aria-hidden="true" />
-          <h2 class="text-xs font-semibold uppercase tracking-[0.24em] text-custom">CASE STUDIES</h2>
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-custom">case studies</h2>
         </div>
         <Suspense>
           <CaseStudies :projects="resume.projects" />
@@ -280,7 +280,7 @@ watch(
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-primary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold uppercase tracking-[0.24em] text-primary">EXPERIENCE</h2>
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-primary">experience</h2>
         </div>
         <Suspense>
           <ExperienceList :experience="resume.experience" />
@@ -297,7 +297,7 @@ watch(
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">SKILLS</h2>
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">skills</h2>
         </div>
         <SkillsGrid :skills="resume.skills" />
       </section>
@@ -309,7 +309,7 @@ watch(
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-custom" aria-hidden="true" />
-          <h2 class="text-xs font-semibold uppercase tracking-[0.24em] text-custom">EDUCATION</h2>
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-custom">education</h2>
         </div>
         <EducationList :education="education" />
       </section>
@@ -321,7 +321,7 @@ watch(
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">
             certifications
           </h2>
         </div>
@@ -341,7 +341,7 @@ watch(
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">languages</h2>
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">languages</h2>
         </div>
         <ul class="m-0 list-none space-y-2 p-0">
           <li v-for="item in languages" :key="item.language" class="text-surface-sage">
@@ -358,8 +358,8 @@ watch(
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-status-error" aria-hidden="true" />
-          <h2 class="text-xs font-semibold uppercase tracking-[0.24em] text-status-error">
-            CONTACTS
+          <h2 class="text-xs font-semibold tracking-[0.24em] text-status-error">
+            contacts
           </h2>
         </div>
         <p class="mb-3 max-w-2xl text-base leading-8 text-surface-sage">

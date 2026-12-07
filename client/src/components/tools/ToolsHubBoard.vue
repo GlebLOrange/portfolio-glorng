@@ -39,12 +39,12 @@ type HubCard = {
 const hubCards = computed((): HubCard[] => {
   const cards: HubCard[] = props.tools.map((tab) => ({
     id: tab.id,
-    label: titleCase(tab.label),
+    label: tab.label,
     to: tab.to,
   }));
   cards.push({
     id: "unit-converter",
-    label: "Unit Converter",
+    label: "unit converter",
     badge: "Coming soon",
     disabled: true,
   });
@@ -70,21 +70,6 @@ const filterStatus = computed(() => {
   return `${n} tool${n === 1 ? "" : "s"} match that search.`;
 });
 
-const LABEL_OVERRIDES: Record<string, string> = {
-  "qr generator": "QR Generator",
-  "url shortener": "URL Shortener",
-  "ai chat": "AI Chat",
-};
-
-function titleCase(label: string): string {
-  const key = label.toLowerCase();
-  if (LABEL_OVERRIDES[key]) return LABEL_OVERRIDES[key]!;
-  return label
-    .split(" ")
-    .map((part) => (part ? part[0]!.toUpperCase() + part.slice(1) : part))
-    .join(" ");
-}
-
 function onCardIntent(to: string | undefined): void {
   if (to) prefetchRoute(router, to);
 }
@@ -99,8 +84,8 @@ const disabledCardClass =
 <template>
   <section id="utils" class="space-y-5" aria-label="Tools and services hub">
     <div class="flex items-center gap-3 sm:gap-4">
-      <h1 class="min-w-0 flex-1 truncate text-xl font-bold text-surface-light sm:text-2xl">
-        Tools &amp; Services
+      <h1 class="min-w-0 flex-1 truncate text-sm font-semibold text-surface-sage">
+        tools &amp; services
       </h1>
       <div class="relative flex shrink-0 justify-end">
         <IconActionButton

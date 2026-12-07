@@ -358,9 +358,20 @@ html[data-theme="light"] {
   padding: 0.75rem !important;
 }
 
-/* Guest Tools catalog — 88px min tile / 44px icon well (icon size set in ToolTileGrid). */
-.page-launcher-grid[data-presentation="public"] .page-tile-card {
-  min-height: 5.5rem;
+/* Guest Tools catalog — same compact row as the utils hub links.
+   Inside utilities so this beats page-tile-card's !p-4 (layered !important wins over unlayered). */
+@layer utilities {
+  .page-launcher-grid[data-presentation="public"] .page-tile-card {
+    min-height: 3.5rem;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem !important;
+    border-radius: 0.75rem;
+  }
+}
+
+.page-launcher-grid[data-presentation="public"] .page-tile-card:hover {
+  border-color: color-mix(in srgb, var(--color-accent-coral) 40%, transparent);
+  background-color: var(--color-surface-grid);
 }
 
 /* Tools catalog: two tiles per row from sm — column body stays narrow, just less scroll. */
@@ -581,9 +592,9 @@ html[data-theme="light"] {
   @apply text-3xl font-semibold tracking-tight text-surface-light;
 }
 
-/** Figma section label: 4×16 bar + uppercase 12px semibold (opt-in via SectionWrapper). */
+/** Section label: 4×16 bar + 12px semibold (opt-in via SectionWrapper). */
 @utility section-label-pill {
-  @apply inline-flex max-w-full items-center gap-2 rounded-none border-0 bg-transparent px-0 py-0 text-xs font-semibold uppercase tracking-wider text-tertiary;
+  @apply inline-flex max-w-full items-center gap-2 rounded-none border-0 bg-transparent px-0 py-0 text-xs font-semibold tracking-wider text-tertiary;
 }
 
 .section-label-pill::before {
