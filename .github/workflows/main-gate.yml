@@ -1,0 +1,29 @@
+# Shared gate: run main automation only after a protected-dev → main merge
+# (or on any main push when `dev` is missing / unprotected).
+name: main-gate
+
+on:
+  workflow_call:
+    outputs:
+      run:
+        description: Whether main-branch automation should run
+        value: ${{ jobs.gate.outputs.run }}
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Decide whether to run main automation
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: bash .github/scripts/main_gate.sh

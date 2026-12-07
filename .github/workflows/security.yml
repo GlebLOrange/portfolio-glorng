@@ -1,33 +1,36 @@
 name: security
 
 on:
-  pull_request:
   push:
     branches:
       - main
-  schedule:
-    - cron: "0 6 * * 1"
-  workflow_dispatch:
 
 concurrency:
-  group: security-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: security-${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
   pull-requests: read
 
 jobs:
+  gate:
+    uses: ./.github/workflows/main-gate.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
   changes:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     outputs:
-      pip: ${{ steps.select.outputs.pip }}
-      npm: ${{ steps.select.outputs.npm }}
+      pip: ${{ steps.filter.outputs.pip }}
+      npm: ${{ steps.filter.outputs.npm }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
         id: filter
-        if: github.event_name == 'pull_request' || github.event_name == 'push'
         with:
           filters: |
             pip:
@@ -38,19 +41,10 @@ jobs:
               - 'client/package-lock.json'
               - 'client/package.json'
               - '.github/workflows/security.yml'
-      - name: Select audit jobs
-        id: select
-        run: |
-          # Schedule and manual always run full audits.
-          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "pip=true" >> "$GITHUB_OUTPUT"
-            echo "npm=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          echo "pip=${{ steps.filter.outputs.pip }}" >> "$GITHUB_OUTPUT"
-          echo "npm=${{ steps.filter.outputs.npm }}" >> "$GITHUB_OUTPUT"
 
   gitleaks:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -64,8 +58,8 @@ jobs:
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
 
   pip_audit:
-    needs: changes
-    if: needs.changes.outputs.pip == 'true'
+    needs: [gate, changes]
+    if: needs.gate.outputs.run == 'true' && needs.changes.outputs.pip == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -86,8 +80,8 @@ jobs:
         run: uv run --frozen --with pip-audit pip-audit
 
   npm_audit:
-    needs: changes
-    if: needs.changes.outputs.npm == 'true'
+    needs: [gate, changes]
+    if: needs.gate.outputs.run == 'true' && needs.changes.outputs.npm == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:

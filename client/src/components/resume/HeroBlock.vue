@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 
-import ChevronIcon from "@/components/icons/ChevronIcon.vue";
 import DownloadIcon from "@/components/icons/DownloadIcon.vue";
+import EnvelopeIcon from "@/components/icons/EnvelopeIcon.vue";
 import LocationIcon from "@/components/icons/LocationIcon.vue";
 import { useNotify } from "@/composables/useNotify";
-import { downloadResumeExport, resumeDownloadErrorMessage } from "@/utils/resumeDownload";
+import { getApiErrorMessageFromBlob } from "@/types/api";
+import { downloadResumeExport } from "@/utils/resumeDownload";
 
 const props = withDefaults(
   defineProps<{
@@ -25,39 +26,30 @@ const props = withDefaults(
 const emit = defineEmits<{ inquire: [] }>();
 
 const isStatusRail = computed(() => props.layout === "status-rail");
-const showMeta = computed(() => Boolean(props.location || props.availability || false));
+const showMeta = computed(() => Boolean(props.location || props.availability));
+/** status-rail leads with availability; centered leads with location. */
+const metaKeys = computed(() =>
+  isStatusRail.value
+    ? (["availability", "location"] as const)
+    : (["location", "availability"] as const),
+);
 
 const isDownloadingCv = ref(false);
-const isDownloadingMd = ref(false);
 const showPrintFallback = ref(false);
 const { toast } = useNotify();
 
 async function downloadCv(): Promise<void> {
-  if (isDownloadingCv.value || isDownloadingMd.value) return;
+  if (isDownloadingCv.value) return;
   isDownloadingCv.value = true;
   showPrintFallback.value = false;
   try {
-    await downloadResumeExport("pdf");
+    await downloadResumeExport();
   } catch (err) {
-    const message = await resumeDownloadErrorMessage(err, "Failed to download CV");
+    toast(await getApiErrorMessageFromBlob(err, "Failed to download CV"), "error");
     // ponytail: no static PDF — offer print only when the user chooses it
-    toast(message, "error");
     showPrintFallback.value = true;
   } finally {
     isDownloadingCv.value = false;
-  }
-}
-
-async function downloadMarkdown(): Promise<void> {
-  if (isDownloadingCv.value || isDownloadingMd.value) return;
-  isDownloadingMd.value = true;
-  try {
-    await downloadResumeExport("markdown");
-  } catch (err) {
-    const message = await resumeDownloadErrorMessage(err, "Failed to download Markdown");
-    toast(message, "error");
-  } finally {
-    isDownloadingMd.value = false;
   }
 }
 
@@ -100,48 +92,31 @@ function printPage(): void {
       {{ sampleNote }}
     </p>
     <p
-      v-if="showMeta && isStatusRail"
+      v-if="showMeta"
       class="text-meta mb-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1"
     >
-      <a
-        v-if="availability"
-        href="#contacts"
-        class="inline-flex min-h-11 items-center px-1 text-meta underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 rounded"
-      >
-        {{ availability }}
-      </a>
-      <span
-        v-if="availability && location"
-        class="hidden sm:inline-flex min-h-11 items-center"
-        aria-hidden="true"
-        >·</span
-      >
-      <span v-if="location" class="inline-flex min-h-11 items-center gap-1.5">
-        <LocationIcon class-name="size-3.5 shrink-0" />
-        {{ location }}
-      </span>
-    </p>
-    <p
-      v-else-if="showMeta"
-      class="text-meta mb-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1"
-    >
-      <span v-if="location" class="inline-flex min-h-11 items-center gap-1.5">
-        <LocationIcon class-name="size-3.5 shrink-0" />
-        {{ location }}
-      </span>
-      <span
-        v-if="location && availability"
-        class="hidden sm:inline-flex min-h-11 items-center"
-        aria-hidden="true"
-        >·</span
-      >
-      <a
-        v-if="availability"
-        href="#contacts"
-        class="inline-flex min-h-11 items-center px-1 text-meta underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 rounded"
-      >
-        {{ availability }}
-      </a>
+      <template v-for="(key, index) in metaKeys" :key="key">
+        <span
+          v-if="index > 0 && location && availability"
+          class="hidden sm:inline-flex min-h-11 items-center"
+          aria-hidden="true"
+          >·</span
+        >
+        <a
+          v-if="key === 'availability' && availability"
+          href="#contacts"
+          class="inline-flex min-h-11 items-center px-1 text-meta underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 rounded"
+        >
+          {{ availability }}
+        </a>
+        <span
+          v-else-if="key === 'location' && location"
+          class="inline-flex min-h-11 items-center gap-1.5"
+        >
+          <LocationIcon class-name="size-3.5 shrink-0" />
+          {{ location }}
+        </span>
+      </template>
     </p>
 
     <div
@@ -152,26 +127,17 @@ function printPage(): void {
         class="cta-hero inline-flex items-center gap-1.5"
         @click="emit('inquire')"
       >
-        <ChevronIcon class-name="size-3.5 shrink-0" />
+        <EnvelopeIcon class-name="size-3.5 shrink-0" />
         get in touch
       </button>
       <button
         type="button"
         class="cta-secondary inline-flex items-center gap-1.5"
-        :disabled="isDownloadingCv || isDownloadingMd"
+        :disabled="isDownloadingCv"
         @click="downloadCv"
       >
         <DownloadIcon class-name="size-3.5 shrink-0" />
         {{ isDownloadingCv ? "downloading…" : "download cv" }}
-      </button>
-      <button
-        type="button"
-        class="cta-secondary inline-flex items-center gap-1.5"
-        :disabled="isDownloadingCv || isDownloadingMd"
-        @click="downloadMarkdown"
-      >
-        <DownloadIcon class-name="size-3.5 shrink-0" />
-        {{ isDownloadingMd ? "downloading…" : "download markdown" }}
       </button>
     </div>
 

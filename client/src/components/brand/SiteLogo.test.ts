@@ -14,7 +14,7 @@ describe("SiteLogo", () => {
 
     const img = wrapper.get("img");
     expect(img.attributes("aria-hidden")).toBe("true");
-    expect(img.attributes("src")).toBe("/favicon.svg");
+    expect(img.attributes("src")).toBe("/brand/gy-logo-512.png");
     expect(img.attributes("alt")).toBe("");
     expect(img.attributes("width")).toBe("100");
     expect(img.attributes("height")).toBe("100");
@@ -36,12 +36,12 @@ describe("SiteLogo", () => {
     expect(wrapper.get("img").attributes("fetchpriority")).toBe("high");
   });
 
-  it("uses light mark and lockup assets when theme is light", async () => {
+  it("uses the light logo twin when theme is light", async () => {
     colorThemeResolved.value = "light";
     const mark = mount(SiteLogo);
-    expect(mark.get("img").attributes("src")).toBe("/brand/gy-mark-simple-light.svg");
+    expect(mark.get("img").attributes("src")).toBe("/brand/logo-light.png");
 
     const full = mount(SiteLogo, { props: { variant: "full" } });
-    expect(full.get("img").attributes("src")).toBe("/brand/gy-logo-512.png");
+    expect(full.get("img").attributes("src")).toBe("/brand/logo-light.png");
   });
 });

@@ -21,7 +21,7 @@ Source: [`client/`](../../client/).
 | Public | `/`, `/tools`, `/recipes`, `/news`, … | Portfolio and guest tools |
 | Auth | `/login`, `/settings`, … | `meta.requiresAuth` guards |
 | Admin | `/admin`, `/admin/*` hub routes | Capability / superuser checks via `usePermissions` |
-| Tools | `/tools`, `/tasks`, `/expenses`, … | Public catalog + capability-gated top-level tools |
+| Tools | `/tools`, `/expenses`, `/news`, … | Public catalog + capability-gated top-level tools |
 
 Navigation guards restore session from cookies/storage and enforce `requiresSuperuser` on `/admin/users`.
 

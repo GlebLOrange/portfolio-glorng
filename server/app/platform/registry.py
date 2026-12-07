@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from typing import Literal
 
 ServiceSlug = Literal[
-    "tasks",
     "email",
     "expenses",
     "news",
@@ -48,16 +47,6 @@ class PlatformService:
 
 
 PLATFORM_SERVICES: tuple[PlatformService, ...] = (
-    PlatformService(
-        slug="tasks",
-        name="tasks",
-        category="productivity",
-        description="manage todobot tasks and reminders",
-        api_prefix="/tasks",
-        admin_route="/tasks",
-        icon="☐",
-        capabilities=("read",),
-    ),
     PlatformService(
         slug="email",
         name="email",

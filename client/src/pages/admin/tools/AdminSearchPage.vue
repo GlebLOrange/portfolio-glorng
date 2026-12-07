@@ -34,7 +34,6 @@ const sourceTypeOptions = [
   { value: "resume", label: "resume" },
   { value: "news", label: "news" },
   { value: "recipe", label: "recipes" },
-  { value: "task", label: "tasks" },
   { value: "expense", label: "expenses" },
   { value: "feedback", label: "feedback" },
   { value: "url", label: "URLs" },
