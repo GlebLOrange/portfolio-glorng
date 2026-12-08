@@ -192,7 +192,7 @@ Blank template: [`.env.example`](../../.env.example). Roadmap card: [#982](https
 
 ## 8. Resume-first cut
 
-**Why:** Publish `/` (PDF + Markdown) behind Cloudflare without opening news, tools, auth, or media shares. Hetzner SKU and DNS stay deferred until you pick a box and a domain.
+**Why:** Publish `/` (portfolio page + PDF CV) behind Cloudflare without opening news, tools, auth, or media shares. Hetzner SKU and DNS stay deferred until you pick a box and a domain. There is no Markdown resume download (`GET /api/resume` + `GET /api/resume/pdf` only).
 
 ```bash
 make prod-resume

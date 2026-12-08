@@ -68,9 +68,9 @@ docs/      VitePress handbook
 
 ## Branches
 
-Feature branches use `ai/<short-kebab>` (older remotes may still use `cursor/`). Do not commit or push to `main` unless asked. Details: [Contributing → Branch workflow](docs/guide/contributing.md#branch-workflow).
+Feature branches use `ai/<short-kebab>` from **`dev`** (older remotes may still use `cursor/`). Open feature PRs with **base `dev`**. Agents do not open PRs into `main`; humans merge `dev` → `main` to ship. Do not commit or push to `main` unless asked. Details: [Contributing → Branch workflow](docs/guide/contributing.md#branch-workflow).
 
-Prefer only `main` + the current checkout locally. When cleaning, remove unused worktrees first, then delete other local `ai/*` / abandoned `cursor/*` branches; leave remotes unless asked. Never delete a branch checked out in a live worktree. `git fetch --prune` drops stale remote-tracking refs; `git worktree prune` drops registrations whose directory is already gone.
+Prefer only `main` / `dev` + the current checkout locally. When cleaning, remove unused worktrees first, then delete other local `ai/*` / abandoned `cursor/*` branches; leave remotes unless asked. Never delete a branch checked out in a live worktree. `git fetch --prune` drops stale remote-tracking refs; `git worktree prune` drops registrations whose directory is already gone.
 
 ## License
 

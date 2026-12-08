@@ -95,7 +95,7 @@ Portfolio keyword search uses the configured search backend with a visibility mo
 | Visibility | Indexed content (examples) | Who can retrieve |
 |------------|---------------------------|------------------|
 | `PUBLIC` | Static resume content, public recipes | Anyone (keyword search) |
-| `ADMIN` | Tasks, expenses, feedback bodies | Indexed for internal tooling only |
+| `ADMIN` | Tasks (todobot-backed rows), expenses, feedback bodies | Indexed for admin search / internal tooling only — no tasks admin UI |
 
 **Public endpoint** ([`server/app/routers/search.py`](../../server/app/routers/search.py)):
 
@@ -124,7 +124,7 @@ Client-side `VITE_AI_CHAT_ENABLED` hides the admin UI only; server flags and aut
 | AI chat / search | `sanitize_required_text` in [`core/text.py`](../../server/app/core/text.py) + message caps |
 | Search/news/resume/donation source links (client) | [`safeUrl.ts`](../../client/src/utils/safeUrl.ts) blocks unsafe navigation hrefs |
 | Image URLs (client) | [`safeImageSrc.ts`](../../client/src/utils/safeImageSrc.ts) — https + same-origin paths only in [`BaseImage.vue`](../../client/src/components/ui/BaseImage.vue) |
-| Tasks (admin + todobot) | Shared `TaskTextFields` validators via [`schemas/validators.py`](../../server/app/schemas/validators.py) |
+| Tasks (todobot) | Shared `TaskTextFields` validators via [`schemas/validators.py`](../../server/app/schemas/validators.py) |
 | Task intake (todobot) | `TaskDraft` / `ClarificationTurn` text fields sanitized at schema layer |
 | Feedback (public) | `theme` + `message` via shared validators |
 | Recipes | `title`, `ingredients`, `steps`, `notes`, `tags` via shared validators |
