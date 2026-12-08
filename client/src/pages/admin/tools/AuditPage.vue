@@ -234,9 +234,9 @@ onMounted(load);
         <AdminDataTable table-label="audit log events">
           <template #header>
             <AdminSortableTh label="date" :direction="whenAriaSort" @sort="toggleWhenSort" />
-            <th :class="ADMIN_TH_CLASS" scope="col">type</th>
-            <th :class="ADMIN_TH_CLASS" scope="col">user</th>
-            <th :class="ADMIN_TH_CLASS" scope="col">title</th>
+            <th :class="ADMIN_TH_CLASS" scope="col">category</th>
+            <th :class="ADMIN_TH_CLASS" scope="col">actor</th>
+            <th :class="ADMIN_TH_CLASS" scope="col">action</th>
             <th :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">expand</th>
           </template>
 
