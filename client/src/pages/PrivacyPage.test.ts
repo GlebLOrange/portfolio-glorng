@@ -17,7 +17,7 @@ vi.mock("@/constants/firebase", () => ({
 }));
 
 vi.mock("@/constants/sentry", () => ({
-  isSentryEnabled: false,
+  isSentryEnabled: true,
 }));
 
 const pageShellStub = {
@@ -26,13 +26,16 @@ const pageShellStub = {
 };
 
 describe("PrivacyPage", () => {
-  it("shows policy sections and opens cookie preferences", async () => {
+  it("shows the three-group register, monitoring label, and JWT site defaults", async () => {
     showPreferences.mockClear();
     const wrapper = mount(PrivacyPage, {
       global: {
         stubs: {
           PageShell: pageShellStub,
-          ContactLinkChip: true,
+          ContactLinkChip: {
+            props: ["link"],
+            template: '<a data-testid="contact-chip">{{ link.label }}</a>',
+          },
           ToolbarPillButton: {
             template: '<button type="button" @click="$emit(\'click\')"><slot /></button>',
             emits: ["click"],
@@ -42,19 +45,39 @@ describe("PrivacyPage", () => {
     });
 
     expect(wrapper.get("h1").text()).toBe("privacy policy");
-    expect(wrapper.text()).toContain("Last updated: 08.12.2026");
-    expect(wrapper.text()).toContain("what data is collected");
-    expect(wrapper.text()).toContain("cookies used");
+    expect(wrapper.text()).toContain("updated 08.12.2026");
+    expect(wrapper.text()).toContain("this browser");
+    expect(wrapper.text()).toContain("this server");
+    expect(wrapper.text()).toContain("other services");
+
     expect(wrapper.text()).toContain("access_token");
     expect(wrapper.text()).toContain("refresh_token");
-    expect(wrapper.text()).toContain("Necessary");
     expect(wrapper.text()).toContain("cc_cookie");
-    expect(wrapper.text()).toContain("Spotify API");
+    expect(wrapper.text()).toContain("local notes");
+    expect(wrapper.text()).toContain("default 30 minutes");
+    expect(wrapper.text()).toContain("default 7 days");
+
+    expect(wrapper.text()).toContain("account");
+    expect(wrapper.text()).toContain("messages");
+    expect(wrapper.text()).toContain("rate limits");
+    expect(wrapper.text()).toContain("Redis");
+
+    expect(wrapper.text()).toContain("Spotify");
     expect(wrapper.text()).toContain("wttr.in");
-    expect(wrapper.text()).toContain(
-      "Optional analytics and error monitoring are currently disabled.",
-    );
+    expect(wrapper.text()).toContain("Stripe");
+    expect(wrapper.text()).toContain("PayPal");
+    expect(wrapper.text()).toContain("Patreon");
+
+    expect(wrapper.text()).toContain("sentry-*");
+    expect(wrapper.text()).toContain("monitoring");
+    expect(wrapper.text()).not.toMatch(/sentry-\*[\s\S]*Analytics/i);
     expect(wrapper.text()).not.toContain("Firebase Analytics");
+
+    expect(wrapper.text()).toContain("ask for a change");
+    expect(wrapper.text()).toContain(
+      "Contact is how to ask for deletion or a change to feedback or account data.",
+    );
+    expect(wrapper.findAll('[data-testid="contact-chip"]').length).toBeGreaterThan(0);
 
     await wrapper.get('button[type="button"]').trigger("click");
     expect(showPreferences).toHaveBeenCalledTimes(1);

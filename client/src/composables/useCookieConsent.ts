@@ -141,7 +141,7 @@ export function setupCookieConsent(app: App): void {
                   ? "This site uses cookies for analytics to improve your experience. You can choose which categories to allow."
                   : isSentryEnabled
                     ? "This site uses cookies for error monitoring to improve your experience. You can choose which categories to allow."
-                    : "This site uses essential cookies only.",
+                    : "This site uses essential cookies only. There are no optional categories to choose.",
             acceptAllBtn: "Accept all",
             acceptNecessaryBtn: "Reject all",
             showPreferencesBtn: "Manage preferences",
