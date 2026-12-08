@@ -77,7 +77,7 @@ function handlePin(event: MouseEvent): void {
         <WeatherSummaryContent :query="query" align="center" dense :interactive="!props.active" />
       </Card>
     </button>
-    <div class="absolute right-1 top-1 z-10 flex items-center gap-0.5">
+    <div class="absolute right-1 top-1 z-10 flex items-center gap-2">
       <IconActionButton
         quiet
         transparent-idle

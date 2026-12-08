@@ -58,7 +58,7 @@ function toggleTag(tag: string): void {
 <template>
   <details ref="detailsRef" class="group rounded border border-surface-border">
     <summary
-      class="flex h-8 cursor-pointer list-none items-center gap-1.5 px-2 text-sm text-surface-mid [&::-webkit-details-marker]:hidden"
+      class="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2 text-sm text-surface-mid outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 [&::-webkit-details-marker]:hidden"
     >
       <ChevronIcon class-name="size-3.5 group-open:rotate-180" />
       tags ({{ selectedTags.length }}/{{ RECIPE_TAG_LIMIT }})

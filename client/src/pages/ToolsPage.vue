@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 
+import CloseIcon from "@/components/icons/CloseIcon.vue";
 import PageShell from "@/components/layout/PageShell.vue";
 import ToolsCatalogSection from "@/components/tools/ToolsCatalogSection.vue";
 import ToolsHubBoard from "@/components/tools/ToolsHubBoard.vue";
@@ -179,7 +180,7 @@ function sectionCount(section: ToolsPageSection): number {
         aria-label="dismiss notice"
         @click="dismissNotice(notice.key)"
       >
-        <span aria-hidden="true">×</span>
+        <CloseIcon class-name="size-4" />
       </button>
     </div>
 

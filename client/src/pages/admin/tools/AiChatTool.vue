@@ -255,7 +255,7 @@ function openSettings(): void {
           class="group min-w-0 w-full overflow-hidden rounded-md border border-surface-border/60 open:border-surface-border"
         >
           <summary
-            class="flex min-h-11 cursor-pointer list-none items-center gap-1.5 px-2 py-1.5 text-sm font-semibold lowercase text-surface-light [&::-webkit-details-marker]:hidden"
+            class="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold lowercase text-surface-light outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 [&::-webkit-details-marker]:hidden"
           >
             <ChevronIcon class-name="size-3.5 group-open:rotate-180" />
             troubleshooting
@@ -297,7 +297,7 @@ function openSettings(): void {
           class="group min-w-0 w-full overflow-hidden rounded-md border border-surface-border/60 open:border-surface-border"
         >
           <summary
-            class="flex min-h-11 cursor-pointer list-none items-center gap-1.5 px-2 py-1.5 text-sm font-semibold lowercase text-surface-light [&::-webkit-details-marker]:hidden"
+            class="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold lowercase text-surface-light outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 [&::-webkit-details-marker]:hidden"
           >
             <ChevronIcon class-name="size-3.5 group-open:rotate-180" />
             how it works
@@ -325,7 +325,7 @@ function openSettings(): void {
           class="group min-w-0 w-full overflow-hidden rounded-md border border-surface-border/60 open:border-surface-border"
         >
           <summary
-            class="flex min-h-11 cursor-pointer list-none items-center gap-1.5 px-2 py-1.5 text-sm font-semibold lowercase text-surface-light [&::-webkit-details-marker]:hidden"
+            class="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold lowercase text-surface-light outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 [&::-webkit-details-marker]:hidden"
           >
             <ChevronIcon class-name="size-3.5 group-open:rotate-180" />
             example .env snippets

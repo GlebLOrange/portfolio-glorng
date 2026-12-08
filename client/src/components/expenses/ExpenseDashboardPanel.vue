@@ -69,7 +69,7 @@ defineExpose({
     role="tabpanel"
     aria-labelledby="expenses-tab-tab-today"
     tabindex="0"
-    class="flex flex-col gap-4 outline-none"
+    class="flex flex-col gap-4 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
   >
     <ExpenseLedgerHeader
       :month-label="monthLabel"

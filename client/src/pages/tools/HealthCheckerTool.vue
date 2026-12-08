@@ -141,8 +141,13 @@ onMounted(() => {
               >
                 <button
                   type="button"
-                  class="flex min-w-0 flex-1 items-start gap-1.5 rounded-lg text-left"
-                  :class="selectedId === monitor.id ? 'bg-surface-muted/30 -mx-2 px-2 py-1' : ''"
+                  class="flex min-w-0 flex-1 items-start gap-1.5 rounded-lg border text-left outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+                  :class="
+                    selectedId === monitor.id
+                      ? 'border-accent-coral/40 bg-accent-coral/10 -mx-2 px-2 py-1'
+                      : 'border-transparent'
+                  "
+                  :aria-pressed="selectedId === monitor.id"
                   @click="selectMonitor(monitor.id)"
                 >
                   <ChevronIcon direction="right" class-name="mt-0.5 size-3.5 shrink-0" />
@@ -190,7 +195,7 @@ onMounted(() => {
                     action="create"
                     :icon="false"
                     type="button"
-                    class="!h-8 !px-2 !text-xs gap-1"
+                    class="!px-2 !text-xs gap-1"
                     @click="toggleEnabled(monitor)"
                   >
                     <RefreshIcon class-name="size-3 shrink-0" />
@@ -199,7 +204,7 @@ onMounted(() => {
                   <ToolbarPillButton
                     action="delete"
                     type="button"
-                    class="!h-8 !px-2 !text-xs"
+                    class="!px-2 !text-xs"
                     @click="deleteMonitor(monitor.id)"
                   >
                     delete

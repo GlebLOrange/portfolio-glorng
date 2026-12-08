@@ -231,7 +231,7 @@ function onKeypadKeydown(event: KeyboardEvent): void {
         </div>
 
         <div
-          class="tool-grid"
+          class="tool-grid rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
           tabindex="0"
           role="group"
           aria-label="calculator keypad"

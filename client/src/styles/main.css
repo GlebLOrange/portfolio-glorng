@@ -210,11 +210,7 @@ html[data-theme="light"] {
 @utility page-shell {
   /* Same width as nav / scroll rail (max-w-5xl) so shell-outside-end lines up with to-top. */
   @apply mx-auto w-full max-w-5xl px-6;
-  /* Min width: 768px on phones/tablets (scroll horizontally), 1024px from lg (64rem). */
-  min-width: 768px;
-  @variant lg {
-    min-width: 1024px;
-  }
+  /* No min-width — phones stay fluid; grids collapse via media queries below. */
   /* Reserve an end lane for fixed scroll controls when the outside gutter is too narrow. */
   @media (width < 1180px) {
     padding-right: calc(3.5rem + env(safe-area-inset-right));
@@ -245,7 +241,6 @@ html[data-theme="light"] {
 
 @utility page-body {
   @apply flex w-full flex-col;
-  min-width: 1024px;
   margin-top: var(--page-chrome-offset);
   /* Fill the viewport below chrome so a page-body-footer (mt-auto) pins on short pages.
      --page-chrome-h = measured chrome box; 2.5rem ≈ shell pb-10. */
@@ -690,41 +685,66 @@ html[data-theme="light"] {
   }
 }
 
-/* Support CTAs — solid vendor brand fills (Stripe / PayPal / Patreon site colors). */
-@utility donation-brand {
-  @apply h-10 px-4 rounded-lg border border-transparent text-sm font-medium text-white transition-[filter,colors] inline-flex items-center justify-center;
+/* Support CTAs — solid vendor brand fills (Stripe / PayPal / Patreon site colors).
+   Plain classes (not @utility): brands are built as `donation-brand-${id}` so scanners miss them. */
+.donation-brand,
+.donation-brand-stripe,
+.donation-brand-paypal,
+.donation-brand-patreon {
+  display: inline-flex;
+  height: 2.75rem;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #fff;
   background-color: var(--donation-bg);
+  transition:
+    filter 150ms ease,
+    color 150ms ease;
   --donation-hover-brightness: 1.08;
-  &:hover:not(:disabled) {
-    filter: brightness(var(--donation-hover-brightness));
-  }
-  &:active:not(:disabled) {
-    filter: brightness(0.96);
-  }
-  &:disabled {
-    @apply opacity-50 cursor-not-allowed;
-  }
-  &:focus-visible {
-    @apply outline-none ring-2;
-    --tw-ring-color: var(--donation-ring);
-  }
+}
+.donation-brand:hover:not(:disabled),
+.donation-brand-stripe:hover:not(:disabled),
+.donation-brand-paypal:hover:not(:disabled),
+.donation-brand-patreon:hover:not(:disabled) {
+  filter: brightness(var(--donation-hover-brightness));
+}
+.donation-brand:active:not(:disabled),
+.donation-brand-stripe:active:not(:disabled),
+.donation-brand-paypal:active:not(:disabled),
+.donation-brand-patreon:active:not(:disabled) {
+  filter: brightness(0.96);
+}
+.donation-brand:disabled,
+.donation-brand-stripe:disabled,
+.donation-brand-paypal:disabled,
+.donation-brand-patreon:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.donation-brand:focus-visible,
+.donation-brand-stripe:focus-visible,
+.donation-brand-paypal:focus-visible,
+.donation-brand-patreon:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--donation-ring);
 }
 
-@utility donation-brand-stripe {
-  @apply donation-brand;
+.donation-brand-stripe {
   --donation-bg: #635bff;
   --donation-ring: rgb(99 91 255 / 0.55);
 }
-
-@utility donation-brand-paypal {
-  @apply donation-brand;
+.donation-brand-paypal {
   --donation-bg: #003087;
   --donation-ring: rgb(0 112 186 / 0.55);
   --donation-hover-brightness: 1.12;
 }
-
-@utility donation-brand-patreon {
-  @apply donation-brand;
+.donation-brand-patreon {
   --donation-bg: #ff424d;
   --donation-ring: rgb(255 66 77 / 0.55);
 }
