@@ -2921,6 +2921,34 @@
         "title": "LogoutRequest",
         "type": "object"
       },
+      "MaintenanceJobOutcome": {
+        "description": "Last finished outcome for one maintenance job.",
+        "properties": {
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "report": {
+            "default": "",
+            "title": "Report",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "MaintenanceJobOutcome",
+        "type": "object"
+      },
       "MaintenanceRunRequest": {
         "description": "Turnstile token and which maintenance job to run.",
         "properties": {
@@ -2961,6 +2989,13 @@
             "default": "",
             "title": "Job",
             "type": "string"
+          },
+          "last_outcomes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MaintenanceJobOutcome"
+            },
+            "title": "Last Outcomes",
+            "type": "object"
           },
           "report": {
             "default": "",
@@ -3006,6 +3041,13 @@
             "default": "",
             "title": "Job",
             "type": "string"
+          },
+          "last_outcomes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MaintenanceJobOutcome"
+            },
+            "title": "Last Outcomes",
+            "type": "object"
           },
           "report": {
             "default": "",

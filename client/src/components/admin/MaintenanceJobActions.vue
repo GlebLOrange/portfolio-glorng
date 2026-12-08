@@ -12,6 +12,12 @@ import { getApiErrorMessage } from "@/types/api";
 type MaintenanceStatus = "idle" | "running" | "ok" | "failed";
 export type MaintenanceJob = "backup" | "stale" | "sync" | "cleanup" | "seed";
 
+interface JobOutcome {
+  status: "ok" | "failed";
+  detail: string;
+  report: string;
+}
+
 interface MaintenanceInfo {
   site_key: string;
   enabled: boolean;
@@ -20,6 +26,7 @@ interface MaintenanceInfo {
   detail: string;
   job: string;
   report: string;
+  last_outcomes?: Record<string, JobOutcome>;
 }
 
 const props = withDefaults(
@@ -33,14 +40,51 @@ const props = withDefaults(
 const JOBS: {
   id: MaintenanceJob;
   label: string;
+  effect: string;
+  where: string;
   needsHost: boolean;
   danger: boolean;
 }[] = [
-  { id: "backup", label: "backup", needsHost: true, danger: true },
-  { id: "stale", label: "stale check", needsHost: true, danger: false },
-  { id: "sync", label: "calendar sync", needsHost: false, danger: false },
-  { id: "cleanup", label: "cleanup", needsHost: false, danger: true },
-  { id: "seed", label: "seed demo data", needsHost: false, danger: true },
+  {
+    id: "backup",
+    label: "backup",
+    effect: "dump mongo/redis/media, verify, rotate, then migrate",
+    where: "host script",
+    needsHost: true,
+    danger: false,
+  },
+  {
+    id: "stale",
+    label: "stale check",
+    effect: "fail if LAST_SUCCESS is missing or too old",
+    where: "host script",
+    needsHost: true,
+    danger: false,
+  },
+  {
+    id: "sync",
+    label: "calendar sync",
+    effect: "drain one calendar sync batch (max 10)",
+    where: "in this api",
+    needsHost: false,
+    danger: false,
+  },
+  {
+    id: "cleanup",
+    label: "cleanup",
+    effect: "delete old tasks, expired shares, and old health results",
+    where: "in this api",
+    needsHost: false,
+    danger: true,
+  },
+  {
+    id: "seed",
+    label: "seed demo data",
+    effect: "wipe and refill mock demo data",
+    where: "in this api",
+    needsHost: false,
+    danger: true,
+  },
 ];
 
 const CONFIRM_COPY: Record<MaintenanceJob, string> = {
@@ -76,8 +120,12 @@ const showPanel = computed(() => {
   return true;
 });
 
-const confirmTitle = computed(() => (pendingJob.value ? `run ${pendingJob.value}` : "run job"));
+const pendingMeta = computed(() => JOBS.find((j) => j.id === pendingJob.value) ?? null);
+const confirmTitle = computed(() =>
+  pendingMeta.value ? `run ${pendingMeta.value.label}` : "run job",
+);
 const confirmBody = computed(() => (pendingJob.value ? CONFIRM_COPY[pendingJob.value] : ""));
+const confirmDanger = computed(() => Boolean(pendingMeta.value?.danger));
 
 function jobBlocked(job: (typeof JOBS)[number]): boolean {
   return Boolean(job.needsHost && info.value && !info.value.host_jobs_ready);
@@ -91,6 +139,33 @@ function canStartJob(job: (typeof JOBS)[number]): boolean {
     !starting.value &&
     !jobBlocked(job)
   );
+}
+
+function outcomeFor(jobId: MaintenanceJob): JobOutcome | null {
+  const current = info.value;
+  if (!current) return null;
+  if (current.job === jobId && current.status !== "idle") {
+    if (current.status === "running") {
+      return { status: "ok", detail: current.detail || "running", report: current.report || "" };
+    }
+    if (current.status === "ok" || current.status === "failed") {
+      return {
+        status: current.status,
+        detail: current.detail,
+        report: current.report,
+      };
+    }
+  }
+  return current.last_outcomes?.[jobId] ?? null;
+}
+
+function outcomeLabel(jobId: MaintenanceJob): string {
+  const outcome = outcomeFor(jobId);
+  if (!outcome) return "no runs yet";
+  if (info.value?.job === jobId && info.value.status === "running") {
+    return outcome.detail || "running";
+  }
+  return outcome.detail || outcome.status;
 }
 
 async function loadStatus(): Promise<void> {
@@ -174,6 +249,7 @@ async function confirmRun(): Promise<void> {
       detail: data.detail,
       job: data.job || job,
       report: data.report || "",
+      last_outcomes: data.last_outcomes ?? info.value?.last_outcomes,
     };
     statusMessage.value = data.detail || `${job} is running`;
     startPolling();
@@ -222,27 +298,47 @@ onUnmounted(() => {
         @error="onCaptchaError"
       />
 
-      <div class="flex flex-wrap gap-2">
-        <BaseButton
+      <ul class="divide-y divide-surface-border/60" role="list">
+        <li
           v-for="job in JOBS"
           :key="job.id"
-          :variant="job.danger ? 'delete' : 'secondary'"
-          :danger="job.danger"
-          :icon="false"
-          size="sm"
-          class="gap-1.5"
-          :disabled="!canStartJob(job)"
-          :loading="starting && pendingJob === job.id"
-          @click="openConfirm(job.id)"
+          class="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
         >
-          <TrashIcon v-if="job.danger" class-name="size-3.5 shrink-0" />
-          <RefreshIcon v-else class-name="size-3.5 shrink-0" />
-          {{ job.label }}
-          <span v-if="jobBlocked(job)" class="ml-1 text-xs opacity-70">
-            (host script not ready)
-          </span>
-        </BaseButton>
-      </div>
+          <div class="min-w-0 space-y-1">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span class="text-sm font-semibold text-surface-light">{{ job.label }}</span>
+              <span class="text-xs lowercase text-surface-sage">{{ job.where }}</span>
+              <span
+                v-if="jobBlocked(job)"
+                class="text-xs lowercase text-surface-sage"
+              >
+                (host script not ready)
+              </span>
+            </div>
+            <p v-if="mode === 'page'" class="text-sm lowercase text-surface-sage">
+              {{ job.effect }}
+            </p>
+            <p class="text-xs lowercase text-surface-mid" role="status">
+              {{ outcomeLabel(job.id) }}
+            </p>
+          </div>
+
+          <BaseButton
+            :variant="job.danger ? 'delete' : 'secondary'"
+            :danger="job.danger"
+            :icon="false"
+            size="sm"
+            class="shrink-0 gap-1.5 self-start"
+            :disabled="!canStartJob(job)"
+            :loading="starting && pendingJob === job.id"
+            @click="openConfirm(job.id)"
+          >
+            <TrashIcon v-if="job.danger" class-name="size-3.5 shrink-0" />
+            <RefreshIcon v-else class-name="size-3.5 shrink-0" />
+            run
+          </BaseButton>
+        </li>
+      </ul>
 
       <p
         v-if="info && !info.host_jobs_ready"
@@ -261,15 +357,13 @@ onUnmounted(() => {
       turnstile site key is not configured.
     </p>
 
-    <p v-if="statusMessage" class="text-sm lowercase text-surface-sage" role="status">
-      {{ statusMessage }}
-    </p>
-    <p
+    <pre
       v-if="info?.report && info.status !== 'running'"
-      class="text-sm lowercase text-surface-mid"
+      class="max-h-48 overflow-auto rounded-lg bg-surface-card px-3 py-2 text-xs text-surface-mid whitespace-pre-wrap"
       role="status"
-    >
-      report: {{ info.report }}
+    >{{ info.report }}</pre>
+    <p v-else-if="statusMessage && info?.status === 'running'" class="text-sm lowercase text-surface-sage" role="status">
+      {{ statusMessage }}
     </p>
     <p v-if="actionError" class="text-sm lowercase text-status-error" role="alert">
       {{ actionError }}
@@ -281,7 +375,7 @@ onUnmounted(() => {
       confirm-label="run job"
       loading-label="running…"
       :loading="starting"
-      danger
+      :danger="confirmDanger"
       @confirm="confirmRun"
       @cancel="cancelConfirm"
     >
