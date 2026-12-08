@@ -13,6 +13,12 @@
 #   path: sessions/YYYY-MM-DD-slug.md
 sessions:
   - date: 2026-12-08
+    task: Merge origin/main into dev conflict fix
+    files: [.cursor/workspace-context/index.yaml, client/package-lock.json, client/package.json]
+    symbols: [MERGE_HEAD, cross-spawn, websocket-driver]
+    todos: [Push dev only if asked]
+    summary: Simple conflicts; kept index without duplicate; lockfile ours + Dependabot transitive bumps; merge 090509ba
+  - date: 2026-12-08
     task: Turn on Gortex MCP for this host
     files: [.cursor/gortex-mcp.sh, .cursor/mcp.json]
     symbols: [gortex-mcp.sh, user-gortex]
