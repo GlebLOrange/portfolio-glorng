@@ -51,8 +51,14 @@ async def list_saved_qr_codes(
     user: AuthorizedUser,
     page: Annotated[int, Query(ge=1)] = 1,
     per_page: Annotated[int, Query(ge=1, le=100)] = DEFAULT_PER_PAGE,
+    sort: Annotated[str, Query(pattern=r"^(updated_desc|updated_asc)$")] = "updated_desc",
 ) -> QrCodeListResponse:
-    return await svc.list_by_owner(created_by=user.id, page=page, per_page=per_page)
+    return await svc.list_by_owner(
+        created_by=user.id,
+        page=page,
+        per_page=per_page,
+        sort=sort,
+    )
 
 
 @router.post(

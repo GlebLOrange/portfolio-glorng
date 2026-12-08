@@ -255,7 +255,12 @@ html[data-theme="light"] {
   @apply w-full min-w-0;
 }
 
-/** List footer / pagination slot: last child of page-body(-content) or any flex column; mt-auto pins it to the bottom. */
+/** Shared list count / pagination chrome (top or bottom of a list). */
+@utility admin-list-bar {
+  @apply w-full;
+}
+
+/** List footer pin: last child of page-body(-content) or any flex column; mt-auto pins it to the bottom. */
 @utility page-body-footer {
   @apply mt-auto w-full;
 }
@@ -431,7 +436,8 @@ html[data-theme="light"] {
 }
 
 @utility page-weather-tile-card {
-  @apply flex h-full min-w-0 flex-col items-center justify-center gap-2 p-6 text-center;
+  /* Content fills the tile; city tiles add extra top pad for pin/close controls. */
+  @apply flex h-full min-w-0 flex-col items-stretch justify-start overflow-hidden !p-3 text-center;
 }
 
 @media (min-width: 768px) {
@@ -528,7 +534,7 @@ html[data-theme="light"] {
     @apply text-accent-coral;
   }
   &:focus-visible {
-    @apply outline-none ring-2 ring-accent-coral/50 rounded;
+    @apply outline-none ring-2 ring-accent-coral ring-offset-2 ring-offset-surface-dark rounded;
   }
 }
 
@@ -548,7 +554,7 @@ html[data-theme="light"] {
     @apply text-accent-coral;
   }
   &:focus-visible {
-    @apply outline-none ring-2 ring-accent-coral/50 rounded;
+    @apply outline-none ring-2 ring-accent-coral ring-offset-2 ring-offset-surface-dark rounded;
   }
 }
 
@@ -664,7 +670,7 @@ html[data-theme="light"] {
     @apply opacity-50 cursor-not-allowed;
   }
   &:focus-visible {
-    @apply outline-none ring-2 ring-accent-coral/50 ring-offset-2 ring-offset-surface-dark;
+    @apply outline-none ring-2 ring-accent-coral ring-offset-2 ring-offset-surface-dark;
   }
 }
 
@@ -681,7 +687,7 @@ html[data-theme="light"] {
     @apply opacity-50 cursor-not-allowed;
   }
   &:focus-visible {
-    @apply outline-none ring-2 ring-accent-coral/50;
+    @apply outline-none ring-2 ring-accent-coral ring-offset-2 ring-offset-surface-dark;
   }
 }
 
@@ -869,6 +875,10 @@ label {
 /* Portfolio CV follows theme surfaces (no GitHub-hex override). */
 .portfolio-cv {
   background-color: var(--color-surface-dark);
+  /* Same end lane as page-shell so the scroll rail does not cover CV copy. */
+  @media (width < 1180px) {
+    padding-right: calc(3.5rem + env(safe-area-inset-right));
+  }
 }
 
 /** Soft tile wash — surface-card over page so compact cards still lift. */
@@ -876,28 +886,28 @@ label {
   background-color: var(--color-surface-card) !important;
 }
 
-/** Primary tech/skill chips — 28% fill + matching text. */
+/** Primary tech/skill chips — 28% wash + primary text for AA contrast. */
 @utility portfolio-cv-chip {
   @apply inline-flex items-center rounded-lg px-2.5 py-1;
   background-color: color-mix(in srgb, var(--color-primary) 28%, transparent);
-  color: var(--color-primary);
+  color: var(--color-surface-light);
 }
 
-/** Primary news article tags — same 28% fill token; news pages are outside .portfolio-cv. */
+/** Primary news article tags — same wash + primary text as portfolio chips. */
 @utility news-tag-chip {
   @apply rounded px-2.5 py-1 text-xs;
   background-color: color-mix(in srgb, var(--color-primary) 28%, transparent);
-  color: var(--color-primary);
+  color: var(--color-surface-light);
 }
 
-/** Text link affordance — primary ink; do not apply to tiles/nav chrome. */
+/** Text link affordance — tertiary ink (≥4.5:1 in light); do not apply to tiles/nav chrome. */
 @utility text-link {
-  @apply text-primary underline-offset-2;
+  @apply text-tertiary underline-offset-2;
   &:hover {
     @apply underline;
   }
   &:focus-visible {
-    @apply outline-none ring-2 ring-primary/50 rounded;
+    @apply outline-none ring-2 ring-accent-coral ring-offset-2 ring-offset-surface-dark rounded;
   }
 }
 

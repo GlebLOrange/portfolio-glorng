@@ -38,7 +38,7 @@ describe("CaseStudies", () => {
       global: { stubs: { RouterLink: { template: "<a><slot /></a>" } } },
     });
 
-    expect(wrapper.findAll("details")).toHaveLength(0);
+    expect(wrapper.findAll("details")).toHaveLength(projects.length);
     const cards = wrapper.findAll("article");
     expect(cards).toHaveLength(projects.length);
 
@@ -48,10 +48,11 @@ describe("CaseStudies", () => {
     expect(art.attributes("src")).toBe("/portfolio/cookie-auth-csrf-dark.svg");
     expect(first.text()).toContain("cookie auth & CSRF");
     expect(first.text()).toContain(projects[0]!.description);
+    expect(first.text()).toContain("result");
+    expect(first.text()).toContain(projects[0]!.result!);
+    expect(first.get("summary").text()).toContain("approach");
     expect(first.text()).toContain("problem");
     expect(first.text()).toContain(projects[0]!.problem!);
-    expect(first.text()).toContain("approach");
-    expect(first.text()).toContain("result");
     expect(first.text()).toContain("FastAPI");
     expect(first.text()).toContain("live site");
     expect(first.text()).not.toContain(projects[0]!.url);

@@ -14,7 +14,7 @@ import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
 import { useClipboard } from "@/composables/useClipboard";
 import { familyBadgeClass } from "@/constants/httpStatusColors";
-import { passwordStrength, PASSWORD_MIN_LENGTH } from "@/utils/passwordPolicy";
+import { PASSWORD_MIN_LENGTH } from "@/utils/passwordPolicy";
 
 interface PasswordGeneratorResponse {
   password: string;
@@ -41,16 +41,6 @@ const hasCharset = computed(
 const clampedLength = computed(() =>
   Math.min(128, Math.max(PASSWORD_MIN_LENGTH, Number(length.value) || PASSWORD_MIN_LENGTH)),
 );
-
-const strength = computed(() => passwordStrength(generated.value));
-
-const strengthToneClass = computed(() => {
-  const label = strength.value.label;
-  if (label === "strong") return "text-status-success";
-  if (label === "good") return "text-status-success/80";
-  if (label === "fair") return "text-status-warning";
-  return "text-status-error";
-});
 
 const displayPassword = computed(() => {
   if (!generated.value) return "";
@@ -151,9 +141,9 @@ onMounted(() => {
     body-width="column"
   >
     <ToolLayout>
-      <Card class="w-full">
-        <form class="flex w-full min-w-0 flex-col gap-3" @submit.prevent="generatePassword">
-          <div class="flex w-full min-w-0 flex-wrap items-end gap-2">
+      <Card class="mx-auto !w-max max-w-full">
+        <form class="flex w-max max-w-full min-w-0 flex-col gap-3" @submit.prevent="generatePassword">
+          <div class="flex min-w-0 flex-wrap items-end gap-2">
             <BaseInput
               v-model.number="length"
               type="number"
@@ -165,6 +155,34 @@ onMounted(() => {
               auto-width
               class="w-28 shrink-0"
             />
+
+            <div
+              class="flex min-w-0 flex-wrap items-center gap-1.5"
+              role="group"
+              aria-label="character sets"
+            >
+              <button
+                v-for="chip in charsetChips"
+                :key="chip.key"
+                type="button"
+                :title="chip.title"
+                :aria-pressed="chip.active"
+                :aria-label="chip.title"
+                :class="[
+                  'inline-flex h-11 shrink-0 items-center rounded-lg border px-2 font-data text-xs leading-none transition-colors',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50',
+                  chip.active
+                    ? [
+                        familyBadgeClass(chip.tone ?? '1xx'),
+                        'ring-1 ring-inset ring-current/35',
+                      ]
+                    : 'border-transparent bg-transparent text-surface-mid hover:border-surface-border/50',
+                ]"
+                @click="chip.toggle()"
+              >
+                {{ chip.label }}
+              </button>
+            </div>
 
             <BaseButton
               variant="primary"
@@ -180,34 +198,6 @@ onMounted(() => {
                 </span>
               </span>
             </BaseButton>
-          </div>
-
-          <div
-            class="flex w-full min-w-0 flex-wrap items-center gap-1.5"
-            role="group"
-            aria-label="character sets"
-          >
-            <button
-              v-for="chip in charsetChips"
-              :key="chip.key"
-              type="button"
-              :title="chip.title"
-              :aria-pressed="chip.active"
-              :aria-label="chip.title"
-              :class="[
-                'inline-flex h-11 shrink-0 items-center rounded-lg border px-2 font-data text-xs leading-none transition-colors',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50',
-                chip.active
-                  ? [
-                      familyBadgeClass(chip.tone ?? '1xx'),
-                      'ring-1 ring-inset ring-current/35',
-                    ]
-                  : 'border-transparent bg-transparent text-surface-mid hover:border-surface-border/50',
-              ]"
-              @click="chip.toggle()"
-            >
-              {{ chip.label }}
-            </button>
           </div>
 
           <div class="w-full min-w-0 space-y-1">
@@ -246,20 +236,6 @@ onMounted(() => {
                 <IconCopyButton size="field" quiet :disabled="!generated" @click="copy(generated)" />
               </template>
             </BaseInput>
-            <p
-              v-if="generated"
-              class="flex items-center gap-2 text-xs"
-              role="status"
-              :aria-live="'polite'"
-            >
-              <span
-                class="inline-flex items-center rounded-md border border-current/25 px-1.5 py-0.5 font-medium capitalize"
-                :class="strengthToneClass"
-              >
-                {{ strength.label }}
-              </span>
-              <span class="text-surface-mid">{{ strength.message }}</span>
-            </p>
           </div>
         </form>
       </Card>

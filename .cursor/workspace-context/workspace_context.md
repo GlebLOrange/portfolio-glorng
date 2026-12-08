@@ -3,16 +3,16 @@
 Load **Active task** only at session start (or when resuming). Load **Durable project facts** only when the task needs them. Never dump this whole file plus transcripts into the prompt.
 
 ## Active task
-- Goal: Review branch dev vs main (slop, edge cases, security, maintainability)
-- Branch: dev
-- Relevant files: server/app/services/auth.py, server/app/core/deps.py, server/tests/test_auth.py, server/tests/test_account.py, client/src/pages/LoginPage.vue, client/src/pages/ToolsPage.vue
-- Decisions: Review only, no code changes. Highest risk is a 403 after a correct non-owner password, and get_current_user never applies the ALLOWED_EMAIL allowlist
-- Open questions: whether to fix those auth findings
-- Next action: wait until the user asks for fixes
-- Test command: pytest server/tests/test_auth.py server/tests/test_account.py (ask before run)
-- Key symbols: _assert_site_admin, get_current_user, _claim_payload, test_login_rejects_non_owner
+- Goal: Tighten public CV UI (contrast, focus, scan order); keep slate + #d97724
+- Branch: dev (plan only, no ai/ branch yet)
+- Relevant files: client/src/styles/main.css, client/src/components/layout/NavBar.vue, client/src/components/layout/NavMobileMenu.vue, client/src/pages/PortfolioPage.vue, client/src/pages/ProfilePage.vue, client/src/pages/LoginPage.vue, client/src/pages/ToolsPage.vue, client/src/components/feedback/FeedbackModal.vue, client/src/components/resume/CaseStudies.vue, client/src/components/resume/ExperienceList.vue
+- Decisions: ProfilePage is a CV twin (own downloadCv). Pin header via NavBar disabled@47 only. Reuse setPageInert. Do not edit useScrollDirection, ScrollControls, or NavSection. News stays in FooterBar. Chip/link CSS is unindexed
+- Open questions: none — waiting to implement
+- Next action: implement after the user confirms the plan
+- Test command: ask before useScrollDirection.test.ts (composable unchanged)
+- Key symbols: downloadCv, setPageInert, disabled@47, FeedbackModal, CaseStudies, isResumeSurface
 - TODOs: none until asked
-- Summary: dev vs main review filed; auth oracle, leftover access tokens, refresh-token burn, and non-owner login tests come first
+- Summary: 08.12.2026 Gortex edit order filed; no code changes yet
 
 ## Durable project facts
 - Architecture: Public CV download is PDF only — no `/api/resume/markdown`. Tasks web UI/admin API removed; Telegram todobot + Google Calendar sync + task tables remain.

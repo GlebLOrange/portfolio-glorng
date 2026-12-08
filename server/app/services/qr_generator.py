@@ -133,14 +133,16 @@ class QrLibraryService:
         created_by: int,
         page: int = 1,
         per_page: int = DEFAULT_PER_PAGE,
+        sort: str = "updated_desc",
     ) -> QrCodeListResponse:
         """List QR codes owned by ``created_by`` (url-shortener-style owner scope)."""
         offset, limit = paginate_params(page, per_page)
+        updated_dir = 1 if sort == "updated_asc" else -1
         rows = await self._repo().list(
             offset=offset,
             limit=limit,
             created_by=created_by,
-            sort=[("created_at", -1)],
+            sort=[("updated_at", updated_dir)],
         )
         total = await self._repo().count(created_by=created_by)
         items = [self._to_list_item(row) for row in rows]

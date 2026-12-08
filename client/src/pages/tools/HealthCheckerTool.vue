@@ -10,6 +10,7 @@ import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseSelect from "@/components/ui/BaseSelect.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
+import { Card } from "@/components/ui/card";
 import { httpStatusClass } from "@/constants/httpStatusColors";
 import {
   HEALTH_INTERVALS,
@@ -33,7 +34,6 @@ const {
   chartLabels,
   chartValues,
   newUrl,
-  newLabel,
   newInterval,
   listLoading,
   creating,
@@ -101,13 +101,6 @@ onMounted(() => {
             label="url"
             tip="example.com or https://…"
           />
-          <BaseInput
-            v-model="newLabel"
-            class="min-w-0 flex-1"
-            compact
-            label="label"
-            tip="optional"
-          />
           <BaseSelect v-model="newInterval" class="w-auto shrink-0" compact label="interval">
             <option v-for="mins in HEALTH_INTERVALS" :key="mins" :value="mins">
               every {{ mins }}m
@@ -133,24 +126,40 @@ onMounted(() => {
           <AdminListSkeleton v-if="listLoading" label="loading monitors" />
 
           <template v-else>
+            <AdminListFooter
+              v-if="monitors.length > 0"
+              placement="top"
+              :total="total"
+              :page="page"
+              :total-pages="totalPages"
+              :has-next-page="hasNextPage"
+              :has-previous-page="hasPreviousPage"
+              :loading="listLoading"
+              item-label="monitors"
+              aria-label="monitors pagination"
+              @first="goToPage(1)"
+              @prev="goToPage(page - 1)"
+              @next="goToPage(page + 1)"
+              @last="goToPage(totalPages)"
+            />
             <ul v-if="monitors.length > 0" class="divide-y divide-surface-border">
               <li
                 v-for="monitor in monitors"
                 :key="monitor.id"
-                class="flex min-w-0 items-start gap-3 py-3"
+                class="flex min-w-0 items-stretch gap-3 py-3"
               >
                 <button
                   type="button"
-                  class="flex min-w-0 flex-1 items-start gap-1.5 rounded-lg border text-left outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+                  class="flex min-w-0 flex-1 items-center gap-1.5 self-stretch rounded-lg border text-left outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
                   :class="
                     selectedId === monitor.id
-                      ? 'border-accent-coral/40 bg-accent-coral/10 -mx-2 px-2 py-1'
+                      ? 'border-accent-coral/40 bg-accent-coral/10 -mx-2 px-2'
                       : 'border-transparent'
                   "
                   :aria-pressed="selectedId === monitor.id"
                   @click="selectMonitor(monitor.id)"
                 >
-                  <ChevronIcon direction="right" class-name="mt-0.5 size-3.5 shrink-0" />
+                  <ChevronIcon direction="right" class-name="size-3.5 shrink-0" />
                   <div class="min-w-0 flex-1">
                     <div class="truncate text-sm font-medium text-surface-light">
                       {{ monitor.label || monitor.url }}
@@ -212,110 +221,104 @@ onMounted(() => {
                 </div>
               </li>
             </ul>
-            <AdminListFooter
-              v-if="monitors.length > 0"
-              class="mt-4"
-              :total="total"
-              :page="page"
-              :total-pages="totalPages"
-              :has-next-page="hasNextPage"
-              :has-previous-page="hasPreviousPage"
-              :loading="listLoading"
-              item-label="monitors"
-              aria-label="monitors pagination"
-              @first="goToPage(1)"
-              @prev="goToPage(page - 1)"
-              @next="goToPage(page + 1)"
-              @last="goToPage(totalPages)"
-            />
 
             <EmptyState v-else> no monitors yet. add a URL above to start checking. </EmptyState>
           </template>
         </div>
 
-        <div v-if="selected" class="min-w-0 space-y-4">
-          <div class="space-y-1">
-            <h2 class="text-base font-medium text-surface-light">
+        <div v-if="selected" class="min-w-0">
+          <Card class="w-full space-y-6">
+            <h2 class="break-all text-lg font-medium leading-snug text-surface-light">
               {{ selected.label || selected.url }}
             </h2>
-            <p class="break-all text-xs text-surface-muted">{{ selected.url }}</p>
-          </div>
 
-          <dl class="grid grid-cols-2 gap-3 text-sm">
-            <div>
-              <dt class="text-xs text-surface-muted">HTTP status</dt>
-              <dd>
-                <span
-                  v-if="selected.last_status_code != null"
-                  :class="httpStatusClass(selected.last_status_code)"
-                  class="rounded px-1.5 py-0.5 font-mono text-xs"
-                >
-                  {{ selected.last_status_code }}
-                </span>
-                <span v-else class="text-surface-muted">—</span>
-              </dd>
-            </div>
-            <div>
-              <dt class="text-xs text-surface-muted">response time</dt>
-              <dd>{{ formatMs(selected.last_response_ms) }}</dd>
-            </div>
-            <div>
-              <dt class="text-xs text-surface-muted">uptime</dt>
-              <dd>
-                {{ selected.uptime_percent != null ? `${selected.uptime_percent}%` : "—" }}
-              </dd>
-            </div>
-            <div>
-              <dt class="text-xs text-surface-muted">SSL expiry</dt>
-              <dd>{{ sslDaysLeft(selected.ssl_expires_at) }}</dd>
-            </div>
-          </dl>
+            <dl class="grid grid-cols-2 gap-x-6 gap-y-4">
+              <div class="space-y-1.5">
+                <dt class="text-xs text-surface-mid">HTTP status</dt>
+                <dd class="text-sm text-surface-light">
+                  <span
+                    v-if="selected.last_status_code != null"
+                    :class="httpStatusClass(selected.last_status_code)"
+                    class="rounded px-1.5 py-0.5 font-data text-xs"
+                  >
+                    {{ selected.last_status_code }}
+                  </span>
+                  <span v-else class="text-surface-mid">—</span>
+                </dd>
+              </div>
+              <div class="space-y-1.5">
+                <dt class="text-xs text-surface-mid">response time</dt>
+                <dd class="font-data text-sm text-surface-light">
+                  {{ formatMs(selected.last_response_ms) }}
+                </dd>
+              </div>
+              <div class="space-y-1.5">
+                <dt class="text-xs text-surface-mid">uptime</dt>
+                <dd class="font-data text-sm text-surface-light">
+                  {{ selected.uptime_percent != null ? `${selected.uptime_percent}%` : "—" }}
+                </dd>
+              </div>
+              <div class="space-y-1.5">
+                <dt class="text-xs text-surface-mid">SSL expiry</dt>
+                <dd class="font-data text-sm text-surface-light">
+                  {{ sslDaysLeft(selected.ssl_expires_at) }}
+                </dd>
+              </div>
+            </dl>
 
-          <div v-if="selected.last_error" class="text-xs text-status-error">
-            {{ selected.last_error }}
-          </div>
-
-          <div>
-            <h3 class="mb-1 text-xs text-surface-muted">DNS</h3>
-            <ul v-if="selected.dns.length" class="space-y-0.5 font-mono text-xs">
-              <li v-for="(rec, i) in selected.dns" :key="`${rec.family}-${rec.address}-${i}`">
-                {{ rec.family }} {{ rec.address }}
-              </li>
-            </ul>
-            <p v-else class="text-xs text-surface-muted">no records</p>
-          </div>
-
-          <div v-if="canWrite" class="flex flex-wrap items-center gap-2">
-            <ToolbarPillButton
-              action="save"
-              type="button"
-              :disabled="checking"
-              @click="checkNow(selected.id)"
+            <p
+              v-if="selected.last_error"
+              class="rounded-lg border border-status-error/35 bg-status-error/10 px-3 py-2 text-sm text-status-error"
+              role="status"
             >
-              {{ checking ? "checking…" : "check now" }}
-            </ToolbarPillButton>
-            <BaseSelect
-              class="w-auto shrink-0"
-              :model-value="selected.interval_minutes"
-              label="interval"
-              @update:model-value="updateInterval(selected, Number($event) as HealthInterval)"
-            >
-              <option v-for="mins in HEALTH_INTERVALS" :key="mins" :value="mins">
-                every {{ mins }}m
-              </option>
-            </BaseSelect>
-          </div>
+              {{ selected.last_error }}
+            </p>
 
-          <div>
-            <h3 class="mb-2 text-xs text-surface-muted">response time (24h)</h3>
-            <AdminListSkeleton v-if="historyLoading" label="loading history" />
-            <HealthResponseTimeChart
-              v-else-if="chartValues.length > 0"
-              :labels="chartLabels"
-              :values="chartValues"
-            />
-            <EmptyState v-else>no history yet</EmptyState>
-          </div>
+            <div class="space-y-2">
+              <h3 class="text-xs font-medium text-surface-mid">DNS</h3>
+              <ul
+                v-if="selected.dns.length"
+                class="space-y-1.5 font-data text-sm leading-relaxed text-surface-light"
+              >
+                <li v-for="(rec, i) in selected.dns" :key="`${rec.family}-${rec.address}-${i}`">
+                  {{ rec.family }} {{ rec.address }}
+                </li>
+              </ul>
+              <p v-else class="text-sm text-surface-mid">no records</p>
+            </div>
+
+            <div v-if="canWrite" class="flex flex-wrap items-end gap-2">
+              <ToolbarPillButton
+                action="save"
+                type="button"
+                :disabled="checking"
+                @click="checkNow(selected.id)"
+              >
+                {{ checking ? "checking…" : "check now" }}
+              </ToolbarPillButton>
+              <BaseSelect
+                class="w-auto shrink-0"
+                :model-value="selected.interval_minutes"
+                label="interval"
+                @update:model-value="updateInterval(selected, Number($event) as HealthInterval)"
+              >
+                <option v-for="mins in HEALTH_INTERVALS" :key="mins" :value="mins">
+                  every {{ mins }}m
+                </option>
+              </BaseSelect>
+            </div>
+
+            <div class="space-y-3">
+              <h3 class="text-xs font-medium text-surface-mid">response time (24h)</h3>
+              <AdminListSkeleton v-if="historyLoading" label="loading history" />
+              <HealthResponseTimeChart
+                v-else-if="chartValues.length > 0"
+                :labels="chartLabels"
+                :values="chartValues"
+              />
+              <EmptyState v-else>no history yet</EmptyState>
+            </div>
+          </Card>
         </div>
 
         <EmptyState v-else-if="monitors.length > 0" class="lg:col-start-2">

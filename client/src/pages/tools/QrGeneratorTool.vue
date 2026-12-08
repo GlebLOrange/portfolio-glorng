@@ -5,6 +5,7 @@ import { useRoute } from "vue-router";
 import AdminDataTable from "@/components/admin/AdminDataTable.vue";
 import AdminListFooter from "@/components/admin/AdminListFooter.vue";
 import AdminListSkeleton from "@/components/admin/AdminListSkeleton.vue";
+import AdminSortableTh from "@/components/admin/AdminSortableTh.vue";
 import QrLibraryListItem from "@/components/admin/QrLibraryListItem.vue";
 import PageShell from "@/components/layout/PageShell.vue";
 import ToolLayout from "@/components/layout/ToolLayout.vue";
@@ -48,8 +49,14 @@ const {
   deleting,
   hasNextPage,
   hasPreviousPage,
+  sort,
   goToPage,
+  toggleUpdatedSort,
 } = useQrLibrary();
+
+const updatedAriaSort = computed(() =>
+  sort.value === "updated_asc" ? "ascending" : "descending",
+);
 
 const { loading: creating, run: runCreate } = useApiAction();
 const { loading: savingLibrary, run: runSaveLibrary } = useApiAction();
@@ -292,10 +299,16 @@ onMounted(() => {
     <ToolLayout>
     <div class="flex w-full min-w-0 flex-col gap-6 self-stretch">
       <p class="text-xs text-surface-mid">{{ pageDescription }}</p>
-      <div class="grid min-w-0 w-full gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <div class="w-full min-w-0">
-          <Card variant="ghost" class="min-w-0 w-full max-w-full">
-            <form id="qr-generator-form" class="space-y-3" @submit.prevent="createQr">
+      <div
+        class="grid min-w-0 w-full gap-4 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-stretch"
+      >
+        <div class="flex min-h-0 w-full min-w-0 flex-col">
+          <Card variant="ghost" class="flex min-h-0 w-full max-w-full min-w-0 flex-1 flex-col">
+            <form
+              id="qr-generator-form"
+              class="flex h-full min-h-0 flex-col gap-3"
+              @submit.prevent="createQr"
+            >
               <div class="flex flex-wrap gap-2">
                 <BaseInput
                   v-model="label"
@@ -342,10 +355,16 @@ onMounted(() => {
                 >
                   use this site
                 </BaseButton>
-                <p class="text-xs text-surface-muted">optional preset — fills payload with this origin</p>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-2 border-t border-surface-border/60 pt-3">
+                <BaseButton
+                  v-if="isEditing"
+                  variant="cancel"
+                  type="button"
+                  size="sm"
+                  class="w-auto"
+                  @click="clearEditSession"
+                >
+                  new / discard
+                </BaseButton>
                 <BaseButton
                   variant="primary"
                   type="submit"
@@ -356,22 +375,12 @@ onMounted(() => {
                   <RefreshIcon class-name="size-4 shrink-0" />
                   {{ creating ? "generating…" : "generate qr" }}
                 </BaseButton>
-                <BaseButton
-                  v-if="isEditing"
-                  variant="cancel"
-                  type="button"
-                  class="w-auto"
-                  @click="clearEditSession"
-                >
-                  new / discard
-                </BaseButton>
               </div>
 
               <div
                 v-if="canWriteLibrary"
-                class="flex flex-wrap items-center gap-2 border-t border-surface-border/60 pt-3"
+                class="mt-auto flex flex-wrap items-center gap-2 border-t border-surface-border/60 pt-3"
               >
-                <p class="mr-auto text-xs text-surface-muted">library</p>
                 <BaseButton
                   variant="save"
                   type="button"
@@ -393,7 +402,7 @@ onMounted(() => {
 
         <Card
           variant="ghost"
-          class="flex w-full max-w-full shrink-0 flex-col gap-3 p-0 lg:justify-self-end"
+          class="flex h-full w-full max-w-full shrink-0 flex-col gap-3 p-0 lg:justify-self-end"
         >
           <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">preview</h2>
           <div
@@ -448,7 +457,11 @@ onMounted(() => {
               <th :class="ADMIN_TH_CLASS" scope="col">label</th>
               <th :class="ADMIN_TH_CLASS" scope="col">content</th>
               <th :class="ADMIN_TH_CLASS" scope="col">level</th>
-              <th :class="ADMIN_TH_CLASS" scope="col">updated</th>
+              <AdminSortableTh
+                label="updated"
+                :direction="updatedAriaSort"
+                @sort="toggleUpdatedSort"
+              />
               <th :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">actions</th>
             </template>
             <QrLibraryListItem

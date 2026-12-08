@@ -88,7 +88,7 @@ async function handleLogin(): Promise<void> {
         <div class="border-b border-surface-border bg-surface-card px-6 py-5">
           <p class="text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">admin-only</p>
           <h1 class="mt-2 text-pretty text-3xl font-bold tracking-tight text-surface-light">
-            Sign in for tests
+            Admin sign-in
           </h1>
           <p class="mt-3 text-sm leading-6 text-surface-muted">
             Public registration is closed. Only the seeded site admin can start a session.

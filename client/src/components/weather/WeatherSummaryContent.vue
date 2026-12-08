@@ -51,7 +51,7 @@ const dateClass = computed(() => "text-xs text-surface-muted");
 
 const temperatureClass = computed(() =>
   props.dense
-    ? "font-data text-3xl font-bold leading-none text-accent-coral tabular-nums tracking-tight"
+    ? "font-data text-2xl font-bold leading-none text-accent-coral tabular-nums tracking-tight"
     : "font-data text-3xl sm:text-4xl font-bold leading-none text-accent-coral tabular-nums tracking-tight",
 );
 
@@ -64,6 +64,7 @@ const conditionsClass = computed(() => {
 
 const rootClass = computed(() => [
   "font-data min-w-0",
+  props.dense && "flex h-full w-full min-w-0 flex-col",
   props.interactive && "rounded-lg transition-colors",
 ]);
 
@@ -127,21 +128,42 @@ onMounted(async () => {
 
     <div
       v-else-if="weather"
-      class="flex w-full max-w-full flex-col gap-1 min-w-0"
-      :class="stackClass"
+      class="flex w-full max-w-full min-w-0 flex-col"
+      :class="[stackClass, dense ? 'h-full min-h-0 justify-between gap-1' : 'gap-1']"
       :aria-label="conditionsAriaLabel"
     >
-      <time v-if="liveTime" :datetime="liveDateTime ?? undefined" :class="timeClass" role="timer">
-        {{ liveTime }}
-      </time>
-      <time v-if="liveDate" :datetime="liveDateIso ?? undefined" :class="dateClass">
-        {{ liveDate }}
-      </time>
+      <div class="flex min-w-0 flex-col gap-0.5" :class="stackClass">
+        <time v-if="liveTime" :datetime="liveDateTime ?? undefined" :class="timeClass" role="timer">
+          {{ liveTime }}
+        </time>
+        <time v-if="liveDate" :datetime="liveDateIso ?? undefined" :class="dateClass">
+          {{ liveDate }}
+        </time>
+      </div>
       <p :class="temperatureClass" aria-hidden="true">
         <span>{{ temperature }}</span
-        ><span class="ml-0.5 text-base font-semibold text-accent-coral/80">°C</span>
+        ><span class="ml-0.5 text-sm font-semibold text-accent-coral/80">°C</span>
       </p>
-      <p :class="conditionsClass">
+      <template v-if="dense">
+        <div class="flex w-full min-w-0 flex-col gap-0.5" :class="stackClass">
+          <p
+            class="flex max-w-full min-w-0 items-center justify-center gap-1.5 text-xs text-surface-mid"
+          >
+            <WeatherConditionIcon
+              :kind="weatherKind"
+              class-name="size-3.5 inline-block align-[-0.125em] shrink-0"
+            />
+            <span v-if="conditionText" class="truncate">{{ conditionText }}</span>
+          </p>
+          <p
+            class="flex max-w-full min-w-0 items-center justify-center gap-1 text-xs text-surface-light"
+          >
+            <LocationIcon class-name="size-3 shrink-0" />
+            <span class="truncate">{{ locationLabel }}</span>
+          </p>
+        </div>
+      </template>
+      <p v-else :class="conditionsClass">
         <WeatherConditionIcon
           :kind="weatherKind"
           class-name="size-4 inline-block align-[-0.125em] shrink-0"

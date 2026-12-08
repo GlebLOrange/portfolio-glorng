@@ -49,7 +49,7 @@ const PROOF_COUNT = 3;
         <summary
           class="flex min-h-11 cursor-pointer list-none items-center text-sm text-accent-coral outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 rounded-lg"
         >
-          View technical details
+          technical details
         </summary>
         <ul class="mt-3 space-y-1">
           <li

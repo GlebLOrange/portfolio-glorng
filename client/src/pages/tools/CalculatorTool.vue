@@ -214,9 +214,9 @@ function onKeypadKeydown(event: KeyboardEvent): void {
     body-width="column"
   >
     <ToolLayout>
-      <Card class="mx-auto w-full max-w-xs">
+      <Card variant="compact" class="mx-auto w-full !max-w-xs">
         <div
-          class="mb-4 rounded-lg bg-surface-dark p-4 text-right"
+          class="mb-3 rounded-lg bg-surface-dark px-3 py-2.5 text-right"
           role="status"
           aria-live="polite"
           aria-atomic="true"

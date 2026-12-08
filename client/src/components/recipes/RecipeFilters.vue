@@ -5,9 +5,9 @@ const search = defineModel<string>("search", { required: true });
 </script>
 
 <template>
-  <div class="mb-6 space-y-4">
+  <div class="mb-6">
     <div class="page-tool-actions mb-0">
-      <div class="flex w-full min-w-0 flex-wrap items-center gap-2">
+      <div class="mb-4 flex w-full min-w-0 flex-wrap items-center gap-2">
         <SearchInput
           v-model="search"
           collapsible
