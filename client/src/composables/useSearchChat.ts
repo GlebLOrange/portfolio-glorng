@@ -229,6 +229,10 @@ export function useSearchChat(options: UseSearchChatOptions) {
       streamEvents.flush();
     } catch (err) {
       if (controller.signal.aborted) {
+        const last = messages.value.at(-1);
+        if (last?.role === "assistant" && !last.content.trim()) {
+          last.content = "(stopped)";
+        }
         return;
       }
       const msg = err instanceof Error ? err.message : "Failed to get AI response";
@@ -243,9 +247,14 @@ export function useSearchChat(options: UseSearchChatOptions) {
     }
   }
 
+  function stop(): void {
+    abortController.value?.abort();
+  }
+
   function clear(): void {
     abortController.value?.abort();
     messages.value = [];
+    loading.value = false;
   }
 
   return {
@@ -253,6 +262,7 @@ export function useSearchChat(options: UseSearchChatOptions) {
     input,
     loading,
     send,
+    stop,
     clear,
   };
 }

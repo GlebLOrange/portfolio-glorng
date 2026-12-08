@@ -95,7 +95,7 @@ Portfolio keyword search uses the configured search backend with a visibility mo
 | Visibility | Indexed content (examples) | Who can retrieve |
 |------------|---------------------------|------------------|
 | `PUBLIC` | Static resume content, public recipes | Anyone (keyword search) |
-| `ADMIN` | Tasks, expenses, feedback bodies | Indexed for internal tooling only |
+| `ADMIN` | Tasks (todobot-backed rows), expenses, feedback bodies | Indexed for admin search / internal tooling only — no tasks admin UI |
 
 **Public endpoint** ([`server/app/routers/search.py`](../../server/app/routers/search.py)):
 
@@ -124,7 +124,7 @@ Client-side `VITE_AI_CHAT_ENABLED` hides the admin UI only; server flags and aut
 | AI chat / search | `sanitize_required_text` in [`core/text.py`](../../server/app/core/text.py) + message caps |
 | Search/news/resume/donation source links (client) | [`safeUrl.ts`](../../client/src/utils/safeUrl.ts) blocks unsafe navigation hrefs |
 | Image URLs (client) | [`safeImageSrc.ts`](../../client/src/utils/safeImageSrc.ts) — https + same-origin paths only in [`BaseImage.vue`](../../client/src/components/ui/BaseImage.vue) |
-| Tasks (admin + todobot) | Shared `TaskTextFields` validators via [`schemas/validators.py`](../../server/app/schemas/validators.py) |
+| Tasks (todobot) | Shared `TaskTextFields` validators via [`schemas/validators.py`](../../server/app/schemas/validators.py) |
 | Task intake (todobot) | `TaskDraft` / `ClarificationTurn` text fields sanitized at schema layer |
 | Feedback (public) | `theme` + `message` via shared validators |
 | Recipes | `title`, `ingredients`, `steps`, `notes`, `tags` via shared validators |
@@ -174,8 +174,8 @@ Day-to-day retention and probe exclusion: [Logging](/operations/logging).
 
 - Never commit `.env` (see [Configuration](/reference/configuration))
 - Production/staging startup validates strength of `JWT_SECRET`, `FERNET_SECRET` (must differ from `JWT_SECRET`), `RABBITMQ_PASSWORD`, `POSTGRES_PASSWORD`, and the password embedded in `REDIS_URL` — see [`server/app/settings.py`](../../server/app/settings.py)
-- Weekly Dependabot updates for `/server` (uv + Docker), `/client` (npm + Docker), `/docs` (npm), and GitHub Actions; [`security.yml`](../../.github/workflows/security.yml) runs gitleaks on every PR/push, and blocking pip-audit / npm-audit checks on schedule or when lockfiles change
-- **Development:** GitHub branch ruleset / required checks are **disabled** so CI stays advisory. **Before production:** enable `main-protection` (require `ci-ok` + `gitleaks`), keep Actions token permissions read-only, and set any deploy secrets — full matrix in [DevOps checklist](/operations/devops-checklist#development-vs-production-github--cicd)
+- Weekly Dependabot updates for `/server` (uv + Docker), `/client` (npm + Docker), `/docs` (npm), and GitHub Actions; [`security.yml`](../../.github/workflows/security.yml) runs gitleaks (and path-filtered pip-audit / npm-audit) only after a gated `dev` → `main` merge
+- Branch rulesets keep `main` PR-only and require head **`dev`**; Actions test/build/scan automation does not run on other branches — full matrix in [DevOps checklist](/operations/devops-checklist#github--cicd-triggers)
 
 ## Risk register
 

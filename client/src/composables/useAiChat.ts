@@ -33,7 +33,7 @@ export function useAiChat(chatEnd: Ref<HTMLElement | null>) {
     onError: (message) => toast(message, "error"),
   });
 
-  const { messages, input, loading, send, clear } = useSearchChat({
+  const { messages, input, loading, send, stop, clear } = useSearchChat({
     endpoint: "/api/tools/ai-chat",
     onError: (message) => toast(message, "error"),
     beforeSend: async () => {
@@ -70,6 +70,16 @@ export function useAiChat(chatEnd: Ref<HTMLElement | null>) {
     }
   }
 
+  function handleStop(): void {
+    stop();
+  }
+
+  function applyStarter(prompt: string): void {
+    if (loading.value) return;
+    input.value = prompt;
+    void handleSend();
+  }
+
   onMounted(() => {
     void loadConfig().then(() => {
       if (chatConfig.value && !chatConfig.value.configured) {
@@ -91,5 +101,7 @@ export function useAiChat(chatEnd: Ref<HTMLElement | null>) {
     loading,
     clear,
     handleSend,
+    handleStop,
+    applyStarter,
   };
 }

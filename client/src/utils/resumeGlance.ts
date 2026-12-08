@@ -63,14 +63,6 @@ export function buildGlanceStats(resume: ResumeData): GlanceStat[] {
     });
   }
 
-  if (resume.availability) {
-    stats.push({
-      label: "Availability",
-      value: "open",
-      detail: resume.availability,
-      href: "#contacts",
-    });
-  }
-
+  // Availability lives in the hero aside — not a third glance tile.
   return stats;
 }

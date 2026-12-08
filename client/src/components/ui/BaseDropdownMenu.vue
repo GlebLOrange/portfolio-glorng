@@ -78,7 +78,7 @@ const triggerClass = computed(() => {
     }
     return [actionFamilyClass(resolvedFamily.value, open.value), "w-full"];
   }
-  // Icon-only — h-10 square chrome.
+  // Icon-only — h-11 square chrome.
   return iconActionClass(resolvedFamily.value, open.value);
 });
 

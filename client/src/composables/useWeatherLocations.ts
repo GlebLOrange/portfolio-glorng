@@ -12,7 +12,6 @@ import {
 import { useAuthStore } from "@/stores/auth";
 import type { WeatherLocation } from "@/types";
 import {
-  guestLocationLimitMessage,
   sanitizeGuestWeatherLocations,
   type GuestWeatherLocation,
 } from "@/utils/guestWeatherLocations";
@@ -222,7 +221,6 @@ export function useWeatherLocations(): {
   refresh: () => Promise<void>;
   maxLocations: ComputedRef<number>;
   canAddLocation: ComputedRef<boolean>;
-  guestLimitMessage: ComputedRef<string | null>;
 } {
   const auth = useAuthStore();
   const { isDefaultQuery } = useWeatherConfig();
@@ -239,10 +237,6 @@ export function useWeatherLocations(): {
   const maxLocations = computed(() => MAX_SAVED_WEATHER_LOCATIONS);
 
   const canAddLocation = computed(() => locations.value.length < maxLocations.value);
-
-  const guestLimitMessage = computed(() =>
-    isAuthenticated.value ? null : guestLocationLimitMessage(guestLocations.value.length),
-  );
 
   function isDefaultLocation(loc: WeatherLocation | GuestWeatherLocation): boolean {
     // Guests: once an explicit is_default exists, only that city is locked.
@@ -351,7 +345,6 @@ export function useWeatherLocations(): {
     refresh,
     maxLocations,
     canAddLocation,
-    guestLimitMessage,
   };
 }
 

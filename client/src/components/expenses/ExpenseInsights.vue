@@ -85,7 +85,7 @@ const currency = computed(() => props.summary?.currency ?? "PLN");
         <ExpenseLineChart :labels="lineChart.labels" :values="lineChart.values" />
         <details class="mt-3 group">
           <summary
-            class="cursor-pointer list-none text-xs text-surface-mid marker:content-none [&::-webkit-details-marker]:hidden"
+            class="cursor-pointer list-none rounded-lg text-xs text-surface-mid marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 [&::-webkit-details-marker]:hidden"
           >
             <span class="underline-offset-2 group-open:underline">data table</span>
           </summary>
@@ -124,7 +124,7 @@ const currency = computed(() => props.summary?.currency ?? "PLN");
         />
         <details class="mt-3 group">
           <summary
-            class="cursor-pointer list-none text-xs text-surface-mid marker:content-none [&::-webkit-details-marker]:hidden"
+            class="cursor-pointer list-none rounded-lg text-xs text-surface-mid marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 [&::-webkit-details-marker]:hidden"
           >
             <span class="underline-offset-2 group-open:underline">data table</span>
           </summary>
@@ -169,7 +169,7 @@ const currency = computed(() => props.summary?.currency ?? "PLN");
       </div>
       <details class="mt-3 group">
         <summary
-          class="cursor-pointer list-none text-xs text-surface-mid marker:content-none [&::-webkit-details-marker]:hidden"
+          class="cursor-pointer list-none rounded-lg text-xs text-surface-mid marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 [&::-webkit-details-marker]:hidden"
         >
           <span class="underline-offset-2 group-open:underline">data table</span>
         </summary>

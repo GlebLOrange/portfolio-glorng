@@ -10,7 +10,6 @@ import {
   createGuestQr,
   deleteGuestQr,
   GUEST_QR_LIBRARY_KEY,
-  guestQrLimitMessage,
   sanitizeGuestQrLibrary,
   toGuestQrListItem,
   updateGuestQr,
@@ -25,10 +24,13 @@ export function useQrLibrary() {
   const canReadLibrary = computed(() => true);
   const canWriteLibrary = computed(() => isLocalMode.value || canWriteServer.value);
 
+  type UpdatedSort = "updated_desc" | "updated_asc";
+
   const items = ref<QrListItem[]>([]);
   const page = ref(1);
   const total = ref(0);
   const totalPages = ref(0);
+  const sort = ref<UpdatedSort>("updated_desc");
 
   const guestStored = useLocalStorage<unknown>(GUEST_QR_LIBRARY_KEY, []);
   const guestItems = ref<QrStoredItem[]>(sanitizeGuestQrLibrary(guestStored.value));
@@ -47,14 +49,13 @@ export function useQrLibrary() {
 
   const hasNextPage = computed(() => page.value < totalPages.value);
   const hasPreviousPage = computed(() => page.value > 1);
-  const guestLimitLabel = computed(() =>
-    isLocalMode.value && guestItems.value.length > 0
-      ? guestQrLimitMessage(guestItems.value.length)
-      : null,
-  );
-
   function syncLocalPage(): void {
-    const all = guestItems.value;
+    const direction = sort.value === "updated_asc" ? 1 : -1;
+    const all = [...guestItems.value].sort((a, b) => {
+      const left = Date.parse(a.updated_at) || 0;
+      const right = Date.parse(b.updated_at) || 0;
+      return (left - right) * direction;
+    });
     total.value = all.length;
     totalPages.value = Math.max(1, Math.ceil(all.length / ADMIN_LIST_PAGE_SIZE) || 1);
     if (all.length === 0) {
@@ -79,7 +80,11 @@ export function useQrLibrary() {
     const data = await runList(
       () =>
         api.get<PaginatedList<QrListItem>>("/tools/qr-generator/library", {
-          params: { page: page.value, per_page: ADMIN_LIST_PAGE_SIZE },
+          params: {
+            page: page.value,
+            per_page: ADMIN_LIST_PAGE_SIZE,
+            sort: sort.value,
+          },
         }),
       { errorFallback: "Failed to load saved QR codes" },
     );
@@ -146,6 +151,12 @@ export function useQrLibrary() {
     void loadList();
   }
 
+  function toggleUpdatedSort(): void {
+    sort.value = sort.value === "updated_desc" ? "updated_asc" : "updated_desc";
+    page.value = 1;
+    void loadList();
+  }
+
   watch(isLocalMode, () => {
     page.value = 1;
     void loadList();
@@ -155,11 +166,11 @@ export function useQrLibrary() {
     isLocalMode,
     canReadLibrary,
     canWriteLibrary,
-    guestLimitLabel,
     items,
     page,
     total,
     totalPages,
+    sort,
     loading,
     detailLoading,
     deleting,
@@ -170,5 +181,6 @@ export function useQrLibrary() {
     remove,
     saveLocal,
     goToPage,
+    toggleUpdatedSort,
   };
 }

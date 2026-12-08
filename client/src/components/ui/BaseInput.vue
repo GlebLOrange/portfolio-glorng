@@ -19,6 +19,7 @@ import {
   FIELD_NOTCH_BG_CLASS,
   FIELD_NOTCH_CLASS,
   FIELD_NOTCH_ROW_CLASS,
+  FIELD_SHELL_BG_CLASS,
   FIELD_WRAPPER_CLASS,
 } from "@/constants/formClasses";
 
@@ -162,7 +163,7 @@ const bareInputClass = computed(() => [
 const shellClass = computed(() => [
   // Inset ring (not border) — content height matches CONTROL_SIZE / icon buttons.
   // Overflow visible when trailing help can open above the shell (top-right tip).
-  "relative flex items-center rounded-lg bg-surface-dark transition-colors",
+  `relative flex items-center rounded-lg ${FIELD_SHELL_BG_CLASS} transition-colors`,
   props.autoWidth ? "w-auto max-w-full" : "w-full",
   showInlineEndLabel.value && props.hint ? "overflow-visible" : "overflow-hidden",
   CONTROL_SIZE, // compact only tightens padding — height always matches BaseButton
@@ -174,6 +175,8 @@ const shellInputClass = computed(() => [
   "relative z-10 h-full min-h-0 min-w-0 flex-1 overflow-x-auto border-0 bg-transparent px-3 text-left text-sm leading-none text-surface-light outline-none",
   props.type === "number" && "font-data",
   props.type === "search" && "base-input-search",
+  // Native date/datetime picker glyph sits inside the field; keep value clear of it.
+  (props.type === "date" || props.type === "datetime-local") && "pr-9",
 ]);
 const inputAttrs = computed(() => {
   const native = pickNativeAttrs(attrs, ["aria-describedby"]);
@@ -281,7 +284,7 @@ defineExpose({ focus });
         :class="tipInsetClass"
         aria-hidden="true"
       >
-        <span class="min-w-0 flex-1 truncate text-left text-xs text-surface-mid/65">
+        <span class="min-w-0 flex-1 truncate text-left text-xs text-surface-mid/85">
           {{ fieldCopy.tip }}
         </span>
       </span>
@@ -303,7 +306,14 @@ defineExpose({ focus });
           v-if="reserveClear"
           :class="[FIELD_CLEAR_SLOT, showClear ? undefined : FIELD_CLEAR_HIDDEN_CLASS]"
         >
-          <IconCloseButton v-if="showClear" size="field" aria-label="clear" @click="clear" />
+          <IconCloseButton
+            v-if="showClear"
+            intent="clear"
+            size="field"
+            aria-label="clear"
+            @mousedown.prevent
+            @click="clear"
+          />
         </div>
       </div>
     </div>
@@ -366,5 +376,12 @@ defineExpose({ focus });
 .base-input-search::-webkit-search-decoration {
   -webkit-appearance: none;
   appearance: none;
+}
+
+/* Keep the calendar indicator from overlapping the typed date. */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  margin-inline-end: 0.15rem;
+  cursor: pointer;
 }
 </style>

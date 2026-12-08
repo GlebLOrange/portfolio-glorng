@@ -13,8 +13,8 @@ const CODE_LENGTH = 8;
 const MAX_ORIGINAL_URL_LENGTH = 2048;
 const MAX_TITLE_LENGTH = 200;
 
-export function guestUrlLimitMessage(currentCount: number): string {
-  return `${currentCount}/${MAX_GUEST_SHORT_URLS} short links saved in your browser`;
+export function guestUrlLimitMessage(_currentCount?: number): string {
+  return "limit reached";
 }
 
 function isGuestUrlItem(value: unknown): value is UrlItem {

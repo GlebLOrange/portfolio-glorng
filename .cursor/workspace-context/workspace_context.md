@@ -3,16 +3,16 @@
 Load **Active task** only at session start (or when resuming). Load **Durable project facts** only when the task needs them. Never dump this whole file plus transcripts into the prompt.
 
 ## Active task
-- Goal: Drop remaining resume Markdown export
-- Branch: ai/drop-resume-markdown
-- Relevant files: server/app/routers/resume.py, server/app/services/resume_export.py, nginx/locations.resume.conf, server/tests/test_resume_export.py, docs/operations/deployment.md
-- Decisions: Removed GET /api/resume/markdown + renderer + resume nginx allowlist; keep JSON/PDF/recruiter; Telegram Markdown untouched
-- Open questions: none
-- Next action: Await PR review / CI
-- Test command: pytest server/tests/test_resume_export.py (ask before run)
-- Key symbols: download_resume_pdf, resume_json_bytes, locations.resume.conf
-- TODOs: optional pytest
-- Summary: API/nginx/docs/tests cleared; OpenAPI regenerated; PR to dev
+- Goal: Tighten public CV UI (contrast, focus, scan order); keep slate + #d97724
+- Branch: dev (plan only, no ai/ branch yet)
+- Relevant files: client/src/styles/main.css, client/src/components/layout/NavBar.vue, client/src/components/layout/NavMobileMenu.vue, client/src/pages/PortfolioPage.vue, client/src/pages/ProfilePage.vue, client/src/pages/LoginPage.vue, client/src/pages/ToolsPage.vue, client/src/components/feedback/FeedbackModal.vue, client/src/components/resume/CaseStudies.vue, client/src/components/resume/ExperienceList.vue
+- Decisions: ProfilePage is a CV twin (own downloadCv). Pin header via NavBar disabled@47 only. Reuse setPageInert. Do not edit useScrollDirection, ScrollControls, or NavSection. News stays in FooterBar. Chip/link CSS is unindexed
+- Open questions: none — waiting to implement
+- Next action: implement after the user confirms the plan
+- Test command: ask before useScrollDirection.test.ts (composable unchanged)
+- Key symbols: downloadCv, setPageInert, disabled@47, FeedbackModal, CaseStudies, isResumeSurface
+- TODOs: none until asked
+- Summary: 08.12.2026 Gortex edit order filed; no code changes yet
 
 ## Durable project facts
 - Architecture: Public CV download is PDF only — no `/api/resume/markdown`. Tasks web UI/admin API removed; Telegram todobot + Google Calendar sync + task tables remain.

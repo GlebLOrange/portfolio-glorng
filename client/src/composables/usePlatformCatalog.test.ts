@@ -31,7 +31,7 @@ const base = {
   category_label: "productivity",
   description: "Send styled emails",
   api_prefix: "/email",
-  icon: "✉",
+  icon: "email",
   capabilities: ["write"],
   external: false,
 };
@@ -50,7 +50,7 @@ const catalogPayload = {
       description: "Chat",
       api_prefix: "/ai-chat",
       admin_route: "/admin/ai-chat",
-      icon: "⊛",
+      icon: "ai-chat",
       capabilities: ["read", "write"],
       external: false,
     },

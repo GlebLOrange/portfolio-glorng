@@ -40,7 +40,7 @@ watch(
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="1.75"
+    stroke-width="2"
     stroke-linecap="round"
     stroke-linejoin="round"
     class="tool-icon"
@@ -135,6 +135,13 @@ watch(
         <rect x="18" y="14" width="2" height="2" fill="currentColor" stroke="none" />
         <rect x="14" y="18" width="2" height="2" fill="currentColor" stroke="none" />
         <rect x="18" y="18" width="2" height="2" fill="currentColor" stroke="none" />
+      </template>
+
+      <!-- unit-converter: scale boxes (hub stub only) -->
+      <template v-else-if="slug === 'unit-converter'">
+        <rect x="3" y="4" width="8" height="8" rx="1.5" />
+        <rect x="13" y="12" width="8" height="8" rx="1.5" />
+        <path d="M14 8h4M16 6v4" />
       </template>
 
       <!-- weather: sun + cloud -->

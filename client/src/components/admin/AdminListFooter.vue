@@ -18,9 +18,12 @@ const props = withDefaults(
     countLabel?: string;
     /** When set, controls the meta/leading slot (avoids conditional-slot detection). */
     showLeading?: boolean;
+    /** Top sits above the list; bottom keeps page-body pin behavior. */
+    placement?: "top" | "bottom";
   }>(),
   {
     ariaLabel: "pagination",
+    placement: "bottom",
   },
 );
 
@@ -49,10 +52,14 @@ const prevDisabled = computed(() => props.loading || !props.hasPreviousPage);
 const nextDisabled = computed(() => props.loading || !props.hasNextPage);
 
 const navClass = computed(() => {
+  const place =
+    props.placement === "top"
+      ? "admin-list-bar pb-4"
+      : "admin-list-bar page-body-footer pt-4";
   if (showPagination.value) {
-    return "page-body-footer pt-4 grid grid-cols-[auto_1fr_auto] items-center gap-3";
+    return `${place} grid grid-cols-[auto_1fr_auto] items-center gap-3`;
   }
-  return "page-body-footer pt-4 flex flex-wrap items-center justify-center gap-3";
+  return `${place} flex flex-wrap items-center justify-center gap-3`;
 });
 </script>
 

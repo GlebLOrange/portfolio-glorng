@@ -35,37 +35,39 @@ async function handleSubmit(): Promise<void> {
 </script>
 
 <template>
-  <AuthPageShell title="forgot password?" back-to="/login">
-    <div v-if="submitted" class="space-y-4 text-center" role="status">
-      <p class="text-surface-mid text-sm">
-        Check your inbox — if an account exists for {{ email }}, you will receive a reset link
-        shortly.
-      </p>
-      <RouterLink to="/login" class="nav-link text-sm"> return to login </RouterLink>
-    </div>
+  <AuthPageShell title="forgot password?" title-to="/forgot-password" back-to="/login">
+    <section class="overflow-hidden rounded-lg border border-surface-border bg-surface-card p-6">
+      <div v-if="submitted" class="space-y-4 text-center" role="status">
+        <p class="text-surface-mid text-sm">
+          Check your inbox — if an account exists for {{ email }}, you will receive a reset link
+          shortly.
+        </p>
+        <RouterLink to="/login" class="nav-link text-sm"> return to login </RouterLink>
+      </div>
 
-    <form v-else class="space-y-4" @submit.prevent="handleSubmit">
-      <BaseInput
-        v-model="email"
-        type="email"
-        name="email"
-        autocomplete="email"
-        label="email"
-        placeholder="email@example.com"
-        required
-      />
-      <p
-        v-if="formError"
-        ref="formErrorAlert"
-        class="text-xs text-status-error"
-        role="alert"
-        tabindex="-1"
-      >
-        {{ formError }}
-      </p>
-      <BaseButton type="submit" variant="primary" class="w-full" :loading="loading">
-        {{ loading ? "sending…" : "send reset link" }}
-      </BaseButton>
-    </form>
+      <form v-else class="space-y-4" @submit.prevent="handleSubmit">
+        <BaseInput
+          v-model="email"
+          type="email"
+          name="email"
+          autocomplete="email"
+          label="email"
+          placeholder="email@example.com"
+          required
+        />
+        <p
+          v-if="formError"
+          ref="formErrorAlert"
+          class="rounded-lg border border-status-error/40 bg-error-container/40 px-3 py-2 text-xs text-status-error"
+          role="alert"
+          tabindex="-1"
+        >
+          {{ formError }}
+        </p>
+        <BaseButton type="submit" variant="primary" class="w-full" :loading="loading">
+          {{ loading ? "sending…" : "send reset link" }}
+        </BaseButton>
+      </form>
+    </section>
   </AuthPageShell>
 </template>

@@ -8,13 +8,12 @@ describe("resumeGlance", () => {
     expect(computeYearsExperience(RESUME_FALLBACK.experience)).toBeGreaterThan(0);
   });
 
-  it("builds hiring glance stats from years, shipped systems, and availability", () => {
+  it("builds hiring glance stats from years and shipped systems", () => {
     const stats = buildGlanceStats(RESUME_FALLBACK);
     expect(stats.find((s) => s.label === "Experience")?.value).toMatch(/^\d+\+$/);
     expect(stats.find((s) => s.label === "Experience")?.href).toBe("#experience");
     expect(Number(stats.find((s) => s.label === "Case studies")?.value)).toBeGreaterThan(0);
     expect(stats.find((s) => s.label === "Case studies")?.href).toBe("#case-studies");
-    expect(stats.find((s) => s.label === "Availability")?.value).toBe("open");
-    expect(stats.find((s) => s.label === "Availability")?.href).toBe("#contacts");
+    expect(stats.find((s) => s.label === "Availability")).toBeUndefined();
   });
 });

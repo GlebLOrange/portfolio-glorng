@@ -40,6 +40,7 @@ const props = withDefaults(
 
 defineSlots<{
   end?: () => unknown;
+  empty?: () => unknown;
 }>();
 
 function sourceLink(url: string): SourceLink | null {
@@ -67,7 +68,11 @@ function showEmptySourcesWarning(msg: ChatMessage): boolean {
 
 <template>
   <div class="space-y-3" role="log" aria-live="polite" aria-relevant="additions">
-    <EmptyState v-if="!messages.length" :description="emptyMessage" />
+    <EmptyState v-if="!messages.length" :description="emptyMessage">
+      <template v-if="$slots.empty" #action>
+        <slot name="empty" />
+      </template>
+    </EmptyState>
 
     <div
       v-for="(msg, index) in messages"

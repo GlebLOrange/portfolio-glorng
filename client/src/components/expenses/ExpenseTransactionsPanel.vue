@@ -62,7 +62,7 @@ const emit = defineEmits<{
     role="tabpanel"
     aria-labelledby="expenses-tab-tab-activity"
     tabindex="0"
-    class="outline-none"
+    class="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
   >
     <Card variant="compact" class="flex w-full flex-col gap-2">
       <div class="flex min-w-0 flex-wrap items-center gap-2">

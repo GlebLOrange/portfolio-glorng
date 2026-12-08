@@ -8,6 +8,7 @@ import {
   CONTROL_SIZE,
   FIELD_CLEAR_HIDDEN_CLASS,
   FIELD_CLEAR_SLOT,
+  FIELD_SHELL_BG_CLASS,
   FIELD_WRAPPER_CLASS,
 } from "@/constants/formClasses";
 import { SEARCH_MIN_QUERY_LENGTH } from "@/constants/search";
@@ -81,7 +82,8 @@ function clear(): void {
     :class="[
       $attrs.class,
       CONTROL_SIZE,
-      '!w-11 !flex-none shrink-0 self-start inline-flex items-center justify-center rounded-lg bg-surface-dark text-surface-mid ring-1 ring-inset ring-surface-border transition-colors hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50',
+      FIELD_SHELL_BG_CLASS,
+      '!w-11 !flex-none shrink-0 self-start inline-flex items-center justify-center rounded-lg text-surface-mid ring-1 ring-inset ring-surface-border transition-colors hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50',
     ]"
     @click="expand"
   >
@@ -92,7 +94,8 @@ function clear(): void {
     :class="[
       FIELD_WRAPPER_CLASS,
       CONTROL_SIZE,
-      'flex items-center overflow-hidden rounded-lg bg-surface-dark transition-colors ring-1 ring-inset ring-surface-border focus-within:ring-2 focus-within:ring-accent-coral/50',
+      FIELD_SHELL_BG_CLASS,
+      'flex items-center overflow-hidden rounded-lg transition-colors ring-1 ring-inset ring-surface-border focus-within:ring-2 focus-within:ring-accent-coral/50',
       props.collapsible
         ? 'w-full min-w-0 flex-1'
         : props.autoWidth
@@ -130,7 +133,14 @@ function clear(): void {
     </div>
     <!-- Reserved clear slot — always present so overlay/value never shift. -->
     <div :class="[FIELD_CLEAR_SLOT, hasValue ? undefined : FIELD_CLEAR_HIDDEN_CLASS]">
-      <IconCloseButton v-if="hasValue" size="field" aria-label="clear search" @click="clear" />
+      <IconCloseButton
+        v-if="hasValue"
+        intent="clear"
+        size="field"
+        aria-label="clear search"
+        @mousedown.prevent
+        @click="clear"
+      />
     </div>
   </div>
 </template>

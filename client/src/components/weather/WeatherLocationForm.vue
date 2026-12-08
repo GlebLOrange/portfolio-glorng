@@ -2,14 +2,12 @@
 import { computed, ref } from "vue";
 
 import BaseInput from "@/components/ui/BaseInput.vue";
-import FieldHelp from "@/components/ui/FieldHelp.vue";
 import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
 import { SEARCH_MIN_QUERY_LENGTH } from "@/constants/search";
 
 const props = defineProps<{
   addLocation: (query: string) => Promise<void>;
   disabled?: boolean;
-  helperText?: string | null;
 }>();
 
 const city = ref("");
@@ -37,14 +35,15 @@ async function submit(): Promise<void> {
     saving.value = false;
   }
 }
+
+function clearDraft(): void {
+  city.value = "";
+  error.value = null;
+}
 </script>
 
 <template>
   <form class="w-full min-w-0" @submit.prevent="submit">
-    <h2 class="mb-2 flex items-center gap-2 text-lg font-bold text-surface-light">
-      <slot name="heading" />
-      <FieldHelp v-if="props.helperText" :text="props.helperText" />
-    </h2>
     <div class="flex w-full min-w-0 items-center gap-2">
       <BaseInput
         id="weather-city"
@@ -54,6 +53,7 @@ async function submit(): Promise<void> {
         class="min-w-0 flex-1"
         :minlength="SEARCH_MIN_QUERY_LENGTH"
         :error="error ?? undefined"
+        @keydown.esc.prevent="clearDraft"
       />
       <ToolbarPillButton
         type="submit"

@@ -233,7 +233,7 @@ onMounted(load);
       <div v-else class="mt-1 w-full min-w-0 self-stretch">
         <AdminDataTable table-label="audit log events">
           <template #header>
-            <AdminSortableTh label="when" :direction="whenAriaSort" @sort="toggleWhenSort" />
+            <AdminSortableTh label="date" :direction="whenAriaSort" @sort="toggleWhenSort" />
             <th :class="ADMIN_TH_CLASS" scope="col">type</th>
             <th :class="ADMIN_TH_CLASS" scope="col">user</th>
             <th :class="ADMIN_TH_CLASS" scope="col">title</th>

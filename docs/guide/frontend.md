@@ -40,6 +40,17 @@ Admin dashboard tools come from `GET /api/platform/services`. Client mirror:
 
 Capability gating in UI: [`client/src/composables/usePermissions.ts`](../../client/src/composables/usePermissions.ts).
 
+## Static files
+
+| Path | Role |
+|------|------|
+| [`client/public/`](../../client/public/) | Portfolio web root (Vite). Canonical shared favicons and brand rasters. |
+| [`docs/public/`](../../docs/public/) | Handbook web root (VitePress). Docs-only screenshots / OpenAPI plus matching favicon and brand copies. |
+| [`server/app/static/`](../../server/app/static/) | Not HTTP. Resume PDF embeds `brand/gy-logo-512.png` from here (server image has no `client/`). |
+| [`server/media/`](../../server/media/) | Gitignored uploads (`MEDIA_DIR`). Nginx serves `/media/`; `/media/shares/` stays private (404 at the edge). |
+
+Do not put private uploads under `client/public` or `docs/public`. When changing a shared icon, update every root that ships it; `server/tests/test_public_brand_assets.py` checks the overlapping bytes.
+
 ## CSS bundle
 
 Single global Tailwind bundle (`main.css` → `index-*.css`). Audit, budgets, and follow-ups: [Frontend CSS audit](/guide/frontend-css-audit). Production `build:check` runs `check-css-budget.mjs` (132 KB raw cap on entry CSS).
@@ -68,15 +79,11 @@ Server flags are authoritative. Client `VITE_*` flags only hide UI:
 
 Shared UI primitives live in `client/src/components/ui/` (`BaseButton`, `BaseInput`, `BaseDrawer`, …). Coding standards for Vue/TS: path-triggered stubs in [`.cursor/rules/`](../../.cursor/rules/) and full guidance in [`.cursor/skills/`](../../.cursor/skills/) (`vue` and `client-ui`).
 
-**2026-10-31 — Tool chrome + button/input bar:** `.page-tool-body` centers children; `CollapsibleUsageGuide` stays within `.page-tool-actions` width. URL shortener hides clicks in the UI only (server still increments). Sitewide: every button gets an action-matching SVG (including calculator keys and ghost chrome; already icon-only controls stay as-is); inputs use visible labels, not aria/placeholder-only names.
+**Tool chrome:** `.page-tool-body` centers children; `CollapsibleUsageGuide` stays within `.page-tool-actions` width. URL shortener hides clicks in the UI only (server still increments). Sitewide: every button gets an action-matching SVG (including calculator keys and ghost chrome; already icon-only controls stay as-is); inputs use visible labels, not aria/placeholder-only names.
 
-**2026-10-27 — Utils pills → full PageShell:** On `/tools`, every visible utils tool is a pill (order: weather, ai chat, then the remainder). Each opens a standalone public `PageShell` page (tools breadcrumb, back to `/tools`, `max-w-5xl`) — not `AdminPageLayout` and not the old `SmallToolsWindow` / `/_small-tools` shell. Content and server stay card spoilers. Supersedes the same-day compact-window note and the 2026-10-26 lines that limited the compact window to four peers.
+**Tools hub:** Category buckets (utils / content / server) on `/tools`. Utils open as standalone public `PageShell` pages (tools breadcrumb, back to `/tools`, `max-w-5xl`). Content and server stay card spoilers (`<details>`); admin/edit tiles only for a superuser. Route `meta.requiresAuth` for `/vid-download` and `/tools/send-email` is unchanged.
 
-**2026-10-26 — Tools utils static + router shell:** Superseded 2026-10-27 — utils no longer use `SmallToolsWindow`. Content and server groups stay open `<details>` spoilers with tiles; admin/edit tiles only for a superuser. Route `meta.requiresAuth` for `/vid-download` and `/tools/send-email` is unchanged.
-
-**2026-10-26 — Tools hub vs tabs:** Superseded 2026-10-27 for utils. Category buckets (utils / content / server) remain for the `/tools` catalog. Utils open as full `PageShell` pages; content and server catalog tiles stay cards.
-
-**2026-09-23 — Homepage hire path:** Public `/` section order is about → experience → projects → skills → contacts ([`portfolioSections.ts`](../../client/src/constants/portfolioSections.ts)). In-page jumps sit under the hero, not in the site header. The header stays visible on `/` only (hide-on-scroll remains elsewhere).
+**Homepage hire path:** Public `/` section order is about → experience → projects → skills → contacts ([`portfolioSections.ts`](../../client/src/constants/portfolioSections.ts)). In-page jumps sit under the hero, not in the site header. The header stays visible on `/` only (hide-on-scroll remains elsewhere).
 
 ## Local commands
 

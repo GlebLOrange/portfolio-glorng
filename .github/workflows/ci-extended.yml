@@ -1,9 +1,9 @@
-# Manual / opt-in extended CI — postgres, Docker e2e, docs.
-# PR gate lives in ci.yml (lint / typecheck / build). Unit tests: nightly.yml.
+# Extended CI — postgres, Docker e2e, docs.
+# workflow_call only (nothing calls it today); no branch / manual triggers.
 name: ci-extended
 
 on:
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read

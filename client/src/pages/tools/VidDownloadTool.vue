@@ -5,15 +5,20 @@ import AdminFilterChip from "@/components/admin/AdminFilterChip.vue";
 import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
 import DownloadIcon from "@/components/icons/DownloadIcon.vue";
 import PageShell from "@/components/layout/PageShell.vue";
+import ToolLayout from "@/components/layout/ToolLayout.vue";
 import CollapsibleUsageGuide from "@/components/ui/CollapsibleUsageGuide.vue";
+import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseSelect from "@/components/ui/BaseSelect.vue";
-import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
+import IconActionButton from "@/components/ui/IconActionButton.vue";
+import { Card } from "@/components/ui/card";
 import { familyBadgeClass } from "@/constants/httpStatusColors";
 import { api } from "@/composables/useApi";
 import { useNotify } from "@/composables/useNotify";
 import { getApiErrorMessageFromBlob } from "@/types/api";
 import axios from "axios";
+
+const ALLOWED_HOST_ROOTS = ["youtube.com", "youtu.be", "vimeo.com"] as const;
 
 const url = ref("");
 const format = ref("best");
@@ -23,33 +28,84 @@ const toolDisabled = ref(false);
 const { toast } = useNotify();
 
 const formats = [
-  { value: "best", label: "best (auto)" },
-  { value: "bestvideo+bestaudio/best", label: "best video + audio" },
-  { value: "bestvideo[height<=1080]+bestaudio/best", label: "1080p max" },
-  { value: "bestvideo[height<=720]+bestaudio/best", label: "720p max" },
-  { value: "bestaudio/best", label: "best audio" },
+  { value: "best", label: "best (auto)", badge: "MP4 · Best" },
+  { value: "bestvideo+bestaudio/best", label: "best video + audio", badge: "MP4 · Best A/V" },
+  { value: "bestvideo[height<=1080]+bestaudio/best", label: "1080p max", badge: "MP4 · 1080p" },
+  { value: "bestvideo[height<=720]+bestaudio/best", label: "720p max", badge: "MP4 · 720p" },
+  { value: "bestaudio/best", label: "best audio", badge: "Audio · Best" },
 ];
 
 const optionLabels = computed(() => [...formats.map((item) => item.label), "audio"]);
 
 const hasCustomOptions = computed(() => audioOnly.value || format.value !== "best");
 
+/** Always visible on the options trigger so defaults are not hidden. */
 const optionsActiveLabel = computed(() => {
-  const parts: string[] = [];
+  if (audioOnly.value) return "MP3 · Audio only";
   const selected = formats.find((item) => item.value === format.value);
-  if (selected && selected.value !== "best") parts.push(selected.label);
-  if (audioOnly.value) parts.push("audio");
-  return parts.length ? parts.join(" · ") : undefined;
+  return selected?.badge ?? "MP4 · Best";
 });
 
+function normalizeUrlCandidate(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
+function isAllowedHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.+$/, "");
+  return ALLOWED_HOST_ROOTS.some((root) => host === root || host.endsWith(`.${root}`));
+}
+
+const urlError = computed(() => {
+  const raw = url.value.trim();
+  if (!raw) return "";
+  let parsed: URL;
+  try {
+    parsed = new URL(normalizeUrlCandidate(raw));
+  } catch {
+    return "Enter a valid http(s) URL";
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return "URL must use http or https";
+  }
+  if (!parsed.hostname || !isAllowedHost(parsed.hostname)) {
+    return "Only YouTube and Vimeo URLs are allowed";
+  }
+  return "";
+});
+
+const canDownload = computed(
+  () => Boolean(url.value.trim()) && !urlError.value && !loading.value && !toolDisabled.value,
+);
+
+async function pasteUrl(): Promise<void> {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (!text.trim()) {
+      toast("Clipboard is empty", "error");
+      return;
+    }
+    url.value = text.trim();
+  } catch {
+    toast("Could not read clipboard", "error");
+  }
+}
+
 async function download(): Promise<void> {
-  if (!url.value.trim()) return;
+  if (!canDownload.value) return;
+  const normalized = normalizeUrlCandidate(url.value);
+  url.value = normalized;
+  if (urlError.value) return;
+
   loading.value = true;
+
   try {
     const resp = await api.post(
       "/tools/vid-download",
       {
-        url: url.value,
+        url: normalized,
         format: format.value,
         audio_only: audioOnly.value,
       },
@@ -96,10 +152,10 @@ async function download(): Promise<void> {
     >
       This tool is turned off on this server.
     </p>
-    <div v-else class="page-tool-actions">
-      <form class="flex w-full min-w-0 flex-col gap-3" @submit.prevent="download">
-        <CollapsibleUsageGuide title="yt-dlp usage guide">
-          <template #start>
+    <ToolLayout v-else>
+      <Card variant="compact" class="mx-auto !w-max max-w-full">
+        <form class="flex w-max max-w-full min-w-0 flex-col gap-3" @submit.prevent="download">
+          <div class="flex min-w-0 flex-wrap items-center gap-2">
             <AdminFilterDropdown
               label="options"
               :show-clear="false"
@@ -121,93 +177,80 @@ async function download(): Promise<void> {
                 @click="audioOnly = !audioOnly"
               />
             </AdminFilterDropdown>
-          </template>
-          <template #trailing>
-            <ToolbarPillButton
-              action="save"
-              :icon="false"
+
+            <CollapsibleUsageGuide compact title="Supported sites & formats">
+              <div
+                class="min-w-0 max-w-full space-y-4 break-words text-sm text-surface-light [overflow-wrap:anywhere]"
+              >
+                <div>
+                  <h3 class="mb-2 font-bold text-accent-coral">Supported sites</h3>
+                  <p class="text-surface-mid">
+                    YouTube and Vimeo public http(s) URLs only. Private or local addresses are
+                    rejected.
+                  </p>
+                </div>
+                <div>
+                  <h3 class="mb-2 font-bold text-accent-coral">Format selection</h3>
+                  <p class="mb-1 text-surface-mid">
+                    Quality options map to yt-dlp
+                    <code class="text-accent-coral">-f</code> strings. Audio only extracts MP3.
+                  </p>
+                </div>
+                <div>
+                  <h3 class="mb-2 font-bold text-accent-coral">Limits</h3>
+                  <p class="text-surface-mid">
+                    Max 500 MB and 2 minutes per request. One download per IP at a time; five per
+                    hour.
+                  </p>
+                </div>
+                <a
+                  href="https://github.com/yt-dlp/yt-dlp#readme"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-block text-accent-coral transition-colors hover:text-accent-coral/80"
+                >
+                  Full yt-dlp documentation &rarr;
+                </a>
+              </div>
+            </CollapsibleUsageGuide>
+
+            <BaseButton
+              variant="primary"
               type="submit"
-              class="w-auto"
-              :disabled="loading || !url.trim()"
+              :icon="false"
+              class="shrink-0 gap-1.5"
+              :disabled="!canDownload"
             >
-              <DownloadIcon class-name="size-3.5 shrink-0" />
+              <DownloadIcon class-name="size-4 shrink-0" />
               {{ loading ? "downloading…" : "download" }}
-            </ToolbarPillButton>
-          </template>
-          <div
-            class="min-w-0 max-w-full space-y-4 break-words text-sm text-surface-light [overflow-wrap:anywhere]"
-          >
-            <div>
-              <h3 class="mb-2 font-bold text-accent-coral">Format selection</h3>
-              <p class="mb-1 text-surface-mid">
-                The <code class="break-all text-accent-coral">-f</code> flag controls quality.
-                Common values:
-              </p>
-              <ul class="ml-2 list-inside list-disc space-y-1 text-surface-mid">
-                <li>
-                  <code class="break-all text-surface-light">best</code> -- best single file
-                  (default)
-                </li>
-                <li>
-                  <code class="break-all text-surface-light">bestvideo+bestaudio/best</code> --
-                  merge best streams (needs ffmpeg)
-                </li>
-                <li>
-                  <code class="break-all text-surface-light"
-                    >bestvideo[height&lt;=720]+bestaudio</code
-                  >
-                  -- cap at 720p
-                </li>
-                <li>
-                  <code class="break-all text-surface-light">bestaudio</code> -- audio stream only
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 class="mb-2 font-bold text-accent-coral">Supported sites</h3>
-              <p class="text-surface-mid">
-                Paste any public http(s) video URL yt-dlp can handle (YouTube, Vimeo, Twitter/X, and
-                many more). Private or local addresses are rejected.
-              </p>
-            </div>
-
-            <div>
-              <h3 class="mb-2 font-bold text-accent-coral">Audio extraction</h3>
-              <p class="text-surface-mid">
-                Check "Audio only" to extract the audio track as MP3. This uses
-                <code class="text-surface-light">-x --audio-format mp3</code> under the hood. Great
-                for downloading music or podcast episodes.
-              </p>
-            </div>
-
-            <div>
-              <h3 class="mb-2 font-bold text-accent-coral">Limits</h3>
-              <p class="text-surface-mid">
-                Downloads are limited to 500 MB and 2 minutes per request. Each IP may run one
-                download at a time, with at most two concurrent downloads across the server. Use is
-                also rate limited to five downloads per hour per IP.
-              </p>
-            </div>
-
-            <a
-              href="https://github.com/yt-dlp/yt-dlp#readme"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-block text-accent-coral transition-colors hover:text-accent-coral/80"
-            >
-              Full yt-dlp documentation &rarr;
-            </a>
+            </BaseButton>
           </div>
-        </CollapsibleUsageGuide>
 
-        <BaseInput
-          v-model="url"
-          label="url"
-          tip="example.com or https://…"
-          class="w-full min-w-0"
-        />
-      </form>
-    </div>
+          <BaseInput
+            v-model="url"
+            label="url"
+            label-align="start"
+            tip="https://youtube.com/… or vimeo.com/…"
+            :error="url.trim() ? urlError : undefined"
+            class="w-full min-w-0"
+            spellcheck="false"
+            autocomplete="url"
+          >
+            <template #suffix>
+              <IconActionButton
+                action="create"
+                size="field"
+                transparent-idle
+                aria-label="paste URL from clipboard"
+                title="paste"
+                @click="pasteUrl"
+              >
+                <span class="px-0.5 text-xs font-medium">paste</span>
+              </IconActionButton>
+            </template>
+          </BaseInput>
+        </form>
+      </Card>
+    </ToolLayout>
   </PageShell>
 </template>

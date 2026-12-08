@@ -1,19 +1,29 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 
-import AdminListToolbar from "@/components/admin/AdminListToolbar.vue";
 import PageShell from "@/components/layout/PageShell.vue";
-import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
+import ToolLayout from "@/components/layout/ToolLayout.vue";
+import EyeIcon from "@/components/icons/EyeIcon.vue";
+import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseTextarea from "@/components/ui/BaseTextarea.vue";
+import { Card } from "@/components/ui/card";
 import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
+import { SITE_NAME } from "@/constants/seo";
+import { useAuthStore } from "@/stores/auth";
 import { consumeEmailDraft } from "@/utils/emailDraft";
 import { sanitizeEmailHtml } from "@/utils/sanitizeEmailHtml";
+
+const SUBJECT_MAX = 255;
+const BODY_MAX = 5000;
 
 const to = ref("");
 const subject = ref("");
 const body = ref("");
+const previewHtml = ref("");
+const { loading, run } = useApiAction();
+const auth = useAuthStore();
 
 onMounted(() => {
   const draft = consumeEmailDraft();
@@ -22,10 +32,18 @@ onMounted(() => {
   subject.value = draft.subject;
   body.value = draft.body;
 });
-const previewHtml = ref("");
-const { loading, run } = useApiAction();
 
 const canSend = computed(() => to.value.trim() && subject.value.trim() && body.value.trim());
+const canPreview = computed(() => subject.value.trim() && body.value.trim());
+
+const subjectHint = computed(() => `${subject.value.length}/${SUBJECT_MAX}`);
+const bodyHint = computed(() => `${body.value.length}/${BODY_MAX}`);
+
+const senderContext = computed(() => {
+  const signedIn = auth.user?.email?.trim();
+  const signature = `signed — ${SITE_NAME}`;
+  return signedIn ? `${signedIn} · ${signature}` : signature;
+});
 
 const sanitizedPreviewHtml = computed(() =>
   previewHtml.value ? sanitizeEmailHtml(previewHtml.value) : "",
@@ -52,7 +70,7 @@ async function send(): Promise<void> {
 }
 
 async function preview(): Promise<void> {
-  if (!subject.value.trim() || !body.value.trim()) return;
+  if (!canPreview.value) return;
   const data = await run(
     async () => {
       const response = await api.post<{ html: string }>("/tools/email/preview", {
@@ -75,73 +93,98 @@ async function preview(): Promise<void> {
     back-to="/tools"
     body-width="column"
   >
-    <div class="page-tool-actions">
-      <AdminListToolbar>
-        <template #start>
-          <div class="flex w-full items-center justify-between gap-2">
-            <ToolbarPillButton
-              action="create"
-              :disabled="!subject || !body || loading"
+    <ToolLayout>
+      <Card class="w-full">
+        <form class="flex w-full min-w-0 flex-col gap-3" @submit.prevent="send">
+          <p class="text-xs text-surface-mid" role="note">
+            {{ senderContext }}
+          </p>
+
+          <BaseInput
+            id="email-to"
+            v-model="to"
+            type="email"
+            label="to"
+            label-align="start"
+            tip="name@example.com"
+            autocomplete="email"
+            spellcheck="false"
+            class="w-full"
+          />
+
+          <div class="w-full min-w-0 space-y-1">
+            <BaseInput
+              id="email-subject"
+              v-model="subject"
+              label="subject"
+              label-align="start"
+              tip="one-line subject"
+              :maxlength="SUBJECT_MAX"
+              autocomplete="off"
+              class="w-full"
+            />
+            <p class="text-xs text-surface-mid" aria-live="polite">{{ subjectHint }}</p>
+          </div>
+
+          <div class="w-full min-w-0 space-y-1">
+            <BaseTextarea
+              id="email-body"
+              v-model="body"
+              :rows="6"
+              label="message"
+              label-align="start"
+              tip="write your message"
+              :maxlength="BODY_MAX"
+              autocomplete="off"
+              class="w-full"
+            />
+            <p class="text-xs text-surface-mid" aria-live="polite">{{ bodyHint }}</p>
+          </div>
+
+          <div class="flex w-full min-w-0 flex-wrap items-center justify-end gap-2 pt-1">
+            <BaseButton
+              variant="secondary"
+              type="button"
+              :icon="false"
+              class="shrink-0"
+              :disabled="!canPreview || loading"
               @click="preview"
             >
+              <EyeIcon class-name="size-4 shrink-0" />
               preview
-            </ToolbarPillButton>
-            <ToolbarPillButton
-              action="save"
-              type="button"
+            </BaseButton>
+            <BaseButton
+              variant="primary"
+              type="submit"
+              :icon="false"
+              class="shrink-0"
               :disabled="!canSend || loading"
-              @click="send"
             >
-              {{ loading ? "sending…" : "send" }}
-            </ToolbarPillButton>
+              <span class="inline-grid justify-items-center">
+                <span class="invisible col-start-1 row-start-1" aria-hidden="true">sending…</span>
+                <span class="col-start-1 row-start-1">
+                  {{ loading ? "sending…" : "send" }}
+                </span>
+              </span>
+            </BaseButton>
           </div>
-        </template>
-      </AdminListToolbar>
+        </form>
+      </Card>
 
-      <form class="flex w-full flex-col gap-3" @submit.prevent="send">
-        <BaseInput
-          id="email-to"
-          v-model="to"
-          type="email"
-          label="to"
-          tip="one recipient address, e.g. name@example.com"
-          autocomplete="email"
-          spellcheck="false"
-          class="w-full"
-        />
-        <BaseInput
-          id="email-subject"
-          v-model="subject"
-          label="subject"
-          tip="plain text, one line, max 255 chars"
-          autocomplete="off"
-          class="w-full"
-        />
-        <BaseTextarea
-          id="email-body"
-          v-model="body"
-          :rows="6"
-          label="body"
-          tip="plain text, max 5000 chars; sent with your signature"
-          autocomplete="off"
-          class="w-full"
-        />
-      </form>
-    </div>
-
-    <div
-      v-if="previewHtml"
-      class="w-full min-w-0 self-stretch space-y-2"
-      role="status"
-      aria-live="polite"
-    >
-      <h3 class="text-sm text-surface-mid">preview</h3>
-      <!-- eslint-disable vue/no-v-html -- preview HTML is sanitized with DOMPurify -->
       <div
-        class="border border-surface-border rounded-lg p-4 bg-white"
-        v-html="sanitizedPreviewHtml"
-      />
-      <!-- eslint-enable vue/no-v-html -->
-    </div>
+        v-if="previewHtml"
+        class="w-full min-w-0 space-y-2"
+        role="status"
+        aria-live="polite"
+      >
+        <h3 class="text-sm text-surface-mid">preview</h3>
+        <!-- eslint-disable vue/no-v-html -- preview HTML is sanitized with DOMPurify -->
+        <div
+          class="rounded-lg border border-surface-border bg-white p-4"
+          v-html="sanitizedPreviewHtml"
+        />
+        <!-- eslint-enable vue/no-v-html -->
+      </div>
+    </ToolLayout>
   </PageShell>
 </template>

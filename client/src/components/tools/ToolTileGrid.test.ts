@@ -77,7 +77,7 @@ describe("ToolTileGrid", () => {
     expect(wrapper.text()).not.toContain("short description");
   });
 
-  it("public presentation shows blurbs, Label · N counts, and keeps one full-row link", () => {
+  it("public presentation keeps blurbs for assistive text and one full-row link", () => {
     const wrapper = mount(ToolTileGrid, {
       props: {
         presentation: "public",
@@ -103,7 +103,7 @@ describe("ToolTileGrid", () => {
     expect(links).toHaveLength(2);
     expect(wrapper.text()).toContain("local weather and time");
     expect(wrapper.text()).toContain("quick math");
-    expect(wrapper.find(".page-tile-chevron").classes()).toContain("pointer-events-none");
+    expect(wrapper.find(".page-tile-chevron").exists()).toBe(false);
     expect(wrapper.get('[data-presentation="public"]').exists()).toBe(true);
   });
 

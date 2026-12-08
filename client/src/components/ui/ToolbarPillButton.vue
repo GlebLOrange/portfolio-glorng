@@ -91,7 +91,7 @@ const styleAttr = computed(() => attrs.style);
     v-bind="nativeAttrs"
     @click="$emit('click', $event)"
   >
-    <component :is="mappedIcon" v-if="showLeadingIcon" class-name="size-3.5 shrink-0" />
+    <component :is="mappedIcon" v-if="showLeadingIcon" class-name="size-4 shrink-0" />
     <slot />
   </button>
 </template>

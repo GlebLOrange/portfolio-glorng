@@ -68,39 +68,41 @@ async function handleSubmit(): Promise<void> {
 </script>
 
 <template>
-  <AuthPageShell title="new password" back-to="/login">
-    <form v-if="token" ref="resetForm" class="space-y-4" @submit.prevent="handleSubmit">
-      <PasswordFields
-        v-model:password="password"
-        v-model:password-confirm="passwordConfirm"
-        password-label="new password"
-        strength-id="reset-password-strength"
-      />
-      <p
-        v-if="formError"
-        ref="formErrorAlert"
-        class="text-xs text-status-error"
-        role="alert"
-        tabindex="-1"
-      >
-        {{ formError }}
-      </p>
-      <BaseButton
-        type="submit"
-        variant="primary"
-        class="w-full"
-        :loading="loading"
-        :disabled="!canSubmit"
-      >
-        {{ loading ? "saving…" : "set new password" }}
-      </BaseButton>
-    </form>
+  <AuthPageShell title="new password" title-to="/reset-password" back-to="/login">
+    <section class="overflow-hidden rounded-lg border border-surface-border bg-surface-card p-6">
+      <form v-if="token" ref="resetForm" class="space-y-4" @submit.prevent="handleSubmit">
+        <PasswordFields
+          v-model:password="password"
+          v-model:password-confirm="passwordConfirm"
+          password-label="new password"
+          strength-id="reset-password-strength"
+        />
+        <p
+          v-if="formError"
+          ref="formErrorAlert"
+          class="rounded-lg border border-status-error/40 bg-error-container/40 px-3 py-2 text-xs text-status-error"
+          role="alert"
+          tabindex="-1"
+        >
+          {{ formError }}
+        </p>
+        <BaseButton
+          type="submit"
+          variant="primary"
+          class="w-full"
+          :loading="loading"
+          :disabled="!canSubmit"
+        >
+          {{ loading ? "saving…" : "set new password" }}
+        </BaseButton>
+      </form>
 
-    <div v-else class="space-y-3 text-center" role="alert">
-      <p class="text-status-error text-sm">Link expired or invalid.</p>
-      <RouterLink to="/forgot-password" class="nav-link text-sm">
-        request another reset link
-      </RouterLink>
-    </div>
+      <div v-else class="space-y-3 text-center" role="alert">
+        <p class="text-status-error text-sm">Link expired or invalid.</p>
+        <RouterLink to="/forgot-password" class="nav-link text-sm">
+          request another reset link
+        </RouterLink>
+      </div>
+    </section>
   </AuthPageShell>
 </template>

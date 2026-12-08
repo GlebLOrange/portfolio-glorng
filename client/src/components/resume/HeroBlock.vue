@@ -120,7 +120,7 @@ function printPage(): void {
     </p>
 
     <div
-      class="relative z-[45] mt-6 flex flex-col flex-wrap items-center justify-center gap-2 sm:flex-row print:hidden"
+      class="relative mt-6 flex flex-col flex-wrap items-center justify-center gap-2 sm:flex-row print:hidden"
     >
       <button
         type="button"

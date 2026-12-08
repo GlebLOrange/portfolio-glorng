@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
+
+import ChevronIcon from "@/components/icons/ChevronIcon.vue";
 import { ADMIN_SORT_HEADER_BUTTON_CLASS, ADMIN_TH_CLASS } from "@/constants/adminDataTable";
 
 /** Shared sortable column header: aria-sort on th, button with direction arrow. */
@@ -15,9 +17,6 @@ const props = withDefaults(
 const emit = defineEmits<{ sort: [] }>();
 
 const active = computed(() => props.direction !== "none");
-const arrow = computed(() =>
-  props.direction === "ascending" ? "↑" : props.direction === "descending" ? "↓" : "↕",
-);
 const nextLabel = computed(() =>
   props.direction === "ascending"
     ? `sort by ${props.label}, descending`
@@ -45,11 +44,34 @@ const nextLabel = computed(() =>
       <span
         aria-hidden="true"
         :class="[
-          'inline-block w-3 text-center',
+          'inline-flex w-3 items-center justify-center',
           active ? 'text-accent-coral' : 'text-surface-muted',
         ]"
-        >{{ arrow }}</span
       >
+        <ChevronIcon
+          v-if="direction === 'ascending'"
+          :open="true"
+          class-name="size-3"
+        />
+        <ChevronIcon
+          v-else-if="direction === 'descending'"
+          class-name="size-3"
+        />
+        <svg
+          v-else
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="size-3"
+        >
+          <path d="m7 9 5-5 5 5" />
+          <path d="m7 15 5 5 5-5" />
+        </svg>
+      </span>
     </button>
   </th>
 </template>

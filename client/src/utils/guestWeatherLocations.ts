@@ -59,6 +59,4 @@ export function sanitizeGuestWeatherLocations(raw: unknown): GuestWeatherLocatio
   return sanitized;
 }
 
-export function guestLocationLimitMessage(currentCount: number): string {
-  return `${currentCount}/${MAX_SAVED_WEATHER_LOCATIONS} locations saved in your browser`;
-}
+

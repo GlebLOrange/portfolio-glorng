@@ -14,12 +14,16 @@ Full endpoint reference (public vs admin, capabilities, UI routes): [API & tools
 
 ## Platform pillars
 
-| Pillar | Services |
-|--------|----------|
-| **Productivity** | Tasks, Email, Expenses |
-| **Content** | Recipes, File share, URL shortener |
-| **Utilities** | Calculator, Video download, AI chat |
-| **Operations** | Feedback, Audit log |
+Categories match [`registry.py`](../../server/app/platform/registry.py). Live slug table: [Architecture inventory (generated)](/generated/architecture-inventory).
+
+| Pillar | Registry services (examples) |
+|--------|------------------------------|
+| **Productivity** | Email, Expenses |
+| **Content** | Recipes, News, File share, URL shortener |
+| **Utilities** | Calculator, Password / QR generators, Weather, Video download, AI chat, … |
+| **Operations** | Feedback, Audit, App logs, Search, API docs, DB maintenance |
+
+**Tasks** are not a platform-tool slug. Capture and reminders run through the Telegram todobot (and Calendar sync); there is no tasks admin HTTP API. See [Telegram + tasks + calendar sync](/guide/telegram-tasks-calendar).
 
 ## Observability
 

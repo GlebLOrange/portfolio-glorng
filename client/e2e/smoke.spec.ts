@@ -26,7 +26,10 @@ test.describe("public pages", () => {
 
   test("login page shows form", async ({ page }) => {
     await page.goto("/login");
-    await expect(page.getByRole("heading", { name: /login/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /sign in for tests/i })).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: "breadcrumb" }).getByRole("link", { name: /^login$/i }),
+    ).toBeVisible();
     await expect(page.getByPlaceholder("you@example.com")).toBeVisible();
     await expect(page.getByRole("button", { name: /login/i })).toBeVisible();
     await expectNoCriticalA11yViolations("/login", page);
@@ -39,15 +42,17 @@ test.describe("public pages", () => {
 
     await page.getByRole("link", { name: /^tools$/i }).click();
     await expect(page).toHaveURL(/\/tools$/);
-    await expect(page.getByRole("heading", { name: /^tools$/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /tools\s*&\s*services/i })).toBeVisible();
     await expect(page).toHaveTitle(/Tools/i);
     await expectNoCriticalA11yViolations("/tools", page);
     await expect(page.getByRole("heading", { name: /^admin$/i })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /calculator/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /password generator/i })).toBeVisible();
-    await expect(page.getByRole("link", { name: /recipes/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /url shortener/i })).toBeVisible();
-    await expect(page.getByRole("link", { name: /video downloader/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^content$/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /search tools/i })).toBeVisible();
+    await page.getByRole("button", { name: /search tools/i }).click();
+    await expect(page.getByLabel(/search tools/i)).toBeVisible();
   });
 
   test("guest opens weather from tools catalog, not a pinned tile", async ({ page }) => {
@@ -138,8 +143,6 @@ test.describe("public pages", () => {
     await expect(page.getByRole("heading", { name: "weather", level: 1 })).toBeVisible();
     await expect(page.getByRole("complementary", { name: /^weather$/i })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /active city/i })).toBeVisible();
-    await page.getByRole("button", { name: "help" }).click();
-    await expect(page.getByText(/\d+\/8 locations saved in your browser/i)).toBeVisible();
     await page.getByPlaceholder(/^location$/i).fill("London");
     await page.getByRole("button", { name: /add location/i }).click();
     await expect(page.getByText(/location added/i)).toBeVisible();

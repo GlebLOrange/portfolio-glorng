@@ -1,11 +1,18 @@
 <script setup lang="ts">
+import { computed } from "vue";
+
 import DataExtractBatchPanel from "@/components/admin/data-extract/DataExtractBatchPanel.vue";
 import DataExtractOptionsPanel from "@/components/admin/data-extract/DataExtractOptionsPanel.vue";
 import DataExtractResultPanel from "@/components/admin/data-extract/DataExtractResultPanel.vue";
+import DatabaseIcon from "@/components/icons/DatabaseIcon.vue";
 import PageShell from "@/components/layout/PageShell.vue";
+import ToolLayout from "@/components/layout/ToolLayout.vue";
 import CollapsibleUsageGuide from "@/components/ui/CollapsibleUsageGuide.vue";
+import BaseButton from "@/components/ui/BaseButton.vue";
+import EmptyState from "@/components/ui/EmptyState.vue";
 import FileDropZone from "@/components/ui/FileDropZone.vue";
 import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
+import { Card } from "@/components/ui/card";
 import { useDataExtractTool } from "@/composables/useDataExtractTool";
 
 const ACCEPT_EXTS = ["csv", "tsv", "json", "xml", "txt", "pipe"] as const;
@@ -61,6 +68,23 @@ const {
 
 const SAMPLE_CSV = "name,amount\ncoffee,3.50\nlunch,12.00\n";
 
+const hasFile = computed(() => Boolean(selectedFile.value));
+const canExtract = computed(() => hasFile.value && !loading.value);
+const canImport = computed(() => hasFile.value && canWrite.value && !loading.value);
+
+const importLockReason = computed(() => {
+  if (!canWrite.value) return "Requires data-extract write permission";
+  if (!hasFile.value) return "Choose a file first";
+  if (loading.value) return "Wait for the current job to finish";
+  return "Import the selected file into a DB batch";
+});
+
+const extractLockReason = computed(() => {
+  if (!hasFile.value) return "Choose a file first";
+  if (loading.value) return "Wait for the current job to finish";
+  return "Preview extracted rows in the browser";
+});
+
 function loadSampleCsv(): void {
   selectFile(new File([SAMPLE_CSV], "sample.csv", { type: "text/csv" }));
 }
@@ -73,113 +97,110 @@ function loadSampleCsv(): void {
     back-to="/tools"
     body-width="column"
   >
-    <div class="w-full min-w-0 self-stretch">
-      <div class="page-tool-actions mb-6">
-        <CollapsibleUsageGuide title="data extract usage guide">
-          <template #start>
-            <DataExtractOptionsPanel
-              v-model:format-choice="formatChoice"
-              v-model:profile-choice="profileChoice"
-              v-model:field-delimiter="fieldDelimiter"
-              v-model:list-delimiter="listDelimiter"
-              v-model:row-tag="rowTag"
-              v-model:xml-mode="xmlMode"
-              :has-custom-options="hasCustomOptions"
-              :options-active-label="optionsActiveLabel"
-              :show-delimited-options="showDelimitedOptions"
-              :show-xml-options="showXmlOptions"
-            />
-          </template>
-          <template #actions>
-            <ToolbarPillButton
-              action="save"
-              type="button"
-              class="w-auto"
-              :disabled="loading || !selectedFile"
-              @click="
-                activeTab = 'extract';
-                void extractFile();
-              "
-            >
-              {{ loading && activeTab === "extract" ? "working…" : "extract" }}
-            </ToolbarPillButton>
-            <ToolbarPillButton
-              v-if="canWrite"
-              action="edit"
-              type="button"
-              class="w-auto"
-              :disabled="loading || !selectedFile"
-              @click="
-                activeTab = 'import';
-                void importFile();
-              "
-            >
-              {{ loading && activeTab === "import" ? "working…" : "import to db" }}
-            </ToolbarPillButton>
-          </template>
+    <ToolLayout>
+      <Card variant="compact" class="mx-auto !w-max max-w-full space-y-4">
+        <div class="flex min-w-0 flex-wrap items-center gap-2">
+          <DataExtractOptionsPanel
+            v-model:format-choice="formatChoice"
+            v-model:profile-choice="profileChoice"
+            v-model:field-delimiter="fieldDelimiter"
+            v-model:list-delimiter="listDelimiter"
+            v-model:row-tag="rowTag"
+            v-model:xml-mode="xmlMode"
+            :has-custom-options="hasCustomOptions"
+            :options-active-label="optionsActiveLabel"
+            :show-delimited-options="showDelimitedOptions"
+            :show-xml-options="showXmlOptions"
+          />
 
-          <div class="space-y-4 text-sm text-surface-light">
-            <p class="text-surface-mid">
-              Extract structured rows from CSV, JSON, XML, and delimited files.
-            </p>
-
-            <div>
-              <h3 class="mb-2 font-bold text-accent-coral">Formats</h3>
+          <CollapsibleUsageGuide compact title="Expected schemas & DB import">
+            <div class="space-y-4 text-sm text-surface-light">
               <p class="text-surface-mid">
-                Accepted types are listed on the drop zone. Use options to override auto format
-                detection.
+                Extract structured rows from CSV, JSON, XML, and delimited files. Import stages rows
+                in a DB batch; promote pushes pipe-embed batches into embed storage.
               </p>
-            </div>
 
-            <div>
-              <h3 class="mb-2 font-bold text-accent-coral">Delimited &amp; pipe embed</h3>
-              <p class="text-surface-mid">
-                Configure delimiters and pipe-embed profile in options. Promote moves staged
-                pipe-embed rows into embed storage.
-              </p>
-            </div>
+              <div>
+                <h3 class="mb-2 font-bold text-accent-coral">Formats</h3>
+                <p class="text-surface-mid">
+                  Accepted types are listed on the drop zone. Use options to override auto format
+                  detection, delimiters, and XML row tags.
+                </p>
+              </div>
 
-            <div>
-              <h3 class="mb-2 font-bold text-accent-coral">XML</h3>
-              <p class="text-surface-mid">
-                Set row tag and rows/tree mode in options when format is XML.
-              </p>
+              <div>
+                <h3 class="mb-2 font-bold text-accent-coral">Workflow</h3>
+                <ul class="ml-2 list-inside list-disc space-y-1 text-surface-mid">
+                  <li>
+                    <code class="text-surface-light">extract</code> — preview rows in the browser
+                    (no DB write)
+                  </li>
+                  <li>
+                    <code class="text-surface-light">import to db</code> — stage rows in an import
+                    batch (needs write permission)
+                  </li>
+                  <li>
+                    <code class="text-surface-light">promote</code> — push a staged pipe-embed batch
+                    into embed storage
+                  </li>
+                </ul>
+              </div>
             </div>
-
-            <div>
-              <h3 class="mb-2 font-bold text-accent-coral">Workflow</h3>
-              <ul class="ml-2 list-inside list-disc space-y-1 text-surface-mid">
-                <li>
-                  <code class="text-surface-light">extract</code> — preview rows in the browser (no
-                  DB write)
-                </li>
-                <li>
-                  <code class="text-surface-light">import to db</code> — stage rows in an import
-                  batch
-                </li>
-                <li>
-                  <code class="text-surface-light">promote</code> — push a staged pipe-embed batch
-                  into embed storage
-                </li>
-              </ul>
-            </div>
-          </div>
-        </CollapsibleUsageGuide>
+          </CollapsibleUsageGuide>
+        </div>
 
         <FileDropZone
-          class="w-auto max-w-full"
+          class="w-full max-w-full"
           aria-label="choose a file to extract"
           :accept="acceptAttr"
           :hint="acceptHint"
           :selected-name="selectedName"
           @select="selectFile"
-        />
-        <div class="mt-2">
-          <ToolbarPillButton action="create" type="button" class="w-auto" @click="loadSampleCsv">
+        >
+          <ToolbarPillButton
+            v-if="!selectedName"
+            action="create"
+            type="button"
+            class="w-auto"
+            @click="loadSampleCsv"
+          >
             load sample csv
           </ToolbarPillButton>
+        </FileDropZone>
+
+        <div class="flex min-w-0 flex-wrap items-center gap-2">
+          <BaseButton
+            variant="secondary"
+            type="button"
+            :icon="false"
+            class="w-auto gap-1.5"
+            :disabled="!canImport"
+            :title="importLockReason"
+            @click="
+              activeTab = 'import';
+              void importFile();
+            "
+          >
+            <DatabaseIcon class-name="size-4 shrink-0" />
+            {{ loading && activeTab === "import" ? "working…" : "import to db" }}
+          </BaseButton>
+
+          <BaseButton
+            variant="primary"
+            type="button"
+            :icon="false"
+            class="w-auto"
+            :disabled="!canExtract"
+            :title="extractLockReason"
+            @click="
+              activeTab = 'extract';
+              void extractFile();
+            "
+          >
+            {{ loading && activeTab === "extract" ? "working…" : "extract" }}
+          </BaseButton>
         </div>
-      </div>
+      </Card>
 
       <DataExtractBatchPanel
         :batch-history="batchHistory"
@@ -216,6 +237,13 @@ function loadSampleCsv(): void {
         @copy="copyResult"
         @download="downloadResult"
       />
-    </div>
+
+      <Card v-else class="w-full !bg-transparent">
+        <EmptyState
+          title="no results yet"
+          description="Extracted rows and column mapping will appear here"
+        />
+      </Card>
+    </ToolLayout>
   </PageShell>
 </template>
