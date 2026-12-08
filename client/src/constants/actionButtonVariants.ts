@@ -55,7 +55,7 @@ const NEUTRAL_GHOST_QUIET =
 
 /** Resting grayscale fill — distinct from transparent ghost. */
 const NEUTRAL_SECONDARY_IDLE =
-  "border-surface-border bg-surface-card text-surface-light/80 hover:enabled:border-surface-light/40 hover:enabled:bg-surface-light/10 hover:enabled:text-surface-light active:enabled:bg-surface-light/15";
+  "border-surface-light/25 bg-surface-card text-surface-mid hover:enabled:border-surface-light/40 hover:enabled:bg-surface-light/10 hover:enabled:text-surface-light active:enabled:bg-surface-light/15";
 
 const NEUTRAL_SELECTED = "border-surface-light/40 bg-surface-light/15 text-surface-light";
 

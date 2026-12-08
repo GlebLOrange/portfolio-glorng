@@ -53,12 +53,8 @@ defineExpose({ clear });
 
 <template>
   <div
-    role="button"
-    tabindex="0"
-    :aria-label="ariaLabel"
-    :aria-describedby="describedBy"
     :class="[
-      'cursor-pointer rounded-lg border-2 border-dashed p-8 text-center transition-colors',
+      'rounded-lg border-2 border-dashed p-8 text-center transition-colors',
       dragOver
         ? 'border-accent-coral bg-accent-coral/10'
         : 'border-surface-border hover:border-accent-coral',
@@ -67,9 +63,6 @@ defineExpose({ clear });
     @dragover.prevent="dragOver = true"
     @dragleave="dragOver = false"
     @drop.prevent="onDrop"
-    @click="openPicker"
-    @keydown.enter.prevent="openPicker"
-    @keydown.space.prevent="openPicker"
   >
     <input
       ref="fileInput"
@@ -79,10 +72,27 @@ defineExpose({ clear });
       :aria-label="ariaLabel"
       @change="onFileSelect"
     />
-    <p v-if="selectedName" class="text-sm text-surface-light">{{ selectedName }}</p>
-    <template v-else>
-      <p class="text-sm text-surface-mid">drop a file here or click to browse</p>
-      <p v-if="hint" :id="hintId" class="mt-1 text-xs text-surface-mid">{{ hint }}</p>
-    </template>
+
+    <div
+      role="button"
+      tabindex="0"
+      :aria-label="ariaLabel"
+      :aria-describedby="describedBy"
+      class="cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+      @click="openPicker"
+      @keydown.enter.prevent="openPicker"
+      @keydown.space.prevent="openPicker"
+    >
+      <p v-if="selectedName" class="text-sm text-surface-light">{{ selectedName }}</p>
+      <template v-else>
+        <p class="text-sm text-surface-mid">drop a file here or click to browse</p>
+        <p v-if="hint" :id="hintId" class="mt-1 text-xs text-surface-mid">{{ hint }}</p>
+      </template>
+    </div>
+
+    <!-- Nested actions (e.g. load sample) live inside the dashed box, outside the browse control. -->
+    <div v-if="$slots.default" class="mt-3 flex flex-wrap items-center justify-center gap-2">
+      <slot />
+    </div>
   </div>
 </template>

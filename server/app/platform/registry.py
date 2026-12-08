@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from typing import Literal
 
 ServiceSlug = Literal[
-    "tasks",
     "email",
     "expenses",
     "news",
@@ -40,6 +39,7 @@ class PlatformService:
     description: str
     api_prefix: str
     admin_route: str
+    # ToolIcon slug (same as service slug); never emoji.
     icon: str
     capabilities: tuple[str, ...]
     external: bool = False
@@ -49,23 +49,13 @@ class PlatformService:
 
 PLATFORM_SERVICES: tuple[PlatformService, ...] = (
     PlatformService(
-        slug="tasks",
-        name="tasks",
-        category="productivity",
-        description="manage todobot tasks and reminders",
-        api_prefix="/tasks",
-        admin_route="/tasks",
-        icon="☐",
-        capabilities=("read",),
-    ),
-    PlatformService(
         slug="email",
         name="email",
         category="productivity",
         description="send styled emails",
         api_prefix="/email",
         admin_route="/tools/send-email",
-        icon="✉",
+        icon="email",
         capabilities=("write",),
     ),
     PlatformService(
@@ -75,7 +65,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="track spending, convert currencies, sum items, and plan budgets",
         api_prefix="/expenses",
         admin_route="/expenses",
-        icon="¤",
+        icon="expenses",
         capabilities=("read", "write"),
     ),
     PlatformService(
@@ -85,7 +75,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="personal recipe book and food notes",
         api_prefix="/recipes",
         admin_route="/recipes",
-        icon="◉",
+        icon="recipes",
         capabilities=("read", "write"),
         public=True,
     ),
@@ -96,7 +86,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="curated worldwide news digest with source attribution",
         api_prefix="/tools/news",
         admin_route="/admin/news",
-        icon="◇",
+        icon="news",
         capabilities=("read", "write"),
     ),
     PlatformService(
@@ -106,7 +96,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="share files between devices",
         api_prefix="/file-share",
         admin_route="/file-share",
-        icon="↗",
+        icon="file-share",
         capabilities=("read", "write"),
     ),
     PlatformService(
@@ -116,7 +106,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="create and manage short urls",
         api_prefix="/url-shortener",
         admin_route="/shortener",
-        icon="⟶",
+        icon="url-shortener",
         capabilities=("read", "write"),
         public=True,
     ),
@@ -127,7 +117,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="quick math calculations",
         api_prefix="/calculator",
         admin_route="/calculator",
-        icon="⊞",
+        icon="calculator",
         capabilities=("read",),
         public=True,
     ),
@@ -138,7 +128,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="generate strong random passwords",
         api_prefix="/password-generator",
         admin_route="/password-generator",
-        icon="⚿",
+        icon="password-generator",
         capabilities=("read",),
         public=True,
     ),
@@ -149,7 +139,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="generate qr codes; save and list your own library",
         api_prefix="/qr-generator",
         admin_route="/qr-generator",
-        icon="▦",
+        icon="qr-generator",
         capabilities=("read", "write"),
         public=True,
     ),
@@ -160,7 +150,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="download videos with yt-dlp",
         api_prefix="/vid-download",
         admin_route="/vid-download",
-        icon="▶",
+        icon="vid-download",
         capabilities=("read", "write"),
     ),
     PlatformService(
@@ -170,7 +160,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="weather lookup, saved locations, and local time",
         api_prefix="/weather",
         admin_route="/weather",
-        icon="☼",
+        icon="weather",
         capabilities=("read",),
         public=True,
     ),
@@ -181,7 +171,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="chat with groq from the admin panel",
         api_prefix="/ai-chat",
         admin_route="/admin/ai-chat",
-        icon="⊛",
+        icon="ai-chat",
         capabilities=(),
     ),
     PlatformService(
@@ -191,7 +181,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="extract structured rows from csv, json, xml, and delimited files",
         api_prefix="/data-extract",
         admin_route="/data-extract",
-        icon="⎘",
+        icon="data-extract",
         capabilities=("read", "write"),
     ),
     PlatformService(
@@ -201,7 +191,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="monitor website and api uptime, latency, ssl, and dns",
         api_prefix="/health-checker",
         admin_route="/health-checker",
-        icon="♥",
+        icon="health-checker",
         capabilities=("read", "write"),
     ),
     PlatformService(
@@ -211,7 +201,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="read visitor feedback messages",
         api_prefix="/feedback",
         admin_route="/admin/feedback",
-        icon="💬",
+        icon="feedback",
         capabilities=("read", "write"),
     ),
     PlatformService(
@@ -221,7 +211,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="manage rss sources for the public news page",
         api_prefix="/tools/news/sources",
         admin_route="/admin/news/sources",
-        icon="◇",
+        icon="news-sources",
         capabilities=("read", "write"),
     ),
     PlatformService(
@@ -231,7 +221,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="review security and domain change events",
         api_prefix="/audit",
         admin_route="/admin/audit-logs",
-        icon="◎",
+        icon="audit",
         capabilities=("read",),
     ),
     PlatformService(
@@ -241,7 +231,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="browse persisted application log entries",
         api_prefix="/app-logs",
         admin_route="/admin/app-logs",
-        icon="≡",
+        icon="app-logs",
         capabilities=("read",),
     ),
     PlatformService(
@@ -251,7 +241,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="keyword search across admin indexed content",
         api_prefix="/search",
         admin_route="/admin/search",
-        icon="⌕",
+        icon="search",
         capabilities=("read",),
     ),
     PlatformService(
@@ -261,7 +251,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="swagger api documentation",
         api_prefix="/docs",
         admin_route="/api/docs",
-        icon="{}",
+        icon="api-docs",
         capabilities=("read",),
         external=True,
     ),
@@ -272,7 +262,7 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         description="backup, sync, cleanup, or seed with a captcha gate",
         api_prefix="/admin/maintenance",
         admin_route="/admin/db-maintenance",
-        icon="⚙",
+        icon="db-maintenance",
         capabilities=(),
     ),
 )

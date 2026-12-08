@@ -8,6 +8,7 @@ import {
   formatLiveLocalDateTime,
   formatLiveLocalTimeFromIana,
   formatLiveLocalTimeWithSecondsFromUnix,
+  formatTempC,
   isoDateTimeFromOffset,
   isValidWeatherLocationQuery,
   localTimeFromOffset,
@@ -53,6 +54,20 @@ describe("weather time formatting", () => {
 
   it("formatLiveLocalDateFromUnix formats anchored wall date", () => {
     expect(formatLiveLocalDateFromUnix(1_780_833_600, 2)).toBe("Sun, Jun 7");
+  });
+});
+
+describe("formatTempC", () => {
+  it("normalizes negative zero and zero to 0", () => {
+    expect(formatTempC("-0")).toBe("0");
+    expect(formatTempC("0")).toBe("0");
+    expect(formatTempC("-0.0")).toBe("0");
+  });
+
+  it("keeps non-zero values and empty fallback", () => {
+    expect(formatTempC("-1")).toBe("-1");
+    expect(formatTempC("12")).toBe("12");
+    expect(formatTempC(undefined)).toBe("—");
   });
 });
 

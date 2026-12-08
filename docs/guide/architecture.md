@@ -19,7 +19,15 @@ Elasticsearch is optional for search (`make dev-search`).
 
 ## Supported production topology
 
-**Nginx, API, MongoDB, Redis.** Add the Celery worker only when reminders or scheduled jobs are required. Postgres, Elasticsearch, RabbitMQ, and the Telegram bot stay opt-in.
+**Always:** Nginx, API, MongoDB, Redis.
+
+| Mode | Broker / workers / bot |
+|------|------------------------|
+| **Lite local** (`make` / `make dev`) | RabbitMQ, Celery worker/beat, and todobot stay off until `make dev-worker` / `make dev-bot` |
+| **Full prod** (`make prod`) | RabbitMQ, worker, beat, and todobot always start |
+| **Resume-first cut** (`make prod-resume`) | RabbitMQ starts idle (API `depends_on`); no worker, beat, or todobot — see [Deployment §8](/operations/deployment#8-resume-first-cut) |
+
+Postgres and Elasticsearch stay opt-in in every mode.
 
 Public internet deploys should keep `UNTRUSTED_URL_TOOLS_ENABLED=false` so yt-dlp, file-share, and outbound health-checker routers are not mounted in the API process.
 
@@ -27,9 +35,9 @@ Public internet deploys should keep `UNTRUSTED_URL_TOOLS_ENABLED=false` so yt-dl
 
 | Channel | Entry | Uses |
 |---------|-------|------|
-| Public web | `/` | Resume, donations, feedback, public tools |
+| Public web | `/` | Resume, donations, feedback, public tools (full stack). On the [resume-first cut](/operations/deployment#8-resume-first-cut), nginx only proxies resume/PDF/GitHub/health/`robots.txt`; `POST /api/feedback` is 404 at the edge |
 | Admin panel | `/admin` | Ops hub via `/api/tools/*` and `/api/admin/*` |
-| Tools | `/tools`, `/tasks`, `/news`, … | Public + capability-gated tools |
+| Tools | `/tools`, `/expenses`, `/news`, … | Public + capability-gated tools |
 | Telegram bot | `app.todobot.main` | Tasks, reminders, expense logging, Calendar OAuth |
 | Worker | `celery -A app.workers.celery_app worker` | Reminders, calendar sync, cleanup |
 | Beat | `celery -A app.workers.celery_app beat` | Scheduled cron tasks (incl. sync queue every 2m) |

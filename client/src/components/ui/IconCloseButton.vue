@@ -1,40 +1,41 @@
 <script setup lang="ts">
+import { computed } from "vue";
+
+import CloseIcon from "@/components/icons/CloseIcon.vue";
 import IconActionButton from "@/components/ui/IconActionButton.vue";
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     /** Accessible name for the icon-only control. */
     ariaLabel?: string;
     disabled?: boolean;
     /** field = in-shell clear (same h-11 square); default header/chrome (h-11). */
     size?: "md" | "field";
+    /** clear = muted in-field; dismiss = red close (default). */
+    intent?: "clear" | "dismiss";
   }>(),
   {
     ariaLabel: "close",
     size: "md",
+    intent: "dismiss",
   },
 );
 
 defineEmits<{ click: [MouseEvent] }>();
+
+const isClear = computed(() => props.intent === "clear");
 </script>
 
 <template>
   <IconActionButton
-    danger
-    transparent-idle
+    :danger="!isClear"
+    :transparent-idle="!isClear"
+    :neutral="isClear"
     :size="size"
     :aria-label="ariaLabel"
     :disabled="disabled"
     @click="$emit('click', $event)"
   >
-    <!-- SVG so the glyph centers optically (✕ text sits high in the em box) -->
-    <svg class="size-3.5 shrink-0" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-      <path
-        d="M3.5 3.5l7 7m0-7l-7 7"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-      />
-    </svg>
+    <CloseIcon class-name="size-4 shrink-0" />
   </IconActionButton>
 </template>

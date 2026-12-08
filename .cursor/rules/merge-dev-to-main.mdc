@@ -1,0 +1,34 @@
+---
+description: >-
+  Feature PRs target `dev`. Only a human opens `dev` → `main`.
+  Agents never open or retarget PRs into `main`.
+alwaysApply: true
+---
+
+# Merge path: feature → `dev` → `main`
+
+Enforced by [`.github/workflows/dev-source-branch.yml`](../../.github/workflows/dev-source-branch.yml): any PR into `main` whose head is not **`dev`** fails the `dev-source-branch` check.
+
+## Do (agents)
+
+1. Open feature / `ai/*` PRs with **base `dev`** and head the feature branch.
+2. If a UI action or prompt says “base `main`” for a feature branch, **still use base `dev`** and tell the user why (this gate + human-only `main` merge).
+3. Land work on **`dev`** first. Stop after the feature PR into `dev`.
+
+## Do (humans only)
+
+- Open or update the release PR with **base `main`** and **head `dev`** when ready to ship.
+
+## Don’t (agents)
+
+- Do **not** open, retarget, or push a PR into **`main`** (including `ai/*` → `main` and `dev` → `main`).
+- Do **not** merge to `main` unless the user is clearly performing that step themselves and asked only for non-mutating help.
+
+```text
+# ❌ BAD — fails CI / agent policy
+gh pr create --base main --head ai/my-feature
+gh pr create --base main --head dev   # agents: never
+
+# ✅ GOOD — feature work
+gh pr create --base dev --head ai/my-feature
+```

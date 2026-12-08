@@ -12,6 +12,42 @@
 #   summary: one line
 #   path: sessions/YYYY-MM-DD-slug.md
 sessions:
+  - date: 2026-12-08
+    task: Turn on Gortex MCP for this host
+    files: [.cursor/gortex-mcp.sh, .cursor/mcp.json]
+    symbols: [gortex-mcp.sh, user-gortex]
+    todos: [Commit launcher only if asked]
+    summary: MCP cwd was outside the repo; launcher cds in first. user-gortex is bound to portfolio-glorng
+  - date: 2026-11-29
+    task: Admin-only login and Figma UI wiring
+    files: [server/app/services/auth.py, server/tests/test_auth.py, client/src/pages/PortfolioPage.vue, client/src/pages/LoginPage.vue, client/src/pages/ToolsPage.vue]
+    symbols: [_assert_site_admin, test_login_rejects_non_owner, handleLogin, runCalculatorDemo, runWeatherDemo]
+    todos: [User review, optional pytest, optional client lint/type check]
+    summary: ALLOWED_EMAIL-only login plus Figma-style portfolio, login, and /tools live demo band on ai/admin-only-login
+  - date: 2026-11-29
+    task: Drop resume Markdown export
+    files: [server/app/routers/resume.py, server/app/services/resume_export.py, nginx/locations.resume.conf, server/tests/test_resume_export.py]
+    symbols: [download_resume_markdown, render_resume_markdown, locations.resume.conf]
+    todos: [Commit when asked, optional pytest]
+    summary: GET /api/resume/markdown removed end-to-end on ai/drop-resume-markdown; uncommitted
+  - date: 2026-11-29
+    task: Drop resume Markdown export
+    files: [server/app/routers/resume.py, server/app/services/resume_export.py, nginx/locations.resume.conf, server/tests/test_resume_export.py]
+    symbols: [download_resume_markdown, render_resume_markdown, locations.resume.conf]
+    todos: [Commit when asked, optional pytest]
+    summary: GET /api/resume/markdown removed end-to-end on ai/drop-resume-markdown; uncommitted
+  - date: 2026-11-29
+    task: Resume simplify PDF-only publish prep
+    files: [client/src/pages/PortfolioPage.vue, client/src/components/resume/HeroBlock.vue, client/src/utils/resumeDownload.ts, nginx/locations.resume.conf]
+    symbols: [downloadCv, downloadResumeExport, isResumeSurface]
+    todos: [Decide inquiry allowlist, tools prep path, await PR review]
+    summary: PDF-only CV UI on ai/resume-simplify; Canva Swarm Board mock; inquiry POST still blocked on resume cut
+  - date: 2026-11-29
+    task: Remove Tasks site surface
+    files: [server/app/platform/registry.py, client/src/platform/services.ts, client/src/router/index.ts, server/app/routers/tools/__init__.py]
+    symbols: [PLATFORM_SERVICES, TOOLS_PAGE_EXTRA_SLUGS, tasks_admin]
+    todos: [optional tests; commit when asked]
+    summary: Web Tasks+/tasks/tasks_admin gone; Telegram and calendar sync kept
   - date: 2026-11-26
     task: Restore Gortex MCP workspace path
     files: [.agents/mcp_config.json, .cursor/mcp.json.example]

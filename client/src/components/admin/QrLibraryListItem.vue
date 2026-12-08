@@ -4,9 +4,9 @@ import { computed, ref } from "vue";
 import AdminDataRow from "@/components/admin/AdminDataRow.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import IconCloseButton from "@/components/ui/IconCloseButton.vue";
+import IconCopyButton from "@/components/ui/IconCopyButton.vue";
 import IconEditButton from "@/components/ui/IconEditButton.vue";
 import {
-  ADMIN_ACTIONS_CLASS,
   ADMIN_TD_ACTIONS_CLASS,
   ADMIN_TD_CLASS,
   ADMIN_TD_MUTED_CLASS,
@@ -23,6 +23,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   select: [];
+  copy: [];
   delete: [];
 }>();
 
@@ -78,8 +79,9 @@ function confirmDelete(): void {
       {{ formatDate(item.updated_at) }}
     </td>
     <td :class="ADMIN_TD_ACTIONS_CLASS" data-admin-row-stop @click.stop @keydown.stop>
-      <div :class="ADMIN_ACTIONS_CLASS">
-        <IconEditButton aria-label="edit saved QR" @click="emit('select')" />
+      <div class="flex w-full items-center justify-end gap-0.5">
+        <IconEditButton aria-label="load saved QR" @click="emit('select')" />
+        <IconCopyButton aria-label="copy content" quiet @click="emit('copy')" />
         <IconCloseButton
           v-if="canWrite"
           aria-label="delete saved QR"

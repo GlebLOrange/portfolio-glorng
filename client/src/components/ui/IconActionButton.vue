@@ -20,6 +20,8 @@ const props = withDefaults(
     quiet?: boolean;
     /** Idle bg transparent; hover/focus add family wash. */
     transparentIdle?: boolean;
+    /** Muted grayscale chrome (in-field clear). Skips family/danger paint. */
+    neutral?: boolean;
     selected?: boolean;
     disabled?: boolean;
     type?: "button" | "submit" | "reset";
@@ -35,6 +37,7 @@ const props = withDefaults(
     danger: false,
     quiet: false,
     transparentIdle: false,
+    neutral: false,
     selected: false,
     disabled: false,
     type: "button",
@@ -60,6 +63,7 @@ const classes = computed(() =>
       danger: props.danger,
       quiet: props.quiet,
       transparentIdle: props.transparentIdle,
+      neutral: props.neutral,
       size: props.size,
     }),
     attrs.class,

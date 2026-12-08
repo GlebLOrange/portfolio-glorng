@@ -4,15 +4,14 @@ How to change Gleb.Y and open a pull request.
 
 ## Branch workflow
 
-1. Branch from `main`: `cursor/<short-kebab-description>` (agents) or your own feature branch name.
+1. Branch from **`dev`**: `ai/<short-kebab>` (agents) or your own feature branch name. Older remotes may still use `cursor/`.
 2. Make focused changes; avoid unrelated files.
 3. Run targeted checks before pushing (see [Quality checks](/guide/development#quality-checks) and [Testing](/reference/testing)).
-4. Open a PR with a short title and **Summary** + **Test plan** sections.
+4. Open a PR with **base `dev`**, a short title, and **Summary** + **Test plan** sections ([`.github/pull_request_template.md`](../../.github/pull_request_template.md)).
 
-Do not commit or push to `main` unless asked. Never commit `.env` or credentials.
+Agents never open or retarget PRs into `main`. Humans merge `dev` → `main` when ready to ship ([merge-dev-to-main rule](../../.cursor/rules/merge-dev-to-main.mdc)). Do not commit or push to `main` unless asked. Never commit `.env` or credentials.
 
-- **2026-10-30:** Prefer only `main` + the current checkout locally. When cleaning, remove unused worktrees first, then delete other local `cursor/*` (merged, gone-upstream, or abandoned locals even if `origin/cursor/…` still exists). Leave remotes unless asked. Never delete a branch checked out in a live worktree. `git fetch --prune` / `git worktree prune` as supporting steps.
-- **2026-10-26:** Local cleanup deletes only branches merged into `main` and branches whose upstream is gone. Keep `main` and any branch checked out in a live worktree; `git fetch --prune` drops stale remote-tracking refs. Leave unmerged branches that still have a remote. Superseded 2026-10-30.
+Prefer only `main` / `dev` + the current checkout locally. When cleaning, remove unused worktrees first, then delete other local `ai/*` / abandoned `cursor/*` branches; leave remotes unless asked. Never delete a branch checked out in a live worktree. `git fetch --prune` / `git worktree prune` as supporting steps.
 
 ## Where facts live
 
@@ -29,9 +28,7 @@ Do not commit or push to `main` unless asked. Never commit `.env` or credentials
 
 Backend, frontend, and local full-gate commands: [Development → Quality checks](/guide/development#quality-checks).
 
-`make check` is a local convenience gate — CI also runs coverage, `not integration`, postgres, e2e, and docs freshness. Workflow: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Testing tiers: [Testing](/reference/testing).
-
-Merge gates (`ci-ok`, `gitleaks`) are **disabled during development**; turn them on before production — [DevOps checklist](/operations/devops-checklist#development-vs-production-github--cicd).
+`make check` is a local convenience gate. Remote CI (lint, unit, build, redis, gitleaks) runs only after a protected `dev` → `main` merge — [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Feature branches have no Actions test/build automation. Testing tiers: [Testing](/reference/testing). Trigger matrix: [DevOps checklist](/operations/devops-checklist#github--cicd-triggers).
 
 ## Pre-commit
 
@@ -59,6 +56,10 @@ When changing behavior, update the relevant page under `docs/` (see the ownershi
 ```bash
 make docs-build
 ```
+
+## Community
+
+Participation is covered by the [Contributor Covenant Code of Conduct](../../CODE_OF_CONDUCT.md).
 
 ## Security
 

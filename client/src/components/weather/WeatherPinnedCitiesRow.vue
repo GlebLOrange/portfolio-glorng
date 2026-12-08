@@ -13,11 +13,13 @@ const props = defineProps<{
   loading?: boolean;
   seeding?: boolean;
   isDefaultLocation: (loc: WeatherLocation | GuestWeatherLocation) => boolean;
+  canSetDefault?: boolean;
 }>();
 
 const emit = defineEmits<{
   select: [query: string];
   remove: [id: number | string];
+  pin: [query: string];
 }>();
 
 const isBusy = computed(() => props.loading || props.seeding);
@@ -28,7 +30,7 @@ function isActive(query: string): boolean {
 </script>
 
 <template>
-  <section class="min-w-0">
+  <section class="mx-auto w-full min-w-0 max-w-3xl">
     <div v-if="isBusy" class="page-tool-grid min-w-0" aria-busy="true" aria-label="loading cities">
       <Card
         v-for="n in 3"
@@ -52,9 +54,12 @@ function isActive(query: string): boolean {
         :key="loc.id"
         :query="loc.query"
         :active="isActive(loc.query)"
+        :is-default="isDefaultLocation(loc)"
         :removable="!isDefaultLocation(loc)"
+        :can-set-default="canSetDefault"
         @select="emit('select', loc.query)"
         @remove="emit('remove', loc.id)"
+        @pin="emit('pin', loc.query)"
       />
     </div>
   </section>

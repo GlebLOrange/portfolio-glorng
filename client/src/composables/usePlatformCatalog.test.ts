@@ -25,14 +25,14 @@ vi.mock("@/utils/featureFlags", () => ({
 import { isAiChatEnabled } from "@/utils/featureFlags";
 
 const base = {
-  slug: "tasks",
-  name: "tasks",
+  slug: "email",
+  name: "email",
   category: "productivity",
   category_label: "productivity",
-  description: "Manage tasks",
-  api_prefix: "/tasks",
-  icon: "☐",
-  capabilities: ["read"],
+  description: "Send styled emails",
+  api_prefix: "/email",
+  icon: "email",
+  capabilities: ["write"],
   external: false,
 };
 
@@ -40,7 +40,7 @@ const catalogPayload = {
   services: [
     {
       ...base,
-      admin_route: "/tasks",
+      admin_route: "/tools/send-email",
     },
     {
       slug: "ai-chat",
@@ -50,7 +50,7 @@ const catalogPayload = {
       description: "Chat",
       api_prefix: "/ai-chat",
       admin_route: "/admin/ai-chat",
-      icon: "⊛",
+      icon: "ai-chat",
       capabilities: ["read", "write"],
       external: false,
     },
@@ -76,8 +76,8 @@ describe("mapApiPlatformService", () => {
   });
 
   it("keeps relative admin routes", () => {
-    const mapped = mapApiPlatformService({ ...base, admin_route: "/tasks" });
-    expect(mapped?.adminRoute).toBe("/tasks");
+    const mapped = mapApiPlatformService({ ...base, admin_route: "/tools/send-email" });
+    expect(mapped?.adminRoute).toBe("/tools/send-email");
   });
 
   it("keeps https external admin routes", () => {
@@ -130,13 +130,13 @@ describe("usePlatformCatalog cache", () => {
     vi.mocked(api.get).mockResolvedValue({ data: catalogPayload });
 
     const auth = useAuthStore();
-    auth.user = makeUser(["tasks:read"]);
+    auth.user = makeUser(["email:write"]);
 
     const catalog = usePlatformCatalog();
     await catalog.load();
 
     expect(catalog.services.value.some((s) => s.slug === "ai-chat")).toBe(false);
-    expect(catalog.services.value.some((s) => s.slug === "tasks")).toBe(true);
+    expect(catalog.services.value.some((s) => s.slug === "email")).toBe(true);
 
     auth.user = makeUser([SUPERUSER_PERMISSION]);
     expect(catalog.services.value.some((s) => s.slug === "ai-chat")).toBe(true);
@@ -169,6 +169,6 @@ describe("usePlatformCatalog cache", () => {
     await catalog.load();
 
     expect(catalog.services.value.some((s) => s.slug === "ai-chat")).toBe(true);
-    expect(catalog.services.value.some((s) => s.slug === "tasks")).toBe(true);
+    expect(catalog.services.value.some((s) => s.slug === "email")).toBe(true);
   });
 });

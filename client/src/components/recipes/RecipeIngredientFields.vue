@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from "vue";
 
 import ChevronIcon from "@/components/icons/ChevronIcon.vue";
+import PlusIcon from "@/components/icons/PlusIcon.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import IconActionButton from "@/components/ui/IconActionButton.vue";
 import IconCloseButton from "@/components/ui/IconCloseButton.vue";
@@ -87,7 +88,7 @@ function onIngredientPaste(event: ClipboardEvent, index: number): void {
 <template>
   <details ref="detailsRef" class="group rounded border border-surface-border" open>
     <summary
-      class="flex h-8 cursor-pointer list-none items-center gap-1.5 px-2 text-sm text-surface-mid [&::-webkit-details-marker]:hidden"
+      class="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2 text-sm text-surface-mid outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 [&::-webkit-details-marker]:hidden"
     >
       <ChevronIcon class-name="size-3.5 group-open:rotate-180" />
       ingredients ({{ ingredientCount }})
@@ -106,9 +107,9 @@ function onIngredientPaste(event: ClipboardEvent, index: number): void {
             aria-label="add ingredient"
             @click="addIngredient"
           >
-            +
+            <PlusIcon class-name="size-4" />
           </IconActionButton>
-          <span v-else class="box-border h-10 w-10 min-w-10 shrink-0" aria-hidden="true" />
+          <span v-else class="box-border h-11 w-11 min-w-11 shrink-0" aria-hidden="true" />
           <BaseInput
             compact
             :model-value="ingredients[idx]"

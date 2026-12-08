@@ -199,7 +199,7 @@ onUnmounted(() => {
 
 <template>
   <div v-if="showPanel" class="space-y-4" :aria-busy="regionBusy || undefined">
-    <h2 v-if="mode === 'hub'" class="text-meta uppercase tracking-wider">jobs</h2>
+    <h2 v-if="mode === 'hub'" class="text-meta tracking-wider">jobs</h2>
 
     <p v-if="loadError" class="text-sm text-status-error" role="alert">{{ loadError }}</p>
 

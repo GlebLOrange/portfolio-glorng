@@ -5,7 +5,15 @@ import ToolIcon from "@/components/icons/ToolIcon.vue";
 import { iconFitTransform } from "@/components/icons/iconFit";
 import { PLATFORM_SERVICES } from "@/platform/services";
 
-const HUB_SLUGS = ["users", "sync", "location", "tools", "admin", "settings"] as const;
+const HUB_SLUGS = [
+  "users",
+  "sync",
+  "location",
+  "tools",
+  "admin",
+  "settings",
+  "unit-converter",
+] as const;
 
 describe("ToolIcon", () => {
   it.each(PLATFORM_SERVICES.map((s) => s.slug))(

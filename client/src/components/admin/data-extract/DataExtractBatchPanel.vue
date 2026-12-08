@@ -65,11 +65,12 @@ const emit = defineEmits<{
           <button
             type="button"
             :class="[
-              'inline-flex w-full items-center gap-1.5 rounded-lg border px-3 py-2 text-left text-sm transition-colors',
+              'inline-flex w-full items-center gap-1.5 rounded-lg border px-3 py-2 text-left text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50',
               selectedBatchId === batch.id
                 ? 'border-accent-coral/40 bg-accent-coral/15 text-accent-coral'
                 : 'border-surface-border text-surface-mid hover:border-accent-coral/40 hover:bg-accent-coral/15 hover:text-accent-coral',
             ]"
+            :aria-pressed="selectedBatchId === batch.id"
             @click="emit('select', batch.id)"
           >
             <QueueIcon class-name="size-3.5 shrink-0" />
@@ -82,7 +83,7 @@ const emit = defineEmits<{
     <Card v-if="importResult" class="mb-6 space-y-3">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 class="text-lg font-semibold text-surface-light">Import batch</h2>
+          <h2 class="text-lg font-semibold text-surface-light">import batch</h2>
           <p class="text-sm text-surface-mid">{{ importSummary }}</p>
           <p v-if="importResult.error_count > 0" class="font-data text-xs text-status-warning">
             {{ importResult.error_count }} row(s) failed parsing and were stored with errors.

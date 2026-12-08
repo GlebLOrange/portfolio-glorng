@@ -22,7 +22,6 @@ import {
   createGuestShortUrl,
   deleteGuestShortUrl,
   GUEST_URL_SHORTENER_KEY,
-  guestUrlLimitMessage,
   sanitizeGuestShortUrls,
 } from "@/utils/guestUrlShortener";
 import { ensureHttpsUrl } from "@/utils/safeUrl";
@@ -251,14 +250,6 @@ onMounted(() => {
         </ToolbarPillButton>
       </form>
     </div>
-
-    <p
-      v-if="isLocalMode && guestUrls.length > 0"
-      class="mb-2 w-full self-stretch text-xs text-surface-mid"
-      role="status"
-    >
-      {{ guestUrlLimitMessage(guestUrls.length) }}
-    </p>
 
     <div class="w-full min-w-0 self-stretch">
       <AdminListSkeleton v-if="listLoading && !isLocalMode" label="loading shortened URLs" />

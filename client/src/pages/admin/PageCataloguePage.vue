@@ -205,11 +205,7 @@ watch(filtering, (active, wasActive) => {
     </div>
 
     <AdminListToolbar>
-      <div
-        class="flex min-w-0 flex-wrap items-center gap-2"
-        role="radiogroup"
-        aria-label="section"
-      >
+      <div class="flex min-w-0 flex-wrap items-center gap-2" role="radiogroup" aria-label="section">
         <button
           v-for="(option, index) in SECTION_OPTIONS"
           :id="`catalogue-section-${option.value}`"

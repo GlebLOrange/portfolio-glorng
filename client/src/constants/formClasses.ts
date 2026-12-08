@@ -36,6 +36,8 @@ export const FIELD_WRAPPER_CLASS = "relative min-w-0";
 /** Field name on notch / inside / trailing — quieter than body text. */
 export const FIELD_LABEL_TEXT_CLASS = "text-label leading-4 text-surface-muted";
 export const FIELD_NOTCH_BG_CLASS = "bg-surface-card";
+/** Field shell fill — sits above page (surface-dark) so the bar reads as a control. */
+export const FIELD_SHELL_BG_CLASS = "bg-surface-grid";
 export const FIELD_NOTCH_ROW_CLASS =
   "absolute left-3 top-2.5 z-20 flex max-w-[calc(100%-1.5rem)] -translate-y-[calc(100%-3px)] items-center gap-1 px-1.5";
 /**
@@ -51,11 +53,11 @@ export const FIELD_NOTCH_CLASS =
   "pointer-events-none absolute left-3 top-2.5 z-20 max-w-[calc(100%-1.5rem)] -translate-y-[calc(100%-3px)] truncate px-1.5 text-xs leading-4";
 
 export const FIELD_INPUT_CLASS =
-  `${CONTROL_SIZE} w-full bg-surface-dark border border-surface-border rounded-lg px-4 py-0 text-surface-light text-sm ` +
+  `${CONTROL_SIZE} w-full ${FIELD_SHELL_BG_CLASS} border border-surface-border rounded-lg px-4 py-0 text-surface-light text-sm ` +
   `${FIELD_FOCUS} transition-colors placeholder:text-surface-mid/85`;
 
 export const FIELD_INPUT_CLASS_COMPACT =
-  `${CONTROL_SIZE} bg-surface-dark border border-surface-border rounded-lg px-3 py-0 text-surface-light text-sm ` +
+  `${CONTROL_SIZE} ${FIELD_SHELL_BG_CLASS} border border-surface-border rounded-lg px-3 py-0 text-surface-light text-sm ` +
   `${FIELD_FOCUS} transition-colors placeholder:text-surface-mid/85`;
 
 export const SELECT_CLASS =
@@ -67,9 +69,9 @@ export const SELECT_CLASS_COMPACT =
   "ring-1 ring-inset ring-surface-border focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 transition-colors min-w-[7.5rem]";
 
 export const TEXTAREA_CLASS =
-  "min-h-11 w-full bg-surface-card border border-surface-border rounded-lg px-4 py-2 text-surface-light text-sm " +
+  `min-h-11 w-full ${FIELD_SHELL_BG_CLASS} border border-surface-border rounded-lg px-4 py-2 text-surface-light text-sm ` +
   `${FIELD_FOCUS} transition-colors placeholder:text-surface-mid/85 resize-y disabled:opacity-60`;
 
 export const TEXTAREA_CLASS_COMPACT =
-  "min-h-11 w-full bg-surface-card border border-surface-border rounded-lg px-3 py-2 text-surface-light text-sm " +
+  `min-h-11 w-full ${FIELD_SHELL_BG_CLASS} border border-surface-border rounded-lg px-3 py-2 text-surface-light text-sm ` +
   `${FIELD_FOCUS} transition-colors placeholder:text-surface-mid/85 resize-y disabled:opacity-60`;

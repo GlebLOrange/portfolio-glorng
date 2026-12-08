@@ -4,7 +4,7 @@
 [![Security](https://github.com/GlebLOrange/portfolio-glorng/actions/workflows/security.yml/badge.svg)](https://github.com/GlebLOrange/portfolio-glorng/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Minimal, monospace-styled developer portfolio built with FastAPI + Vue 3 + MongoDB + Redis, fully containerized with Docker. The same domain services power the public site, admin panel, Telegram todobot, and background workers.
+Minimal developer portfolio (IBM Plex Sans) built with FastAPI + Vue 3 + MongoDB + Redis, fully containerized with Docker. The same domain services power the public site, admin panel, Telegram todobot, and background workers.
 
 **Live handbook:** [gleblorange.github.io/portfolio-glorng](https://gleblorange.github.io/portfolio-glorng/)  
 **Source:** [github.com/GlebLOrange/portfolio-glorng](https://github.com/GlebLOrange/portfolio-glorng)
@@ -68,9 +68,9 @@ docs/      VitePress handbook
 
 ## Branches
 
-Feature branches use `ai/<short-kebab>` (older remotes may still use `cursor/`). Do not commit or push to `main` unless asked. Details: [Contributing → Branch workflow](docs/guide/contributing.md#branch-workflow).
+Feature branches use `ai/<short-kebab>` from **`dev`** (older remotes may still use `cursor/`). Open feature PRs with **base `dev`**. Agents do not open PRs into `main`; humans merge `dev` → `main` to ship. Do not commit or push to `main` unless asked. Details: [Contributing → Branch workflow](docs/guide/contributing.md#branch-workflow).
 
-Prefer only `main` + the current checkout locally. When cleaning, remove unused worktrees first, then delete other local `ai/*` / abandoned `cursor/*` branches; leave remotes unless asked. Never delete a branch checked out in a live worktree. `git fetch --prune` drops stale remote-tracking refs; `git worktree prune` drops registrations whose directory is already gone.
+Prefer only `main` / `dev` + the current checkout locally. When cleaning, remove unused worktrees first, then delete other local `ai/*` / abandoned `cursor/*` branches; leave remotes unless asked. Never delete a branch checked out in a live worktree. `git fetch --prune` drops stale remote-tracking refs; `git worktree prune` drops registrations whose directory is already gone.
 
 ## License
 

@@ -48,7 +48,8 @@ const copy = computed(() =>
   isInquiry.value
     ? {
         title: "get in touch",
-        description: "Send a work inquiry with your email, subject, and message.",
+        description:
+          "Usually a reply within 24h. Telegram and email are on the page if you prefer.",
         emailLabel: "email",
         subjectLabel: "subject",
         messageLabel: "message",
@@ -102,7 +103,12 @@ async function submit(): Promise<void> {
     max-width="md"
     @close="$emit('close')"
   >
-    <p :id="descriptionId" class="sr-only">{{ copy.description }}</p>
+    <p
+      :id="descriptionId"
+      :class="isInquiry ? 'mb-3 text-sm leading-6 text-surface-sage' : 'sr-only'"
+    >
+      {{ copy.description }}
+    </p>
     <p :id="statusId" role="status" aria-live="polite" class="sr-only">
       {{ liveStatus }}
     </p>

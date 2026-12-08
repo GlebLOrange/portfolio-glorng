@@ -1,4 +1,4 @@
-"""Public resume API — JSON payload, PDF, Markdown, recruiter text, filtered profile."""
+"""Public resume API — JSON payload, PDF, recruiter text, filtered profile."""
 
 from typing import Annotated, Any
 
@@ -14,7 +14,6 @@ from app.schemas.resume import ResumeProfileSelection
 from app.services.github_portfolio import get_public_github_repos
 from app.services.resume_export import (
     build_recruiter_profile,
-    render_resume_markdown,
     resume_dict_for_pdf,
     resume_json_bytes,
     select_resume,
@@ -60,23 +59,6 @@ async def download_resume_pdf() -> Response:
         media_type="application/pdf",
         headers={
             "Content-Disposition": attachment_content_disposition("gleb.y.cv.pdf"),
-        },
-    )
-
-
-@router.get(
-    "/markdown",
-    summary="Download resume Markdown",
-    description="Download the canonical resume as a Markdown file.",
-    dependencies=[Depends(rate_limit_api)],
-)
-async def download_resume_markdown() -> Response:
-    body = render_resume_markdown(RESUME_DOCUMENT).encode("utf-8")
-    return Response(
-        content=body,
-        media_type="text/markdown; charset=utf-8",
-        headers={
-            "Content-Disposition": attachment_content_disposition("gleb.y.cv.md"),
         },
     )
 

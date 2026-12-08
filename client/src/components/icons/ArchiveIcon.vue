@@ -1,13 +1,13 @@
 <script setup lang="ts">
 withDefaults(
   defineProps<{
-    /** Tailwind size class (default size-4). */
+    /** Tailwind size class (default size-3.5). */
     className?: string;
     /** Use archive-restore glyph (unarchive). */
     restore?: boolean;
   }>(),
   {
-    className: "size-4",
+    className: "size-3.5",
     restore: false,
   },
 );

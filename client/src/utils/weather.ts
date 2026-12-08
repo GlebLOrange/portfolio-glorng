@@ -28,6 +28,19 @@ export function isValidWeatherLocationQuery(location: string): boolean {
   return CITY_PATTERN.test(trimmed) || COORD_PATTERN.test(trimmed);
 }
 
+/** Normalize Celsius display; maps -0 / 0 to "0", keeps other raw strings. */
+export function formatTempC(value: string | undefined): string {
+  if (value == null || value.trim() === "") {
+    return "—";
+  }
+  const parsed = Number(value);
+  // -0 === 0 in JS, so both normalize to "0".
+  if (Number.isFinite(parsed) && parsed === 0) {
+    return "0";
+  }
+  return value;
+}
+
 /** Resolved location label from wttr.in payload. */
 export function weatherLocationLabel(data: WeatherData): string {
   const area = data.nearest_area?.[0];

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChevronIcon from "@/components/icons/ChevronIcon.vue";
 import { FOCUS_RING_DEFAULT } from "@/constants/httpStatusColors";
 
 const props = withDefaults(
@@ -6,12 +7,14 @@ const props = withDefaults(
     id: string;
     label: string;
     count: number;
-    /** Controlled open state (mobile collapsed / one-open accordion). */
-    open: boolean;
+    /** Controlled open state when collapsible (mobile collapsed / one-open accordion). */
+    open?: boolean;
     /** Singular noun for the screen-reader count (default: tool). */
     countNoun?: string;
+    /** When false, render a static section with a hub-style heading (tools page). */
+    collapsible?: boolean;
   }>(),
-  { countNoun: "tool" },
+  { countNoun: "tool", open: true, collapsible: true },
 );
 
 const emit = defineEmits<{
@@ -22,6 +25,9 @@ const SUMMARY_CLASS = `flex min-h-11 cursor-pointer list-none items-center gap-2
 
 const DETAILS_CLASS =
   "group scroll-mt-[calc(var(--page-chrome-h,var(--page-chrome-h-fallback))+4.25rem)] rounded-xl border border-transparent bg-surface-card/40 open:bg-surface-card/55";
+
+const SECTION_CLASS =
+  "scroll-mt-[calc(var(--page-chrome-h,var(--page-chrome-h-fallback))+4.25rem)] space-y-5";
 
 function countLabel(count: number): string {
   const noun = props.countNoun;
@@ -35,13 +41,30 @@ function onToggle(event: Event): void {
 </script>
 
 <template>
-  <details :id="id" :open="open" :class="DETAILS_CLASS" @toggle="onToggle">
-    <summary :class="SUMMARY_CLASS">
-      <span
-        class="inline-block text-surface-mid transition-transform duration-200 motion-reduce:transition-none group-open:rotate-90"
-        aria-hidden="true"
-        >▸</span
+  <!-- Same visual weight as ToolsHubBoard h1; h2 keeps a single page outline. -->
+  <section v-if="!collapsible" :id="id" :class="SECTION_CLASS" :aria-labelledby="`${id}-heading`">
+    <div class="flex items-center gap-3 sm:gap-4">
+      <h2
+        :id="`${id}-heading`"
+        tabindex="-1"
+        class="min-w-0 flex-1 truncate text-sm font-semibold text-surface-sage outline-none"
       >
+        {{ label }}
+      </h2>
+      <span class="sr-only">, {{ countLabel(count) }}</span>
+    </div>
+    <div>
+      <slot />
+    </div>
+  </section>
+
+  <details v-else :id="id" :open="open" :class="DETAILS_CLASS" @toggle="onToggle">
+    <summary :class="SUMMARY_CLASS">
+      <ChevronIcon
+        direction="right"
+        :open="open"
+        class-name="size-3.5 text-surface-mid"
+      />
       <!-- No heading inside <summary> (AT drops/duplicates it); label once, count in the name. -->
       <span class="text-sm font-semibold text-surface-light" data-section-label>{{ label }}</span>
       <span class="ml-auto text-xs font-medium text-text-muted" aria-hidden="true">{{

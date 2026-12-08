@@ -67,20 +67,20 @@ describe("filterAiCatalogue", () => {
 
   it("matches query against name, description, tags, version, source, and mcp tools", () => {
     expect(
-      filterAiCatalogue(FIXTURE, { query: "git", section: "all", status: "any" }).flatMap(
-        (s) => s.items.map((i) => i.id),
+      filterAiCatalogue(FIXTURE, { query: "git", section: "all", status: "any" }).flatMap((s) =>
+        s.items.map((i) => i.id),
       ),
     ).toEqual(["skill-a"]);
 
     expect(
-      filterAiCatalogue(FIXTURE, { query: "explore", section: "all", status: "any" }).flatMap(
-        (s) => s.items.map((i) => i.id),
+      filterAiCatalogue(FIXTURE, { query: "explore", section: "all", status: "any" }).flatMap((s) =>
+        s.items.map((i) => i.id),
       ),
     ).toEqual(["mcp-a"]);
 
     expect(
-      filterAiCatalogue(FIXTURE, { query: "1.0", section: "all", status: "any" }).flatMap(
-        (s) => s.items.map((i) => i.id),
+      filterAiCatalogue(FIXTURE, { query: "1.0", section: "all", status: "any" }).flatMap((s) =>
+        s.items.map((i) => i.id),
       ),
     ).toEqual(["rule-a"]);
   });
