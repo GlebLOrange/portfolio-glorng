@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
 
+import Spoiler from "@/components/ui/Spoiler.vue";
 import { Card } from "@/components/ui/card";
 import { colorThemeResolved } from "@/composables/useColorTheme";
 import { PORTFOLIO_CV_CHIP_CLASS, PORTFOLIO_CV_TILE_CLASS } from "@/constants/portfolioSections";
@@ -61,20 +62,23 @@ function linkLabel(url: string): string {
         <h3 class="card-title text-balance">{{ proj.name }}</h3>
         <p class="text-body text-pretty">{{ proj.description }}</p>
 
-        <dl v-if="proj.problem || proj.approach || proj.result" class="space-y-2 text-sm">
-          <div v-if="proj.problem">
-            <dt class="text-label text-accent-coral">problem</dt>
-            <dd class="text-body mt-0.5">{{ proj.problem }}</dd>
-          </div>
-          <div v-if="proj.approach">
-            <dt class="text-label text-accent-coral">approach</dt>
-            <dd class="text-body mt-0.5">{{ proj.approach }}</dd>
-          </div>
-          <div v-if="proj.result">
-            <dt class="text-label text-accent-coral">result</dt>
-            <dd class="text-body mt-0.5">{{ proj.result }}</dd>
-          </div>
-        </dl>
+        <div v-if="proj.result" class="text-sm">
+          <p class="text-label text-accent-coral">result</p>
+          <p class="text-body mt-0.5">{{ proj.result }}</p>
+        </div>
+
+        <Spoiler v-if="proj.problem || proj.approach" label="approach">
+          <dl class="mt-3 space-y-2 border-t border-surface-border pt-3">
+            <div v-if="proj.problem">
+              <dt class="text-label text-accent-coral">problem</dt>
+              <dd class="text-body mt-0.5">{{ proj.problem }}</dd>
+            </div>
+            <div v-if="proj.approach">
+              <dt class="text-label text-accent-coral">approach</dt>
+              <dd class="text-body mt-0.5">{{ proj.approach }}</dd>
+            </div>
+          </dl>
+        </Spoiler>
 
         <div class="flex flex-wrap gap-2">
           <span v-for="t in proj.tech" :key="t" :class="[PORTFOLIO_CV_CHIP_CLASS, 'text-sm']">

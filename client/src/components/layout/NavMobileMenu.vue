@@ -132,16 +132,6 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
       <template v-if="!isResumeSurface">
         <p class="text-label text-surface-muted px-2 py-1 mt-2 mb-1">more</p>
         <RouterLink
-          to="/news"
-          class="nav-link-quiet nav-item text-base hover:bg-surface-card"
-          :class="{ 'text-accent-coral nav-current': navSection === 'news' }"
-          :aria-current="navSection === 'news' ? 'page' : undefined"
-          @click="emit('close')"
-        >
-          news
-        </RouterLink>
-
-        <RouterLink
           to="/tools"
           class="nav-link-quiet nav-item text-base hover:bg-surface-card"
           :class="{ 'text-accent-coral nav-current': navSection === 'tools' }"
@@ -159,7 +149,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
           :aria-current="navSection === 'login' ? 'page' : undefined"
           @click="emit('close')"
         >
-          login
+          admin
         </RouterLink>
 
         <RouterLink

@@ -98,27 +98,8 @@ function loadSampleCsv(): void {
     body-width="column"
   >
     <ToolLayout>
-      <Card class="w-full space-y-4">
-        <FileDropZone
-          class="w-full max-w-full"
-          aria-label="choose a file to extract"
-          :accept="acceptAttr"
-          :hint="acceptHint"
-          :selected-name="selectedName"
-          @select="selectFile"
-        >
-          <ToolbarPillButton
-            v-if="!selectedName"
-            action="create"
-            type="button"
-            class="w-auto"
-            @click="loadSampleCsv"
-          >
-            load sample csv
-          </ToolbarPillButton>
-        </FileDropZone>
-
-        <div class="flex w-full min-w-0 flex-wrap items-center gap-2">
+      <Card variant="compact" class="mx-auto !w-max max-w-full space-y-4">
+        <div class="flex min-w-0 flex-wrap items-center gap-2">
           <DataExtractOptionsPanel
             v-model:format-choice="formatChoice"
             v-model:profile-choice="profileChoice"
@@ -166,39 +147,58 @@ function loadSampleCsv(): void {
               </div>
             </div>
           </CollapsibleUsageGuide>
+        </div>
 
-          <div class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
-            <BaseButton
-              variant="primary"
-              type="button"
-              :icon="false"
-              class="w-auto"
-              :disabled="!canExtract"
-              :title="extractLockReason"
-              @click="
-                activeTab = 'extract';
-                void extractFile();
-              "
-            >
-              {{ loading && activeTab === "extract" ? "working…" : "extract" }}
-            </BaseButton>
+        <FileDropZone
+          class="w-full max-w-full"
+          aria-label="choose a file to extract"
+          :accept="acceptAttr"
+          :hint="acceptHint"
+          :selected-name="selectedName"
+          @select="selectFile"
+        >
+          <ToolbarPillButton
+            v-if="!selectedName"
+            action="create"
+            type="button"
+            class="w-auto"
+            @click="loadSampleCsv"
+          >
+            load sample csv
+          </ToolbarPillButton>
+        </FileDropZone>
 
-            <BaseButton
-              variant="secondary"
-              type="button"
-              :icon="false"
-              class="w-auto gap-1.5"
-              :disabled="!canImport"
-              :title="importLockReason"
-              @click="
-                activeTab = 'import';
-                void importFile();
-              "
-            >
-              <DatabaseIcon class-name="size-4 shrink-0" />
-              {{ loading && activeTab === "import" ? "working…" : "import to db" }}
-            </BaseButton>
-          </div>
+        <div class="flex min-w-0 flex-wrap items-center gap-2">
+          <BaseButton
+            variant="secondary"
+            type="button"
+            :icon="false"
+            class="w-auto gap-1.5"
+            :disabled="!canImport"
+            :title="importLockReason"
+            @click="
+              activeTab = 'import';
+              void importFile();
+            "
+          >
+            <DatabaseIcon class-name="size-4 shrink-0" />
+            {{ loading && activeTab === "import" ? "working…" : "import to db" }}
+          </BaseButton>
+
+          <BaseButton
+            variant="primary"
+            type="button"
+            :icon="false"
+            class="w-auto"
+            :disabled="!canExtract"
+            :title="extractLockReason"
+            @click="
+              activeTab = 'extract';
+              void extractFile();
+            "
+          >
+            {{ loading && activeTab === "extract" ? "working…" : "extract" }}
+          </BaseButton>
         </div>
       </Card>
 
@@ -238,7 +238,7 @@ function loadSampleCsv(): void {
         @download="downloadResult"
       />
 
-      <Card v-else class="w-full">
+      <Card v-else class="w-full !bg-transparent">
         <EmptyState
           title="no results yet"
           description="Extracted rows and column mapping will appear here"

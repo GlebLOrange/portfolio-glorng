@@ -33,6 +33,7 @@ const {
 const apiError = ref(false);
 const inquiryOpen = ref(false);
 const isDownloadingCv = ref(false);
+const showPrintFallback = ref(false);
 const { toast } = useNotify();
 /** Filled via GET /github/repos when /resume returned a cold-cache empty strip. */
 const githubReposExtra = ref<PublicGitHubRepo[] | null>(null);
@@ -97,13 +98,20 @@ async function loadGithubReposIfNeeded(): Promise<void> {
 async function downloadCv(): Promise<void> {
   if (isDownloadingCv.value) return;
   isDownloadingCv.value = true;
+  showPrintFallback.value = false;
   try {
     await downloadResumeExport();
   } catch (err) {
     toast(await getApiErrorMessageFromBlob(err, "Failed to download CV"), "error");
+    // ponytail: no static PDF — offer print only when the user chooses it
+    showPrintFallback.value = true;
   } finally {
     isDownloadingCv.value = false;
   }
+}
+
+function printPage(): void {
+  window.print();
 }
 
 onMounted(() => {
@@ -161,7 +169,7 @@ onUnmounted(() => {
               <p class="max-w-3xl text-xl font-medium leading-snug text-tertiary">
                 {{ resume.title }}
               </p>
-              <p class="max-w-3xl text-lg leading-8 text-surface-sage">
+              <p class="max-w-3xl text-lg leading-8 text-surface-light">
                 {{ resume.tagline }}
               </p>
             </div>
@@ -181,17 +189,28 @@ onUnmounted(() => {
                 {{ isDownloadingCv ? "downloading…" : "download PDF" }}
               </button>
             </div>
+            <p v-if="showPrintFallback" class="text-meta print:hidden" role="status">
+              PDF unavailable.
+              <button
+                type="button"
+                class="ml-1 inline-flex items-center gap-1 underline underline-offset-4 text-accent-coral hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral rounded"
+                @click="printPage"
+              >
+                <DownloadIcon class-name="size-3.5 shrink-0" />
+                print page instead
+              </button>
+            </p>
 
             <div class="grid gap-4 sm:grid-cols-3">
-              <div class="rounded-lg border border-surface-border bg-surface-card p-4">
+              <div class="rounded-lg border border-surface-border bg-surface-grid p-4">
                 <p class="text-xs font-semibold uppercase tracking-[0.2em] text-custom">stack</p>
                 <p class="mt-2 text-sm font-medium text-surface-light">Python · FastAPI · Vue</p>
               </div>
-              <div class="rounded-lg border border-surface-border bg-surface-card p-4">
+              <div class="rounded-lg border border-surface-border bg-surface-grid p-4">
                 <p class="text-xs font-semibold uppercase tracking-[0.2em] text-custom">focus</p>
                 <p class="mt-2 text-sm font-medium text-surface-light">APIs · auth · ops</p>
               </div>
-              <div class="rounded-lg border border-surface-border bg-surface-card p-4">
+              <div class="rounded-lg border border-surface-border bg-surface-grid p-4">
                 <p class="text-xs font-semibold uppercase tracking-[0.2em] text-custom">location</p>
                 <p class="mt-2 text-sm font-medium text-surface-light">{{ resume.location }}</p>
               </div>
@@ -199,7 +218,7 @@ onUnmounted(() => {
           </div>
 
           <aside class="rounded-lg border border-surface-border bg-surface-card p-6">
-            <p class="text-xs font-semibold uppercase tracking-[0.24em] text-primary">
+            <p class="text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">
               availability
             </p>
             <p class="mt-3 text-lg font-semibold text-surface-light">
@@ -220,20 +239,20 @@ onUnmounted(() => {
 
       <section
         id="about"
-        class="mb-10 scroll-mt-28 rounded-lg border border-surface-border bg-surface-card p-6 lg:p-8"
+        class="mb-10 h-fit scroll-mt-28 rounded-lg border border-surface-border bg-surface-card p-5 lg:p-6"
       >
-        <div class="mb-5 flex items-center gap-2">
+        <div class="mb-4 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">about</h2>
+          <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">about</h2>
         </div>
-        <div class="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
-          <div class="space-y-4">
-            <p class="text-base leading-8 text-surface-sage">
+        <div class="grid w-full grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div class="flex h-full min-w-0 flex-col gap-3">
+            <p class="text-base leading-7 text-surface-sage">
               {{ resume.bio }}
             </p>
             <aside
               v-if="resume.hiring_note"
-              class="rounded-lg border border-surface-border bg-surface-grid p-4 text-sm leading-7 text-surface-sage"
+              class="flex min-h-0 flex-1 flex-col rounded-lg border border-surface-border bg-surface-grid p-3 text-sm leading-6 text-surface-sage"
             >
               <p class="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-tertiary">
                 for recruiters
@@ -241,9 +260,7 @@ onUnmounted(() => {
               {{ resume.hiring_note }}
             </aside>
           </div>
-          <div class="rounded-lg border border-surface-border bg-surface-grid p-5">
-            <PortfolioGlance :resume="resume" />
-          </div>
+          <PortfolioGlance class="h-full w-max max-w-full" :resume="resume" />
         </div>
       </section>
 
@@ -253,7 +270,7 @@ onUnmounted(() => {
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">case studies</h2>
+          <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">case studies</h2>
         </div>
         <Suspense>
           <CaseStudies :projects="resume.projects" />
@@ -274,7 +291,7 @@ onUnmounted(() => {
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">experience</h2>
+          <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">experience</h2>
         </div>
         <Suspense>
           <ExperienceList :experience="resume.experience" />
@@ -292,7 +309,7 @@ onUnmounted(() => {
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">skills</h2>
+          <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">skills</h2>
         </div>
         <SkillsGrid :skills="resume.skills" />
       </section>
@@ -304,7 +321,7 @@ onUnmounted(() => {
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">education</h2>
+          <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">education</h2>
         </div>
         <EducationList :education="education" />
       </section>
@@ -315,21 +332,16 @@ onUnmounted(() => {
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">
+          <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">
             contacts
           </h2>
         </div>
-        <p class="max-w-2xl text-base leading-8 text-surface-sage">
-          fastest: telegram or email.
-        </p>
-        <div class="mb-6 mt-5 flex flex-wrap items-center gap-3">
-          <button type="button" class="cta-hero gap-2 print:hidden" @click="inquiryOpen = true">
+        <div class="flex flex-wrap items-center gap-3">
+          <ContactLinkChip v-for="link in contactLinks" :key="link.id" :link="link" />
+          <button type="button" class="cta-secondary gap-2 print:hidden" @click="inquiryOpen = true">
             <PaperPlaneIcon class-name="size-3.5 shrink-0" />
             send inquiry
           </button>
-        </div>
-        <div class="flex flex-wrap gap-4">
-          <ContactLinkChip v-for="link in contactLinks" :key="link.id" :link="link" />
         </div>
       </section>
     </div>

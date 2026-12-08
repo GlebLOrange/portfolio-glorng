@@ -43,8 +43,12 @@ const themeToggleLabel = computed(() => {
 // Hide on scroll everywhere except while the mobile menu is open so fixed chrome
 // cannot steal taps on hero CTAs (esp. ~375px portfolio after scroll).
 const { isHidden: isHeaderHidden, show: showHeader } = useScrollDirection({
-  // Keep brand + nav pinned on sparse 404 so orientation never scrolls away.
-  disabled: () => mobileOpen.value || route.name === "not-found",
+  // Keep brand + nav pinned on CV and sparse 404 so section jumps stay reachable.
+  disabled: () =>
+    mobileOpen.value ||
+    route.name === "not-found" ||
+    route.name === "portfolio" ||
+    route.name === "profile",
 });
 
 function setPageInert(open: boolean): void {
@@ -115,6 +119,7 @@ async function handleGoHome(): Promise<void> {
       ref="headerEl"
       class="fixed left-0 right-0 top-0 z-40 border-b border-surface-border bg-surface-card transition-transform duration-200 pt-[env(safe-area-inset-top)]"
       :class="isHeaderHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'"
+      :inert="isHeaderHidden"
     >
       <nav aria-label="main navigation">
         <div
@@ -146,15 +151,6 @@ async function handleGoHome(): Promise<void> {
               <span class="mx-1 h-4 w-px bg-surface-border" aria-hidden="true" />
 
               <RouterLink
-                to="/news"
-                class="nav-link-quiet nav-item"
-                :class="{ 'text-accent-coral nav-current': navSection === 'news' }"
-                :aria-current="navSection === 'news' ? 'page' : undefined"
-              >
-                news
-              </RouterLink>
-
-              <RouterLink
                 to="/tools"
                 class="nav-link-quiet nav-item"
                 :class="{ 'text-accent-coral nav-current': navSection === 'tools' }"
@@ -170,7 +166,7 @@ async function handleGoHome(): Promise<void> {
                 :class="{ 'text-accent-coral nav-current': navSection === 'login' }"
                 :aria-current="navSection === 'login' ? 'page' : undefined"
               >
-                login
+                admin
               </RouterLink>
 
               <RouterLink

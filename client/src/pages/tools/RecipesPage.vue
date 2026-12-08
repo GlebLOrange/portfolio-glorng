@@ -139,7 +139,6 @@ const showRecipesPager = computed(
     body-width="column"
   >
     <div v-if="!isAuthenticated" class="w-full min-w-0 self-stretch" aria-label="sample recipes">
-      <p class="mb-3 text-sm text-surface-mid">sample recipes</p>
       <AdminDataTable table-label="sample recipes">
         <template #header>
           <th :class="ADMIN_TH_CLASS" scope="col">title</th>

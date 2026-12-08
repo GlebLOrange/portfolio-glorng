@@ -72,7 +72,7 @@ describe("NavBar", () => {
     expect(home.text()).not.toContain("Gleb.Y");
   });
 
-  it("shows login in the desktop menu when signed out", async () => {
+  it("shows admin in the desktop menu when signed out", async () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
@@ -96,7 +96,7 @@ describe("NavBar", () => {
     });
 
     const login = wrapper.get('a[href="/login"]');
-    expect(login.text()).toContain("login");
+    expect(login.text()).toContain("admin");
     expect(login.classes()).toContain("nav-link-quiet");
   });
 });

@@ -28,6 +28,7 @@ const apiError = ref(false);
 const selection = ref<ResumeProfileSelection | null>(null);
 const inquiryOpen = ref(false);
 const isDownloadingCv = ref(false);
+const showPrintFallback = ref(false);
 const { toast } = useNotify();
 
 const resume = computed<ResumeData>(() => selection.value?.resume ?? RESUME_FALLBACK);
@@ -132,13 +133,20 @@ async function loadProfile(): Promise<void> {
 async function downloadCv(): Promise<void> {
   if (isDownloadingCv.value) return;
   isDownloadingCv.value = true;
+  showPrintFallback.value = false;
   try {
     await downloadResumeExport();
   } catch (err) {
     toast(await getApiErrorMessageFromBlob(err, "Failed to download CV"), "error");
+    // ponytail: no static PDF — offer print only when the user chooses it
+    showPrintFallback.value = true;
   } finally {
     isDownloadingCv.value = false;
   }
+}
+
+function printPage(): void {
+  window.print();
 }
 
 onMounted(() => {
@@ -188,7 +196,7 @@ watch(
               <p class="max-w-3xl text-xl font-medium leading-snug text-tertiary">
                 {{ resume.title }}
               </p>
-              <p v-if="resume.tagline" class="max-w-3xl text-lg leading-8 text-surface-sage">
+              <p v-if="resume.tagline" class="max-w-3xl text-lg leading-8 text-surface-light">
                 {{ resume.tagline }}
               </p>
             </div>
@@ -208,10 +216,21 @@ watch(
                 {{ isDownloadingCv ? "downloading…" : "download PDF" }}
               </button>
             </div>
+            <p v-if="showPrintFallback" class="text-meta print:hidden" role="status">
+              PDF unavailable.
+              <button
+                type="button"
+                class="ml-1 inline-flex items-center gap-1 underline underline-offset-4 text-accent-coral hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral rounded"
+                @click="printPage"
+              >
+                <DownloadIcon class-name="size-3.5 shrink-0" />
+                print page instead
+              </button>
+            </p>
           </div>
 
           <aside class="rounded-lg border border-surface-border bg-surface-card p-6">
-            <p class="text-xs font-semibold uppercase tracking-[0.24em] text-primary">
+            <p class="text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">
               availability
             </p>
             <p class="mt-3 text-lg font-semibold text-surface-light">
@@ -240,7 +259,7 @@ watch(
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">about</h2>
+          <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">about</h2>
         </div>
         <p v-if="resume.bio" class="mb-4 max-w-3xl text-pretty text-base leading-8 text-surface-sage">
           {{ resume.bio }}
@@ -263,7 +282,7 @@ watch(
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">case studies</h2>
+          <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">case studies</h2>
         </div>
         <Suspense>
           <CaseStudies :projects="resume.projects" />
@@ -280,7 +299,7 @@ watch(
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">experience</h2>
+          <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">experience</h2>
         </div>
         <Suspense>
           <ExperienceList :experience="resume.experience" />
@@ -297,7 +316,7 @@ watch(
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">skills</h2>
+          <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">skills</h2>
         </div>
         <SkillsGrid :skills="resume.skills" />
       </section>
@@ -309,7 +328,7 @@ watch(
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">education</h2>
+          <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">education</h2>
         </div>
         <EducationList :education="education" />
       </section>
@@ -321,7 +340,7 @@ watch(
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">
+          <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">
             certifications
           </h2>
         </div>
@@ -341,7 +360,7 @@ watch(
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">languages</h2>
+          <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">languages</h2>
         </div>
         <ul class="m-0 list-none space-y-2 p-0">
           <li v-for="item in languages" :key="item.language" class="text-surface-sage">
@@ -358,18 +377,16 @@ watch(
       >
         <div class="mb-5 flex items-center gap-2">
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">
+          <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">
             contacts
           </h2>
         </div>
-        <div class="mb-6 flex flex-wrap items-center gap-3">
-          <button type="button" class="cta-hero gap-2 print:hidden" @click="inquiryOpen = true">
+        <div class="flex flex-wrap items-center gap-3">
+          <ContactLinkChip v-for="link in contactLinks" :key="link.id" :link="link" />
+          <button type="button" class="cta-secondary gap-2 print:hidden" @click="inquiryOpen = true">
             <PaperPlaneIcon class-name="size-3.5 shrink-0" />
             send inquiry
           </button>
-        </div>
-        <div class="flex flex-wrap gap-4">
-          <ContactLinkChip v-for="link in contactLinks" :key="link.id" :link="link" />
         </div>
       </section>
     </div>

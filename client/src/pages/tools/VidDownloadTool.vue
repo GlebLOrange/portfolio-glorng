@@ -25,10 +25,6 @@ const format = ref("best");
 const audioOnly = ref(false);
 const loading = ref(false);
 const toolDisabled = ref(false);
-const progress = ref<number | null>(null);
-const statusMessage = ref("");
-const statusTone = ref<"idle" | "ready" | "busy" | "success" | "error">("idle");
-const lastFilename = ref("");
 const { toast } = useNotify();
 
 const formats = [
@@ -80,29 +76,9 @@ const urlError = computed(() => {
   return "";
 });
 
-const urlMeta = computed(() => {
-  if (urlError.value || !url.value.trim()) return null;
-  try {
-    const parsed = new URL(normalizeUrlCandidate(url.value));
-    return {
-      host: parsed.hostname.replace(/^www\./, ""),
-      path: `${parsed.pathname}${parsed.search}`.slice(0, 64),
-    };
-  } catch {
-    return null;
-  }
-});
-
 const canDownload = computed(
   () => Boolean(url.value.trim()) && !urlError.value && !loading.value && !toolDisabled.value,
 );
-
-const statusToneClass = computed(() => {
-  if (statusTone.value === "success") return "text-status-success";
-  if (statusTone.value === "error") return "text-status-error";
-  if (statusTone.value === "busy") return "text-accent-coral";
-  return "text-surface-mid";
-});
 
 async function pasteUrl(): Promise<void> {
   try {
@@ -112,8 +88,6 @@ async function pasteUrl(): Promise<void> {
       return;
     }
     url.value = text.trim();
-    statusTone.value = urlError.value ? "error" : "ready";
-    statusMessage.value = urlError.value || "URL pasted — ready to download";
   } catch {
     toast("Could not read clipboard", "error");
   }
@@ -126,10 +100,6 @@ async function download(): Promise<void> {
   if (urlError.value) return;
 
   loading.value = true;
-  progress.value = 0;
-  statusTone.value = "busy";
-  statusMessage.value = "Downloading…";
-  lastFilename.value = "";
 
   try {
     const resp = await api.post(
@@ -139,22 +109,12 @@ async function download(): Promise<void> {
         format: format.value,
         audio_only: audioOnly.value,
       },
-      {
-        responseType: "blob",
-        onDownloadProgress: (event) => {
-          if (!event.total) {
-            progress.value = null;
-            return;
-          }
-          progress.value = Math.min(100, Math.round((event.loaded / event.total) * 100));
-        },
-      },
+      { responseType: "blob" },
     );
 
     const disposition = resp.headers["content-disposition"] ?? "";
     const match = disposition.match(/filename="?(.+?)"?$/);
     const filename = match?.[1] ?? "download";
-    lastFilename.value = filename;
 
     const blob = new Blob([resp.data]);
     const link = document.createElement("a");
@@ -163,21 +123,14 @@ async function download(): Promise<void> {
     link.click();
     URL.revokeObjectURL(link.href);
 
-    progress.value = 100;
-    statusTone.value = "success";
-    statusMessage.value = `Saved ${filename}`;
     toast("Download complete", "success");
   } catch (err) {
     if (axios.isAxiosError(err) && err.response?.status === 404) {
       toolDisabled.value = true;
-      statusTone.value = "error";
-      statusMessage.value = "This tool is turned off on this server.";
       toast("This tool is turned off on this server.", "error");
       return;
     }
     const msg = await getApiErrorMessageFromBlob(err, "Download failed");
-    statusTone.value = "error";
-    statusMessage.value = msg;
     toast(msg, "error");
   } finally {
     loading.value = false;
@@ -200,32 +153,30 @@ async function download(): Promise<void> {
       This tool is turned off on this server.
     </p>
     <ToolLayout v-else>
-      <Card class="w-full">
-        <form class="flex w-full min-w-0 flex-col gap-3" @submit.prevent="download">
-          <div class="flex w-full min-w-0 items-end gap-2">
-            <BaseInput
-              v-model="url"
-              label="url"
-              label-align="start"
-              tip="https://youtube.com/… or vimeo.com/…"
-              :error="url.trim() ? urlError : undefined"
-              class="min-w-0 flex-1"
-              spellcheck="false"
-              autocomplete="url"
+      <Card variant="compact" class="mx-auto !w-max max-w-full">
+        <form class="flex w-max max-w-full min-w-0 flex-col gap-3" @submit.prevent="download">
+          <div class="flex min-w-0 flex-wrap items-center gap-2">
+            <AdminFilterDropdown
+              label="options"
+              :show-clear="false"
+              :match-trigger-width="false"
+              :has-active-filters="hasCustomOptions"
+              :active-label="optionsActiveLabel"
+              :option-labels="optionLabels"
             >
-              <template #suffix>
-                <IconActionButton
-                  action="create"
-                  size="field"
-                  transparent-idle
-                  aria-label="paste URL from clipboard"
-                  title="paste"
-                  @click="pasteUrl"
-                >
-                  <span class="px-0.5 text-xs font-medium">paste</span>
-                </IconActionButton>
-              </template>
-            </BaseInput>
+              <BaseSelect id="vid-download-quality" v-model="format" compact label="quality">
+                <option v-for="f in formats" :key="f.value" :value="f.value">
+                  {{ f.label }}
+                </option>
+              </BaseSelect>
+
+              <AdminFilterChip
+                label="audio only"
+                :active="audioOnly"
+                :color-class="familyBadgeClass('1xx')"
+                @click="audioOnly = !audioOnly"
+              />
+            </AdminFilterDropdown>
 
             <CollapsibleUsageGuide compact title="Supported sites & formats">
               <div
@@ -262,30 +213,6 @@ async function download(): Promise<void> {
                 </a>
               </div>
             </CollapsibleUsageGuide>
-          </div>
-
-          <div class="flex w-full min-w-0 flex-wrap items-center gap-2">
-            <AdminFilterDropdown
-              label="options"
-              :show-clear="false"
-              :match-trigger-width="false"
-              :has-active-filters="hasCustomOptions"
-              :active-label="optionsActiveLabel"
-              :option-labels="optionLabels"
-            >
-              <BaseSelect id="vid-download-quality" v-model="format" compact label="quality">
-                <option v-for="f in formats" :key="f.value" :value="f.value">
-                  {{ f.label }}
-                </option>
-              </BaseSelect>
-
-              <AdminFilterChip
-                label="audio only"
-                :active="audioOnly"
-                :color-class="familyBadgeClass('1xx')"
-                @click="audioOnly = !audioOnly"
-              />
-            </AdminFilterDropdown>
 
             <BaseButton
               variant="primary"
@@ -299,44 +226,29 @@ async function download(): Promise<void> {
             </BaseButton>
           </div>
 
-          <div
-            class="w-full min-w-0 space-y-2 rounded-lg border border-surface-border/60 bg-surface-dark/40 px-3 py-2"
-            role="status"
-            aria-live="polite"
+          <BaseInput
+            v-model="url"
+            label="url"
+            label-align="start"
+            tip="https://youtube.com/… or vimeo.com/…"
+            :error="url.trim() ? urlError : undefined"
+            class="w-full min-w-0"
+            spellcheck="false"
+            autocomplete="url"
           >
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span
-                class="inline-flex items-center rounded-md border border-current/25 px-1.5 py-0.5 font-medium"
-                :class="familyBadgeClass('1xx')"
+            <template #suffix>
+              <IconActionButton
+                action="create"
+                size="field"
+                transparent-idle
+                aria-label="paste URL from clipboard"
+                title="paste"
+                @click="pasteUrl"
               >
-                {{ optionsActiveLabel }}
-              </span>
-              <span v-if="urlMeta" class="truncate text-surface-mid" :title="urlMeta.host + urlMeta.path">
-                {{ urlMeta.host }}{{ urlMeta.path }}
-              </span>
-              <span v-else class="text-surface-muted">Paste a YouTube or Vimeo URL to begin</span>
-            </div>
-
-            <p v-if="statusMessage" class="text-xs" :class="statusToneClass">
-              {{ statusMessage }}
-            </p>
-
-            <div
-              v-if="loading || progress != null"
-              class="h-1.5 overflow-hidden rounded-full bg-surface-border"
-              aria-hidden="true"
-            >
-              <div
-                class="h-full rounded-full bg-accent-coral transition-[width] duration-200"
-                :class="progress == null ? 'w-1/3 animate-pulse' : undefined"
-                :style="progress != null ? { width: `${progress}%` } : undefined"
-              />
-            </div>
-
-            <p v-if="lastFilename && statusTone === 'success'" class="truncate text-xs text-surface-mid">
-              {{ lastFilename }}
-            </p>
-          </div>
+                <span class="px-0.5 text-xs font-medium">paste</span>
+              </IconActionButton>
+            </template>
+          </BaseInput>
         </form>
       </Card>
     </ToolLayout>

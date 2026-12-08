@@ -6,6 +6,7 @@ import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseSelect from "@/components/ui/BaseSelect.vue";
 import FieldHelp from "@/components/ui/FieldHelp.vue";
 import IconActionButton from "@/components/ui/IconActionButton.vue";
+import { Card } from "@/components/ui/card";
 import { convertCurrency, EXPENSE_CURRENCIES, formatRate } from "@/composables/useExpenseCurrency";
 import type { CurrencyCode } from "@/composables/useExpenseFilters";
 import type { ExchangeRates } from "@/types";
@@ -130,54 +131,58 @@ watch(
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-3">
-    <div class="flex items-center justify-start gap-1">
-      <p class="text-xs text-surface-mid">
-        Live EUR, USD, PLN, and BYN rates.
-      </p>
-      <FieldHelp v-if="ratesHelpText" :text="ratesHelpText" />
-    </div>
+  <Card class="w-full">
+    <div class="flex min-w-0 flex-col gap-3">
+      <div class="flex w-full items-center gap-1">
+        <p class="text-xs text-surface-mid">
+          Live EUR, USD, PLN, and BYN rates.
+        </p>
+        <FieldHelp v-if="ratesHelpText" class="ml-auto" :text="ratesHelpText" />
+      </div>
 
-    <div class="flex flex-wrap items-end justify-start gap-2">
-      <BaseInput
-        v-model="amount"
-        type="number"
-        step="0.01"
-        min="0.01"
-        label="amount"
-        tip="100.00"
-        inputmode="decimal"
-        class="w-[3cm] max-w-[3cm] shrink-0"
-      />
-      <BaseSelect
-        v-model="fromCurrency"
-        label="from"
-        class="w-[3cm] max-w-[3cm] shrink-0 [&_select]:!px-2 [&_select]:!pr-7"
+      <div
+        class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-2"
       >
-        <option v-for="c in EXPENSE_CURRENCIES" :key="c" :value="c">{{ c }}</option>
-      </BaseSelect>
-      <div class="flex shrink-0 items-center self-stretch pb-0.5">
+        <BaseSelect
+          v-model="fromCurrency"
+          aria-label="from currency"
+          class="w-24 max-w-full justify-self-start"
+        >
+          <option v-for="c in EXPENSE_CURRENCIES" :key="c" :value="c">{{ c }}</option>
+        </BaseSelect>
+        <div aria-hidden="true" />
+        <BaseSelect
+          v-model="toCurrency"
+          aria-label="to currency"
+          class="w-24 max-w-full justify-self-end"
+        >
+          <option v-for="c in EXPENSE_CURRENCIES" :key="c" :value="c">{{ c }}</option>
+        </BaseSelect>
+
+        <BaseInput
+          v-model="amount"
+          type="number"
+          step="0.01"
+          min="0.01"
+          tip="100.00"
+          aria-label="amount"
+          inputmode="decimal"
+          class="w-24 justify-self-start"
+        />
         <IconActionButton action="create" aria-label="swap currencies" @click="swapCurrencies">
           <SwapIcon class-name="size-4" />
         </IconActionButton>
+        <p
+          class="justify-self-end text-right font-data text-2xl font-bold leading-none text-surface-mid"
+          role="status"
+          aria-live="polite"
+          :aria-busy="converting || ratesLoading"
+        >
+          <span v-if="converted">{{ formatResult(converted) }}</span>
+          <span v-else-if="converting || ratesLoading" class="animate-pulse">—</span>
+          <span v-else>—</span>
+        </p>
       </div>
-      <BaseSelect
-        v-model="toCurrency"
-        label="to"
-        class="w-[3cm] max-w-[3cm] shrink-0 [&_select]:!px-2 [&_select]:!pr-7"
-      >
-        <option v-for="c in EXPENSE_CURRENCIES" :key="c" :value="c">{{ c }}</option>
-      </BaseSelect>
-      <p
-        class="min-w-0 shrink-0 self-center pb-0.5 font-data text-[40px] font-bold text-surface-mid"
-        role="status"
-        aria-live="polite"
-        :aria-busy="converting || ratesLoading"
-      >
-        <span v-if="converted">{{ formatResult(converted) }}</span>
-        <span v-else-if="converting || ratesLoading" class="animate-pulse">—</span>
-        <span v-else>result</span>
-      </p>
     </div>
-  </div>
+  </Card>
 </template>

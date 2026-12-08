@@ -55,7 +55,7 @@ describe("PasswordGeneratorTool", () => {
     expect(generateBtn.text()).toContain("generate");
   });
 
-  it("auto-generates a visible password on mount with a strength badge", async () => {
+  it("auto-generates a visible password on mount", async () => {
     const wrapper = mount(PasswordGeneratorTool, mountOptions);
 
     await vi.waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
@@ -66,7 +66,7 @@ describe("PasswordGeneratorTool", () => {
     const passwordInput = wrapper.findAllComponents({ name: "BaseInput" })[1];
     expect(passwordInput?.props("label")).toBe("password");
     expect(String(passwordInput?.props("modelValue") ?? "")).toBe("generated_test_pass_123!");
-    expect(wrapper.get('[role="status"]').text().toLowerCase()).toMatch(/strong|good|fair|weak/);
+    expect(wrapper.find('[role="status"]').exists()).toBe(false);
   });
 
   it("regenerates from the output-bar refresh control", async () => {

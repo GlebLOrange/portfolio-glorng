@@ -12,6 +12,12 @@
 #   summary: one line
 #   path: sessions/YYYY-MM-DD-slug.md
 sessions:
+  - date: 2026-12-08
+    task: Turn on Gortex MCP for this host
+    files: [.cursor/gortex-mcp.sh, .cursor/mcp.json]
+    symbols: [gortex-mcp.sh, user-gortex]
+    todos: [Commit launcher only if asked]
+    summary: MCP cwd was outside the repo; launcher cds in first. user-gortex is bound to portfolio-glorng
   - date: 2026-11-29
     task: Admin-only login and Figma UI wiring
     files: [server/app/services/auth.py, server/tests/test_auth.py, client/src/pages/PortfolioPage.vue, client/src/pages/LoginPage.vue, client/src/pages/ToolsPage.vue]

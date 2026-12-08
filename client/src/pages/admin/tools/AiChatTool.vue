@@ -44,7 +44,6 @@ const {
   messages,
   input,
   loading,
-  clear,
   handleSend,
   handleStop,
   applyStarter,
@@ -143,26 +142,18 @@ function openSettings(): void {
 
       <div class="border-t border-surface-border pt-4">
         <form class="flex w-full flex-col gap-2" @submit.prevent="handleSend">
-          <div class="flex w-full min-w-0 items-end gap-2">
+          <div class="flex w-full min-w-0 items-center gap-2">
             <BaseTextarea
               v-model="input"
-              class="min-w-0 flex-1 [&>div]:min-h-[5.5rem] [&>div]:items-stretch [&_textarea]:h-full [&_textarea]:min-h-full [&_textarea]:resize-y"
-              :rows="3"
+              class="min-w-0 flex-1 [&_textarea]:resize-none"
+              :rows="1"
+              compact
               label="message"
               tip="message the assistant…"
               :disabled="loading"
               @keydown.enter.exact.prevent="handleSend"
             />
             <div class="flex shrink-0 flex-row flex-wrap items-center justify-end gap-2">
-              <ToolbarPillButton
-                action="delete"
-                type="button"
-                class="w-auto"
-                :disabled="loading || (!messages.length && !input.trim())"
-                @click="clear"
-              >
-                clear
-              </ToolbarPillButton>
               <ToolbarPillButton
                 v-if="loading"
                 action="cancel"
@@ -184,13 +175,14 @@ function openSettings(): void {
               </ToolbarPillButton>
             </div>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-surface-mid">
-            <p>Enter to send · Shift+Enter for new line</p>
-            <p v-if="loading" class="inline-flex items-center gap-1.5 text-accent-coral" role="status">
-              <span class="size-1.5 animate-pulse rounded-full bg-accent-coral" aria-hidden="true" />
-              streaming — press stop to cancel
-            </p>
-          </div>
+          <p
+            v-if="loading"
+            class="inline-flex items-center gap-1.5 text-xs text-accent-coral"
+            role="status"
+          >
+            <span class="size-1.5 animate-pulse rounded-full bg-accent-coral" aria-hidden="true" />
+            streaming — press stop to cancel
+          </p>
         </form>
       </div>
     </Card>

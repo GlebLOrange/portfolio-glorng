@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import PageShell from "@/components/layout/PageShell.vue";
 import ToolLayout from "@/components/layout/ToolLayout.vue";
-import LocationIcon from "@/components/icons/LocationIcon.vue";
 import WeatherLocationForm from "@/components/weather/WeatherLocationForm.vue";
 import WeatherPinnedCitiesRow from "@/components/weather/WeatherPinnedCitiesRow.vue";
 import { useActiveWeatherQuery } from "@/composables/useActiveWeatherQuery";
@@ -58,12 +57,7 @@ function handlePin(query: string): void {
     body-width="column"
   >
     <ToolLayout>
-      <WeatherLocationForm :add-location="handleAdd" :disabled="!canAddLocation">
-        <template #heading>
-          <LocationIcon class-name="size-4" />
-          locations
-        </template>
-      </WeatherLocationForm>
+      <WeatherLocationForm :add-location="handleAdd" :disabled="!canAddLocation" />
     </ToolLayout>
 
     <WeatherPinnedCitiesRow
