@@ -167,6 +167,24 @@ async def test_redirect_short_url(
     resp = await client.get(f"/s/{url.code}", follow_redirects=False)
     assert resp.status_code == 307
     assert resp.headers["location"] == "https://example.com"
+    assert resp.headers.get("cache-control") == "no-store"
+    stored = await registry.urls.get_by_code(url.code)  # type: ignore[union-attr]
+    assert stored is not None
+    assert stored.clicks == 1
+
+
+@pytest.mark.asyncio
+async def test_create_url_duplicate_custom_code(auth_client: AsyncClient) -> None:
+    first = await auth_client.post(
+        "/api/tools/url-shortener",
+        json={"original_url": "https://example.com/a", "code": "takenCode1"},
+    )
+    assert first.status_code == 201
+    second = await auth_client.post(
+        "/api/tools/url-shortener",
+        json={"original_url": "https://example.com/b", "code": "takenCode1"},
+    )
+    assert second.status_code == 409
 
 
 @pytest.mark.asyncio

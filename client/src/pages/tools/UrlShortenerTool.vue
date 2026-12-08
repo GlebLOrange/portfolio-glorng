@@ -24,7 +24,7 @@ import {
   GUEST_URL_SHORTENER_KEY,
   sanitizeGuestShortUrls,
 } from "@/utils/guestUrlShortener";
-import { ensureHttpsUrl } from "@/utils/safeUrl";
+import { ensureHttpsUrl, isShortenablePublicUrl } from "@/utils/safeUrl";
 import { publicUrl } from "@/utils/publicLinks";
 
 const urls = ref<UrlItem[]>([]);
@@ -70,27 +70,18 @@ const hasNextPage = computed(() => page.value < totalPages.value);
 const hasPreviousPage = computed(() => page.value > 1);
 const canShorten = computed(() => Boolean(newUrl.value.trim()) && !loading.value);
 
-const URL_FORMAT_HINT = "enter a full URL like https://example.com";
-
-function isShortenableUrl(raw: string): boolean {
-  try {
-    const parsed = new URL(ensureHttpsUrl(raw));
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
+const URL_FORMAT_HINT = "enter a public https URL like https://example.com";
 
 const urlTone = computed<"error" | undefined>(() => {
   if (!formError.value && !newUrl.value.trim()) return undefined;
   if (formError.value) return "error";
-  if (newUrl.value.trim() && !isShortenableUrl(newUrl.value)) return "error";
+  if (newUrl.value.trim() && !isShortenablePublicUrl(newUrl.value)) return "error";
   return undefined;
 });
 
 const urlError = computed(() => {
   if (formError.value) return formError.value;
-  if (newUrl.value.trim() && !isShortenableUrl(newUrl.value)) return URL_FORMAT_HINT;
+  if (newUrl.value.trim() && !isShortenablePublicUrl(newUrl.value)) return URL_FORMAT_HINT;
   return undefined;
 });
 
@@ -143,7 +134,7 @@ async function createUrl(): Promise<void> {
   const trimmed = newUrl.value.trim();
   if (!trimmed) return;
   formError.value = "";
-  if (!isShortenableUrl(trimmed)) {
+  if (!isShortenablePublicUrl(trimmed)) {
     formError.value = URL_FORMAT_HINT;
     return;
   }
@@ -258,7 +249,14 @@ onMounted(() => {
         <div v-if="urls.length > 0" class="min-w-0">
           <AdminDataTable table-label="shortened URLs">
             <template #header>
-              <th :class="ADMIN_TH_CLASS" scope="col">original URL</th>
+              <th :class="ADMIN_TH_CLASS" scope="col">short link</th>
+              <th
+                v-if="!isLocalMode"
+                :class="[ADMIN_TH_CLASS, 'w-px text-right']"
+                scope="col"
+              >
+                clicks
+              </th>
               <th :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">actions</th>
             </template>
             <UrlShortenerListItem
