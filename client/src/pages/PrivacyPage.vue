@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import * as CookieConsent from "vanilla-cookieconsent";
-
 import ContactLinkChip from "@/components/contact/ContactLinkChip.vue";
 import EyeIcon from "@/components/icons/EyeIcon.vue";
 import PageShell from "@/components/layout/PageShell.vue";
+import CookieConsentStatus from "@/components/ui/CookieConsentStatus.vue";
 import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
+import { openCookiePreferences } from "@/composables/useCookieConsentState";
 import { buildContactLinks } from "@/constants/contactMeta";
 import { RESUME_FALLBACK } from "@/constants/resumeFallback";
 import { isFirebaseAnalyticsEnabled } from "@/constants/firebase";
@@ -13,7 +13,7 @@ import { isSentryEnabled } from "@/constants/sentry";
 const contactLinks = buildContactLinks(RESUME_FALLBACK.links);
 
 function openPreferences(): void {
-  CookieConsent.showPreferences();
+  void openCookiePreferences();
 }
 </script>
 
@@ -39,10 +39,13 @@ function openPreferences(): void {
       </header>
 
       <div class="mb-10">
-        <ToolbarPillButton :icon="false" class="w-auto gap-1.5" @click="openPreferences">
-          <EyeIcon class-name="size-3.5 shrink-0" />
-          cookie settings
-        </ToolbarPillButton>
+        <div class="flex flex-wrap items-center gap-3">
+          <ToolbarPillButton :icon="false" class="w-auto gap-1.5" @click="openPreferences">
+            <EyeIcon class-name="size-3.5 shrink-0" />
+            cookie settings
+          </ToolbarPillButton>
+          <CookieConsentStatus />
+        </div>
         <p class="mt-3 text-sm leading-relaxed text-surface-sage">
           <span v-if="isFirebaseAnalyticsEnabled && isSentryEnabled">
             Analytics and error monitoring only run if you've given consent.
@@ -53,7 +56,7 @@ function openPreferences(): void {
           <span v-else-if="isSentryEnabled">
             Error monitoring only runs if you've given consent.
           </span>
-          <span v-else> This build uses essential cookies only.</span>
+          <span v-else>This build uses essential cookies only.</span>
         </p>
       </div>
 
@@ -112,9 +115,12 @@ function openPreferences(): void {
                 <td class="py-2.5">2 years / 24 hours</td>
               </tr>
               <tr v-if="isSentryEnabled">
-                <td class="py-2.5 pr-3 font-semibold text-surface-light">sentry-*</td>
+                <td class="py-2.5 pr-3 font-semibold text-surface-light">
+                  sentry-* / sentryReplaySession
+                </td>
                 <td class="py-2.5 pr-3">
-                  Error tracking and performance monitoring. Loads only after monitoring consent.
+                  Error tracking and performance monitoring (cookies / sessionStorage). Loads only
+                  after monitoring consent.
                 </td>
                 <td class="py-2.5 pr-3">monitoring</td>
                 <td class="py-2.5">session</td>

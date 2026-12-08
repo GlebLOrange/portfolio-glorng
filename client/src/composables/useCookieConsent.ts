@@ -3,24 +3,68 @@ import * as CookieConsent from "vanilla-cookieconsent";
 import "vanilla-cookieconsent/dist/cookieconsent.css";
 import "@/styles/cookieconsent-theme.css";
 
+import { updateCookieConsentState } from "@/composables/useCookieConsentState";
 import { isFirebaseAnalyticsEnabled } from "@/constants/firebase";
 import { isSentryEnabled } from "@/constants/sentry";
 import router from "@/router";
 
 let hasLoadedFirebaseAnalytics = false;
 let hasLoadedSentry = false;
+let isInitialized = false;
+let registeredApp: App | null = null;
+let hasPrivacyClickListener = false;
 
 function isViteDev(): boolean {
   return import.meta.env.MODE === "development";
 }
 
-function applyConsent(app: App): void {
+function clearSentryReplaySession(): void {
+  try {
+    globalThis.sessionStorage?.removeItem("sentryReplaySession");
+  } catch {
+    // Ignore storage access errors in restricted environments.
+  }
+}
+
+function syncConsentState(): void {
+  const analyticsAccepted =
+    isFirebaseAnalyticsEnabled && (isViteDev() || CookieConsent.acceptedCategory("analytics"));
+  const monitoringAccepted = isSentryEnabled && CookieConsent.acceptedCategory("monitoring");
+  updateCookieConsentState({
+    initialized: true,
+    analytics: analyticsAccepted,
+    monitoring: monitoringAccepted,
+  });
+}
+
+function installPrivacyLinkInterceptor(): void {
+  if (hasPrivacyClickListener || typeof document === "undefined") return;
+  hasPrivacyClickListener = true;
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const link = target.closest('#cc-main a[href="/privacy"]');
+    if (!link) return;
+    event.preventDefault();
+    CookieConsent.hide();
+    void router.push("/privacy");
+  });
+}
+
+function applyConsent(app: App | null): void {
+  syncConsentState();
+
   if (isSentryEnabled) {
     if (CookieConsent.acceptedCategory("monitoring")) {
-      hasLoadedSentry = true;
-      void import("@/instrument").then(({ initSentry }) => initSentry(app));
-    } else if (hasLoadedSentry) {
-      void import("@/instrument").then(({ disableSentry }) => disableSentry());
+      if (app) {
+        hasLoadedSentry = true;
+        void import("@/instrument").then(({ initSentry }) => initSentry(app));
+      }
+    } else {
+      clearSentryReplaySession();
+      if (hasLoadedSentry) {
+        void import("@/instrument").then(({ disableSentry }) => disableSentry());
+      }
     }
   }
 
@@ -39,7 +83,21 @@ function applyConsent(app: App): void {
   }
 }
 
-export function setupCookieConsent(app: App): void {
+export function setupCookieConsent(app?: App): void {
+  if (app) {
+    registeredApp = app;
+  }
+  if (isInitialized) return;
+  isInitialized = true;
+
+  installPrivacyLinkInterceptor();
+
+  const hasOptionalCategories = isFirebaseAnalyticsEnabled || isSentryEnabled;
+  const cookieDomain =
+    typeof window !== "undefined" && window.location.hostname
+      ? window.location.hostname
+      : "first-party";
+
   const categories: CookieConsent.CookieConsentConfig["categories"] = {
     necessary: {
       enabled: true,
@@ -86,12 +144,12 @@ export function setupCookieConsent(app: App): void {
               body: [
                 {
                   name: "_ga",
-                  domain: "google.com",
+                  domain: cookieDomain,
                   description: "Distinguishes unique users for Firebase Analytics.",
                 },
                 {
                   name: "_gid",
-                  domain: "google.com",
+                  domain: cookieDomain,
                   description: "Distinguishes unique users for Firebase Analytics (24h).",
                 },
               ],
@@ -104,7 +162,7 @@ export function setupCookieConsent(app: App): void {
           {
             title: "Error monitoring",
             description:
-              "Sentry captures errors and performance data to help us fix issues faster.",
+              "Sentry captures errors and performance data to help us fix issues faster (uses sessionStorage for replay state).",
             linkedCategory: "monitoring",
           },
         ]
@@ -112,6 +170,8 @@ export function setupCookieConsent(app: App): void {
   ];
 
   CookieConsent.run({
+    autoShow: hasOptionalCategories,
+
     guiOptions: {
       consentModal: {
         layout: "bar inline",
@@ -125,8 +185,8 @@ export function setupCookieConsent(app: App): void {
 
     categories,
 
-    onConsent: () => applyConsent(app),
-    onChange: () => applyConsent(app),
+    onConsent: () => applyConsent(registeredApp),
+    onChange: () => applyConsent(registeredApp),
 
     language: {
       default: "en",
@@ -160,5 +220,13 @@ export function setupCookieConsent(app: App): void {
     },
   });
 
-  if (isViteDev()) applyConsent(app);
+  syncConsentState();
+  if (isViteDev()) applyConsent(registeredApp);
+}
+
+export function showCookiePreferences(): void {
+  if (!isInitialized) {
+    setupCookieConsent();
+  }
+  CookieConsent.showPreferences();
 }
