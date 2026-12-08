@@ -60,12 +60,11 @@ async function handleLogin(): Promise<void> {
   loading.value = true;
   try {
     await auth.login(email.value, password.value);
-    toast("Logged in successfully", "success");
+    toast("Signed in", "success");
     router.push(safeRedirectPath(route.query.redirect));
   } catch (err) {
     if (import.meta.env.DEV) console.error(err);
     formError.value = friendlyLoginError(getApiErrorMessage(err, "Invalid email or password"));
-    toast(formError.value, "error");
     await focusAfterPaint(() => formErrorEl.value);
   } finally {
     loading.value = false;
@@ -86,31 +85,13 @@ async function handleLogin(): Promise<void> {
         class="overflow-hidden rounded-lg border border-surface-border bg-surface-card text-surface-light"
       >
         <div class="border-b border-surface-border bg-surface-card px-6 py-5">
-          <p class="text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">admin-only</p>
-          <h1 class="mt-2 text-pretty text-3xl font-bold tracking-tight text-surface-light">
-            Admin sign-in
-          </h1>
+          <h1 class="text-pretty text-3xl font-bold tracking-tight text-surface-light">Sign in</h1>
           <p class="mt-3 text-sm leading-6 text-surface-muted">
-            Public registration is closed. Only the seeded site admin can start a session.
+            This sign-in is for the site owner.
           </p>
         </div>
 
         <div class="space-y-6 px-6 py-6">
-          <div
-            class="rounded-lg border border-surface-border bg-surface-grid p-4 text-sm leading-6 text-surface-sage"
-          >
-            <p class="font-medium text-surface-light">Operator sign-in for this site.</p>
-            <p class="mt-1">
-              Need the public view instead?
-              <RouterLink
-                to="/"
-                class="font-medium text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
-              >
-                Back to the portfolio
-              </RouterLink>
-            </p>
-          </div>
-
           <form ref="loginForm" class="space-y-4" @submit.prevent="handleLogin">
             <BaseInput
               v-model="email"
@@ -152,7 +133,7 @@ async function handleLogin(): Promise<void> {
               :disabled="loading"
               :icon="false"
             >
-              {{ loading ? "signing in…" : "login" }}
+              {{ loading ? "signing in…" : "Sign in" }}
             </BaseButton>
           </form>
 
@@ -165,7 +146,12 @@ async function handleLogin(): Promise<void> {
             >
               forgot password?
             </RouterLink>
-            <span class="min-w-0">No register link — accounts are seeded by the owner.</span>
+            <RouterLink
+              to="/"
+              class="text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+            >
+              Back to the portfolio
+            </RouterLink>
           </div>
         </div>
       </section>

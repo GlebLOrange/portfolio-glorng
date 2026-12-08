@@ -1,11 +1,18 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { createMemoryHistory, createRouter } from "vue-router";
+import { ref } from "vue";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import ProfilePage from "@/pages/ProfilePage.vue";
 import { RESUME_FALLBACK } from "@/constants/resumeFallback";
 import type { ResumeProfileSelection } from "@/types";
-import { buildShareProfilePath, skillId } from "@/utils/resumeShare";
+import {
+  appliedShareSelection,
+  buildShareProfilePath,
+  formatShareCutNote,
+  profileSeoTitle,
+  skillId,
+} from "@/utils/resumeShare";
 
 const apiGet = vi.fn();
 
@@ -17,6 +24,13 @@ vi.mock("@/composables/useApi", () => ({
 
 vi.mock("@/utils/pageSeo", () => ({
   applyPageSeo: vi.fn(),
+}));
+
+vi.mock("@/composables/useClipboard", () => ({
+  useClipboard: () => ({
+    copied: ref(false),
+    copy: vi.fn(),
+  }),
 }));
 
 describe("resumeShare", () => {
@@ -37,6 +51,23 @@ describe("resumeShare", () => {
       "/profile?sections=projects,skills&skills=fastapi,python&projects=cookie-auth-csrf,ssrf-safe-fetch",
     );
     expect(buildShareProfilePath({})).toBe("/profile");
+  });
+
+  it("formats the applied cut and SEO title like the server", () => {
+    const applied = appliedShareSelection(
+      { skills: ["python", "fastapi", "nope"], projects: ["cookie-auth-csrf"] },
+      { ignored_skills: ["nope"] },
+    );
+    expect(formatShareCutNote(applied)).toBe(
+      "skills: python, fastapi · projects: cookie-auth-csrf",
+    );
+    expect(
+      profileSeoTitle({
+        ...RESUME_FALLBACK,
+        skills: [{ category: "Backend", items: ["Python", "FastAPI"] }],
+        projects: [],
+      }),
+    ).toBe("Gleb.Y — Python, FastAPI");
   });
 });
 
@@ -96,6 +127,10 @@ describe("ProfilePage", () => {
     expect(wrapper.text()).toContain("FastAPI");
     expect(wrapper.text()).toContain("cookie auth & CSRF");
     expect(wrapper.text()).toContain("unknown skills: nope");
+    expect(wrapper.text()).toContain("Shared cut");
+    expect(wrapper.text()).toContain("skills: python, fastapi");
+    expect(wrapper.text()).toContain("copy link");
+    expect(wrapper.text()).toContain("download full PDF");
   });
 
   it("falls back to the full profile when the query is empty", async () => {
