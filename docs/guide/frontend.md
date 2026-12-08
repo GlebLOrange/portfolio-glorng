@@ -40,6 +40,17 @@ Admin dashboard tools come from `GET /api/platform/services`. Client mirror:
 
 Capability gating in UI: [`client/src/composables/usePermissions.ts`](../../client/src/composables/usePermissions.ts).
 
+## Static files
+
+| Path | Role |
+|------|------|
+| [`client/public/`](../../client/public/) | Portfolio web root (Vite). Canonical shared favicons and brand rasters. |
+| [`docs/public/`](../../docs/public/) | Handbook web root (VitePress). Docs-only screenshots / OpenAPI plus matching favicon and brand copies. |
+| [`server/app/static/`](../../server/app/static/) | Not HTTP. Resume PDF embeds `brand/gy-logo-512.png` from here (server image has no `client/`). |
+| [`server/media/`](../../server/media/) | Gitignored uploads (`MEDIA_DIR`). Nginx serves `/media/`; `/media/shares/` stays private (404 at the edge). |
+
+Do not put private uploads under `client/public` or `docs/public`. When changing a shared icon, update every root that ships it; `server/tests/test_public_brand_assets.py` checks the overlapping bytes.
+
 ## CSS bundle
 
 Single global Tailwind bundle (`main.css` → `index-*.css`). Audit, budgets, and follow-ups: [Frontend CSS audit](/guide/frontend-css-audit). Production `build:check` runs `check-css-budget.mjs` (132 KB raw cap on entry CSS).
