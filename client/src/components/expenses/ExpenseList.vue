@@ -65,6 +65,7 @@ const emit = defineEmits<{
       <ExpenseRow
         v-for="expense in expenses"
         :key="expense.id"
+        v-memo="[expense, displayCurrency, exchangeRates]"
         :expense="expense"
         :display-currency="displayCurrency"
         :exchange-rates="exchangeRates"

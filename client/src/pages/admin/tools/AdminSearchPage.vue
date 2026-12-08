@@ -162,7 +162,12 @@ onUnmounted(() => {
 
     <div v-else-if="displayHits.length > 0" class="space-y-3">
       <p class="text-xs text-surface-muted">{{ resultSummary }} for “{{ query.trim() }}”</p>
-      <Card v-for="hit in displayHits" :key="`${hit.source_type}:${hit.id}`" class="text-sm">
+      <Card
+        v-for="hit in displayHits"
+        :key="`${hit.source_type}:${hit.id}`"
+        v-memo="[hit]"
+        class="text-sm"
+      >
         <div class="flex flex-wrap items-center gap-2 mb-2">
           <span class="text-xs px-2 py-0.5 rounded bg-accent-coral/20 text-accent-coral">
             {{ sourceLabel(hit.source_type) }}
