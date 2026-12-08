@@ -579,30 +579,6 @@
         "title": "CheckoutSessionResponse",
         "type": "object"
       },
-      "CredentialsRequest": {
-        "example": {
-          "email": "admin@admin.admin",
-          "password": "StrongPass123!"
-        },
-        "properties": {
-          "email": {
-            "format": "email",
-            "title": "Email",
-            "type": "string"
-          },
-          "password": {
-            "minLength": 12,
-            "title": "Password",
-            "type": "string"
-          }
-        },
-        "required": [
-          "email",
-          "password"
-        ],
-        "title": "CredentialsRequest",
-        "type": "object"
-      },
       "CurrencyConvertRequest": {
         "properties": {
           "amount": {
@@ -2900,6 +2876,32 @@
           "row_index"
         ],
         "title": "ImportRowResponse",
+        "type": "object"
+      },
+      "LoginRequest": {
+        "description": "Sign-in body: non-empty password only (no strength policy on login).",
+        "example": {
+          "email": "admin@admin.admin",
+          "password": "StrongPass123!"
+        },
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest",
         "type": "object"
       },
       "LogoutRequest": {
@@ -7569,7 +7571,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CredentialsRequest"
+                "$ref": "#/components/schemas/LoginRequest"
               }
             }
           },
