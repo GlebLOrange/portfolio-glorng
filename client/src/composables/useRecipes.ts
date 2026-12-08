@@ -66,8 +66,10 @@ export function useRecipes() {
   const form = ref<RecipeFormData>(emptyForm());
   let loadGeneration = 0;
 
+  const recipeTags = ref<string[]>([]);
   const { loading: listLoading, lastError: listError, run: runList } = useApiAction();
   const { loading: detailLoading, run: runDetail } = useApiAction();
+  const { run: runTags } = useApiAction();
   const { loading: saving, run: runSave } = useApiAction();
   const { loading: deleting, run: runDelete } = useApiAction();
 
@@ -108,6 +110,19 @@ export function useRecipes() {
       delete nextQuery.recipe;
     }
     void router.replace({ query: nextQuery });
+  }
+
+  async function loadRecipeTags(): Promise<void> {
+    const data = await runTags(
+      async () => {
+        const response = await api.get<string[]>("/tools/recipes/tags");
+        return response.data;
+      },
+      { errorFallback: "Failed to load recipe tags", logContext: "recipes.loadTags" },
+    );
+    if (data) {
+      recipeTags.value = data;
+    }
   }
 
   async function loadRecipes(): Promise<void> {
@@ -344,6 +359,11 @@ export function useRecipes() {
     }, 300);
   });
 
+  watch(sort, () => {
+    page.value = 1;
+    void loadRecipes();
+  });
+
   onUnmounted(() => {
     clearTimeout(debounceTimer);
   });
@@ -380,6 +400,7 @@ export function useRecipes() {
 
   return {
     recipes,
+    recipeTags,
     total,
     totalPages,
     search,
@@ -405,6 +426,7 @@ export function useRecipes() {
     formTitle,
     deleteConfirmMessage,
     loadRecipes,
+    loadRecipeTags,
     openDetail,
     closeDetail,
     openCookMode,
