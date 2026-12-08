@@ -264,6 +264,7 @@ onMounted(() => {
             <UrlShortenerListItem
               v-for="url in urls"
               :key="url.id"
+              v-memo="[url, canWrite, isLocalMode, deletingId === url.id]"
               :url="url"
               :can-write="canWrite"
               :local-row="isLocalMode"

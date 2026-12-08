@@ -146,6 +146,7 @@ onMounted(() => {
               <li
                 v-for="monitor in monitors"
                 :key="monitor.id"
+                v-memo="[monitor, selectedId === monitor.id]"
                 class="flex min-w-0 items-stretch gap-3 py-3"
               >
                 <button

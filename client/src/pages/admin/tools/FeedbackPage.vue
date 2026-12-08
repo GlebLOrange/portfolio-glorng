@@ -261,6 +261,7 @@ onMounted(load);
           <AdminDataRow
             v-for="item in items"
             :key="item.id"
+            v-memo="[item, drawerOpen && selectedItem?.id === item.id]"
             interactive
             nested-interactive
             :col-span="5"

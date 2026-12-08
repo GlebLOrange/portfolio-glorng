@@ -74,6 +74,7 @@ watch(page, () => {
       <Card
         v-for="item in articles"
         :key="item.id"
+        v-memo="[item]"
         as="a"
         :href="articleHref(item.slug)"
         variant="compact"

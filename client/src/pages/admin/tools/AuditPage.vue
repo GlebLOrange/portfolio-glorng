@@ -243,6 +243,7 @@ onMounted(load);
           <AdminDataRow
             v-for="event in items"
             :key="event.id"
+            v-memo="[event, isExpanded(event.id)]"
             interactive
             expandable
             :expanded="isExpanded(event.id)"
