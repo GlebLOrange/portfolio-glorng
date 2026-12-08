@@ -5687,19 +5687,6 @@
         "title": "SearchQueryResponse",
         "type": "object"
       },
-      "SearchSourceType": {
-        "enum": [
-          "recipe",
-          "news",
-          "task",
-          "expense",
-          "feedback",
-          "url",
-          "resume"
-        ],
-        "title": "SearchSourceType",
-        "type": "string"
-      },
       "SharedFileListResponse": {
         "description": "Paginated shared file list.",
         "example": {
@@ -17994,7 +17981,13 @@
             "schema": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/SearchSourceType"
+                  "enum": [
+                    "task",
+                    "expense",
+                    "feedback",
+                    "url"
+                  ],
+                  "type": "string"
                 },
                 {
                   "type": "null"
