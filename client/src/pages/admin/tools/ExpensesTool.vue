@@ -248,7 +248,7 @@ function focusAddFromInsights(): void {
           aria-labelledby="expenses-tab-tab-insights"
           :aria-hidden="activeTab !== 'insights'"
           tabindex="0"
-          class="outline-none"
+          class="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
         >
           <ExpenseInsights
             :has-chart-data="hasChartData"
@@ -268,7 +268,7 @@ function focusAddFromInsights(): void {
           aria-labelledby="expenses-tab-tab-categories"
           :aria-hidden="activeTab !== 'categories'"
           tabindex="0"
-          class="outline-none"
+          class="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
         >
           <div class="flex flex-col gap-3">
             <form
@@ -306,7 +306,7 @@ function focusAddFromInsights(): void {
           aria-labelledby="expenses-tab-tab-converter"
           :aria-hidden="activeTab !== 'converter'"
           tabindex="0"
-          class="flex justify-center outline-none"
+          class="flex justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
         >
           <ExpenseCalculatorTab v-if="converterMounted" />
         </section>

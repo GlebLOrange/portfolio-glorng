@@ -65,11 +65,12 @@ const emit = defineEmits<{
           <button
             type="button"
             :class="[
-              'inline-flex w-full items-center gap-1.5 rounded-lg border px-3 py-2 text-left text-sm transition-colors',
+              'inline-flex w-full items-center gap-1.5 rounded-lg border px-3 py-2 text-left text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50',
               selectedBatchId === batch.id
                 ? 'border-accent-coral/40 bg-accent-coral/15 text-accent-coral'
                 : 'border-surface-border text-surface-mid hover:border-accent-coral/40 hover:bg-accent-coral/15 hover:text-accent-coral',
             ]"
+            :aria-pressed="selectedBatchId === batch.id"
             @click="emit('select', batch.id)"
           >
             <QueueIcon class-name="size-3.5 shrink-0" />

@@ -29,4 +29,4 @@ export const ADMIN_TH_ROW_CLASS = `${ADMIN_TD_TITLE_CLASS} text-left font-normal
 
 export const ADMIN_TD_ACTIONS_CLASS = "h-11 whitespace-nowrap px-3 py-1.5 align-middle text-right";
 
-export const ADMIN_ACTIONS_CLASS = "inline-flex items-center justify-end gap-0.5";
+export const ADMIN_ACTIONS_CLASS = "inline-flex items-center justify-end gap-2";

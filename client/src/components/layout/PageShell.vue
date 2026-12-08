@@ -49,7 +49,7 @@ const resolvedBodyWidth = computed<PageBodyWidth>(() => {
   return "full";
 });
 
-// Sitewide shell: width 1024px (max), min-width 768px / 1024px from lg — all in .page-shell.
+// Sitewide shell: max-w-5xl fluid width — all in .page-shell (no document min-width).
 const shellClass = computed(() => ["page-shell", props.paddingY].filter(Boolean));
 
 const bodyClass = computed(() => [

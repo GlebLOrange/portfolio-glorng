@@ -78,7 +78,7 @@ defineExpose({ clear });
       tabindex="0"
       :aria-label="ariaLabel"
       :aria-describedby="describedBy"
-      class="cursor-pointer"
+      class="cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
       @click="openPicker"
       @keydown.enter.prevent="openPicker"
       @keydown.space.prevent="openPicker"

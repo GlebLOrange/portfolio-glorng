@@ -56,7 +56,7 @@ const ancestorClass =
         <RouterLink
           v-if="seg.to"
           :to="seg.to"
-          class="relative z-10 inline-flex h-8 min-w-0 cursor-pointer items-center"
+          class="relative z-10 inline-flex h-8 min-w-0 cursor-pointer items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
           :aria-current="isCurrent(idx) ? 'page' : undefined"
           :title="crumbLabel(seg.label)"
         >
