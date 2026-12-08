@@ -15,6 +15,8 @@ const tape = ref("");
 const left = ref<string | null>(null);
 const operator = ref<string | null>(null);
 const justEvaluated = ref(false);
+/** True once the user edited the RHS after the last operator (digits / decimal / ±). */
+const rhsTyped = ref(false);
 const { run: runEval, loading } = useApiAction();
 const { toast } = useNotify();
 
@@ -28,6 +30,14 @@ const EXPR_RE = /^(-?\d+\.?\d*)\s*([+\-*/])\s*(-?\d+\.?\d*)$/;
 
 function isOperator(val: string): boolean {
   return ["+", "-", "*", "/"].includes(val);
+}
+
+/** Display-only: integers without .0; non-integers as stable readable decimals. */
+function formatDisplay(value: number): string {
+  if (!Number.isFinite(value)) return "Error";
+  if (Object.is(value, -0) || value === 0) return "0";
+  if (Number.isInteger(value)) return String(value);
+  return value.toFixed(10).replace(/\.?0+$/, "");
 }
 
 const tapeLine = computed(() => tape.value || "\u00a0");
@@ -54,6 +64,7 @@ function clear(): void {
   left.value = null;
   operator.value = null;
   justEvaluated.value = false;
+  rhsTyped.value = false;
 }
 
 function backspace(): void {
@@ -68,7 +79,22 @@ function backspace(): void {
   entry.value = entry.value.slice(0, -1);
 }
 
+function markRhsTyped(): void {
+  if (operator.value != null) {
+    rhsTyped.value = true;
+  }
+}
+
+function applyEvalFailure(): void {
+  entry.value = "Error";
+  left.value = null;
+  operator.value = null;
+  justEvaluated.value = true;
+  rhsTyped.value = false;
+}
+
 async function handleEquals(): Promise<void> {
+  if (loading.value) return;
   if (left.value == null || operator.value == null) {
     return;
   }
@@ -81,25 +107,21 @@ async function handleEquals(): Promise<void> {
     errorMessage: "Calculation failed",
   });
   if (result === undefined) {
-    entry.value = "Error";
-    left.value = null;
-    operator.value = null;
-    justEvaluated.value = true;
+    applyEvalFailure();
     return;
   }
   if (result === null || !Number.isFinite(result)) {
     toast("Invalid expression", "error");
-    entry.value = "Error";
-    left.value = null;
-    operator.value = null;
-    justEvaluated.value = true;
+    applyEvalFailure();
     return;
   }
 
-  entry.value = String(result);
+  entry.value = formatDisplay(result);
   left.value = null;
   operator.value = null;
   justEvaluated.value = true;
+  rhsTyped.value = false;
+  // ponytail: tape stays after equals until clear / new entry resets it
 }
 
 function handleDigit(val: string): void {
@@ -111,13 +133,12 @@ function handleDigit(val: string): void {
   }
   if (entry.value === "0") {
     entry.value = val;
-    return;
-  }
-  if (entry.value === "-0") {
+  } else if (entry.value === "-0") {
     entry.value = `-${val}`;
-    return;
+  } else {
+    entry.value += val;
   }
-  entry.value += val;
+  markRhsTyped();
 }
 
 function handleDecimal(): void {
@@ -125,26 +146,85 @@ function handleDecimal(): void {
     entry.value = "0.";
     tape.value = "";
     justEvaluated.value = false;
+    markRhsTyped();
     return;
   }
   if (entry.value.includes(".")) {
     return;
   }
   entry.value += ".";
+  markRhsTyped();
 }
 
-function handleOperator(val: string): void {
+function toggleSign(): void {
+  if (entry.value === "Error") return;
+  if (justEvaluated.value) {
+    justEvaluated.value = false;
+  }
+  if (entry.value.startsWith("-")) {
+    entry.value = entry.value.slice(1) || "0";
+  } else {
+    entry.value = `-${entry.value}`;
+  }
+  markRhsTyped();
+}
+
+async function handleOperator(val: string): Promise<void> {
+  if (loading.value) return;
   if (entry.value === "Error") {
     clear();
   }
+
+  // Consecutive operators: replace pending op only (no API).
+  if (left.value != null && operator.value != null && !rhsTyped.value) {
+    operator.value = val;
+    tape.value = `${left.value} ${val}`;
+    justEvaluated.value = false;
+    return;
+  }
+
+  // Chain: evaluate pending pair, then set new operator with result as left.
+  if (left.value != null && operator.value != null && rhsTyped.value) {
+    const a = left.value;
+    const op = operator.value;
+    const b = entry.value;
+    tape.value = `${a} ${op} ${b}`;
+
+    const result = await runEval(() => evaluatePair(a, op, b), {
+      errorMessage: "Calculation failed",
+    });
+    if (result === undefined) {
+      applyEvalFailure();
+      return;
+    }
+    if (result === null || !Number.isFinite(result)) {
+      toast("Invalid expression", "error");
+      applyEvalFailure();
+      return;
+    }
+
+    const formatted = formatDisplay(result);
+    left.value = formatted;
+    operator.value = val;
+    tape.value = `${formatted} ${val}`;
+    entry.value = "0";
+    rhsTyped.value = false;
+    justEvaluated.value = false;
+    return;
+  }
+
   left.value = entry.value;
   operator.value = val;
   tape.value = `${entry.value} ${val}`;
   entry.value = "0";
+  rhsTyped.value = false;
   justEvaluated.value = false;
 }
 
 async function handleInput(val: string): Promise<void> {
+  if (loading.value && (val === "=" || isOperator(val))) {
+    return;
+  }
   if (val === "=") {
     await handleEquals();
     return;
@@ -154,7 +234,7 @@ async function handleInput(val: string): Promise<void> {
     return;
   }
   if (isOperator(val)) {
-    handleOperator(val);
+    await handleOperator(val);
     return;
   }
   handleDigit(val);
@@ -177,6 +257,10 @@ function onKeypadKeydown(event: KeyboardEvent): void {
   if (event.key === "Escape") {
     event.preventDefault();
     clear();
+    return;
+  }
+  if (loading.value && (event.key === "Enter" || event.key === "=" || ["+", "-", "*", "/"].includes(event.key))) {
+    event.preventDefault();
     return;
   }
   if (event.key === "Backspace") {
@@ -226,7 +310,7 @@ function onKeypadKeydown(event: KeyboardEvent): void {
           </div>
           <div class="text-2xl font-bold text-surface-light font-data tabular-nums">
             <span class="sr-only">Result: </span>
-            {{ loading ? "…" : entry }}
+            {{ entry }}
           </div>
         </div>
 
@@ -241,7 +325,7 @@ function onKeypadKeydown(event: KeyboardEvent): void {
             variant="ghost"
             size="lg"
             type="button"
-            class="col-span-2 font-data"
+            class="font-data"
             aria-label="all clear"
             :icon="false"
             @click="clear"
@@ -252,10 +336,21 @@ function onKeypadKeydown(event: KeyboardEvent): void {
             variant="ghost"
             size="lg"
             type="button"
+            class="font-data"
+            aria-label="toggle sign"
+            :icon="false"
+            @click="toggleSign"
+          >
+            <KeyGlyphIcon glyph="±" class-name="size-5" />
+            <span class="sr-only">toggle sign</span>
+          </BaseButton>
+          <BaseButton
+            variant="ghost"
+            size="lg"
+            type="button"
             class="col-span-2 font-data"
             aria-label="delete"
             :icon="false"
-            :disabled="loading"
             @click="backspace"
           >
             delete
@@ -268,7 +363,6 @@ function onKeypadKeydown(event: KeyboardEvent): void {
               variant="secondary"
               size="lg"
               type="button"
-              :disabled="loading"
               :aria-label="digit"
               :icon="false"
               @click="handleInput(digit)"
@@ -295,7 +389,6 @@ function onKeypadKeydown(event: KeyboardEvent): void {
             size="lg"
             type="button"
             class="col-span-2"
-            :disabled="loading"
             aria-label="0"
             :icon="false"
             @click="handleInput('0')"
@@ -307,7 +400,6 @@ function onKeypadKeydown(event: KeyboardEvent): void {
             variant="secondary"
             size="lg"
             type="button"
-            :disabled="loading"
             :aria-label="buttonAriaLabel('.')"
             :icon="false"
             @click="handleInput('.')"
