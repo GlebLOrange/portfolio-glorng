@@ -61,6 +61,48 @@ async def test_search_index_visibility_filter(registry: DatabaseRegistry) -> Non
 
 
 @pytest.mark.asyncio
+async def test_mongo_source_type_filter_applies_before_limit(
+    registry: DatabaseRegistry,
+) -> None:
+    """Source-type filters must run in the Mongo query, not after limit.
+
+    A high-scoring excluded document previously filled the limit window and
+    post-filtering then dropped the included match.
+    """
+    svc = SearchIndexService(registry)
+    await svc.upsert(
+        SearchDocumentInput(
+            source_type="task",
+            source_id=1,
+            title="Task milk milk milk milk milk",
+            body="milk milk milk milk milk milk milk milk",
+            url="/tasks",
+            visibility=SearchVisibility.ADMIN,
+        ),
+    )
+    await svc.upsert(
+        SearchDocumentInput(
+            source_type="expense",
+            source_id=2,
+            title="Expense milk",
+            body="one milk purchase",
+            url="/tools/expenses",
+            visibility=SearchVisibility.ADMIN,
+        ),
+    )
+
+    hits = await svc.search(
+        "milk",
+        visibilities=[SearchVisibility.ADMIN],
+        limit=1,
+        source_types=["expense"],
+    )
+    assert len(hits) == 1
+    assert hits[0].source_type == "expense"
+    assert hits[0].title == "Expense milk"
+
+
+@pytest.mark.asyncio
 async def test_public_search_query(
     client: AsyncClient,
     auth_client: AsyncClient,
