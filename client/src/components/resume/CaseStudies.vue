@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
 
-import ChevronIcon from "@/components/icons/ChevronIcon.vue";
+import Spoiler from "@/components/ui/Spoiler.vue";
 import { Card } from "@/components/ui/card";
 import { colorThemeResolved } from "@/composables/useColorTheme";
 import { PORTFOLIO_CV_CHIP_CLASS, PORTFOLIO_CV_TILE_CLASS } from "@/constants/portfolioSections";
@@ -67,16 +67,7 @@ function linkLabel(url: string): string {
           <p class="text-body mt-0.5">{{ proj.result }}</p>
         </div>
 
-        <details
-          v-if="proj.problem || proj.approach"
-          class="group rounded-lg border border-surface-border bg-surface-grid px-3 py-2 text-sm"
-        >
-          <summary
-            class="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-surface-sage outline-none focus-visible:ring-2 focus-visible:ring-accent-coral rounded [&::-webkit-details-marker]:hidden"
-          >
-            <ChevronIcon class-name="size-3.5 group-open:rotate-180" />
-            approach
-          </summary>
+        <Spoiler v-if="proj.problem || proj.approach" label="approach">
           <dl class="mt-3 space-y-2 border-t border-surface-border pt-3">
             <div v-if="proj.problem">
               <dt class="text-label text-accent-coral">problem</dt>
@@ -87,7 +78,7 @@ function linkLabel(url: string): string {
               <dd class="text-body mt-0.5">{{ proj.approach }}</dd>
             </div>
           </dl>
-        </details>
+        </Spoiler>
 
         <div class="flex flex-wrap gap-2">
           <span v-for="t in proj.tech" :key="t" :class="[PORTFOLIO_CV_CHIP_CLASS, 'text-sm']">

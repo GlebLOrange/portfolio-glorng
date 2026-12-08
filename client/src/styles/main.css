@@ -571,6 +571,28 @@ html[data-theme="light"] {
   }
 }
 
+/** Prefer `<Spoiler>` (`components/ui/Spoiler.vue`) for disclosures — utilities are fallback only. */
+@utility spoiler {
+  @apply rounded-lg border border-surface-border px-3 py-1 text-sm;
+  background-color: color-mix(in srgb, var(--color-surface-light) 8%, var(--color-surface-card));
+}
+
+@utility spoiler-summary {
+  @apply flex h-8 min-h-8 max-h-8 cursor-pointer items-center gap-1.5 rounded text-sm leading-none text-surface-sage outline-none focus-visible:ring-2 focus-visible:ring-accent-coral;
+  list-style: none;
+}
+
+.spoiler > summary::marker,
+.spoiler-summary::marker {
+  content: none;
+  display: none;
+}
+
+.spoiler > summary::-webkit-details-marker,
+.spoiler-summary::-webkit-details-marker {
+  display: none;
+}
+
 @utility skip-link {
   @apply sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-surface-card focus:text-surface-light focus:border focus:border-accent-coral focus:rounded-lg;
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ChevronIcon from "@/components/icons/ChevronIcon.vue";
+import Spoiler from "@/components/ui/Spoiler.vue";
 import { Card } from "@/components/ui/card";
 import { PORTFOLIO_CV_TILE_CLASS } from "@/constants/portfolioSections";
 import type { Experience } from "@/types";
@@ -42,15 +43,11 @@ const PROOF_COUNT = 3;
           <span>{{ highlight }}</span>
         </li>
       </ul>
-      <details
+      <Spoiler
         v-if="exp.highlights && exp.highlights.length > PROOF_COUNT"
         class="experience-tech-details mt-3"
+        label="technical details"
       >
-        <summary
-          class="flex min-h-11 cursor-pointer list-none items-center text-sm text-accent-coral outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 rounded-lg"
-        >
-          technical details
-        </summary>
         <ul class="mt-3 space-y-1">
           <li
             v-for="(highlight, j) in exp.highlights.slice(PROOF_COUNT)"
@@ -64,7 +61,7 @@ const PROOF_COUNT = 3;
             <span>{{ highlight }}</span>
           </li>
         </ul>
-      </details>
+      </Spoiler>
     </Card>
   </div>
 </template>

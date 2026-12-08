@@ -153,9 +153,9 @@ async function download(): Promise<void> {
       This tool is turned off on this server.
     </p>
     <ToolLayout v-else>
-      <Card class="w-full">
-        <form class="flex w-full min-w-0 flex-col gap-3" @submit.prevent="download">
-          <div class="flex w-full min-w-0 flex-wrap items-center gap-2">
+      <Card variant="compact" class="mx-auto !w-max max-w-full">
+        <form class="flex w-max max-w-full min-w-0 flex-col gap-3" @submit.prevent="download">
+          <div class="flex min-w-0 flex-wrap items-center gap-2">
             <AdminFilterDropdown
               label="options"
               :show-clear="false"
@@ -177,43 +177,6 @@ async function download(): Promise<void> {
                 @click="audioOnly = !audioOnly"
               />
             </AdminFilterDropdown>
-
-            <BaseButton
-              variant="primary"
-              type="submit"
-              :icon="false"
-              class="ml-auto shrink-0 gap-1.5"
-              :disabled="!canDownload"
-            >
-              <DownloadIcon class-name="size-4 shrink-0" />
-              {{ loading ? "downloading…" : "download" }}
-            </BaseButton>
-          </div>
-
-          <div class="flex w-full min-w-0 items-end gap-2">
-            <BaseInput
-              v-model="url"
-              label="url"
-              label-align="start"
-              tip="https://youtube.com/… or vimeo.com/…"
-              :error="url.trim() ? urlError : undefined"
-              class="min-w-0 flex-1"
-              spellcheck="false"
-              autocomplete="url"
-            >
-              <template #suffix>
-                <IconActionButton
-                  action="create"
-                  size="field"
-                  transparent-idle
-                  aria-label="paste URL from clipboard"
-                  title="paste"
-                  @click="pasteUrl"
-                >
-                  <span class="px-0.5 text-xs font-medium">paste</span>
-                </IconActionButton>
-              </template>
-            </BaseInput>
 
             <CollapsibleUsageGuide compact title="Supported sites & formats">
               <div
@@ -250,7 +213,42 @@ async function download(): Promise<void> {
                 </a>
               </div>
             </CollapsibleUsageGuide>
+
+            <BaseButton
+              variant="primary"
+              type="submit"
+              :icon="false"
+              class="shrink-0 gap-1.5"
+              :disabled="!canDownload"
+            >
+              <DownloadIcon class-name="size-4 shrink-0" />
+              {{ loading ? "downloading…" : "download" }}
+            </BaseButton>
           </div>
+
+          <BaseInput
+            v-model="url"
+            label="url"
+            label-align="start"
+            tip="https://youtube.com/… or vimeo.com/…"
+            :error="url.trim() ? urlError : undefined"
+            class="w-full min-w-0"
+            spellcheck="false"
+            autocomplete="url"
+          >
+            <template #suffix>
+              <IconActionButton
+                action="create"
+                size="field"
+                transparent-idle
+                aria-label="paste URL from clipboard"
+                title="paste"
+                @click="pasteUrl"
+              >
+                <span class="px-0.5 text-xs font-medium">paste</span>
+              </IconActionButton>
+            </template>
+          </BaseInput>
         </form>
       </Card>
     </ToolLayout>
