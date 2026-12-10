@@ -3,29 +3,41 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   acceptedCategory: vi.fn(),
+  hide: vi.fn(),
   initFirebaseAnalytics: vi.fn(),
   initSentry: vi.fn(),
+  disableSentry: vi.fn(),
   run: vi.fn(),
-  router: { afterEach: vi.fn() },
+  showPreferences: vi.fn(),
+  router: { afterEach: vi.fn(), push: vi.fn() },
+  firebaseEnabled: true,
+  sentryEnabled: false,
 }));
 
 vi.mock("vanilla-cookieconsent", () => ({
   acceptedCategory: mocks.acceptedCategory,
+  hide: mocks.hide,
   run: mocks.run,
+  showPreferences: mocks.showPreferences,
 }));
 
 vi.mock("vanilla-cookieconsent/dist/cookieconsent.css", () => ({}));
 
 vi.mock("@/constants/firebase", () => ({
-  isFirebaseAnalyticsEnabled: true,
+  get isFirebaseAnalyticsEnabled() {
+    return mocks.firebaseEnabled;
+  },
 }));
 
 vi.mock("@/constants/sentry", () => ({
-  isSentryEnabled: false,
+  get isSentryEnabled() {
+    return mocks.sentryEnabled;
+  },
 }));
 
 vi.mock("@/instrument", () => ({
   initSentry: mocks.initSentry,
+  disableSentry: mocks.disableSentry,
 }));
 
 vi.mock("@/services/firebase", () => ({
@@ -39,6 +51,9 @@ vi.mock("@/router", () => ({
 describe("setupCookieConsent", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.firebaseEnabled = true;
+    mocks.sentryEnabled = false;
+    vi.resetModules();
   });
 
   it("initializes Firebase Analytics only after analytics consent", async () => {
@@ -59,5 +74,49 @@ describe("setupCookieConsent", () => {
     // applyConsent loads firebase via dynamic import
     await vi.waitFor(() => expect(mocks.initFirebaseAnalytics).toHaveBeenCalledOnce());
     expect(mocks.initFirebaseAnalytics).toHaveBeenCalledWith(mocks.router);
+  });
+
+  it("suppresses autoShow when Firebase and Sentry are off and opens preferences idempotently", async () => {
+    mocks.firebaseEnabled = false;
+    mocks.sentryEnabled = false;
+    mocks.acceptedCategory.mockReturnValue(false);
+
+    const { setupCookieConsent, showCookiePreferences } = await import(
+      "@/composables/useCookieConsent"
+    );
+    const { cookieConsentState } = await import("@/composables/useCookieConsentState");
+    setupCookieConsent({} as App);
+
+    const config = mocks.run.mock.calls[0]?.[0];
+    const description = config.language.translations.en.consentModal.description as string;
+
+    expect(config.autoShow).toBe(false);
+    expect(description.toLowerCase()).toContain("essential cookies only");
+    expect(description.toLowerCase()).toContain("no optional categories");
+    expect(cookieConsentState.value.initialized).toBe(true);
+    expect(cookieConsentState.value.essential).toBe(true);
+
+    showCookiePreferences();
+    expect(mocks.run).toHaveBeenCalledTimes(1);
+    expect(mocks.showPreferences).toHaveBeenCalledTimes(1);
+  });
+
+  it("clears sentryReplaySession from sessionStorage when monitoring consent is off", async () => {
+    mocks.firebaseEnabled = false;
+    mocks.sentryEnabled = true;
+    mocks.acceptedCategory.mockReturnValue(false);
+
+    const removeItem = vi.fn();
+    vi.stubGlobal("sessionStorage", { removeItem });
+
+    const { setupCookieConsent } = await import("@/composables/useCookieConsent");
+    setupCookieConsent({} as App);
+
+    const config = mocks.run.mock.calls[0]?.[0];
+    expect(config.autoShow).toBe(true);
+    config.onConsent();
+    expect(removeItem).toHaveBeenCalledWith("sentryReplaySession");
+
+    vi.unstubAllGlobals();
   });
 });

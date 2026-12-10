@@ -10,6 +10,7 @@ import EducationList from "@/components/resume/EducationList.vue";
 import SkillsGrid from "@/components/resume/SkillsGrid.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
 import { api } from "@/composables/useApi";
+import { useClipboard } from "@/composables/useClipboard";
 import { useNotify } from "@/composables/useNotify";
 import { buildContactLinks } from "@/constants/contactMeta";
 import { RESUME_FALLBACK } from "@/constants/resumeFallback";
@@ -17,7 +18,15 @@ import type { ResumeData, ResumeProfileSelection } from "@/types";
 import { getApiErrorMessageFromBlob } from "@/types/api";
 import { applyPageSeo } from "@/utils/pageSeo";
 import { downloadResumeExport } from "@/utils/resumeDownload";
-import { buildShareProfilePath, parseShareCsv } from "@/utils/resumeShare";
+import {
+  appliedShareSelection,
+  buildShareProfilePath,
+  formatShareCutNote,
+  hasShareFilters,
+  parseShareCsv,
+  profileSeoTitle,
+  type ShareProfileSelection,
+} from "@/utils/resumeShare";
 
 const ExperienceList = defineAsyncComponent(() => import("@/components/resume/ExperienceList.vue"));
 const CaseStudies = defineAsyncComponent(() => import("@/components/resume/CaseStudies.vue"));
@@ -30,6 +39,7 @@ const inquiryOpen = ref(false);
 const isDownloadingCv = ref(false);
 const showPrintFallback = ref(false);
 const { toast } = useNotify();
+const { copy, copied } = useClipboard();
 
 const resume = computed<ResumeData>(() => selection.value?.resume ?? RESUME_FALLBACK);
 const contactLinks = computed(() => buildContactLinks(resume.value.links));
@@ -53,6 +63,26 @@ const ignoredNote = computed(() => {
   return parts.join("; ");
 });
 
+const routeShareSelection = computed((): ShareProfileSelection => ({
+  sections: parseShareCsv(route.query.sections),
+  skills: parseShareCsv(route.query.skills),
+  projects: parseShareCsv(route.query.projects),
+}));
+
+const hasRouteFilters = computed(() => hasShareFilters(routeShareSelection.value));
+
+/** Cut line only after a successful filtered fetch — never on API fallback. */
+const cutNote = computed(() => {
+  if (apiError.value || !selection.value || !hasRouteFilters.value) return "";
+  const applied = appliedShareSelection(routeShareSelection.value, selection.value);
+  if (!hasShareFilters(applied)) return "";
+  return formatShareCutNote(applied);
+});
+
+const downloadLabel = computed(() =>
+  hasRouteFilters.value ? "download full PDF" : "download PDF",
+);
+
 const showSummary = computed(() => Boolean(resume.value.bio || resume.value.hiring_note));
 const showSkills = computed(() => resume.value.skills.length > 0);
 const showExperience = computed(() => resume.value.experience.length > 0);
@@ -63,25 +93,11 @@ const showLanguages = computed(() => languages.value.length > 0);
 const showLinks = computed(() => contactLinks.value.length > 0);
 
 function sharePathFromRoute(): string {
-  return buildShareProfilePath({
-    sections: parseShareCsv(route.query.sections),
-    skills: parseShareCsv(route.query.skills),
-    projects: parseShareCsv(route.query.projects),
-  });
+  return buildShareProfilePath(routeShareSelection.value);
 }
 
 function applyProfileSeo(data: ResumeData): void {
   const path = sharePathFromRoute();
-  const skillLabels = data.skills.flatMap((group) => group.items).slice(0, 4);
-  const title =
-    skillLabels.length > 0
-      ? skillLabels.join(", ")
-      : data.projects.length > 0
-        ? data.projects
-            .slice(0, 2)
-            .map((project) => project.name)
-            .join(", ")
-        : data.title;
   const descriptionParts = [data.bio || data.tagline || `${data.name} — ${data.title}`];
   const allSkills = data.skills.flatMap((group) => group.items).slice(0, 6);
   if (allSkills.length) {
@@ -92,7 +108,7 @@ function applyProfileSeo(data: ResumeData): void {
     descriptionParts.push(`Projects: ${projectNames.join(", ")}.`);
   }
   applyPageSeo({
-    title,
+    title: profileSeoTitle(data),
     description: descriptionParts.join(" ").slice(0, 300),
     path,
   });
@@ -103,9 +119,9 @@ async function loadProfile(): Promise<void> {
   apiError.value = false;
   try {
     const params = new URLSearchParams();
-    const sections = parseShareCsv(route.query.sections);
-    const skills = parseShareCsv(route.query.skills);
-    const projects = parseShareCsv(route.query.projects);
+    const sections = routeShareSelection.value.sections ?? [];
+    const skills = routeShareSelection.value.skills ?? [];
+    const projects = routeShareSelection.value.projects ?? [];
     if (sections.length) params.set("sections", sections.join(","));
     if (skills.length) params.set("skills", skills.join(","));
     if (projects.length) params.set("projects", projects.join(","));
@@ -149,6 +165,12 @@ function printPage(): void {
   window.print();
 }
 
+async function copyShareLink(): Promise<void> {
+  const path = sharePathFromRoute();
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  await copy(`${origin}${path}`);
+}
+
 onMounted(() => {
   void loadProfile();
 });
@@ -163,14 +185,35 @@ watch(
 
 <template>
   <div class="portfolio-cv bg-page text-surface-light" :aria-busy="loading">
-    <div v-if="apiError" class="mx-auto max-w-5xl px-6 pt-6 print:hidden">
+    <div v-if="apiError" class="mx-auto max-w-5xl px-6 pt-4 print:hidden">
       <ErrorState
-        message="Using cached portfolio data — live sync unavailable."
+        compact
+        message="Couldn’t load this profile — showing cached resume."
         show-retry
-        retry-label="retry sync"
-        retry-icon="sync"
+        retry-label="retry"
         @retry="loadProfile"
       />
+    </div>
+
+    <div
+      v-if="cutNote"
+      class="mx-auto max-w-5xl px-6 pt-4 print:hidden"
+      role="status"
+    >
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-surface-border bg-surface-card px-3 py-2"
+      >
+        <p class="text-meta min-w-0 flex-1">
+          Shared cut · {{ cutNote }}
+        </p>
+        <button
+          type="button"
+          class="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-surface-border bg-surface-grid px-3 text-sm font-medium text-surface-light outline-none hover:bg-surface-card focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+          @click="copyShareLink"
+        >
+          {{ copied ? "copied" : "copy link" }}
+        </button>
+      </div>
     </div>
 
     <div
@@ -213,7 +256,7 @@ watch(
                 @click="downloadCv"
               >
                 <DownloadIcon class-name="size-3.5 shrink-0" />
-                {{ isDownloadingCv ? "downloading…" : "download PDF" }}
+                {{ isDownloadingCv ? "downloading…" : downloadLabel }}
               </button>
             </div>
             <p v-if="showPrintFallback" class="text-meta print:hidden" role="status">
@@ -261,12 +304,12 @@ watch(
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
           <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">about</h2>
         </div>
-        <p v-if="resume.bio" class="mb-4 max-w-3xl text-pretty text-base leading-8 text-surface-sage">
+        <p v-if="resume.bio" class="mb-4 text-pretty text-base leading-8 text-surface-sage">
           {{ resume.bio }}
         </p>
         <aside
           v-if="resume.hiring_note"
-          class="max-w-3xl rounded-lg border border-surface-border bg-surface-grid p-4 text-sm leading-7 text-surface-sage"
+          class="rounded-lg border border-surface-border bg-surface-grid p-4 text-sm leading-7 text-surface-sage"
         >
           <p class="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-tertiary">
             for recruiters

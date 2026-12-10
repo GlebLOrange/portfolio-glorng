@@ -261,6 +261,7 @@ def mongomock_compat(monkeypatch: pytest.MonkeyPatch) -> Generator[None]:
         *,
         limit: int = 6,
         visibility: str | None = None,
+        source_types: list[str] | None = None,
     ) -> list[Any]:
         mongo_query: dict[str, Any] = {
             "$or": [
@@ -268,8 +269,13 @@ def mongomock_compat(monkeypatch: pytest.MonkeyPatch) -> Generator[None]:
                 {"body": {"$regex": query, "$options": "i"}},
             ],
         }
+        filters: list[dict[str, Any]] = [mongo_query]
         if visibility:
-            mongo_query = {"$and": [mongo_query, {"visibility": visibility}]}
+            filters.append({"visibility": visibility})
+        if source_types:
+            filters.append({"source_type": {"$in": source_types}})
+        if len(filters) > 1:
+            mongo_query = {"$and": filters}
         cursor = self._col().find(mongo_query).limit(limit)
         from app.db.documents.search import SearchDocument
 

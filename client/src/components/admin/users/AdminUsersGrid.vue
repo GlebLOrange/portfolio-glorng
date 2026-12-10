@@ -49,6 +49,7 @@ function statusBadges(user: AdminUserSummary): BadgeView[] {
     <button
       v-for="user in users"
       :key="user.id"
+      v-memo="[user, draftPermissions[user.id]]"
       type="button"
       class="interactive-surface h-full w-full p-4 text-left transition-colors"
       :aria-label="`open permissions for ${user.display_name || user.email}`"

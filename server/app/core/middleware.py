@@ -143,6 +143,13 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
         user_token = user_id_var.set(user_id)
 
         try:
+            if csrf_origin_rejected(request):
+                return JSONResponse(
+                    status_code=403,
+                    content={"detail": "Origin not allowed"},
+                    headers={"X-Request-ID": request_id},
+                )
+
             log_ctx: dict[str, str | int] = {
                 "request_id": request_id,
                 "method": request.method,
@@ -181,13 +188,6 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
                 if body_log is not None:
                     started_context["body"] = body_log
                 logger.info("Request started", context=started_context)
-
-            if csrf_origin_rejected(request):
-                return JSONResponse(
-                    status_code=403,
-                    content={"detail": "Origin not allowed"},
-                    headers={"X-Request-ID": request_id},
-                )
 
             response = await call_next(request)
 

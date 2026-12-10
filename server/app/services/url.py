@@ -1,3 +1,5 @@
+from pymongo.errors import DuplicateKeyError
+
 from app.core.exceptions import ApiError, ConflictError, NotFoundError
 from app.core.pagination import build_paginated
 from app.core.utils import (
@@ -13,6 +15,14 @@ from app.services.audit import AuditService
 from app.services.search_indexers.url import index_url, remove_url
 
 _MAX_CODE_RETRIES = 3
+
+
+def _is_code_duplicate(exc: DuplicateKeyError) -> bool:
+    """Return True when a unique index conflict is on ``code``."""
+    key_pattern = (exc.details or {}).get("keyPattern") or {}
+    if "code" in key_pattern:
+        return True
+    return "code" in str(exc)
 
 
 class UrlService:
@@ -54,16 +64,22 @@ class UrlService:
             existing = await self._urls().get_by_code(code)
             if existing is not None:
                 raise ConflictError("Short link code is already taken")
-            return await _insert(code)
+            try:
+                return await _insert(code)
+            except DuplicateKeyError as exc:
+                if _is_code_duplicate(exc):
+                    raise ConflictError("Short link code is already taken") from exc
+                raise
 
         for attempt in range(_MAX_CODE_RETRIES):
             generated = generate_short_code(8)
-            existing = await self._urls().get_by_code(generated)
-            if existing is not None:
+            try:
+                return await _insert(generated)
+            except DuplicateKeyError as exc:
+                if not _is_code_duplicate(exc):
+                    raise
                 if attempt == _MAX_CODE_RETRIES - 1:
-                    raise ApiError(503, "Failed to generate unique short code")
-                continue
-            return await _insert(generated)
+                    raise ApiError(503, "Failed to generate unique short code") from exc
         raise ApiError(503, "Failed to generate unique short code")
 
     async def get_by_code(self, code: str) -> ShortenedUrl:
@@ -73,9 +89,8 @@ class UrlService:
         return url
 
     async def increment_clicks(self, code: str) -> None:
-        url = await self.get_by_code(code)
-        url = await self._urls().update_fields(url.id, clicks=url.clicks + 1)
-        await index_url(self.registry, url)
+        """Best-effort click counter; skips search reindex (clicks are not query-critical)."""
+        await self._urls().increment_clicks(code)
 
     async def list_by_owner(
         self,

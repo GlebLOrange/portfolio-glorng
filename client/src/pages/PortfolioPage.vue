@@ -130,12 +130,12 @@ onUnmounted(() => {
 
 <template>
   <div class="portfolio-cv bg-page text-surface-light" :aria-busy="resumeLoading && !resumeApi">
-    <div v-if="apiError" class="mx-auto max-w-5xl px-6 pt-6 print:hidden">
+    <div v-if="apiError" class="mx-auto max-w-5xl px-6 pt-4 print:hidden">
       <ErrorState
-        message="Using cached portfolio data — live sync unavailable."
+        compact
+        message="Couldn’t load live resume data — showing cached portfolio."
         show-retry
-        retry-label="retry sync"
-        retry-icon="sync"
+        retry-label="retry"
         @retry="loadResume"
       />
     </div>
