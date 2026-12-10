@@ -33,7 +33,7 @@ function displayMessage(message: string): string {
 <template>
   <BaseDrawer
     :open="open && item !== null"
-    :title="(item?.theme ?? 'feedback').toLowerCase()"
+    :title="item?.theme ?? 'feedback'"
     :header-class="item ? feedbackStatusClass(item.status) : undefined"
     max-width="md"
     @close="emit('close')"
@@ -42,7 +42,7 @@ function displayMessage(message: string): string {
       <p class="mb-4 text-xs text-surface-muted">
         {{ item.email }} · {{ formatDate(item.created_at) }}
       </p>
-      <p class="whitespace-pre-wrap break-words text-sm lowercase text-surface-sage">
+      <p class="whitespace-pre-wrap break-words text-sm text-surface-sage">
         {{ displayMessage(item.message) }}
       </p>
     </template>

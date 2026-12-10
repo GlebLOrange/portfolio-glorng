@@ -88,3 +88,23 @@ def test_csrf_skipped_in_development(
     request = _build_request(cookies={"access_token": "token"})
     assert csrf_origin_rejected(request) is False
     get_settings.cache_clear()
+
+
+def test_csrf_normalizes_trailing_slash_in_cors_origins(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    activate_env_file(
+        monkeypatch,
+        scenario_env(
+            tmp_path,
+            APP_ENV="production",
+            CORS_ORIGINS="https://app.example.com/",
+        ),
+    )
+    request = _build_request(
+        cookies={"access_token": "token"},
+        headers={"origin": "https://app.example.com"},
+    )
+    assert csrf_origin_rejected(request) is False
+    get_settings.cache_clear()

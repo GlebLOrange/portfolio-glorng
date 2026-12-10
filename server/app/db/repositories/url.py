@@ -14,6 +14,11 @@ class UrlRepository(MongoRepository[ShortenedUrl]):
             return None
         return _parse_doc(ShortenedUrl, data)
 
+    async def increment_clicks(self, code: str) -> bool:
+        """Atomically increment clicks for ``code``. Return True when a row matched."""
+        result = await self._col().update_one({"code": code}, {"$inc": {"clicks": 1}})
+        return int(result.matched_count) > 0
+
     async def delete_for_created_by(self, user_id: int) -> int:
         """Delete all shortened URLs owned by the given user."""
         result = await self._col().delete_many({"created_by": user_id})
