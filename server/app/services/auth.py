@@ -130,24 +130,35 @@ async def login_user(
     email: str,
     password: str,
 ) -> tuple[str, str]:
+    redacted_email = _auth_log_email(email)
     user = await get_user_by_email(registry, email.strip().lower())
     if not user or not await verify_password(password, user.hashed_password):
-        logger.warning("Login failed", context={"email": _auth_log_email(email)})
+        logger.warning("Login failed", context={"email": redacted_email})
         await audit.record(
             AuditRecord(
                 category=AuditCategory.SECURITY,
                 action="auth.login_failed",
                 actor_type=AuditActorType.USER,
                 source=AuditSource.PUBLIC,
-                metadata={"email": email},
+                metadata={"email": redacted_email},
             ),
         )
         raise UnauthorizedError("Invalid email or password")
 
-    if not user.is_verified:
-        raise ForbiddenError("Email not verified. Check your inbox.")
-
-    _assert_site_admin(user.email)
+    # Same opaque 401 for unverified and non-owner so a correct password is not confirmed.
+    owner = get_settings().ALLOWED_EMAIL.strip().lower()
+    if not user.is_verified or user.email.strip().lower() != owner:
+        logger.warning("Login failed", context={"email": redacted_email})
+        await audit.record(
+            AuditRecord(
+                category=AuditCategory.SECURITY,
+                action="auth.login_failed",
+                actor_type=AuditActorType.USER,
+                source=AuditSource.PUBLIC,
+                metadata={"email": redacted_email},
+            ),
+        )
+        raise UnauthorizedError("Invalid email or password")
 
     access_token = create_access_token(
         str(user.public_id),

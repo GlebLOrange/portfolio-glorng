@@ -72,7 +72,14 @@ const readyStatus = {
   detail: "",
   job: "",
   report: "",
+  last_outcomes: {},
 };
+
+function syncRunButton(wrapper: ReturnType<typeof mount>) {
+  const row = wrapper.findAll("li").find((li) => li.text().includes("calendar sync"));
+  expect(row).toBeDefined();
+  return row!.find("button");
+}
 
 describe("DbMaintenanceTool", () => {
   it("keeps job buttons disabled until a captcha token exists", async () => {
@@ -81,14 +88,13 @@ describe("DbMaintenanceTool", () => {
     const wrapper = mount(DbMaintenanceTool);
     await flushPromises();
 
-    const sync = wrapper.findAll("button").find((b) => b.text() === "calendar sync");
-    expect(sync).toBeDefined();
-    expect(sync!.attributes("disabled")).toBeDefined();
+    const sync = syncRunButton(wrapper);
+    expect(sync.attributes("disabled")).toBeDefined();
 
     await wrapper.get('[data-testid="fake-captcha"]').trigger("click");
     await flushPromises();
 
-    expect(sync!.attributes("disabled")).toBeUndefined();
+    expect(sync.attributes("disabled")).toBeUndefined();
   });
 
   it("posts chosen job with turnstile token", async () => {
@@ -103,11 +109,12 @@ describe("DbMaintenanceTool", () => {
     await wrapper.get('[data-testid="fake-captcha"]').trigger("click");
     await flushPromises();
 
-    const sync = wrapper.findAll("button").find((b) => b.text() === "calendar sync");
-    await sync!.trigger("click");
+    await syncRunButton(wrapper).trigger("click");
     await flushPromises();
 
-    expect(wrapper.get('[data-testid="confirm-dialog"]').text()).toContain("run sync");
+    expect(wrapper.get('[data-testid="confirm-dialog"]').text()).toContain(
+      "run calendar sync",
+    );
     expect(postMock).not.toHaveBeenCalled();
 
     await wrapper.get('[data-testid="confirm-run"]').trigger("click");

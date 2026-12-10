@@ -3,7 +3,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Response
 
-from app.core.deps import CurrentUser, JobQueueDep, oauth2_scheme
+from app.core.cookies import ACCESS_COOKIE, REFRESH_COOKIE, clear_auth_cookies
+from app.core.deps import AppSettings, CurrentUser, JobQueueDep, oauth2_scheme
 from app.core.logging import logger
 from app.core.rate_limit import rate_limit_auth
 from app.core.redis import blacklist_token
@@ -31,9 +32,6 @@ from app.workers.job_names import JobName
 
 router = APIRouter()
 
-_ACCESS_COOKIE = "access_token"
-_REFRESH_COOKIE = "refresh_token"
-
 
 async def _blacklist_request_tokens(
     *,
@@ -43,8 +41,8 @@ async def _blacklist_request_tokens(
     """Revoke the access/refresh tokens presented with this request."""
     for raw_token in [
         bearer_token,
-        request.cookies.get(_ACCESS_COOKIE),
-        request.cookies.get(_REFRESH_COOKIE),
+        request.cookies.get(ACCESS_COOKIE),
+        request.cookies.get(REFRESH_COOKIE),
     ]:
         if not raw_token:
             continue
@@ -53,14 +51,11 @@ async def _blacklist_request_tokens(
             jti = payload.get("jti", "")
             exp = payload.get("exp", 0)
             now = int(datetime.now(UTC).timestamp())
-            await blacklist_token(jti, max(exp - now, 0))
+            ttl = exp - now
+            if ttl > 0:
+                await blacklist_token(jti, ttl)
         except ValueError:
             pass
-
-
-def _clear_auth_cookies(response: Response) -> None:
-    response.delete_cookie(_ACCESS_COOKIE, path="/")
-    response.delete_cookie(_REFRESH_COOKIE, path="/")
 
 
 @router.patch(
@@ -100,6 +95,7 @@ async def patch_email(
     job_queue: JobQueueDep,
     request: Request,
     response: Response,
+    settings: AppSettings,
     token: Annotated[str | None, Depends(oauth2_scheme)] = None,
 ) -> MessageResponse:
     updated, verify_token = await change_email(
@@ -114,7 +110,7 @@ async def patch_email(
         verify_token,
     )
     await _blacklist_request_tokens(bearer_token=token, request=request)
-    _clear_auth_cookies(response)
+    clear_auth_cookies(response, settings)
     logger.info(
         "Verification email queued after email change",
         context={"user_id": user.id},
@@ -140,6 +136,7 @@ async def post_change_password(
     registry: DbRegistry,
     request: Request,
     response: Response,
+    settings: AppSettings,
     token: Annotated[str | None, Depends(oauth2_scheme)] = None,
 ) -> MessageResponse:
     await change_password(
@@ -149,7 +146,7 @@ async def post_change_password(
         new_password=data.new_password,
     )
     await _blacklist_request_tokens(bearer_token=token, request=request)
-    _clear_auth_cookies(response)
+    clear_auth_cookies(response, settings)
     return MessageResponse(message="Password changed successfully")
 
 
@@ -195,8 +192,9 @@ async def delete_me(
     registry: DbRegistry,
     request: Request,
     response: Response,
+    settings: AppSettings,
     token: Annotated[str | None, Depends(oauth2_scheme)] = None,
 ) -> None:
     await delete_account(registry, user, current_password=data.current_password)
     await _blacklist_request_tokens(bearer_token=token, request=request)
-    _clear_auth_cookies(response)
+    clear_auth_cookies(response, settings)

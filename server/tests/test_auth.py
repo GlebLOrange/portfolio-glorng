@@ -63,7 +63,8 @@ async def test_login_unverified(
         "/api/auth/login",
         json={"email": "unverified@glorng.dev", "password": STRONG_PASSWORD},
     )
-    assert resp.status_code == 403
+    assert resp.status_code == 401
+    assert resp.json()["detail"] == "Invalid email or password"
 
 
 @pytest.mark.asyncio
@@ -113,8 +114,8 @@ async def test_login_rejects_non_owner(
         "/api/auth/login",
         json={"email": email, "password": STRONG_PASSWORD},
     )
-    assert resp.status_code == 403
-    assert "admin" in resp.json()["detail"].lower()
+    assert resp.status_code == 401
+    assert resp.json()["detail"] == "Invalid email or password"
 
 
 # --- Me ---

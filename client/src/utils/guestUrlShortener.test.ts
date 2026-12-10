@@ -66,6 +66,11 @@ describe("createGuestShortUrl", () => {
     const blocked = createGuestShortUrl(full, "https://example.com", null);
     expect(blocked.ok).toBe(false);
   });
+
+  it("rejects localhost and private IP targets", () => {
+    const blocked = createGuestShortUrl([], "http://127.0.0.1/internal", null);
+    expect(blocked.ok).toBe(false);
+  });
 });
 
 describe("update and delete guest short urls", () => {

@@ -9,9 +9,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from httpx import AsyncClient
 
+from app.core.security import create_access_token
 from app.services.maintenance import reset_maintenance_state
 from app.settings import get_settings
-from tests.conftest import STRONG_PASSWORD
 from tests.env_helpers import activate_env_file, scenario_env
 from tests.factories import create_user
 
@@ -20,10 +20,10 @@ RUN_URL = "/api/admin/maintenance/run"
 
 
 @pytest.fixture(autouse=True)
-def _reset_state() -> None:
-    reset_maintenance_state()
+async def _reset_state() -> None:
+    await reset_maintenance_state()
     yield
-    reset_maintenance_state()
+    await reset_maintenance_state()
 
 
 @pytest.fixture
@@ -54,6 +54,22 @@ def _mock_turnstile_ok(client_cls: MagicMock) -> None:
     client_cls.return_value = mock_client
 
 
+def _mock_host_proc(
+    *, exit_code: int = 0, stderr_chunks: list[bytes] | None = None
+) -> AsyncMock:
+    """Subprocess mock with a readable stderr pipe and a wait() result."""
+    proc = AsyncMock()
+    proc.returncode = None
+    proc.wait = AsyncMock(return_value=exit_code)
+    chunks = list(stderr_chunks if stderr_chunks is not None else [b""])
+    if not chunks or chunks[-1] != b"":
+        chunks.append(b"")
+    stderr = AsyncMock()
+    stderr.read = AsyncMock(side_effect=chunks)
+    proc.stderr = stderr
+    return proc
+
+
 @pytest.mark.asyncio
 async def test_maintenance_requires_auth(client: AsyncClient) -> None:
     resp = await client.get(STATUS_URL)
@@ -65,14 +81,9 @@ async def test_maintenance_requires_superuser(client: AsyncClient, db: Any) -> N
     user = await create_user(
         db,
         email="regular-maint@glorng.dev",
-        password=STRONG_PASSWORD,
         permissions=[],
     )
-    login = await client.post(
-        "/api/auth/login",
-        json={"email": user.email, "password": STRONG_PASSWORD},
-    )
-    token = login.cookies["access_token"]
+    token = create_access_token(str(user.public_id), user_id=user.id)
 
     resp = await client.get(
         STATUS_URL,
@@ -158,9 +169,7 @@ async def test_run_spawns_backup_script(
     auth_client: AsyncClient,
     maintenance_env: Path,
 ) -> None:
-    proc = AsyncMock()
-    proc.returncode = None
-    proc.wait = AsyncMock(return_value=0)
+    proc = _mock_host_proc(stderr_chunks=[b"backup stamp ok\n"])
 
     with (
         patch("app.services.maintenance.httpx.AsyncClient") as client_cls,
@@ -188,15 +197,23 @@ async def test_run_spawns_backup_script(
         assert args == (str(maintenance_env),)
         assert "shell" not in kwargs
 
+        for _ in range(50):
+            status = await auth_client.get(STATUS_URL)
+            if status.json()["status"] != "running":
+                break
+            await asyncio_sleep_brief()
+
+        final = (await auth_client.get(STATUS_URL)).json()
+        assert final["status"] == "ok"
+        assert "backup stamp ok" in final["report"]
+
 
 @pytest.mark.asyncio
 async def test_run_stale_passes_flag(
     auth_client: AsyncClient,
     maintenance_env: Path,
 ) -> None:
-    proc = AsyncMock()
-    proc.returncode = None
-    proc.wait = AsyncMock(return_value=0)
+    proc = _mock_host_proc()
 
     with (
         patch("app.services.maintenance.httpx.AsyncClient") as client_cls,
@@ -218,6 +235,45 @@ async def test_run_stale_passes_flag(
         assert resp.status_code == 202
         args, _kwargs = spawn.await_args
         assert args == (str(maintenance_env), "--check-stale")
+
+
+@pytest.mark.asyncio
+async def test_second_run_conflicts_while_lock_held(
+    auth_client: AsyncClient,
+    maintenance_env: Path,
+) -> None:
+    """Cross-worker single-flight: a held Redis lock yields 409."""
+    hang = AsyncMock()
+    hang.returncode = None
+    hang.wait = AsyncMock(side_effect=asyncio_hang)
+    hang.stderr = AsyncMock()
+    hang.stderr.read = AsyncMock(side_effect=asyncio_hang)
+
+    with (
+        patch("app.services.maintenance.httpx.AsyncClient") as client_cls,
+        patch(
+            "app.services.maintenance.asyncio.create_subprocess_exec",
+            new_callable=AsyncMock,
+            return_value=hang,
+        ),
+        patch(
+            "app.services.maintenance.get_email_backend",
+            return_value=AsyncMock(send=AsyncMock()),
+        ),
+    ):
+        _mock_turnstile_ok(client_cls)
+        first = await auth_client.post(
+            RUN_URL,
+            json={"turnstile_token": "ok-token", "job": "backup"},
+        )
+        assert first.status_code == 202
+        assert first.json()["status"] == "running"
+
+        second = await auth_client.post(
+            RUN_URL,
+            json={"turnstile_token": "ok-token", "job": "stale"},
+        )
+        assert second.status_code == 409
 
 
 @pytest.mark.asyncio
@@ -287,3 +343,11 @@ async def asyncio_sleep_brief() -> None:
     import asyncio
 
     await asyncio.sleep(0.01)
+
+
+async def asyncio_hang() -> bytes:
+    """Never resolve — keeps a host job 'running' for conflict tests."""
+    import asyncio
+
+    await asyncio.Event().wait()
+    return b""

@@ -168,7 +168,7 @@ onMounted(loadFiles);
               <th :class="ADMIN_TH_CLASS" scope="col">expires</th>
               <th :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">actions</th>
             </template>
-            <tr v-for="f in files" :key="f.id" :class="ADMIN_TR_CLASS">
+            <tr v-for="f in files" :key="f.id" v-memo="[f]" :class="ADMIN_TR_CLASS">
               <th :class="ADMIN_TH_ROW_CLASS" scope="row">
                 <p class="truncate text-sm text-surface-light" :title="f.original_filename">
                   {{ f.original_filename }}

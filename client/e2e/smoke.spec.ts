@@ -31,7 +31,7 @@ test.describe("public pages", () => {
       page.getByRole("navigation", { name: "breadcrumb" }).getByRole("link", { name: /^login$/i }),
     ).toBeVisible();
     await expect(page.getByPlaceholder("you@example.com")).toBeVisible();
-    await expect(page.getByRole("button", { name: /login/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /sign in/i })).toBeVisible();
     await expectNoCriticalA11yViolations("/login", page);
   });
 
@@ -180,7 +180,10 @@ test.describe("authenticated admin", () => {
     await page.goto("/admin");
     await expect(page.getByRole("heading", { name: /^admin$/i })).toBeVisible();
     await expect(page.getByRole("heading", { name: /^§ tools$/i })).toHaveCount(0);
-    await expect(page.locator('a[href="/admin/users"]')).toHaveCount(0);
+    const destinations = page.getByRole("navigation", { name: "admin destinations" });
+    await expect(destinations.getByRole("link", { name: /^tools$/i })).toBeVisible();
+    await expect(destinations.getByRole("link", { name: /^users$/i })).toBeVisible();
+    await expect(destinations.getByRole("link", { name: /^catalogue$/i })).toBeVisible();
     await expect(page.getByRole("complementary", { name: /^weather$/i })).toHaveCount(0);
   });
 

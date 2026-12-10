@@ -27,4 +27,19 @@ describe("ErrorState", () => {
     await wrapper.get("button").trigger("click");
     expect(wrapper.emitted("retry")).toHaveLength(1);
   });
+
+  it("renders a compact strip without oversized padding", () => {
+    const wrapper = mount(ErrorState, {
+      props: {
+        message: "Couldn’t load this profile — showing cached resume.",
+        compact: true,
+        showRetry: true,
+      },
+    });
+
+    const alert = wrapper.get('[role="alert"]');
+    expect(alert.classes()).toContain("!p-0");
+    expect(alert.classes()).not.toContain("text-center");
+    expect(alert.get("p").classes()).toContain("text-meta");
+  });
 });

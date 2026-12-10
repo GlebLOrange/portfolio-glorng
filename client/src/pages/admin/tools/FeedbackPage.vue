@@ -81,6 +81,11 @@ const hasActiveFilters = computed(() => filter.value !== DEFAULT_STATUS_FILTER);
 const activeFilterLabel = computed(
   () => STATUS_FILTERS.find((chip) => chip.value === filter.value)?.label,
 );
+const emptyDescription = computed(() =>
+  filter.value
+    ? `no feedback messages with status '${filter.value}'`
+    : "no feedback messages",
+);
 
 function reply(item: FeedbackItem): void {
   writeEmailDraft({
@@ -161,7 +166,8 @@ async function setStatus(id: number, status: string): Promise<void> {
   if (selectedItem.value?.id === id) {
     selectedItem.value = { ...selectedItem.value, status };
   }
-  if (status !== filter.value) {
+  // Only drop when a status chip is active and the row no longer matches it.
+  if (filter.value && status !== filter.value) {
     removeFromList(id);
   }
 }
@@ -245,7 +251,7 @@ onMounted(load);
       <EmptyState
         v-if="items.length === 0"
         class="mt-4"
-        :description="`no feedback messages with status '${filter}'`"
+        :description="emptyDescription"
       />
 
       <div v-else class="mt-1 w-full min-w-0 self-stretch">
@@ -261,6 +267,7 @@ onMounted(load);
           <AdminDataRow
             v-for="item in items"
             :key="item.id"
+            v-memo="[item, drawerOpen && selectedItem?.id === item.id]"
             interactive
             nested-interactive
             :col-span="5"

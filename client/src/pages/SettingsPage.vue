@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import * as CookieConsent from "vanilla-cookieconsent";
 import { computed, defineAsyncComponent, onMounted, ref } from "vue";
 
 import ChevronIcon from "@/components/icons/ChevronIcon.vue";
@@ -8,7 +7,9 @@ import PageShell from "@/components/layout/PageShell.vue";
 import SettingsAccountSection from "@/components/settings/SettingsAccountSection.vue";
 import SettingsPreferencesSection from "@/components/settings/SettingsPreferencesSection.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
+import CookieConsentStatus from "@/components/ui/CookieConsentStatus.vue";
 import { Card, CardBody } from "@/components/ui/card";
+import { openCookiePreferences } from "@/composables/useCookieConsentState";
 import { useUserPreferences } from "@/composables/useUserPreferences";
 import { useApiAction } from "@/composables/useApiAction";
 import { usePermissions } from "@/composables/usePermissions";
@@ -91,8 +92,8 @@ function syncFormFromUser(): void {
   newEmail.value = auth.user?.email ?? "";
 }
 
-function openCookiePreferences(): void {
-  CookieConsent.showPreferences();
+function handleOpenCookiePreferences(): void {
+  void openCookiePreferences();
 }
 
 onMounted(async () => {
@@ -260,14 +261,17 @@ async function savePassword(): Promise<void> {
         >
           <h2 id="settings-privacy-heading" class="sr-only">privacy</h2>
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <RouterLink to="/privacy" class="nav-link text-sm">privacy policy</RouterLink>
+            <div class="flex flex-wrap items-center gap-3">
+              <RouterLink to="/privacy" class="nav-link text-sm">privacy policy</RouterLink>
+              <CookieConsentStatus />
+            </div>
             <BaseButton
               type="button"
               variant="secondary"
               size="sm"
               :icon="false"
               class="ml-auto gap-1.5"
-              @click="openCookiePreferences"
+              @click="handleOpenCookiePreferences"
             >
               <EyeIcon class-name="size-3.5 shrink-0" />
               cookie preferences

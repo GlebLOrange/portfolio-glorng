@@ -130,4 +130,53 @@ describe("AdminSearchPage", () => {
       expect.objectContaining({ params: expect.objectContaining({ q: "abc" }) }),
     );
   });
+
+  it("filters by tasks and only offers admin source types", async () => {
+    getMock.mockResolvedValue({ data: { query: "milk", hits: [] } });
+
+    const wrapper = mount(AdminSearchPage, {
+      global: {
+        stubs: {
+          RouterLink: {
+            props: ["to"],
+            template: '<a class="router-link" :data-to="to"><slot /></a>',
+          },
+        },
+      },
+      attachTo: document.body,
+    });
+
+    await wrapper.get('button[aria-haspopup="dialog"]').trigger("click");
+    await flushPromises();
+
+    const filterPanel = document.querySelector('[role="dialog"][aria-label="filters"]');
+    expect(filterPanel).toBeTruthy();
+    const chipLabels = Array.from(filterPanel!.querySelectorAll("button")).map(
+      (button) => button.textContent?.replace(/\s+/g, " ").trim(),
+    );
+    expect(chipLabels).toEqual(
+      expect.arrayContaining(["tasks", "expenses", "feedback", "URLs"]),
+    );
+    expect(chipLabels.join(" ")).not.toMatch(/resume|news|recipes/i);
+
+    const tasksChip = Array.from(filterPanel!.querySelectorAll("button")).find((button) =>
+      button.textContent?.includes("tasks"),
+    );
+    expect(tasksChip).toBeTruthy();
+    tasksChip!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await flushPromises();
+
+    await wrapper.get('input[aria-label="search admin content"]').setValue("milk");
+    await vi.advanceTimersByTimeAsync(300);
+    await flushPromises();
+
+    expect(getMock).toHaveBeenCalledWith(
+      "/tools/search",
+      expect.objectContaining({
+        params: expect.objectContaining({ q: "milk", source_type: "task" }),
+      }),
+    );
+
+    wrapper.unmount();
+  });
 });

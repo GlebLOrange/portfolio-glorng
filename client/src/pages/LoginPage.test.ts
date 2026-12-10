@@ -14,6 +14,11 @@ const mocks = vi.hoisted(() => ({
 vi.mock("vue-router", () => ({
   useRoute: () => ({ query: mocks.routeQuery }),
   useRouter: () => ({ push: mocks.push }),
+  RouterLink: {
+    name: "RouterLink",
+    props: ["to"],
+    template: '<a :href="typeof to === \'string\' ? to : \'#\'"><slot /></a>',
+  },
 }));
 
 vi.mock("@/composables/useNotify", () => ({
@@ -44,9 +49,9 @@ describe("LoginPage", () => {
     // Inputs expose explicit accessible names for assistive technology.
     expect(wrapper.get('input[type="email"]').attributes("aria-label")).toBe("email");
     expect(wrapper.get('input[type="password"]').attributes("aria-label")).toBe("password");
-    expect(wrapper.text()).toContain("email@example.com");
     expect(wrapper.text()).toContain("password");
-    expect(wrapper.text()).toContain("login");
+    expect(wrapper.text()).toContain("Sign in");
+    expect(wrapper.text()).toContain("This sign-in is for the site owner.");
     expect(wrapper.text()).not.toContain("continue with Google");
     expect(wrapper.text()).not.toContain("create account");
     expect(wrapper.text()).toContain("forgot password?");
@@ -64,6 +69,6 @@ describe("LoginPage", () => {
 
     expect(login).toHaveBeenCalledWith("admin@example.com", "password-123");
     await vi.waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/admin"));
-    expect(mocks.toast).toHaveBeenCalledWith("Logged in successfully", "success");
+    expect(mocks.toast).toHaveBeenCalledWith("Signed in", "success");
   });
 });
