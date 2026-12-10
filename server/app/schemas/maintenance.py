@@ -6,6 +6,15 @@ from pydantic import BaseModel, Field
 
 MaintenanceStatus = Literal["idle", "running", "ok", "failed"]
 MaintenanceJob = Literal["backup", "stale", "sync", "cleanup", "seed"]
+MaintenanceJobOutcomeStatus = Literal["ok", "failed"]
+
+
+class MaintenanceJobOutcome(BaseModel):
+    """Last finished outcome for one maintenance job."""
+
+    status: MaintenanceJobOutcomeStatus
+    detail: str = ""
+    report: str = ""
 
 
 class MaintenanceStatusResponse(BaseModel):
@@ -18,6 +27,7 @@ class MaintenanceStatusResponse(BaseModel):
     detail: str = ""
     job: str = ""
     report: str = ""
+    last_outcomes: dict[str, MaintenanceJobOutcome] = Field(default_factory=dict)
 
 
 class MaintenanceRunRequest(BaseModel):
@@ -34,3 +44,4 @@ class MaintenanceRunResponse(BaseModel):
     detail: str = ""
     job: str = ""
     report: str = ""
+    last_outcomes: dict[str, MaintenanceJobOutcome] = Field(default_factory=dict)

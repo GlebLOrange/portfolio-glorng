@@ -1,5 +1,10 @@
 const BLOCKED_PROTOCOLS = new Set(["javascript:", "data:", "vbscript:"]);
 
+/** Hostnames that must not be shortened (mirrors server redirect safety, no DNS). */
+const BLOCKED_HOST_SUFFIXES = [".local", ".localhost", ".internal"] as const;
+const LOCALHOST_NAMES = new Set(["localhost", "localhost.localdomain"]);
+const IPV4_LITERAL = /^\d{1,3}(?:\.\d{1,3}){3}$/;
+
 /** Prepend https:// when the value has no scheme. Does not invent www. */
 export function ensureHttpsUrl(raw: string): string {
   const trimmed = raw.trim();
@@ -10,6 +15,39 @@ export function ensureHttpsUrl(raw: string): string {
   // Leave ftp:// etc. alone so the API can reject them.
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) return trimmed;
   return `https://${trimmed}`;
+}
+
+/**
+ * Whether a URL is shortenable like the API allows (http(s), public hostname).
+ * Syntactic only — no DNS. Rejects localhost, private IP literals, and raw IPs.
+ */
+export function isShortenablePublicUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(ensureHttpsUrl(raw));
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return false;
+    }
+    if (parsed.username || parsed.password) {
+      return false;
+    }
+    const host = (parsed.hostname || "").toLowerCase().replace(/\.$/, "");
+    if (!host) {
+      return false;
+    }
+    if (LOCALHOST_NAMES.has(host)) {
+      return false;
+    }
+    if (BLOCKED_HOST_SUFFIXES.some((suffix) => host.endsWith(suffix))) {
+      return false;
+    }
+    // Shortener rejects all IPv4 literals; IPv6 hostnames include ":".
+    if (IPV4_LITERAL.test(host) || host.includes(":")) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Auth entry paths that must not be post-login redirect targets (avoids replace loops). */

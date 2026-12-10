@@ -1,6 +1,6 @@
 """Admin keyword search over indexed admin content."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
 
@@ -25,6 +25,8 @@ ADMIN_SOURCE_TYPES = (
     SearchSourceType.FEEDBACK,
     SearchSourceType.URL,
 )
+# Keep in sync with ADMIN_SOURCE_TYPES — only admin-indexed types are searchable here.
+AdminSourceTypeQuery = Literal["task", "expense", "feedback", "url"]
 
 rate_limit_admin_search = RateLimiter(requests=60, window=60)
 
@@ -40,12 +42,12 @@ async def search_admin_documents(
     user: AuthorizedUser,  # noqa: ARG001
     q: str = Query(min_length=3, max_length=500),
     source_type: Annotated[
-        SearchSourceType | None,
+        AdminSourceTypeQuery | None,
         Query(description="Limit to one indexed admin source type"),
     ] = None,
 ) -> SearchQueryResponse:
     if source_type:
-        source_types = [source_type.value]
+        source_types = [source_type]
     else:
         source_types = [t.value for t in ADMIN_SOURCE_TYPES]
     cleaned = sanitize_text(q, max_length=500)

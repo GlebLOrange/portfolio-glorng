@@ -1,6 +1,6 @@
 import type { UrlItem } from "@/types";
 import { nextNegativeId, trimField } from "@/utils/guestStorage";
-import { ensureHttpsUrl } from "@/utils/safeUrl";
+import { ensureHttpsUrl, isShortenablePublicUrl } from "@/utils/safeUrl";
 
 /** localStorage key for guest (no url-shortener read) shortened URLs. */
 export const GUEST_URL_SHORTENER_KEY = "guest-url-shortener";
@@ -31,15 +31,6 @@ function isGuestUrlItem(value: unknown): value is UrlItem {
   );
 }
 
-function isHttpUrl(raw: string): boolean {
-  try {
-    const parsed = new URL(ensureHttpsUrl(raw));
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
 /** Validate and cap guest short URLs loaded from localStorage. */
 export function sanitizeGuestShortUrls(raw: unknown): UrlItem[] {
   if (!Array.isArray(raw)) {
@@ -63,7 +54,7 @@ export function sanitizeGuestShortUrls(raw: unknown): UrlItem[] {
     }
 
     const original = trimField(item.original_url, MAX_ORIGINAL_URL_LENGTH);
-    if (!isHttpUrl(original)) {
+    if (!isShortenablePublicUrl(original)) {
       continue;
     }
 
@@ -110,8 +101,8 @@ export function createGuestShortUrl(
     return { ok: false, error: guestUrlLimitMessage(items.length) };
   }
   const normalized = ensureHttpsUrl(originalUrl.trim());
-  if (!isHttpUrl(normalized)) {
-    return { ok: false, error: "enter a full URL like https://example.com" };
+  if (!isShortenablePublicUrl(normalized)) {
+    return { ok: false, error: "enter a public https URL like https://example.com" };
   }
 
   const used = new Set(items.map((item) => item.code));

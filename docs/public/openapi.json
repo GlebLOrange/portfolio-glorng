@@ -579,30 +579,6 @@
         "title": "CheckoutSessionResponse",
         "type": "object"
       },
-      "CredentialsRequest": {
-        "example": {
-          "email": "admin@admin.admin",
-          "password": "StrongPass123!"
-        },
-        "properties": {
-          "email": {
-            "format": "email",
-            "title": "Email",
-            "type": "string"
-          },
-          "password": {
-            "minLength": 12,
-            "title": "Password",
-            "type": "string"
-          }
-        },
-        "required": [
-          "email",
-          "password"
-        ],
-        "title": "CredentialsRequest",
-        "type": "object"
-      },
       "CurrencyConvertRequest": {
         "properties": {
           "amount": {
@@ -796,18 +772,59 @@
         "title": "DonationsConfigResponse",
         "type": "object"
       },
-      "EmailPreview": {
+      "EmailEnvelope": {
+        "description": "Non-secret From / Reply-To for the send-email tool UI.",
         "example": {
-          "html": "<html><body><p>Preview</p></body></html>"
+          "from_address": "noreply@example.com",
+          "reply_to": "operator@example.com"
         },
         "properties": {
-          "html": {
-            "title": "Html",
+          "from_address": {
+            "title": "From Address",
+            "type": "string"
+          },
+          "reply_to": {
+            "title": "Reply To",
             "type": "string"
           }
         },
         "required": [
-          "html"
+          "from_address",
+          "reply_to"
+        ],
+        "title": "EmailEnvelope",
+        "type": "object"
+      },
+      "EmailPreview": {
+        "example": {
+          "from_address": "noreply@example.com",
+          "html": "<html><body><p>Preview</p></body></html>",
+          "reply_to": "operator@example.com",
+          "to": "user@example.com"
+        },
+        "properties": {
+          "from_address": {
+            "title": "From Address",
+            "type": "string"
+          },
+          "html": {
+            "title": "Html",
+            "type": "string"
+          },
+          "reply_to": {
+            "title": "Reply To",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "html",
+          "from_address",
+          "reply_to",
+          "to"
         ],
         "title": "EmailPreview",
         "type": "object"
@@ -2861,6 +2878,32 @@
         "title": "ImportRowResponse",
         "type": "object"
       },
+      "LoginRequest": {
+        "description": "Sign-in body: non-empty password only (no strength policy on login).",
+        "example": {
+          "email": "admin@admin.admin",
+          "password": "StrongPass123!"
+        },
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest",
+        "type": "object"
+      },
       "LogoutRequest": {
         "properties": {
           "refresh_token": {
@@ -2876,6 +2919,34 @@
           }
         },
         "title": "LogoutRequest",
+        "type": "object"
+      },
+      "MaintenanceJobOutcome": {
+        "description": "Last finished outcome for one maintenance job.",
+        "properties": {
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "report": {
+            "default": "",
+            "title": "Report",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "MaintenanceJobOutcome",
         "type": "object"
       },
       "MaintenanceRunRequest": {
@@ -2918,6 +2989,13 @@
             "default": "",
             "title": "Job",
             "type": "string"
+          },
+          "last_outcomes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MaintenanceJobOutcome"
+            },
+            "title": "Last Outcomes",
+            "type": "object"
           },
           "report": {
             "default": "",
@@ -2963,6 +3041,13 @@
             "default": "",
             "title": "Job",
             "type": "string"
+          },
+          "last_outcomes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MaintenanceJobOutcome"
+            },
+            "title": "Last Outcomes",
+            "type": "object"
           },
           "report": {
             "default": "",
@@ -5646,19 +5731,6 @@
         "title": "SearchQueryResponse",
         "type": "object"
       },
-      "SearchSourceType": {
-        "enum": [
-          "recipe",
-          "news",
-          "task",
-          "expense",
-          "feedback",
-          "url",
-          "resume"
-        ],
-        "title": "SearchSourceType",
-        "type": "string"
-      },
       "SharedFileListResponse": {
         "description": "Paginated shared file list.",
         "example": {
@@ -7541,7 +7613,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CredentialsRequest"
+                "$ref": "#/components/schemas/LoginRequest"
               }
             }
           },
@@ -12099,6 +12171,83 @@
         "summary": "Import uploaded file into staging storage",
         "tags": [
           "data-extract"
+        ]
+      }
+    },
+    "/api/tools/email/envelope": {
+      "get": {
+        "description": "Requires permission `email:write`.",
+        "operationId": "email_envelope_api_tools_email_envelope_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailEnvelope"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Email From / Reply-To for the tool UI",
+        "tags": [
+          "email"
         ]
       }
     },
@@ -16750,6 +16899,17 @@
               "title": "Per Page",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "updated_desc",
+              "pattern": "^(updated_desc|updated_asc)$",
+              "title": "Sort",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -17865,7 +18025,13 @@
             "schema": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/SearchSourceType"
+                  "enum": [
+                    "task",
+                    "expense",
+                    "feedback",
+                    "url"
+                  ],
+                  "type": "string"
                 },
                 {
                   "type": "null"
