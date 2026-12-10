@@ -28,6 +28,7 @@ const emit = defineEmits<{
     <Card
       v-for="item in articles"
       :key="item.id"
+      v-memo="[item, canWrite, actionLoading]"
       as="article"
       variant="compact"
       class="min-w-0"

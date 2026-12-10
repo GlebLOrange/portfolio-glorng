@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ADMIN_TH_CLASS } from "@/constants/adminDataTable";
 import { computed, onMounted } from "vue";
-import { storeToRefs } from "pinia";
 
 import AdminDataTable from "@/components/admin/AdminDataTable.vue";
 import AdminListFooter from "@/components/admin/AdminListFooter.vue";
@@ -20,49 +19,17 @@ import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
 import { usePermissions } from "@/composables/usePermissions";
 import { useRecipes } from "@/composables/useRecipes";
 import { useScrollListFingerprint } from "@/composables/useScrollListFingerprint";
-import { useAuthStore } from "@/stores/auth";
 import type { Recipe } from "@/types";
 
-const auth = useAuthStore();
-const { isAuthenticated } = storeToRefs(auth);
 const { can } = usePermissions();
 const canWrite = computed(() => can("recipes", "write"));
 
-/** Guest demo cards — static samples; no list API. */
-const SAMPLE_RECIPES: Recipe[] = [
-  {
-    id: -1,
-    title: "Weeknight pasta",
-    ingredients: ["spaghetti", "garlic", "olive oil", "chili flakes"],
-    steps: ["Boil pasta", "Sauté garlic", "Toss and serve"],
-    notes: "Sample recipe for guests.",
-    tags: ["demo", "pasta"],
-    image_url: null,
-    prep_time: 10,
-    cook_time: 15,
-    servings: 2,
-    created_at: "2026-01-01T00:00:00Z",
-    updated_at: "2026-01-01T00:00:00Z",
-  },
-  {
-    id: -2,
-    title: "Citrus salad",
-    ingredients: ["oranges", "fennel", "olive oil", "salt"],
-    steps: ["Segment citrus", "Slice fennel", "Dress lightly"],
-    notes: null,
-    tags: ["demo", "salad"],
-    image_url: null,
-    prep_time: 15,
-    cook_time: null,
-    servings: 4,
-    created_at: "2026-01-02T00:00:00Z",
-    updated_at: "2026-01-02T00:00:00Z",
-  },
-];
-
 const {
   recipes,
+  recipeTags,
   search,
+  tag,
+  sort,
   page,
   selectedRecipe,
   drawerOpen,
@@ -83,6 +50,7 @@ const {
   formTitle,
   deleteConfirmMessage,
   loadRecipes,
+  loadRecipeTags,
   openDetail,
   closeDetail,
   openCookMode,
@@ -97,16 +65,16 @@ const {
   tryOpenFromQuery,
 } = useRecipes();
 
-useScrollListFingerprint(() => `${search.value}:${recipes.value.length}`);
+useScrollListFingerprint(() => `${search.value}:${tag.value}:${sort.value}:${recipes.value.length}`);
 
 onMounted(async () => {
-  if (!isAuthenticated.value) return;
-  await loadRecipes();
+  await Promise.all([loadRecipes(), loadRecipeTags()]);
   await tryOpenFromQuery();
 });
 
 function clearFilters(): void {
   search.value = "";
+  tag.value = "";
 }
 
 function openRecipeFromCard(recipeId: number): void {
@@ -124,11 +92,14 @@ function editRecipeFromCard(recipe: Recipe): void {
 
 const showRecipesPager = computed(
   () =>
-    isAuthenticated.value &&
-    !listLoading.value &&
-    !listError.value &&
-    (recipes.value.length > 0 || page.value > 1),
+    !listLoading.value && !listError.value && (recipes.value.length > 0 || page.value > 1),
 );
+
+const emptyDescription = computed(() => {
+  if (hasFilters.value) return "no recipes match your filters";
+  if (canWrite.value) return "no recipes yet — add your first one to get cooking.";
+  return "no recipes yet.";
+});
 </script>
 
 <template>
@@ -138,23 +109,12 @@ const showRecipesPager = computed(
     back-to="/tools"
     body-width="column"
   >
-    <div v-if="!isAuthenticated" class="w-full min-w-0 self-stretch" aria-label="sample recipes">
-      <AdminDataTable table-label="sample recipes">
-        <template #header>
-          <th :class="ADMIN_TH_CLASS" scope="col">title</th>
-          <th :class="ADMIN_TH_CLASS" scope="col">meta</th>
-          <th :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">actions</th>
-        </template>
-        <RecipeCard
-          v-for="recipe in SAMPLE_RECIPES"
-          :key="recipe.id"
-          :recipe="recipe"
-          :can-write="false"
-          @select="() => {}"
-        />
-      </AdminDataTable>
-    </div>
-    <RecipeFilters v-else v-model:search="search">
+    <RecipeFilters
+      v-model:search="search"
+      v-model:sort="sort"
+      v-model:tag="tag"
+      :tag-options="recipeTags"
+    >
       <template v-if="canWrite" #actions>
         <ToolbarPillButton
           action="create"
@@ -208,14 +168,7 @@ const showRecipesPager = computed(
         </div>
       </template>
 
-      <EmptyState
-        v-else
-        :description="
-          hasFilters
-            ? 'no recipes match your filters'
-            : 'no recipes yet — add your first one to get cooking.'
-        "
-      >
+      <EmptyState v-else :description="emptyDescription">
         <template v-if="hasFilters" #action>
           <BaseButton variant="ghost" size="sm" class="gap-1.5" @click="clearFilters">
             <CloseIcon class-name="size-4 shrink-0" />
