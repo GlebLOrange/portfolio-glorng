@@ -30,28 +30,22 @@ def _normalize_email(value: str) -> str:
     return value.strip().lower()
 
 
-class CredentialsRequest(BaseModel):
+class LoginRequest(BaseModel):
+    """Sign-in body: non-empty password only (no strength policy on login)."""
+
     email: EmailStr
-    password: str = Field(min_length=12)
+    password: str = Field(min_length=1, max_length=256)
 
     @field_validator("email")
     @classmethod
     def normalize_email(cls, value: str) -> str:
         return _normalize_email(value)
 
-    @field_validator("password")
-    @classmethod
-    def check_password(cls, value: str) -> str:
-        return validate_password_strength(value)
-
     model_config = ConfigDict(
         json_schema_extra={
             "example": {"email": "admin@admin.admin", "password": "StrongPass123!"}
         }
     )
-
-
-LoginRequest = CredentialsRequest
 
 
 class RegisterRequest(BaseModel):
