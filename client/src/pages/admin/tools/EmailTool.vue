@@ -10,27 +10,43 @@ import BaseTextarea from "@/components/ui/BaseTextarea.vue";
 import { Card } from "@/components/ui/card";
 import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
-import { SITE_NAME } from "@/constants/seo";
-import { useAuthStore } from "@/stores/auth";
 import { consumeEmailDraft } from "@/utils/emailDraft";
 import { sanitizeEmailHtml } from "@/utils/sanitizeEmailHtml";
 
 const SUBJECT_MAX = 255;
 const BODY_MAX = 5000;
 
+interface EmailEnvelope {
+  from_address: string;
+  reply_to: string;
+}
+
+interface EmailPreviewResponse {
+  html: string;
+  from_address: string;
+  reply_to: string;
+  to: string;
+}
+
 const to = ref("");
 const subject = ref("");
 const body = ref("");
 const previewHtml = ref("");
-const { loading, run } = useApiAction();
-const auth = useAuthStore();
+const previewEnvelope = ref<Pick<EmailPreviewResponse, "from_address" | "reply_to" | "to"> | null>(
+  null,
+);
+const envelope = ref<EmailEnvelope | null>(null);
+const { loading: sending, run: runSend } = useApiAction();
+const { loading: previewing, run: runPreview } = useApiAction();
 
 onMounted(() => {
   const draft = consumeEmailDraft();
-  if (!draft) return;
-  to.value = draft.to;
-  subject.value = draft.subject;
-  body.value = draft.body;
+  if (draft) {
+    to.value = draft.to;
+    subject.value = draft.subject;
+    body.value = draft.body;
+  }
+  void loadEnvelope();
 });
 
 const canSend = computed(() => to.value.trim() && subject.value.trim() && body.value.trim());
@@ -40,18 +56,26 @@ const subjectHint = computed(() => `${subject.value.length}/${SUBJECT_MAX}`);
 const bodyHint = computed(() => `${body.value.length}/${BODY_MAX}`);
 
 const senderContext = computed(() => {
-  const signedIn = auth.user?.email?.trim();
-  const signature = `signed — ${SITE_NAME}`;
-  return signedIn ? `${signedIn} · ${signature}` : signature;
+  if (!envelope.value) return "loading envelope…";
+  return `from ${envelope.value.from_address} · reply-to ${envelope.value.reply_to}`;
 });
 
 const sanitizedPreviewHtml = computed(() =>
   previewHtml.value ? sanitizeEmailHtml(previewHtml.value) : "",
 );
 
+async function loadEnvelope(): Promise<void> {
+  try {
+    const { data } = await api.get<EmailEnvelope>("/tools/email/envelope");
+    envelope.value = data;
+  } catch {
+    envelope.value = null;
+  }
+}
+
 async function send(): Promise<void> {
   if (!canSend.value) return;
-  const ok = await run(
+  const ok = await runSend(
     async () => {
       await api.post("/tools/email/send", {
         to: to.value,
@@ -67,13 +91,14 @@ async function send(): Promise<void> {
   subject.value = "";
   body.value = "";
   previewHtml.value = "";
+  previewEnvelope.value = null;
 }
 
 async function preview(): Promise<void> {
   if (!canPreview.value) return;
-  const data = await run(
+  const data = await runPreview(
     async () => {
-      const response = await api.post<{ html: string }>("/tools/email/preview", {
+      const response = await api.post<EmailPreviewResponse>("/tools/email/preview", {
         to: to.value || "preview@example.com",
         subject: subject.value,
         body: body.value,
@@ -82,7 +107,13 @@ async function preview(): Promise<void> {
     },
     { errorMessage: "Failed to generate preview", logErrors: false },
   );
-  if (data) previewHtml.value = data.html;
+  if (!data) return;
+  previewHtml.value = data.html;
+  previewEnvelope.value = {
+    from_address: data.from_address,
+    reply_to: data.reply_to,
+    to: data.to,
+  };
 }
 </script>
 
@@ -147,23 +178,23 @@ async function preview(): Promise<void> {
               type="button"
               :icon="false"
               class="shrink-0"
-              :disabled="!canPreview || loading"
+              :disabled="!canPreview || previewing"
               @click="preview"
             >
               <EyeIcon class-name="size-4 shrink-0" />
-              preview
+              {{ previewing ? "previewing…" : "preview" }}
             </BaseButton>
             <BaseButton
               variant="primary"
               type="submit"
               :icon="false"
               class="shrink-0"
-              :disabled="!canSend || loading"
+              :disabled="!canSend || sending"
             >
               <span class="inline-grid justify-items-center">
                 <span class="invisible col-start-1 row-start-1" aria-hidden="true">sending…</span>
                 <span class="col-start-1 row-start-1">
-                  {{ loading ? "sending…" : "send" }}
+                  {{ sending ? "sending…" : "send" }}
                 </span>
               </span>
             </BaseButton>
@@ -172,15 +203,29 @@ async function preview(): Promise<void> {
       </Card>
 
       <div
-        v-if="previewHtml"
+        v-if="previewHtml && previewEnvelope"
         class="w-full min-w-0 space-y-2"
         role="status"
         aria-live="polite"
       >
         <h3 class="text-sm text-surface-mid">preview</h3>
+        <dl class="grid gap-1 text-xs text-surface-mid">
+          <div class="flex min-w-0 flex-wrap gap-x-2">
+            <dt class="shrink-0">from</dt>
+            <dd class="min-w-0 break-all">{{ previewEnvelope.from_address }}</dd>
+          </div>
+          <div class="flex min-w-0 flex-wrap gap-x-2">
+            <dt class="shrink-0">reply-to</dt>
+            <dd class="min-w-0 break-all">{{ previewEnvelope.reply_to }}</dd>
+          </div>
+          <div class="flex min-w-0 flex-wrap gap-x-2">
+            <dt class="shrink-0">to</dt>
+            <dd class="min-w-0 break-all">{{ previewEnvelope.to }}</dd>
+          </div>
+        </dl>
         <!-- eslint-disable vue/no-v-html -- preview HTML is sanitized with DOMPurify -->
         <div
-          class="rounded-lg border border-surface-border bg-white p-4"
+          class="overflow-hidden rounded-lg border border-surface-border"
           v-html="sanitizedPreviewHtml"
         />
         <!-- eslint-enable vue/no-v-html -->
