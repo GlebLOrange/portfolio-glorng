@@ -11,6 +11,10 @@ import { EMAIL_FORMAT_HINT, isValidEmail } from "@/constants/contactMeta";
 import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
 
+/** Match server FeedbackCreate theme / message max lengths. */
+const THEME_MAX_LENGTH = 255;
+const MESSAGE_MAX_LENGTH = 5000;
+
 const props = withDefaults(
   defineProps<{
     open?: boolean;
@@ -24,8 +28,12 @@ const emit = defineEmits<{ close: [] }>();
 
 const isInquiry = computed(() => props.intent === "inquiry");
 
+function defaultTheme(): string {
+  return isInquiry.value ? "work inquiry" : "";
+}
+
 const email = ref("");
-const theme = ref(isInquiry.value ? "work inquiry" : "");
+const theme = ref(defaultTheme());
 const message = ref("");
 const { run: runSubmit, loading } = useApiAction();
 
@@ -76,6 +84,17 @@ const copy = computed(() =>
 const liveStatus = computed(() => (loading.value ? "sending…" : ""));
 const describedByIds = computed(() => `${descriptionId} ${statusId}`);
 
+function resetForm(): void {
+  email.value = "";
+  theme.value = defaultTheme();
+  message.value = "";
+}
+
+function handleClose(): void {
+  resetForm();
+  emit("close");
+}
+
 async function submit(): Promise<void> {
   // In-flight guard: button disable alone can race on double Enter.
   if (loading.value || !canSubmit.value) return;
@@ -90,7 +109,7 @@ async function submit(): Promise<void> {
     },
     { successMessage: copy.value.success, errorMessage: copy.value.error },
   );
-  if (ok) emit("close");
+  if (ok) handleClose();
 }
 </script>
 
@@ -101,7 +120,7 @@ async function submit(): Promise<void> {
     :described-by="describedByIds"
     fill-viewport
     max-width="md"
-    @close="$emit('close')"
+    @close="handleClose"
   >
     <p
       :id="descriptionId"
@@ -126,19 +145,21 @@ async function submit(): Promise<void> {
         v-model="theme"
         :label="copy.subjectLabel"
         :placeholder="copy.subjectPlaceholder"
+        :maxlength="THEME_MAX_LENGTH"
       />
       <BaseTextarea
         v-model="message"
         :label="copy.messageLabel"
         :placeholder="copy.messagePlaceholder"
         :rows="3"
+        :maxlength="MESSAGE_MAX_LENGTH"
       />
     </form>
 
     <template #footer>
       <DrawerFooterActions>
         <template #dismiss>
-          <BaseButton variant="cancel" type="button" @click="$emit('close')"> cancel </BaseButton>
+          <BaseButton variant="cancel" type="button" @click="handleClose"> cancel </BaseButton>
         </template>
         <template #primary>
           <ToolbarPillButton

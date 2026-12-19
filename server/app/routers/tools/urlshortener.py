@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, Path, Query
 from fastapi.responses import RedirectResponse
 
 from app.core.deps import AuthorizedUser, UrlServiceDep, require_capability
+from app.core.logging import logger
 from app.core.permissions import (
     SUPERUSER_PERMISSION,
     user_has_permission,
@@ -96,5 +97,15 @@ async def redirect_short_url(
     code: str = Path(min_length=1, max_length=16, pattern=r"^[a-zA-Z0-9]+$"),
 ) -> RedirectResponse:
     url = await svc.get_by_code(code)
-    await svc.increment_clicks(code)
-    return RedirectResponse(url=url.original_url, status_code=307)
+    try:
+        await svc.increment_clicks(code)
+    except Exception as exc:
+        # Click analytics must not block the redirect.
+        logger.warning(
+            "short url click increment failed",
+            error=exc,
+            context={"code": code},
+        )
+    response = RedirectResponse(url=url.original_url, status_code=307)
+    response.headers["Cache-Control"] = "no-store"
+    return response

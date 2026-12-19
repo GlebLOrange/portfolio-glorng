@@ -13,6 +13,12 @@
 #   path: sessions/YYYY-MM-DD-slug.md
 sessions:
   - date: 2026-12-08
+    task: Merge origin/main into dev conflict fix
+    files: [.cursor/workspace-context/index.yaml, client/package-lock.json, client/package.json]
+    symbols: [MERGE_HEAD, cross-spawn, websocket-driver]
+    todos: [Push dev only if asked]
+    summary: Simple conflicts; kept index without duplicate; lockfile ours + Dependabot transitive bumps; merge 090509ba
+  - date: 2026-12-08
     task: Turn on Gortex MCP for this host
     files: [.cursor/gortex-mcp.sh, .cursor/mcp.json]
     symbols: [gortex-mcp.sh, user-gortex]
@@ -24,12 +30,6 @@ sessions:
     symbols: [_assert_site_admin, test_login_rejects_non_owner, handleLogin, runCalculatorDemo, runWeatherDemo]
     todos: [User review, optional pytest, optional client lint/type check]
     summary: ALLOWED_EMAIL-only login plus Figma-style portfolio, login, and /tools live demo band on ai/admin-only-login
-  - date: 2026-11-29
-    task: Drop resume Markdown export
-    files: [server/app/routers/resume.py, server/app/services/resume_export.py, nginx/locations.resume.conf, server/tests/test_resume_export.py]
-    symbols: [download_resume_markdown, render_resume_markdown, locations.resume.conf]
-    todos: [Commit when asked, optional pytest]
-    summary: GET /api/resume/markdown removed end-to-end on ai/drop-resume-markdown; uncommitted
   - date: 2026-11-29
     task: Drop resume Markdown export
     files: [server/app/routers/resume.py, server/app/services/resume_export.py, nginx/locations.resume.conf, server/tests/test_resume_export.py]

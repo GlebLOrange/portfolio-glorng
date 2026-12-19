@@ -55,6 +55,9 @@ export function useHealthChecker() {
   async function loadMonitors(): Promise<void> {
     if (!canRead.value) return;
     listLoading.value = true;
+    // Only auto-pick when we started with no selection (initial load / after delete).
+    // If a prior id fell off this page, clear and leave empty so paging does not steal the pane.
+    const hadNoSelection = selectedId.value == null;
     try {
       const { data } = await api.get<PaginatedList<HealthMonitor>>("/tools/health-checker", {
         params: { page: page.value, per_page: ADMIN_LIST_PAGE_SIZE },
@@ -66,6 +69,10 @@ export function useHealthChecker() {
       if (selectedId.value != null && !monitors.value.some((m) => m.id === selectedId.value)) {
         selectedId.value = null;
         history.value = [];
+      }
+      if (hadNoSelection && selectedId.value == null && monitors.value.length > 0) {
+        // Fire-and-forget so the list paints while history loads.
+        void selectMonitor(monitors.value[0].id);
       }
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 404) {

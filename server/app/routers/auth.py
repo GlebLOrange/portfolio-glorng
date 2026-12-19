@@ -1,11 +1,17 @@
 import re
 from datetime import UTC, datetime
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import RedirectResponse
 
+from app.core.cookies import (
+    ACCESS_COOKIE,
+    REFRESH_COOKIE,
+    clear_auth_cookies,
+    set_auth_cookies,
+)
 from app.core.deps import (
     AppSettings,
     AuditServiceDep,
@@ -39,63 +45,11 @@ from app.services.auth import (
     verify_user_email,
 )
 from app.services.user import get_user_by_public_id
-from app.settings import Settings, is_deployed_env
 from app.workers.job_names import JobName
 
 router = APIRouter()
 
 _VERIFY_TOKEN_PATTERN = re.compile(r"^[A-Za-z0-9._-]{1,2048}$")
-
-_ACCESS_COOKIE = "access_token"
-_REFRESH_COOKIE = "refresh_token"
-
-
-class _CookieFlags(TypedDict):
-    httponly: bool
-    secure: bool
-    samesite: Literal["lax", "strict", "none"]
-    path: str
-
-
-def _cookie_flags(settings: Settings) -> _CookieFlags:
-    base = settings.BASE_URL.strip().lower()
-    secure = is_deployed_env(settings.APP_ENV) or base.startswith("https://")
-    return {
-        "httponly": True,
-        "secure": secure,
-        "samesite": "lax",
-        "path": "/",
-    }
-
-
-def _set_auth_cookies(
-    response: Response,
-    *,
-    access_token: str,
-    refresh_token: str,
-    settings: Settings,
-) -> None:
-    access_max_age = settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES * 60
-    refresh_max_age = settings.JWT_REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60
-    flags = _cookie_flags(settings)
-
-    response.set_cookie(
-        _ACCESS_COOKIE,
-        access_token,
-        max_age=access_max_age,
-        **flags,
-    )
-    response.set_cookie(
-        _REFRESH_COOKIE,
-        refresh_token,
-        max_age=refresh_max_age,
-        **flags,
-    )
-
-
-def _clear_auth_cookies(response: Response) -> None:
-    response.delete_cookie(_ACCESS_COOKIE, path="/")
-    response.delete_cookie(_REFRESH_COOKIE, path="/")
 
 
 @router.post(
@@ -136,7 +90,7 @@ async def login(
         data.email,
         data.password,
     )
-    _set_auth_cookies(
+    set_auth_cookies(
         response,
         access_token=access_token,
         refresh_token=refresh_token,
@@ -207,7 +161,7 @@ async def refresh(
     data: RefreshRequest | None = None,
 ) -> TokenResponse | MessageResponse:
     body_refresh = data.refresh_token if data else None
-    refresh_token = body_refresh or request.cookies.get(_REFRESH_COOKIE)
+    refresh_token = body_refresh or request.cookies.get(REFRESH_COOKIE)
     if not refresh_token:
         raise UnauthorizedError("Missing refresh token")
 
@@ -216,7 +170,7 @@ async def refresh(
         audit_svc,
         refresh_token,
     )
-    _set_auth_cookies(
+    set_auth_cookies(
         response,
         access_token=access_token,
         refresh_token=new_refresh_token,
@@ -242,17 +196,18 @@ async def logout(
     audit_svc: AuditServiceDep,
     response: Response,
     request: Request,
+    settings: AppSettings,
     data: LogoutRequest | None = None,
     token: Annotated[str | None, Depends(oauth2_scheme)] = None,
 ) -> MessageResponse:
     user_id: int | None = None
-    _clear_auth_cookies(response)
+    clear_auth_cookies(response, settings)
 
     for raw_token in [
         token,
         data.refresh_token if data else None,
-        request.cookies.get(_ACCESS_COOKIE),
-        request.cookies.get(_REFRESH_COOKIE),
+        request.cookies.get(ACCESS_COOKIE),
+        request.cookies.get(REFRESH_COOKIE),
     ]:
         if not raw_token:
             continue
@@ -266,8 +221,9 @@ async def logout(
             jti = payload.get("jti", "")
             exp = payload.get("exp", 0)
             now = int(datetime.now(UTC).timestamp())
-            ttl = max(exp - now, 0)
-            await blacklist_token(jti, ttl)
+            ttl = exp - now
+            if ttl > 0:
+                await blacklist_token(jti, ttl)
         except ValueError:
             pass
 

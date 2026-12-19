@@ -23,6 +23,17 @@ const recipe: Recipe = {
 };
 
 describe("RecipeCard", () => {
+  it("emits select from title without canWrite", async () => {
+    const wrapper = mount(RecipeCard, {
+      props: { recipe, canWrite: false },
+    });
+
+    await wrapper.get('button[title="Open Tomato Soup"]').trigger("click");
+    expect(wrapper.emitted("select")).toEqual([[42]]);
+    expect(wrapper.find('[aria-label="edit recipe"]').exists()).toBe(false);
+    expect(wrapper.find('[aria-label="delete recipe"]').exists()).toBe(false);
+  });
+
   it("selects on row click and shows icon-chip meta", async () => {
     const wrapper = mount(RecipeCard, {
       props: {

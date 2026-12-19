@@ -17,6 +17,7 @@ import {
   useHealthChecker,
   type HealthInterval,
 } from "@/composables/useHealthChecker";
+import { formatDate } from "@/utils/format";
 
 const HealthResponseTimeChart = defineAsyncComponent(
   () => import("@/components/charts/HealthResponseTimeChart.vue"),
@@ -66,6 +67,13 @@ function sslDaysLeft(iso: string | null): string {
 function formatMs(ms: number | null): string {
   if (ms == null) return "—";
   return `${Math.round(ms)} ms`;
+}
+
+/** Latency plus last-checked time when both exist. */
+function formatLatencyChecked(ms: number | null, checkedAt: string | null): string {
+  const latency = formatMs(ms);
+  if (!checkedAt) return latency;
+  return `${latency} · ${formatDate(checkedAt)}`;
 }
 
 onMounted(() => {
@@ -146,6 +154,7 @@ onMounted(() => {
               <li
                 v-for="monitor in monitors"
                 :key="monitor.id"
+                v-memo="[monitor, selectedId === monitor.id]"
                 class="flex min-w-0 items-stretch gap-3 py-3"
               >
                 <button
@@ -193,7 +202,9 @@ onMounted(() => {
                         }}
                       </span>
                       <span class="text-surface-muted">
-                        {{ formatMs(monitor.last_response_ms) }}
+                        {{
+                          formatLatencyChecked(monitor.last_response_ms, monitor.last_checked_at)
+                        }}
                       </span>
                       <span v-if="!monitor.enabled" class="text-surface-muted"> paused </span>
                     </div>
@@ -262,6 +273,12 @@ onMounted(() => {
                 <dt class="text-xs text-surface-mid">SSL expiry</dt>
                 <dd class="font-data text-sm text-surface-light">
                   {{ sslDaysLeft(selected.ssl_expires_at) }}
+                </dd>
+              </div>
+              <div class="space-y-1.5">
+                <dt class="text-xs text-surface-mid">last checked</dt>
+                <dd class="font-data text-sm text-surface-light">
+                  {{ selected.last_checked_at ? formatDate(selected.last_checked_at) : "—" }}
                 </dd>
               </div>
             </dl>
