@@ -119,4 +119,23 @@ describe("setupCookieConsent", () => {
 
     vi.unstubAllGlobals();
   });
+
+  it("discloses _ga and _ga_* for about 2 years and auto-clears GA cookies", async () => {
+    mocks.acceptedCategory.mockReturnValue(false);
+    const { setupCookieConsent } = await import("@/composables/useCookieConsent");
+    setupCookieConsent({} as App);
+
+    const config = mocks.run.mock.calls[0]?.[0];
+    const analyticsSection = config.language.translations.en.preferencesModal.sections.find(
+      (section: { linkedCategory?: string }) => section.linkedCategory === "analytics",
+    );
+    const cookieNames = analyticsSection.cookieTable.body.map((row: { name: string }) => row.name);
+    const cookieCopy = JSON.stringify(analyticsSection.cookieTable.body);
+
+    expect(cookieNames).toEqual(["_ga", "_ga_*"]);
+    expect(cookieCopy).toContain("about 2 years");
+    expect(cookieCopy).not.toContain("_gid");
+    expect(cookieCopy).not.toContain("24h");
+    expect(config.categories.analytics.autoClear.cookies).toEqual([{ name: /^_ga/ }]);
+  });
 });

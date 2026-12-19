@@ -116,7 +116,7 @@ export function setupCookieConsent(app?: App): void {
   if (isFirebaseAnalyticsEnabled) {
     categories.analytics = {
       autoClear: {
-        cookies: [{ name: /^_ga/ }, { name: "_gid" }],
+        cookies: [{ name: /^_ga/ }],
       },
     };
   }
@@ -148,9 +148,9 @@ export function setupCookieConsent(app?: App): void {
                   description: "Distinguishes unique users for Firebase Analytics.",
                 },
                 {
-                  name: "_gid",
+                  name: "_ga_*",
                   domain: cookieDomain,
-                  description: "Distinguishes unique users for Firebase Analytics (24h).",
+                  description: "Stores Firebase Analytics session state (about 2 years).",
                 },
               ],
             },

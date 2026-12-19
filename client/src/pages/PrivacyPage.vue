@@ -30,7 +30,7 @@ function openPreferences(): void {
       <header class="mb-6">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h1 class="text-2xl font-semibold tracking-tight text-surface-light">privacy policy</h1>
-          <p class="text-sm text-surface-muted">updated 08.12.2026</p>
+          <p class="text-sm text-surface-muted">updated 20.12.2026</p>
         </div>
         <p class="mt-3 leading-relaxed text-surface-sage">
           This portfolio is run by one operator. Visitors browse without an account. Signed-in use is
@@ -106,13 +106,13 @@ function openPreferences(): void {
                 v-if="isFirebaseAnalyticsEnabled"
                 class="border-b border-surface-border/60"
               >
-                <td class="py-2.5 pr-3 font-semibold text-surface-light">_ga / _gid</td>
+                <td class="py-2.5 pr-3 font-semibold text-surface-light">_ga / _ga_*</td>
                 <td class="py-2.5 pr-3">
                   Distinguishes unique visitors (Firebase Analytics). Loads only after analytics
                   consent.
                 </td>
                 <td class="py-2.5 pr-3">analytics</td>
-                <td class="py-2.5">2 years / 24 hours</td>
+                <td class="py-2.5">2 years</td>
               </tr>
               <tr v-if="isSentryEnabled">
                 <td class="py-2.5 pr-3 font-semibold text-surface-light">
