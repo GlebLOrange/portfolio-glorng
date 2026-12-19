@@ -146,6 +146,7 @@ function showAdminDemoChip(tool: PlatformService): boolean {
         :is="tool.external ? 'a' : RouterLink"
         v-for="tool in section.services"
         :key="tool.slug"
+        v-memo="[tool, presentation, density]"
         class="page-tile group"
         v-bind="tileLinkAttrs(tool)"
       >

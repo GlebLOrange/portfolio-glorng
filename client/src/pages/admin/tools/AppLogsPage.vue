@@ -9,7 +9,9 @@ import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
 import AdminListSkeleton from "@/components/admin/AdminListSkeleton.vue";
 import AdminListFooter from "@/components/admin/AdminListFooter.vue";
 import AdminListToolbar from "@/components/admin/AdminListToolbar.vue";
+import RefreshIcon from "@/components/icons/RefreshIcon.vue";
 import PageShell from "@/components/layout/PageShell.vue";
+import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
@@ -54,6 +56,7 @@ const items = ref<AppLogEntry[]>([]);
 const total = ref(0);
 const { loading, lastError: listError, run: runLoad } = useApiAction({ silent: true });
 const level = ref(DEFAULT_LEVEL);
+const message = ref("");
 const requestId = ref("");
 const page = ref(1);
 const period = ref<PeriodFilter>(DEFAULT_PERIOD);
@@ -77,8 +80,11 @@ const PERIOD_FILTERS: { label: string; value: PeriodFilter }[] = [
   { label: "all", value: "all" },
 ];
 
-/** Don't hit the API for partial request-id typing. */
-const MIN_REQUEST_ID_LENGTH = 3;
+/** Don't hit the API until message is useful. */
+const MIN_MESSAGE_LENGTH = 2;
+/** API matches the full server-generated request UUID. */
+const REQUEST_ID_UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const PERIOD_CHIP_CLASS = "bg-surface-mid/15 text-surface-mid border-surface-border";
 
@@ -97,31 +103,42 @@ const dateFrom = computed(() => dateFromForPeriod(period.value));
 const totalPages = computed(() => Math.ceil(total.value / ADMIN_LIST_PAGE_SIZE));
 const hasPreviousPage = computed(() => page.value > 1);
 const hasNextPage = computed(() => page.value < totalPages.value);
+const appliedMessage = computed(() => {
+  const value = message.value.trim();
+  return value.length >= MIN_MESSAGE_LENGTH ? value : "";
+});
 const appliedRequestId = computed(() => {
   const value = requestId.value.trim();
-  return value.length >= MIN_REQUEST_ID_LENGTH ? value : "";
+  return REQUEST_ID_UUID.test(value) ? value : "";
 });
 const hasActiveFilters = computed(
   () =>
     level.value !== DEFAULT_LEVEL ||
     period.value !== DEFAULT_PERIOD ||
+    Boolean(appliedMessage.value) ||
     Boolean(appliedRequestId.value),
 );
 const activeFilterLabel = computed(() => {
   const parts: string[] = [];
   if (level.value) parts.push(level.value);
   parts.push(periodLabel.value);
+  if (appliedMessage.value) parts.push(appliedMessage.value);
   if (appliedRequestId.value) parts.push(appliedRequestId.value);
   return parts.join(" · ");
 });
-const emptyDescription = computed(
-  () =>
-    `no ${level.value ? `${level.value} ` : ""}logs${period.value === "all" ? "" : ` ${periodLabel.value}`}`,
-);
+const emptyDescription = computed(() => {
+  const bits: string[] = [];
+  if (level.value) bits.push(level.value);
+  bits.push("logs");
+  if (period.value !== "all") bits.push(periodLabel.value);
+  if (appliedMessage.value) bits.push(`matching "${appliedMessage.value}"`);
+  if (appliedRequestId.value) bits.push(`for ${appliedRequestId.value}`);
+  return `no ${bits.join(" ")}`;
+});
 
 useScrollListFingerprint(
   () =>
-    `${page.value}:${total.value}:${level.value}:${appliedRequestId.value}:${period.value}:${items.value[0]?.id ?? ""}`,
+    `${page.value}:${total.value}:${level.value}:${appliedMessage.value}:${appliedRequestId.value}:${period.value}:${items.value[0]?.id ?? ""}`,
 );
 
 async function load(): Promise<void> {
@@ -133,6 +150,7 @@ async function load(): Promise<void> {
         sort: sort.value,
       };
       if (level.value) params.level = level.value;
+      if (appliedMessage.value) params.message = appliedMessage.value;
       if (appliedRequestId.value) params.request_id = appliedRequestId.value;
       if (dateFrom.value) params.date_from = dateFrom.value;
       const { data: response } = await api.get<{ items: AppLogEntry[]; total: number }>(
@@ -150,7 +168,7 @@ async function load(): Promise<void> {
 }
 
 function setLevelFilter(next: string): void {
-  level.value = next;
+  level.value = level.value === next ? DEFAULT_LEVEL : next;
   page.value = 1;
   filterDropdownRef.value?.close();
   void load();
@@ -163,15 +181,29 @@ function setPeriodFilter(next: PeriodFilter): void {
   void load();
 }
 
+let messageTimer: ReturnType<typeof setTimeout> | undefined;
 let requestIdTimer: ReturnType<typeof setTimeout> | undefined;
+let lastAppliedMessage = "";
 let lastAppliedRequestId = "";
+
+function onMessageChange(value: string | number | null | undefined): void {
+  message.value = String(value ?? "");
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(() => {
+    const next = appliedMessage.value;
+    if (next === lastAppliedMessage) return;
+    lastAppliedMessage = next;
+    page.value = 1;
+    void load();
+  }, 300);
+}
 
 function onRequestIdChange(value: string | number | null | undefined): void {
   requestId.value = String(value ?? "");
   clearTimeout(requestIdTimer);
   requestIdTimer = setTimeout(() => {
     const next = appliedRequestId.value;
-    // Reload when a 3+ char filter applies, or when clearing a previously applied one.
+    // Reload when a full UUID applies, or when clearing a previously applied one.
     if (next === lastAppliedRequestId) return;
     lastAppliedRequestId = next;
     page.value = 1;
@@ -180,10 +212,13 @@ function onRequestIdChange(value: string | number | null | undefined): void {
 }
 
 function clearFilters(): void {
+  clearTimeout(messageTimer);
   clearTimeout(requestIdTimer);
   level.value = DEFAULT_LEVEL;
+  message.value = "";
   requestId.value = "";
   period.value = DEFAULT_PERIOD;
+  lastAppliedMessage = "";
   lastAppliedRequestId = "";
   page.value = 1;
   void load();
@@ -194,6 +229,7 @@ function loggerLabel(entry: AppLogEntry): string {
 }
 
 onUnmounted(() => {
+  clearTimeout(messageTimer);
   clearTimeout(requestIdTimer);
 });
 
@@ -241,43 +277,67 @@ onMounted(load);
       <div class="page-tool-actions">
         <AdminListToolbar>
           <template #start>
-            <AdminFilterDropdown
-              ref="filterDropdown"
-              :has-active-filters="hasActiveFilters"
-              :active-label="activeFilterLabel"
-              :option-labels="[
-                ...LEVEL_FILTERS.map((chip) => chip.label),
-                ...PERIOD_FILTERS.map((chip) => chip.label),
-              ]"
-              @clear="clearFilters"
-            >
-              <template #chips>
-                <AdminFilterChip
-                  v-for="chip in LEVEL_FILTERS"
-                  :key="chip.value"
-                  :label="chip.label"
-                  :active="level === chip.value"
-                  :color-class="logLevelClass(chip.value)"
-                  @click="setLevelFilter(chip.value)"
-                />
-                <AdminFilterChip
-                  v-for="chip in PERIOD_FILTERS"
-                  :key="chip.value"
-                  :label="chip.label"
-                  :active="period === chip.value"
-                  :color-class="PERIOD_CHIP_CLASS"
-                  @click="setPeriodFilter(chip.value)"
-                />
-              </template>
+            <div class="flex min-w-0 flex-wrap items-center gap-2">
               <BaseInput
-                :model-value="requestId"
+                :model-value="message"
                 compact
                 auto-width
-                label="request id"
-                tip="3+ chars"
-                @update:model-value="onRequestIdChange"
+                label="message"
+                tip="2+ chars"
+                @update:model-value="onMessageChange"
               />
-            </AdminFilterDropdown>
+              <AdminFilterDropdown
+                ref="filterDropdown"
+                :has-active-filters="hasActiveFilters"
+                :active-label="activeFilterLabel"
+                :option-labels="[
+                  ...LEVEL_FILTERS.map((chip) => chip.label),
+                  ...PERIOD_FILTERS.map((chip) => chip.label),
+                ]"
+                @clear="clearFilters"
+              >
+                <template #chips>
+                  <AdminFilterChip
+                    v-for="chip in LEVEL_FILTERS"
+                    :key="chip.value"
+                    :label="chip.label"
+                    :active="level === chip.value"
+                    :color-class="logLevelClass(chip.value)"
+                    @click="setLevelFilter(chip.value)"
+                  />
+                  <AdminFilterChip
+                    v-for="chip in PERIOD_FILTERS"
+                    :key="chip.value"
+                    :label="chip.label"
+                    :active="period === chip.value"
+                    :color-class="PERIOD_CHIP_CLASS"
+                    @click="setPeriodFilter(chip.value)"
+                  />
+                </template>
+                <BaseInput
+                  :model-value="requestId"
+                  compact
+                  auto-width
+                  label="request id"
+                  tip="full id"
+                  @update:model-value="onRequestIdChange"
+                />
+              </AdminFilterDropdown>
+            </div>
+          </template>
+          <template #actions>
+            <BaseButton
+              variant="ghost"
+              size="sm"
+              :icon="false"
+              class="gap-1.5"
+              :disabled="loading"
+              aria-label="refresh"
+              @click="load"
+            >
+              <RefreshIcon class-name="size-3.5" />
+              refresh
+            </BaseButton>
           </template>
         </AdminListToolbar>
       </div>
@@ -298,6 +358,7 @@ onMounted(load);
           <AdminDataRow
             v-for="entry in items"
             :key="entry.id"
+            v-memo="[entry, isExpanded(entry.id)]"
             :interactive="hasDetails(entry)"
             :expandable="hasDetails(entry)"
             :expanded="isExpanded(entry.id)"
@@ -319,10 +380,7 @@ onMounted(load);
               {{ loggerLabel(entry) }}
             </td>
             <td :class="ADMIN_TD_TITLE_CLASS">
-              <p
-                class="truncate text-sm lowercase text-surface-light"
-                :title="entry.message.toLowerCase()"
-              >
+              <p class="truncate text-sm text-surface-light" :title="entry.message">
                 {{ entry.message }}
               </p>
             </td>

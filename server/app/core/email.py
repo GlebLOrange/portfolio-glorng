@@ -25,6 +25,9 @@ FONT_STACK = "'IBM Plex Sans', system-ui, sans-serif"
 SITE_NAME = "Gleb.Y"
 
 
+SMTP_TIMEOUT_SECONDS = 10
+
+
 class EmailBackend(Protocol):
     async def send(
         self,
@@ -32,6 +35,8 @@ class EmailBackend(Protocol):
         subject: str,
         html: str,
         plain: str | None = None,
+        *,
+        reply_to: str | None = None,
     ) -> None: ...
 
 
@@ -44,12 +49,15 @@ class ConsoleBackend:
         subject: str,
         html: str,
         plain: str | None = None,
+        *,
+        reply_to: str | None = None,
     ) -> None:
         logger.info(
             "Email sent (console)",
             context={
                 "to": to,
                 "subject": subject,
+                "reply_to": reply_to,
                 "html_bytes": len(html.encode("utf-8")),
                 "plain_bytes": len((plain or "").encode("utf-8")),
             },
@@ -57,7 +65,7 @@ class ConsoleBackend:
 
 
 class SMTPBackend:
-    """Generic SMTP backend."""
+    """Generic SMTP backend (submission + STARTTLS)."""
 
     async def send(
         self,
@@ -65,19 +73,23 @@ class SMTPBackend:
         subject: str,
         html: str,
         plain: str | None = None,
+        *,
+        reply_to: str | None = None,
     ) -> None:
         settings = get_settings()
         msg = MIMEMultipart("alternative")
         msg["Subject"] = subject
         msg["From"] = settings.SMTP_FROM
         msg["To"] = to
+        if reply_to:
+            msg["Reply-To"] = reply_to
         if plain:
             msg.attach(MIMEText(plain, "plain", "utf-8"))
         msg.attach(MIMEText(html, "html", "utf-8"))
 
         try:
             await asyncio.to_thread(self._send_sync, settings, to, msg)
-        except smtplib.SMTPException:
+        except (smtplib.SMTPException, TimeoutError, OSError):
             logger.error(
                 "SMTP send failed",
                 context={"to": to, "subject": subject},
@@ -87,7 +99,11 @@ class SMTPBackend:
         logger.info("Email sent (SMTP)", context={"to": to, "subject": subject})
 
     def _send_sync(self, settings: Settings, to: str, msg: MIMEMultipart) -> None:
-        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT) as server:
+        with smtplib.SMTP(
+            settings.SMTP_HOST,
+            settings.SMTP_PORT,
+            timeout=SMTP_TIMEOUT_SECONDS,
+        ) as server:
             server.starttls()
             server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
             server.sendmail(settings.SMTP_FROM, to, msg.as_string())

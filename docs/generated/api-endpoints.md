@@ -5,7 +5,7 @@
 
 Auto-generated from the FastAPI OpenAPI schema (`create_app().openapi()`). Download the raw schema: [openapi.json](/openapi.json).
 
-**140** operations.
+**141** operations.
 
 | Method | Path | Tags | Summary |
 |--------|------|------|---------|
@@ -71,6 +71,7 @@ Auto-generated from the FastAPI OpenAPI schema (`create_app().openapi()`). Downl
 | `GET` | `/api/tools/data-extract/batches/{batch_id}` | data-extract | Get import batch summary |
 | `POST` | `/api/tools/data-extract/batches/{batch_id}/promote` | data-extract | Promote staged rows into domain storage |
 | `POST` | `/api/tools/data-extract/import` | data-extract | Import uploaded file into staging storage |
+| `GET` | `/api/tools/email/envelope` | email | Email From / Reply-To for the tool UI |
 | `POST` | `/api/tools/email/preview` | email | Preview email HTML |
 | `POST` | `/api/tools/email/send` | email | Send email |
 | `POST` | `/api/tools/expense-calculator/convert` | expense-calculator | Convert currency amount |

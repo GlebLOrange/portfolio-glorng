@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Request, status
 
 from app.core.deps import AdminUser, AppSettings
 from app.core.rate_limit import rate_limit_admin
+from app.db.deps import DbRegistry
 from app.schemas.maintenance import (
     MaintenanceRunRequest,
     MaintenanceRunResponse,
@@ -27,7 +28,7 @@ async def get_maintenance_status(
     _admin: AdminUser,
     settings: AppSettings,
 ) -> MaintenanceStatusResponse:
-    snap = get_maintenance_snapshot()
+    snap = await get_maintenance_snapshot()
     return MaintenanceStatusResponse(
         site_key=settings.TURNSTILE_SITE_KEY.strip(),
         enabled=settings.turnstile_configured(),
@@ -36,6 +37,7 @@ async def get_maintenance_status(
         detail=snap.detail,
         job=snap.job,
         report=snap.report,
+        last_outcomes=snap.last_outcomes,
     )
 
 
@@ -48,8 +50,9 @@ async def get_maintenance_status(
 async def run_maintenance(
     body: MaintenanceRunRequest,
     request: Request,
-    _admin: AdminUser,
+    admin: AdminUser,
     settings: AppSettings,
+    registry: DbRegistry,
 ) -> MaintenanceRunResponse:
     client_ip = request.client.host if request.client else None
     await verify_turnstile_token(
@@ -57,10 +60,16 @@ async def run_maintenance(
         body.turnstile_token,
         remote_ip=client_ip,
     )
-    snap = await start_maintenance(settings, body.job)
+    snap = await start_maintenance(
+        settings,
+        body.job,
+        registry=registry,
+        actor_id=admin.id,
+    )
     return MaintenanceRunResponse(
         status=snap.status,
         detail=snap.detail,
         job=snap.job,
         report=snap.report,
+        last_outcomes=snap.last_outcomes,
     )
