@@ -6,8 +6,9 @@ import CookieConsentStatus from "@/components/ui/CookieConsentStatus.vue";
 import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
 import { openCookiePreferences } from "@/composables/useCookieConsentState";
 import { buildContactLinks } from "@/constants/contactMeta";
-import { RESUME_FALLBACK } from "@/constants/resumeFallback";
 import { isFirebaseAnalyticsEnabled } from "@/constants/firebase";
+import { PRIVACY_PAGE } from "@/constants/privacyPage";
+import { RESUME_FALLBACK } from "@/constants/resumeFallback";
 import { isSentryEnabled } from "@/constants/sentry";
 
 const contactLinks = buildContactLinks(RESUME_FALLBACK.links);
@@ -19,8 +20,8 @@ function openPreferences(): void {
 
 <template>
   <PageShell
-    title="privacy policy"
-    :breadcrumbs="[{ label: 'home', to: '/' }, { label: 'privacy policy' }]"
+    :title="PRIVACY_PAGE.title"
+    :breadcrumbs="[{ label: 'home', to: '/' }, { label: PRIVACY_PAGE.title }]"
     back-to="/"
     body-width="column"
     omit-heading
@@ -29,12 +30,13 @@ function openPreferences(): void {
     <div class="mx-auto w-full max-w-2xl">
       <header class="mb-6">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h1 class="text-2xl font-semibold tracking-tight text-surface-light">privacy policy</h1>
-          <p class="text-sm text-surface-muted">updated 20.12.2026</p>
+          <h1 class="text-2xl font-semibold tracking-tight text-surface-light">
+            {{ PRIVACY_PAGE.title }}
+          </h1>
+          <p class="text-sm text-surface-muted">updated {{ PRIVACY_PAGE.updatedDate }}</p>
         </div>
         <p class="mt-3 leading-relaxed text-surface-sage">
-          This portfolio is run by one operator. Visitors browse without an account. Signed-in use is
-          for the operator (and any accounts they create); that stores more on this server.
+          {{ PRIVACY_PAGE.intro }}
         </p>
       </header>
 
@@ -48,82 +50,62 @@ function openPreferences(): void {
         </div>
         <p class="mt-3 text-sm leading-relaxed text-surface-sage">
           <span v-if="isFirebaseAnalyticsEnabled && isSentryEnabled">
-            Analytics and error monitoring only run if you've given consent.
+            {{ PRIVACY_PAGE.cookie.both }}
           </span>
           <span v-else-if="isFirebaseAnalyticsEnabled">
-            Analytics only runs if you've given consent.
+            {{ PRIVACY_PAGE.cookie.analytics }}
           </span>
           <span v-else-if="isSentryEnabled">
-            Error monitoring only runs if you've given consent.
+            {{ PRIVACY_PAGE.cookie.monitoring }}
           </span>
-          <span v-else>This build uses essential cookies only.</span>
+          <span v-else>{{ PRIVACY_PAGE.cookie.essential }}</span>
         </p>
       </div>
 
       <section class="mb-10" aria-labelledby="privacy-browser">
         <h2 id="privacy-browser" class="mb-3 text-xl font-semibold text-accent-coral">
-          this browser
+          {{ PRIVACY_PAGE.sections.browser }}
         </h2>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm">
             <thead class="text-surface-mid">
               <tr>
-                <th class="border-b border-surface-border py-2 pr-3 font-medium">name</th>
-                <th class="border-b border-surface-border py-2 pr-3 font-medium">purpose</th>
-                <th class="border-b border-surface-border py-2 pr-3 font-medium">category</th>
-                <th class="border-b border-surface-border py-2 font-medium">duration</th>
+                <th
+                  v-for="(column, index) in PRIVACY_PAGE.browserColumns"
+                  :key="column"
+                  class="border-b border-surface-border py-2 font-medium"
+                  :class="index < PRIVACY_PAGE.browserColumns.length - 1 ? 'pr-3' : ''"
+                >
+                  {{ column }}
+                </th>
               </tr>
             </thead>
             <tbody class="text-surface-sage">
-              <tr class="border-b border-surface-border/60">
-                <td class="py-2.5 pr-3 font-semibold text-surface-light">access_token</td>
-                <td class="py-2.5 pr-3">Signed-in session access JWT (HttpOnly).</td>
-                <td class="py-2.5 pr-3">necessary</td>
-                <td class="py-2.5">default 30 minutes</td>
-              </tr>
-              <tr class="border-b border-surface-border/60">
-                <td class="py-2.5 pr-3 font-semibold text-surface-light">refresh_token</td>
-                <td class="py-2.5 pr-3">Keeps your session active after access expiry (HttpOnly).</td>
-                <td class="py-2.5 pr-3">necessary</td>
-                <td class="py-2.5">default 7 days</td>
-              </tr>
-              <tr class="border-b border-surface-border/60">
-                <td class="py-2.5 pr-3 font-semibold text-surface-light">cc_cookie</td>
-                <td class="py-2.5 pr-3">Stores your cookie consent preferences.</td>
-                <td class="py-2.5 pr-3">necessary</td>
-                <td class="py-2.5">about 6 months</td>
-              </tr>
-              <tr class="border-b border-surface-border/60">
-                <td class="py-2.5 pr-3 font-semibold text-surface-light">local notes</td>
-                <td class="py-2.5 pr-3">
-                  Theme, guest weather cities, guest QR codes, and guest short links in localStorage.
-                  Logged-in weather cities move to the account instead.
-                </td>
-                <td class="py-2.5 pr-3">on device</td>
-                <td class="py-2.5">until you clear them</td>
-              </tr>
               <tr
-                v-if="isFirebaseAnalyticsEnabled"
+                v-for="row in PRIVACY_PAGE.browserRows"
+                :key="row.name"
                 class="border-b border-surface-border/60"
               >
-                <td class="py-2.5 pr-3 font-semibold text-surface-light">_ga / _ga_*</td>
-                <td class="py-2.5 pr-3">
-                  Distinguishes unique visitors (Firebase Analytics). Loads only after analytics
-                  consent.
+                <td class="py-2.5 pr-3 font-semibold text-surface-light">{{ row.name }}</td>
+                <td class="py-2.5 pr-3">{{ row.purpose }}</td>
+                <td class="py-2.5 pr-3">{{ row.category }}</td>
+                <td class="py-2.5">{{ row.duration }}</td>
+              </tr>
+              <tr v-if="isFirebaseAnalyticsEnabled" class="border-b border-surface-border/60">
+                <td class="py-2.5 pr-3 font-semibold text-surface-light">
+                  {{ PRIVACY_PAGE.analyticsRow.name }}
                 </td>
-                <td class="py-2.5 pr-3">analytics</td>
-                <td class="py-2.5">2 years</td>
+                <td class="py-2.5 pr-3">{{ PRIVACY_PAGE.analyticsRow.purpose }}</td>
+                <td class="py-2.5 pr-3">{{ PRIVACY_PAGE.analyticsRow.category }}</td>
+                <td class="py-2.5">{{ PRIVACY_PAGE.analyticsRow.duration }}</td>
               </tr>
               <tr v-if="isSentryEnabled">
                 <td class="py-2.5 pr-3 font-semibold text-surface-light">
-                  sentry-* / sentryReplaySession
+                  {{ PRIVACY_PAGE.monitoringRow.name }}
                 </td>
-                <td class="py-2.5 pr-3">
-                  Error tracking and performance monitoring (cookies / sessionStorage). Loads only
-                  after monitoring consent.
-                </td>
-                <td class="py-2.5 pr-3">monitoring</td>
-                <td class="py-2.5">session</td>
+                <td class="py-2.5 pr-3">{{ PRIVACY_PAGE.monitoringRow.purpose }}</td>
+                <td class="py-2.5 pr-3">{{ PRIVACY_PAGE.monitoringRow.category }}</td>
+                <td class="py-2.5">{{ PRIVACY_PAGE.monitoringRow.duration }}</td>
               </tr>
             </tbody>
           </table>
@@ -132,38 +114,35 @@ function openPreferences(): void {
 
       <section class="mb-10" aria-labelledby="privacy-server">
         <h2 id="privacy-server" class="mb-3 text-xl font-semibold text-accent-coral">
-          this server
+          {{ PRIVACY_PAGE.sections.server }}
         </h2>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm">
             <thead class="text-surface-mid">
               <tr>
-                <th class="border-b border-surface-border py-2 pr-3 font-medium">name</th>
-                <th class="border-b border-surface-border py-2 pr-3 font-medium">what is stored</th>
-                <th class="border-b border-surface-border py-2 font-medium">kept</th>
+                <th
+                  v-for="(column, index) in PRIVACY_PAGE.serverColumns"
+                  :key="column"
+                  class="border-b border-surface-border py-2 font-medium"
+                  :class="index < PRIVACY_PAGE.serverColumns.length - 1 ? 'pr-3' : ''"
+                >
+                  {{ column }}
+                </th>
               </tr>
             </thead>
             <tbody class="text-surface-sage">
-              <tr class="border-b border-surface-border/60">
-                <td class="py-2.5 pr-3 font-semibold text-surface-light">account</td>
-                <td class="py-2.5 pr-3">
-                  Email, display name, timezone, preferences, and password hash for signed-in users.
-                </td>
-                <td class="py-2.5">until the account is deleted</td>
-              </tr>
-              <tr class="border-b border-surface-border/60">
-                <td class="py-2.5 pr-3 font-semibold text-surface-light">messages</td>
-                <td class="py-2.5 pr-3">
-                  Feedback submissions: email, theme, message text, status, and timestamps.
-                </td>
-                <td class="py-2.5">until deleted by the operator</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 pr-3 font-semibold text-surface-light">rate limits</td>
-                <td class="py-2.5 pr-3">
-                  Client IP used as a Redis key to throttle abuse. Not a visitor profile.
-                </td>
-                <td class="py-2.5">short windows (minutes to hours)</td>
+              <tr
+                v-for="(row, index) in PRIVACY_PAGE.serverRows"
+                :key="row.name"
+                :class="
+                  index < PRIVACY_PAGE.serverRows.length - 1
+                    ? 'border-b border-surface-border/60'
+                    : ''
+                "
+              >
+                <td class="py-2.5 pr-3 font-semibold text-surface-light">{{ row.name }}</td>
+                <td class="py-2.5 pr-3">{{ row.stored }}</td>
+                <td class="py-2.5">{{ row.kept }}</td>
               </tr>
             </tbody>
           </table>
@@ -172,65 +151,50 @@ function openPreferences(): void {
 
       <section class="mb-10" aria-labelledby="privacy-other">
         <h2 id="privacy-other" class="mb-3 text-xl font-semibold text-accent-coral">
-          other services
+          {{ PRIVACY_PAGE.sections.other }}
         </h2>
         <ul class="space-y-3 text-sm leading-relaxed text-surface-sage">
-          <li>
+          <li v-for="item in PRIVACY_PAGE.otherServices" :key="item.id">
             <a
-              href="https://www.spotify.com/legal/privacy-policy/"
+              v-if="item.href"
+              :href="item.href"
               target="_blank"
               rel="noopener noreferrer"
               class="font-semibold text-accent-coral transition-colors hover:text-accent-violet"
-              >Spotify</a
+              >{{ item.label }}</a
             >
-            — now-playing title, artist, and album art for the site owner only (proxied through this
-            site; visitors do not sign in to Spotify).
-          </li>
-          <li>
-            <a
-              href="https://wttr.in/:help"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="font-semibold text-accent-coral transition-colors hover:text-accent-violet"
-              >wttr.in</a
-            >
-            — weather and local time for cities you look up (proxied through this site's API; your
-            browser does not call wttr.in directly).
-          </li>
-          <li>
-            <span class="font-semibold text-surface-light">donations</span>
-            — payment buttons may send you to Stripe, PayPal, or Patreon. Card data stays with those
-            providers; this site does not store donation payment details.
+            <span v-else class="font-semibold text-surface-light">{{ item.label }}</span>
+            — {{ item.detail }}
           </li>
           <li v-if="isFirebaseAnalyticsEnabled">
             <a
-              href="https://policies.google.com/privacy"
+              :href="PRIVACY_PAGE.analyticsService.href"
               target="_blank"
               rel="noopener noreferrer"
               class="font-semibold text-accent-coral transition-colors hover:text-accent-violet"
-              >Firebase Analytics</a
+              >{{ PRIVACY_PAGE.analyticsService.label }}</a
             >
-            — anonymous usage statistics, only after analytics consent.
+            — {{ PRIVACY_PAGE.analyticsService.detail }}
           </li>
           <li v-if="isSentryEnabled">
             <a
-              href="https://sentry.io/privacy/"
+              :href="PRIVACY_PAGE.monitoringService.href"
               target="_blank"
               rel="noopener noreferrer"
               class="font-semibold text-accent-coral transition-colors hover:text-accent-violet"
-              >Sentry</a
+              >{{ PRIVACY_PAGE.monitoringService.label }}</a
             >
-            — error and performance monitoring, only after monitoring consent.
+            — {{ PRIVACY_PAGE.monitoringService.detail }}
           </li>
         </ul>
       </section>
 
       <section class="mb-4 pb-12 md:pb-16" aria-labelledby="privacy-contact">
         <h2 id="privacy-contact" class="mb-3 text-xl font-semibold text-accent-coral">
-          ask for a change
+          {{ PRIVACY_PAGE.contact.heading }}
         </h2>
         <p class="mb-3 leading-relaxed text-surface-sage">
-          Contact is how to ask for deletion or a change to feedback or account data.
+          {{ PRIVACY_PAGE.contact.body }}
         </p>
         <div class="flex flex-wrap gap-4">
           <ContactLinkChip v-for="link in contactLinks" :key="link.id" :link="link" />

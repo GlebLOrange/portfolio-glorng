@@ -34,7 +34,7 @@ HTTPS termination is expected upstream of compose nginx (port 80 by default); `s
 This is a personal portfolio, not a multi-tenant SaaS. The following are **documented absences**, not missing features to ship casually:
 
 - **No public `/pricing` route** — compensation is role/contract specific; the site may link a donate/support path only.
-- **No public `/terms` route** — privacy is covered at `/privacy`; operator terms are not published as a product ToS.
+- **No public `/terms` route** — privacy is covered at `/privacy`; operator terms are not published as a product ToS. Warm 404 copy lives in [`client/src/constants/notFoundPage.ts`](../../client/src/constants/notFoundPage.ts).
 - **Public registration stays disabled** — login is operator sign-in only; do not enable self-serve signup without an explicit product decision.
 
 First-visitor intentional gaps: [`qa/first-users/intentional-gaps.md`](../../qa/first-users/intentional-gaps.md) (index: [`qa/first-users/index.md`](../../qa/first-users/index.md)).
