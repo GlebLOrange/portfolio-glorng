@@ -23,25 +23,52 @@ const emit = defineEmits<{
   select: [file: File];
 }>();
 
-const dragOver = ref(false);
+const dragDepth = ref(0);
+const dragOver = computed(() => dragDepth.value > 0);
 const fileInputRef = useTemplateRef<HTMLInputElement>("fileInput");
 const hintId = useId();
 const describedBy = computed(() => (props.selectedName || !props.hint ? undefined : hintId));
+
+function matchesAccept(file: File, accept?: string): boolean {
+  if (!accept || !accept.trim()) return true;
+  const rules = accept
+    .split(",")
+    .map((rule) => rule.trim().toLowerCase())
+    .filter(Boolean);
+  if (rules.length === 0) return true;
+  const name = file.name.toLowerCase();
+  const mime = file.type.toLowerCase();
+  return rules.some((rule) => {
+    if (rule.startsWith(".")) return name.endsWith(rule);
+    if (rule.endsWith("/*")) return mime.startsWith(rule.slice(0, -1));
+    return mime === rule;
+  });
+}
 
 function openPicker(): void {
   fileInputRef.value?.click();
 }
 
 function onFileSelect(event: Event): void {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
+  if (!(event.target instanceof HTMLInputElement)) return;
+  const file = event.target.files?.[0];
   if (file) emit("select", file);
+  // Allow re-selecting the same file without requiring parent clear().
+  event.target.value = "";
+}
+
+function onDragEnter(): void {
+  dragDepth.value += 1;
+}
+
+function onDragLeave(): void {
+  dragDepth.value = Math.max(0, dragDepth.value - 1);
 }
 
 function onDrop(event: DragEvent): void {
-  dragOver.value = false;
+  dragDepth.value = 0;
   const file = event.dataTransfer?.files?.[0];
-  if (file) emit("select", file);
+  if (file && matchesAccept(file, props.accept)) emit("select", file);
 }
 
 function clear(): void {
@@ -79,8 +106,9 @@ defineExpose({ clear });
       @click="openPicker"
       @keydown.enter.prevent="openPicker"
       @keydown.space.prevent="openPicker"
-      @dragover.prevent="dragOver = true"
-      @dragleave="dragOver = false"
+      @dragenter.prevent="onDragEnter"
+      @dragover.prevent
+      @dragleave="onDragLeave"
       @drop.prevent="onDrop"
     >
       <p v-if="selectedName" class="text-sm text-surface-light">{{ selectedName }}</p>

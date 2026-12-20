@@ -13,7 +13,7 @@ import {
 import { computed } from "vue";
 import { Line } from "vue-chartjs";
 
-import { resolveChartTheme } from "@/components/charts/chartTheme";
+import { resolveChartTheme, withAlpha } from "@/components/charts/chartTheme";
 import { colorThemeResolved } from "@/composables/useColorTheme";
 
 ChartJS.register(
@@ -37,8 +37,14 @@ const theme = computed(() => {
   return resolveChartTheme();
 });
 
+const chartLabel = computed(() =>
+  props.labels.length
+    ? `Response time line chart across ${props.labels.length} checks`
+    : "Response time chart",
+);
+
 const chartData = computed(() => {
-  const color = theme.value.colors[0] ?? "#fafafa";
+  const color = theme.value.colors[0];
   return {
     labels: props.labels,
     datasets: [
@@ -46,7 +52,7 @@ const chartData = computed(() => {
         label: "Response time (ms)",
         data: props.values,
         borderColor: color,
-        backgroundColor: `${color}33`,
+        backgroundColor: withAlpha(color, 0.2),
         tension: 0.3,
         fill: true,
       },
@@ -67,7 +73,7 @@ const chartOptions = computed(() => {
 </script>
 
 <template>
-  <div class="h-56">
+  <div class="h-56" role="img" :aria-label="chartLabel">
     <Line :data="chartData" :options="chartOptions" />
   </div>
 </template>

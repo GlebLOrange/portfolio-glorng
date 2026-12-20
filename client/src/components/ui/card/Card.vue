@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, useAttrs } from "vue";
 
+import { pickNativeAttrs } from "@/components/ui/fieldA11y";
+
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(
@@ -78,8 +80,7 @@ const rootClass = computed(() => [
 ]);
 
 const rootAttrs = computed(() => {
-  const { class: _class, ...rest } = attrs as Record<string, unknown>;
-  void _class;
+  const rest = pickNativeAttrs(attrs);
   if (!needsKeyboardSemantics.value) {
     if (props.as === "button" && rest.type == null) {
       return { ...rest, type: "button" };
@@ -97,12 +98,20 @@ function onKeydown(event: KeyboardEvent): void {
   if (!needsKeyboardSemantics.value) return;
   if (event.key !== "Enter" && event.key !== " ") return;
   event.preventDefault();
-  (event.currentTarget as HTMLElement).click();
+  if (event.currentTarget instanceof HTMLElement) {
+    event.currentTarget.click();
+  }
 }
 </script>
 
 <template>
-  <component :is="as" v-bind="rootAttrs" :class="rootClass" @keydown="onKeydown">
+  <component
+    :is="as"
+    v-bind="rootAttrs"
+    :class="rootClass"
+    :style="attrs.style"
+    @keydown="onKeydown"
+  >
     <slot />
   </component>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import SiteLogo from "@/components/brand/SiteLogo.vue";
@@ -37,11 +37,10 @@ async function loadDonations(): Promise<void> {
   donationsError.value = false;
   try {
     await fetchDonations();
+    donationsFetched.value = true;
   } catch (err) {
     if (import.meta.env.DEV) console.error(err);
     donationsError.value = true;
-  } finally {
-    donationsFetched.value = true;
   }
 }
 
@@ -55,16 +54,16 @@ watch(
   { immediate: true },
 );
 
-onMounted(() => {
-  if (String(route.query.donated ?? "") === "1") {
-    showDonationThanks.value = true;
-    void consumeQueryParams(router, route.path, route.query, ["donated"]);
-  }
-});
-
-onUnmounted(() => {
-  showDonationThanks.value = false;
-});
+watch(
+  () => route.query.donated,
+  (donated) => {
+    if (String(donated ?? "") === "1") {
+      showDonationThanks.value = true;
+      void consumeQueryParams(router, route.path, route.query, ["donated"]);
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <template>

@@ -35,13 +35,13 @@ function crumbIconSlug(label: string): string | null {
 function currentClass(linked = false): string {
   const hover = linked ? " transition-colors hover:text-accent-coral" : "";
   if (props.elevated) {
-    return `page-breadcrumb nav-current inline-flex h-8 max-w-full items-center gap-1.5 truncate text-xl font-bold leading-none text-surface-light${hover}`;
+    return `page-breadcrumb nav-current inline-flex min-h-11 max-w-full items-center gap-1.5 truncate text-xl font-bold leading-none text-surface-light${hover}`;
   }
   return `page-breadcrumb nav-current inline-flex items-center gap-1.5 font-medium text-surface-light${hover}`;
 }
 
 const ancestorClass =
-  "page-breadcrumb inline-flex h-8 items-center gap-1.5 text-sm text-surface-mid transition-colors hover:text-accent-coral";
+  "page-breadcrumb inline-flex min-h-11 items-center gap-1.5 text-sm text-surface-mid transition-colors hover:text-accent-coral";
 </script>
 
 <template>
@@ -56,7 +56,7 @@ const ancestorClass =
         <RouterLink
           v-if="seg.to"
           :to="seg.to"
-          class="relative z-10 inline-flex h-8 min-w-0 cursor-pointer items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+          class="relative z-10 inline-flex min-h-11 min-w-0 cursor-pointer items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
           :aria-current="isCurrent(idx) ? 'page' : undefined"
           :title="crumbLabel(seg.label)"
         >
