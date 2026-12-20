@@ -20,17 +20,20 @@ const props = withDefaults(
     showLeading?: boolean;
     /** Top sits above the list; bottom keeps page-body pin behavior. */
     placement?: "top" | "bottom";
+    /** Show prev/next chrome even on a single page. */
+    alwaysShowControls?: boolean;
   }>(),
   {
     ariaLabel: "pagination",
     placement: "bottom",
+    alwaysShowControls: false,
   },
 );
 
 const emit = defineEmits<{ prev: []; next: []; first: []; last: [] }>();
 const slots = useSlots();
 
-const showPagination = computed(() => props.totalPages > 1);
+const showPagination = computed(() => props.alwaysShowControls || props.totalPages > 1);
 const hasLeading = computed(() =>
   props.showLeading !== undefined ? props.showLeading : Boolean(slots.leading),
 );

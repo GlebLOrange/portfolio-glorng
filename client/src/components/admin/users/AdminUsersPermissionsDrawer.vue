@@ -45,7 +45,7 @@ function roleBadge(user: AdminUserSummary): BadgeView {
 <template>
   <BaseDrawer
     :open="user !== null"
-    :title="user ? `Permissions · ${user.display_name || user.email}` : 'User permissions'"
+    :title="user ? `permissions · ${user.display_name || user.email}` : 'User permissions'"
     max-width="2xl"
     @close="emit('close')"
   >
@@ -63,7 +63,7 @@ function roleBadge(user: AdminUserSummary): BadgeView {
           />
         </div>
         <p class="text-xs text-surface-muted">
-          Joined {{ formatDate(user.created_at) }} ·
+          joined {{ formatDate(user.created_at) }} ·
           {{ permissionCount(props.draftPermissions) }} tool permissions selected
         </p>
         <p

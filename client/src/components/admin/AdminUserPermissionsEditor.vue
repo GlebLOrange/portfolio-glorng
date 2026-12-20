@@ -82,9 +82,9 @@ function servicePermissionSummary(service: PlatformService): string {
           @change="toggleSuperuser(($event.target as HTMLInputElement).checked)"
         />
         <span class="min-w-0">
-          <span class="font-semibold">Platform superuser</span>
+          <span class="font-semibold">platform superuser</span>
           <span class="block text-xs text-surface-mid mt-1">
-            Full admin access to all tools and user management
+            full admin access to all tools and user management
           </span>
         </span>
       </label>
@@ -99,7 +99,7 @@ function servicePermissionSummary(service: PlatformService): string {
     <div class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-sm font-semibold text-surface-light">Tool permissions</h3>
+          <h3 class="text-sm font-semibold text-surface-light">tool permissions</h3>
           <p class="text-xs text-surface-mid">
             <template v-if="isSuperuser">All tools included via superuser</template>
             <template v-else>{{ explicitToolPermissionCount }} selected</template>
@@ -151,7 +151,7 @@ function servicePermissionSummary(service: PlatformService): string {
                   )
                 "
               />
-              <span class="capitalize">{{ capabilityLabel(capability) }}</span>
+              <span>{{ capabilityLabel(capability) }}</span>
               <span class="font-data text-surface-muted">{{
                 permissionKey(service.slug, capability)
               }}</span>

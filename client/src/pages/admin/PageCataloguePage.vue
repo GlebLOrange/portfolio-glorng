@@ -194,6 +194,7 @@ watch(filtering, (active, wasActive) => {
     hub="admin"
     back-to="/admin"
     body-width="content"
+    shell-class="page-shell-minus-20"
     description="skills, personas, mcp servers, plugins, and rules."
   >
     <div class="mb-3">
@@ -205,28 +206,7 @@ watch(filtering, (active, wasActive) => {
     </div>
 
     <AdminListToolbar>
-      <div class="flex min-w-0 flex-wrap items-center gap-2" role="radiogroup" aria-label="section">
-        <button
-          v-for="(option, index) in SECTION_OPTIONS"
-          :id="`catalogue-section-${option.value}`"
-          :key="option.value"
-          type="button"
-          role="radio"
-          :aria-checked="sectionFilter === option.value"
-          class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm outline-none focus-visible:ring-2"
-          :class="[
-            FOCUS_RING_DEFAULT,
-            sectionFilter === option.value
-              ? 'bg-accent-coral/15 font-semibold text-accent-coral'
-              : 'text-surface-mid hover:bg-surface-grid/50',
-          ]"
-          @click="setSectionFilter(option.value)"
-          @keydown="onSectionRadioKeydown($event, index)"
-        >
-          {{ option.label }}
-        </button>
-      </div>
-      <template #actions>
+      <div class="flex min-w-0 flex-wrap items-center gap-2">
         <AdminFilterDropdown
           label="status"
           show-filter-icon
@@ -249,7 +229,28 @@ watch(filtering, (active, wasActive) => {
             />
           </template>
         </AdminFilterDropdown>
-      </template>
+        <div class="flex min-w-0 flex-wrap items-center gap-2" role="radiogroup" aria-label="section">
+          <button
+            v-for="(option, index) in SECTION_OPTIONS"
+            :id="`catalogue-section-${option.value}`"
+            :key="option.value"
+            type="button"
+            role="radio"
+            :aria-checked="sectionFilter === option.value"
+            class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm outline-none focus-visible:ring-2"
+            :class="[
+              FOCUS_RING_DEFAULT,
+              sectionFilter === option.value
+                ? 'bg-accent-coral/15 font-semibold text-accent-coral'
+                : 'text-surface-mid hover:bg-surface-grid/50',
+            ]"
+            @click="setSectionFilter(option.value)"
+            @keydown="onSectionRadioKeydown($event, index)"
+          >
+            {{ option.label }}
+          </button>
+        </div>
+      </div>
     </AdminListToolbar>
 
     <p class="sr-only" role="status" aria-live="polite">{{ settledSummary }}</p>

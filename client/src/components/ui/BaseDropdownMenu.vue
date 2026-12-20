@@ -248,9 +248,12 @@ defineExpose({ close });
       role="menu"
       :aria-hidden="!open"
       :class="[
-        'absolute z-10 rounded-lg border border-surface-border bg-surface-card py-1 shadow-lg',
+        'absolute z-20 origin-top rounded-xl border border-surface-border bg-surface-card py-1 shadow-lg transition-all duration-150 ease-out motion-reduce:transition-none',
         isLabeledTrigger ? 'left-0 right-0' : 'right-0 min-w-[10rem]',
-        open ? menuPositionClass : 'invisible pointer-events-none',
+        menuPositionClass,
+        open
+          ? 'translate-y-0 scale-100 opacity-100'
+          : 'pointer-events-none invisible -translate-y-1 scale-[0.98] opacity-0',
       ]"
       @click.stop
     >

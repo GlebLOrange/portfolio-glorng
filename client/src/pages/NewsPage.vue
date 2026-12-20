@@ -130,6 +130,7 @@ watch(page, () => {
         :loading="listLoading"
         item-label="articles"
         aria-label="news pagination"
+        always-show-controls
         @first="goToPage(1)"
         @prev="goToPage(page - 1)"
         @next="goToPage(page + 1)"
