@@ -218,11 +218,11 @@ def render_resume_html(resume: dict[str, Any]) -> str:
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
       font-size: 9.5pt;
       line-height: 1.32;
-      color: #111827;
+      color: #14171f;
       margin: 0;
     }}
     header {{
-      border-bottom: 3px solid #7aa3d4;
+      border-bottom: 3px solid #d97724;
       padding-bottom: 0.35rem;
       margin-bottom: 0.55rem;
     }}
@@ -238,33 +238,33 @@ def render_resume_html(resume: dict[str, Any]) -> str:
       letter-spacing: -0.03em;
       font-weight: 700;
       margin: 0 0 0.12rem;
-      color: #111827;
+      color: #14171f;
     }}
     .title {{
       font-size: 11pt;
       font-weight: 600;
-      color: #7aa3d4;
+      color: #9a3e08;
       margin: 0 0 0.12rem;
     }}
     .tagline {{
       font-size: 9pt;
-      color: #4b5563;
+      color: #57606e;
       margin: 0 0 0.2rem;
     }}
     .header-meta {{
       font-size: 8.6pt;
-      color: #6b7280;
+      color: #57606e;
       margin: 0 0 0.25rem;
     }}
     .bio {{
       margin: 0.28rem 0 0;
-      color: #374151;
+      color: #14171f;
     }}
     h2 {{
       font-size: 8.2pt;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: #6b7280;
+      color: #57606e;
       border-bottom: none;
       padding-bottom: 0;
       margin: 0.7rem 0 0.32rem;
@@ -274,13 +274,13 @@ def render_resume_html(resume: dict[str, Any]) -> str:
       display: block;
       width: 1.6rem;
       height: 2px;
-      background: #7aa3d4;
+      background: #d97724;
       margin-top: 0.14rem;
     }}
     h3 {{
       font-size: 9.8pt;
       margin: 0 0 0.05rem;
-      color: #111827;
+      color: #14171f;
     }}
     .entry {{
       margin-bottom: 0.45rem;
@@ -295,17 +295,17 @@ def render_resume_html(resume: dict[str, Any]) -> str:
     }}
     .period {{
       font-size: 9pt;
-      color: #9ca3af;
+      color: #57606e;
       white-space: nowrap;
     }}
     .subtle {{
-      color: #7aa3d4;
+      color: #9a3e08;
       font-weight: 600;
       margin: 0;
     }}
     .summary {{
       margin: 0.12rem 0 0;
-      color: #374151;
+      color: #14171f;
     }}
     .skills {{
       columns: 2;
@@ -318,32 +318,32 @@ def render_resume_html(resume: dict[str, Any]) -> str:
     .skill-group h3 {{
       display: inline;
       font-size: 9.3pt;
-      color: #111827;
+      color: #14171f;
       margin: 0;
     }}
     .skill-group h3::after {{
       content: ": ";
-      color: #9ca3af;
+      color: #57606e;
     }}
     .skill-group p {{
       display: inline;
-      color: #374151;
+      color: #14171f;
     }}
     .highlights {{
       margin: 0.2rem 0 0;
       padding-left: 0.95rem;
-      color: #374151;
+      color: #14171f;
     }}
     .highlights li {{
       margin-bottom: 0.14rem;
     }}
     .tech {{
-      color: #9ca3af;
+      color: #57606e;
       font-size: 8.8pt;
       margin: 0.18rem 0 0;
     }}
     a {{
-      color: #7aa3d4;
+      color: #9a3e08;
       text-decoration: none;
     }}
     .contact {{
@@ -358,7 +358,7 @@ def render_resume_html(resume: dict[str, Any]) -> str:
       white-space: nowrap;
     }}
     .contact-sep {{
-      color: #9ca3af;
+      color: #d6dce5;
       font-size: 8.8pt;
     }}
     .lang-list {{

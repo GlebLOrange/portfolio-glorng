@@ -19,6 +19,8 @@ Source: [`client/`](../../client/).
 | Area | Paths | Notes |
 |------|-------|-------|
 | Public | `/`, `/tools`, `/recipes`, `/news`, … | Portfolio and guest tools |
+| Privacy | `/privacy` | Cookie and privacy copy from [`client/src/constants/privacyPage.ts`](../../client/src/constants/privacyPage.ts) |
+| Not found | `/:pathMatch(.*)*` | Unknown paths; default and warm 404 copy from [`client/src/constants/notFoundPage.ts`](../../client/src/constants/notFoundPage.ts). `/pricing`, `/terms`, and `/signup` stay 404 warm copy (no public routes). |
 | Auth | `/login`, `/settings`, … | `meta.requiresAuth` guards |
 | Admin | `/admin`, `/admin/*` hub routes | Capability / superuser checks via `usePermissions` |
 | Tools | `/tools`, `/expenses`, `/news`, … | Public catalog + capability-gated top-level tools |

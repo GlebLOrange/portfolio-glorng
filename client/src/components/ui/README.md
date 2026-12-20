@@ -78,7 +78,7 @@ Wash recipe (idle → hover/selected → active): fill `/10` → `/12` + border 
 
 **Text links** — use the `text-link` utility (primary ink + underline on hover/focus). Do not paint every `<a>` (tiles, nav, breadcrumbs stay undecorated).
 
-**Marketing vs product accents** — portfolio/marketing may use `accent-violet` (tertiary), `accent-golden`, and `.accent-gradient` on brand name moments. Product and admin chrome uses **primary + surfaces + error** — tertiary/custom only on labeled pills/chips (`section-label-pill--*`, CV/news chips).
+**Marketing vs product accents** — portfolio/marketing may use `accent-violet` (tertiary), `accent-golden`, and `.accent-gradient` on brand name moments. Product and admin chrome uses **primary + surfaces + error** — tertiary/custom only on labeled pills/chips (CV/news chips).
 
 ## Card system (`components/ui/card/`)
 
@@ -107,22 +107,25 @@ Canonical tokens live in `client/src/styles/main.css` as dual-theme CSS variable
 
 **Semantic aliases (prefer for new code):** `bg-page` (= `surface-dark`), `bg-card` (= `surface-card`), `text-text` (= `surface-light`), `text-text-muted` (= `surface-muted`). Legacy `surface-*` names remain supported. Browser `theme-color` lives in `constants/themeColors.ts`.
 
-**Roles (sheet):** `primary` / `on-primary` / `primary-container` for chrome. `accent-coral` and `accent-lavender` **alias primary**. `tertiary` (`accent-violet`) and `custom` (`status-cyan`) for pills/chips. `error` for destructive. Secondary **controls** stay surface+outline (sheet secondary fill matches primary).
+**Roles:** `primary` / `on-primary` for solid CTAs. `accent-coral` aliases primary. Accent text, links, and eyebrows use `tertiary`. `custom` (`status-cyan`) is for status. `error` for destructive. Secondary **controls** stay surface+outline.
+
+**Surface registers:** `PageShell` / `AuthPageShell` emit `data-surface="workspace"` (compact utility spacing) or `data-surface="editorial"` (public CV, News, Tools headers). Editorial enables `--text-editorial-hero` and `--space-editorial-section` without changing the root `html { font-size: 112.5%; }` scale.
 
 | Role | Token | Dark | Light |
 |---|---|---|---|
-| Primary | `primary` / `accent-coral` | `#cfbdfe` | `#63588d` |
-| On primary | `on-primary` / `on-accent` | `#1e1545` | `#ffffff` |
-| Primary container | `primary-container` | `#4b4073` | `#cfc6e7` |
-| Tertiary | `tertiary` / `accent-violet` | `#ffb1c8` | `#8d4b60` |
-| Error | `status-error` | `#ffb4ab` | `#bf1c1e` |
-| Custom | `custom` / `status-cyan` | `#8dceed` | `#23648a` |
-| Success (status only) | `status-success` | `#a8d08d` | `#3b6d11` |
-| Warning (status only) | `status-warning` | `#e8c468` | `#8b6914` |
-| Page bg | `surface-dark` | `#141218` | `#fef7ff` |
-| Card | `surface-card` | `#1d1b20` | `#f2ecf4` |
-| Primary text | `surface-light` | `#e6e1e5` | `#1d1b20` |
-| Muted text | `surface-muted` | `#9a96a0` | `#605c66` |
+| Page bg | `surface-dark` | `#111318` | `#f7f8fa` |
+| Card | `surface-card` | `#181b22` | `#ffffff` |
+| Chip / inset | `surface-grid` | `#20242d` | `#eef1f5` |
+| Hairline | `surface-border` | `#2c313d` | `#d6dce5` |
+| Primary text | `surface-light` | `#eef1f6` | `#14171f` |
+| Muted text | `surface-muted` | `#9ba3b0` | `#57606e` |
+| Primary CTA fill | `primary` / `accent-coral` | `#f0943d` | `#d97724` |
+| Ink on primary | `on-primary` / `on-accent` | `#141210` | `#141210` |
+| Accent text / link | `tertiary` | `#f5a654` | `#9a3e08` |
+| Success (status only) | `status-success` | `#6ee7b7` | `#147236` |
+| Info / cyan | `status-cyan` | `#7dd3fc` | `#1d4ed8` |
+| Warning (status only) | `status-warning` | `#fbbf24` | `#925306` |
+| Error | `status-error` | `#fca5a5` | `#b91c1c` |
 
 Use `text-status-*`, `alert-surface-error`, `alert-surface-warning`, etc. — not raw Tailwind `red-400` / `amber-400`. Product button wash: idle `/10`, hover `/12` + border `/22`. Never invent one-off hex in components.
 

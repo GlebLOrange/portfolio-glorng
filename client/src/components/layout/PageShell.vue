@@ -25,6 +25,10 @@ const props = withDefaults(
     bodyClass?: string;
     /** Skip chrome sr-only h1 when the page renders its own visible heading. */
     omitHeading?: boolean;
+    /** Render a visible editorial page heading + optional description inside chrome. */
+    visibleHeading?: boolean;
+    /** Visual surface register for scoped editorial typography and rhythm. */
+    surface?: "workspace" | "editorial";
     /** Optional page help forwarded to chrome as a ? tip. */
     description?: string;
     /** @deprecated Prefer bodyWidth="column". Wrap slot in page-tool-body. */
@@ -36,6 +40,8 @@ const props = withDefaults(
     as: "div",
     bodyClass: "",
     omitHeading: false,
+    visibleHeading: false,
+    surface: "workspace",
     description: undefined,
     tool: false,
     bodyWidth: undefined,
@@ -60,12 +66,13 @@ const bodyClass = computed(() => [
 </script>
 
 <template>
-  <component :is="as" :class="shellClass">
+  <component :is="as" :class="shellClass" :data-surface="surface">
     <PageChrome
       :title="title"
       :breadcrumbs="breadcrumbs"
       :back-to="backTo"
       :omit-heading="omitHeading"
+      :visible-heading="visibleHeading"
       :description="description"
     />
     <div :class="bodyClass">

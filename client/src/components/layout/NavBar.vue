@@ -40,16 +40,11 @@ const themeToggleLabel = computed(() => {
   return "Color theme: dark. Click for light.";
 });
 
-// Hide on scroll everywhere except while the mobile menu is open so fixed chrome
-// cannot steal taps on hero CTAs (esp. ~375px portfolio after scroll).
+// Hide on scroll everywhere except while the mobile menu is open or a route opts out.
 const { isHidden: isHeaderHidden, show: showHeader } = useScrollDirection({
-  // Keep brand + nav pinned on CV and sparse 404 so section jumps stay reachable.
-  disabled: () =>
-    mobileOpen.value ||
-    route.name === "not-found" ||
-    route.name === "portfolio" ||
-    route.name === "profile",
+  disabled: () => mobileOpen.value || route.meta.hideHeaderOnScroll === false,
 });
+const isHeaderInert = computed(() => isHeaderHidden.value);
 
 function setPageInert(open: boolean): void {
   const main = document.getElementById("main-content");
@@ -119,7 +114,7 @@ async function handleGoHome(): Promise<void> {
       ref="headerEl"
       class="fixed left-0 right-0 top-0 z-40 border-b border-surface-border bg-surface-card transition-transform duration-200 pt-[env(safe-area-inset-top)]"
       :class="isHeaderHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'"
-      :inert="isHeaderHidden"
+      :inert="isHeaderInert"
     >
       <nav aria-label="main navigation">
         <div
@@ -127,83 +122,99 @@ async function handleGoHome(): Promise<void> {
         >
           <RouterLink
             to="/"
-            class="inline-flex min-h-11 min-w-11 items-center justify-center text-tertiary"
-            aria-label="gleb.y home"
+            class="inline-flex min-h-11 shrink-0 items-center gap-2.5 text-surface-light"
+            aria-label="Gleb.Y home"
             @click.prevent="handleGoHome"
           >
-            <SiteLogo class-name="h-9 w-auto" />
+            <SiteLogo class-name="h-7 w-7 shrink-0" />
+            <span class="text-base font-bold tracking-tight text-surface-light">Gleb.Y</span>
           </RouterLink>
 
-          <div class="hidden md:flex nav-menu items-center text-base shrink-0">
+          <div class="hidden md:flex nav-menu items-center text-sm shrink-0">
             <RouterLink
               to="/"
               class="nav-link-accent nav-item font-medium"
               :class="{
-                'text-accent-coral nav-current': navSection === 'portfolio',
+                'text-tertiary nav-current': navSection === 'portfolio',
               }"
               :aria-current="navSection === 'portfolio' ? 'page' : undefined"
               @click.prevent="handleGoHome"
             >
-              portfolio
+              Portfolio
             </RouterLink>
 
             <template v-if="!isResumeSurface">
-              <span class="mx-1 h-4 w-px bg-surface-border" aria-hidden="true" />
-
               <RouterLink
                 to="/tools"
                 class="nav-link-quiet nav-item"
-                :class="{ 'text-accent-coral nav-current': navSection === 'tools' }"
+                :class="{ 'text-tertiary nav-current': navSection === 'tools' }"
                 :aria-current="navSection === 'tools' ? 'page' : undefined"
               >
-                tools
+                Tools
               </RouterLink>
 
               <RouterLink
-                v-if="!auth.isAuthenticated"
-                to="/login"
+                to="/news"
                 class="nav-link-quiet nav-item"
-                :class="{ 'text-accent-coral nav-current': navSection === 'login' }"
-                :aria-current="navSection === 'login' ? 'page' : undefined"
+                :class="{ 'text-tertiary nav-current': navSection === 'news' }"
+                :aria-current="navSection === 'news' ? 'page' : undefined"
               >
-                admin
+                News
               </RouterLink>
 
-              <RouterLink
-                v-if="auth.isAuthenticated"
-                to="/settings"
-                class="nav-link-quiet nav-item"
-                :class="{
-                  'text-accent-coral nav-current': navSection === 'settings',
-                }"
-                :aria-current="navSection === 'settings' ? 'page' : undefined"
-              >
-                settings
-              </RouterLink>
+              <template v-if="auth.isAuthenticated">
+                <span class="mx-1 h-4 w-px bg-surface-border" aria-hidden="true" />
 
-              <button
-                v-if="auth.isAuthenticated"
-                type="button"
-                class="nav-link-quiet text-status-error nav-item"
-                @click="handleLogout"
-              >
-                <CloseIcon class-name="size-4 shrink-0" />
-                logout
-              </button>
+                <RouterLink
+                  to="/admin"
+                  class="nav-link-quiet nav-item"
+                  :class="{ 'text-tertiary nav-current': navSection === 'admin' }"
+                  :aria-current="navSection === 'admin' ? 'page' : undefined"
+                >
+                  Admin
+                </RouterLink>
+
+                <RouterLink
+                  to="/settings"
+                  class="nav-link-quiet nav-item"
+                  :class="{ 'text-tertiary nav-current': navSection === 'settings' }"
+                  :aria-current="navSection === 'settings' ? 'page' : undefined"
+                >
+                  Settings
+                </RouterLink>
+              </template>
             </template>
           </div>
 
-          <IconActionButton
-            quiet
-            class="shell-outside-end top-1/2 hidden -translate-y-1/2 md:inline-flex"
-            :aria-label="themeToggleLabel"
-            :title="themeToggleLabel"
-            @click="cyclePreference()"
-          >
-            <!-- sun = light, moon = dark -->
-            <SunIcon v-if="colorThemePreference === 'light'" class-name="size-4" />
-            <MoonIcon v-else class-name="size-4" />
-          </IconActionButton>
+          <div class="hidden md:flex items-center gap-2 shrink-0">
+            <RouterLink
+              to="/#contacts"
+              class="nav-item border border-surface-border bg-surface-dark px-3 text-sm font-medium text-surface-light transition-colors hover:border-tertiary hover:text-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+            >
+              Contact
+            </RouterLink>
+
+            <button
+              v-if="auth.isAuthenticated"
+              type="button"
+              class="nav-link-quiet text-status-error nav-item"
+              @click="handleLogout"
+            >
+              <CloseIcon class-name="size-4 shrink-0" />
+              Logout
+            </button>
+
+            <IconActionButton
+              quiet
+              :aria-label="themeToggleLabel"
+              :title="themeToggleLabel"
+              @click="cyclePreference()"
+            >
+              <!-- sun = light, moon = dark -->
+              <SunIcon v-if="colorThemePreference === 'light'" class-name="size-4" />
+              <MoonIcon v-else class-name="size-4" />
+            </IconActionButton>
+          </div>
 
           <div class="flex md:hidden items-center gap-2">
             <IconActionButton

@@ -24,8 +24,8 @@ const chartData = computed(() => {
     typeof document !== "undefined"
       ? getComputedStyle(document.documentElement)
           .getPropertyValue("--color-surface-dark")
-          .trim() || "#181c20"
-      : "#181c20";
+          .trim() || "#111318"
+      : "#111318";
   return {
     labels: props.labels,
     datasets: [

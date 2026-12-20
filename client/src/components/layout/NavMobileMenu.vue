@@ -121,58 +121,74 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
 
       <RouterLink
         to="/"
-        class="nav-link-accent nav-item text-base font-medium hover:bg-surface-card"
-        :class="{ 'text-accent-coral nav-current': navSection === 'portfolio' }"
+        class="nav-link-accent nav-item text-base font-medium hover:bg-surface-grid"
+        :class="{ 'text-tertiary nav-current': navSection === 'portfolio' }"
         :aria-current="navSection === 'portfolio' ? 'page' : undefined"
         @click.prevent="emit('go-home')"
       >
-        portfolio
+        Portfolio
       </RouterLink>
 
       <template v-if="!isResumeSurface">
-        <p class="text-label text-surface-muted px-2 py-1 mt-2 mb-1">more</p>
         <RouterLink
           to="/tools"
-          class="nav-link-quiet nav-item text-base hover:bg-surface-card"
-          :class="{ 'text-accent-coral nav-current': navSection === 'tools' }"
+          class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
+          :class="{ 'text-tertiary nav-current': navSection === 'tools' }"
           :aria-current="navSection === 'tools' ? 'page' : undefined"
           @click="emit('close')"
         >
-          tools
+          Tools
         </RouterLink>
 
         <RouterLink
-          v-if="!auth.isAuthenticated"
-          to="/login"
-          class="nav-link-quiet nav-item text-base hover:bg-surface-card"
-          :class="{ 'text-accent-coral nav-current': navSection === 'login' }"
-          :aria-current="navSection === 'login' ? 'page' : undefined"
+          to="/news"
+          class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
+          :class="{ 'text-tertiary nav-current': navSection === 'news' }"
+          :aria-current="navSection === 'news' ? 'page' : undefined"
           @click="emit('close')"
         >
-          admin
+          News
+        </RouterLink>
+      </template>
+
+      <RouterLink
+        to="/#contacts"
+        class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
+        @click="emit('close')"
+      >
+        Contact
+      </RouterLink>
+
+      <template v-if="!isResumeSurface && auth.isAuthenticated">
+        <div class="border-t border-surface-border my-2" />
+
+        <RouterLink
+          to="/admin"
+          class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
+          :class="{ 'text-tertiary nav-current': navSection === 'admin' }"
+          :aria-current="navSection === 'admin' ? 'page' : undefined"
+          @click="emit('close')"
+        >
+          Admin
         </RouterLink>
 
         <RouterLink
-          v-if="auth.isAuthenticated"
           to="/settings"
-          class="nav-link-quiet nav-item text-base hover:bg-surface-card"
-          :class="{
-            'text-accent-coral nav-current': navSection === 'settings',
-          }"
+          class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
+          :class="{ 'text-tertiary nav-current': navSection === 'settings' }"
           :aria-current="navSection === 'settings' ? 'page' : undefined"
           @click="emit('close')"
         >
-          settings
+          Settings
         </RouterLink>
 
         <button
-          v-if="auth.isAuthenticated"
           type="button"
-          class="nav-link-quiet text-status-error nav-item text-base hover:bg-surface-card text-left"
+          class="nav-link-quiet text-status-error nav-item text-base hover:bg-surface-grid text-left"
           @click="handleLogout"
         >
           <CloseIcon class-name="size-4 shrink-0" />
-          logout
+          Logout
         </button>
       </template>
     </div>

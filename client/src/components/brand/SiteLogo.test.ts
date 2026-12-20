@@ -1,47 +1,35 @@
 import { mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import SiteLogo from "@/components/brand/SiteLogo.vue";
-import { colorThemeResolved } from "@/composables/useColorTheme";
 
 describe("SiteLogo", () => {
-  beforeEach(() => {
-    colorThemeResolved.value = "dark";
-  });
-
-  it("renders the mark asset as an aria-hidden img", () => {
+  it("renders an inline aria-hidden SVG with two theme-token-bound paths", () => {
     const wrapper = mount(SiteLogo);
 
-    const img = wrapper.get("img");
-    expect(img.attributes("aria-hidden")).toBe("true");
-    expect(img.attributes("src")).toBe("/brand/gy-logo-512.png");
-    expect(img.attributes("alt")).toBe("");
-    expect(img.attributes("width")).toBe("100");
-    expect(img.attributes("height")).toBe("100");
-    expect(img.attributes("fetchpriority")).toBeUndefined();
+    expect(wrapper.find("img").exists()).toBe(false);
+    const svg = wrapper.get("svg");
+    expect(svg.attributes("aria-hidden")).toBe("true");
+    expect(svg.attributes("viewBox")).toBe("0 0 100 100");
+    expect(svg.attributes("width")).toBe("100");
+    expect(svg.attributes("height")).toBe("100");
+    expect(svg.classes()).toContain("text-surface-light");
+
+    const paths = svg.findAll("path");
+    expect(paths).toHaveLength(2);
+    expect(paths[0].attributes("fill")).toBe("currentColor");
+    expect(paths[1].attributes("fill")).toBe("var(--color-tertiary)");
   });
 
-  it("uses the full logo asset when variant is full", () => {
-    const wrapper = mount(SiteLogo, { props: { variant: "full" } });
+  it("preserves variant, className, and priority props without rendering raster images", () => {
+    const wrapper = mount(SiteLogo, {
+      props: { variant: "full", className: "h-7 w-7", priority: true },
+    });
 
-    const img = wrapper.get("img");
-    expect(img.attributes("src")).toBe("/brand/gy-logo-512.png");
-    expect(img.attributes("width")).toBe("100");
-    expect(img.attributes("height")).toBe("100");
-  });
-
-  it("sets fetchpriority high when priority is true", () => {
-    const wrapper = mount(SiteLogo, { props: { priority: true } });
-
-    expect(wrapper.get("img").attributes("fetchpriority")).toBe("high");
-  });
-
-  it("uses the light logo twin when theme is light", async () => {
-    colorThemeResolved.value = "light";
-    const mark = mount(SiteLogo);
-    expect(mark.get("img").attributes("src")).toBe("/brand/logo-light.png");
-
-    const full = mount(SiteLogo, { props: { variant: "full" } });
-    expect(full.get("img").attributes("src")).toBe("/brand/logo-light.png");
+    const svg = wrapper.get("svg");
+    expect(wrapper.find("img").exists()).toBe(false);
+    expect(svg.classes()).toContain("h-7");
+    expect(svg.classes()).toContain("w-7");
+    expect(svg.classes()).toContain("aspect-square");
   });
 });

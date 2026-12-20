@@ -6,13 +6,22 @@ defineOptions({ inheritAttrs: false });
 const props = withDefaults(
   defineProps<{
     variant?: "default" | "compact" | "dense" | "inset" | "ghost";
+    /** Explicit background surface register; overrides variant fill when set. */
+    surface?: "card" | "subtle" | "flat";
+    /** Explicit padding token; overrides variant padding when set. */
+    padding?: "default" | "compact" | "dense" | "none";
+    /** Draw a hairline border in idle state (defaults to false for quiet separation). */
+    bordered?: boolean;
     tint?: "default" | "danger";
     hoverable?: boolean;
     interactive?: boolean;
-    as?: "div" | "section" | "article" | "button" | "a" | "li" | "footer" | "header";
+    as?: "div" | "section" | "article" | "aside" | "button" | "a" | "li" | "footer" | "header";
   }>(),
   {
     variant: "default",
+    surface: undefined,
+    padding: undefined,
+    bordered: false,
     tint: "default",
     as: "div",
   },
@@ -27,15 +36,40 @@ const needsKeyboardSemantics = computed(
   () => Boolean(props.interactive) && !isNativeInteractive.value,
 );
 
+const surfaceClass = computed(() => {
+  if (props.tint === "danger") return "bg-status-error/10";
+  if (props.surface === "card") return "bg-surface-card";
+  if (props.surface === "subtle") return "bg-surface-grid";
+  if (props.surface === "flat") return "bg-transparent";
+  if (props.variant === "inset") return "bg-surface-dark/40";
+  if (props.variant === "ghost") return "bg-transparent";
+  return "bg-surface-card";
+});
+
+const paddingClass = computed(() => {
+  if (props.padding === "default") return "p-6";
+  if (props.padding === "compact") return "p-4";
+  if (props.padding === "dense") return "px-3 py-2";
+  if (props.padding === "none") return "p-0";
+  if (props.variant === "compact") return "p-4";
+  if (props.variant === "dense") return "px-3 py-2";
+  if (props.variant === "inset") return "p-3";
+  if (props.variant === "ghost") return "p-0";
+  return "p-6";
+});
+
+const borderClass = computed(() => {
+  if (props.tint === "danger") return "border-status-error/60";
+  if (props.bordered) return "border-surface-border";
+  return "border-transparent";
+});
+
 const rootClass = computed(() => [
   "border rounded-lg",
   props.as === "a" && "card-as-link",
-  props.variant === "default" && "p-6 bg-surface-card border-transparent",
-  props.variant === "compact" && "p-4 bg-surface-card border-transparent",
-  props.variant === "dense" && "px-3 py-2 bg-surface-card border-transparent rounded-lg",
-  props.variant === "inset" && "p-3 bg-surface-dark/40 border-transparent",
-  props.variant === "ghost" && "p-0 bg-transparent border-transparent",
-  props.tint === "danger" && "border-status-error/60 bg-status-error/10",
+  surfaceClass.value,
+  paddingClass.value,
+  borderClass.value,
   props.hoverable &&
     "hover:border-accent-coral active:border-accent-coral/80 transition-colors duration-200",
   (props.interactive || props.as === "a") &&

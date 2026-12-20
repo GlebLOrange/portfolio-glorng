@@ -46,7 +46,7 @@ describe("NavBar", () => {
     );
   });
 
-  it("uses SiteLogo on the home link with an accessible name", async () => {
+  it("uses an inline SVG logo and a visible Gleb.Y wordmark on the home link", async () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [{ path: "/", component: { template: "<div />" } }],
@@ -64,15 +64,15 @@ describe("NavBar", () => {
       },
     });
 
-    const home = wrapper.get('a[aria-label="gleb.y home"]');
+    const home = wrapper.get('a[aria-label="Gleb.Y home"]');
     expect(home.classes()).toContain("min-h-11");
-    expect(home.classes()).toContain("min-w-11");
-    expect(home.find("img").exists()).toBe(true);
-    expect(home.find("img").attributes("aria-hidden")).toBe("true");
-    expect(home.text()).not.toContain("Gleb.Y");
+    expect(home.find("img").exists()).toBe(false);
+    expect(home.find("svg").exists()).toBe(true);
+    expect(home.find("svg").attributes("aria-hidden")).toBe("true");
+    expect(home.text()).toContain("Gleb.Y");
   });
 
-  it("shows admin in the desktop menu when signed out", async () => {
+  it("shows signed-out Portfolio, Tools, and News links and no admin link", async () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
@@ -80,6 +80,7 @@ describe("NavBar", () => {
         { path: "/login", component: { template: "<div />" } },
         { path: "/tools", component: { template: "<div />" } },
         { path: "/news", component: { template: "<div />" } },
+        { path: "/admin", component: { template: "<div />" } },
       ],
     });
     await router.push("/");
@@ -95,8 +96,12 @@ describe("NavBar", () => {
       },
     });
 
-    const login = wrapper.get('a[href="/login"]');
-    expect(login.text()).toContain("admin");
-    expect(login.classes()).toContain("nav-link-quiet");
+    const links = wrapper.findAll("a").map((link) => link.text());
+    expect(links).toEqual(expect.arrayContaining(["Portfolio", "Tools", "News"]));
+    expect(wrapper.get('a[href="/tools"]').text()).toContain("Tools");
+    expect(wrapper.get('a[href="/news"]').text()).toContain("News");
+    expect(wrapper.find('a[href="/login"]').exists()).toBe(false);
+    expect(wrapper.find('a[href="/admin"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain("Admin");
   });
 });

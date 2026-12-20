@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+
+import { PRIVACY_PAGE } from "@/constants/privacyPage";
+
+const REQUIRED_BROWSER_NAMES = ["access_token", "cc_cookie"] as const;
+const REQUIRED_SECTION_HEADINGS = ["this browser", "this server", "other services"] as const;
+
+describe("privacyPage fixture", () => {
+  it("keeps the title, updated date, intro, and contact copy", () => {
+    expect(PRIVACY_PAGE.title).toBe("privacy policy");
+    expect(PRIVACY_PAGE.updatedDate).toBe("20.12.2026");
+    expect(PRIVACY_PAGE.intro).toContain("This portfolio is run by one operator.");
+    expect(PRIVACY_PAGE.contact.body).toBe(
+      "Contact is how to ask for deletion or a change to feedback or account data.",
+    );
+  });
+
+  it("fails if privacy tables omit access_token, cc_cookie, or the three section headings", () => {
+    const browserNames = PRIVACY_PAGE.browserRows.map((row) => row.name);
+    for (const name of REQUIRED_BROWSER_NAMES) {
+      expect(browserNames).toContain(name);
+    }
+
+    const headings = [
+      PRIVACY_PAGE.sections.browser,
+      PRIVACY_PAGE.sections.server,
+      PRIVACY_PAGE.sections.other,
+    ];
+    expect(headings).toEqual([...REQUIRED_SECTION_HEADINGS]);
+  });
+});

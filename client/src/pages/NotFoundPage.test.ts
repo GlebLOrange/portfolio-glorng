@@ -4,6 +4,11 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  NOT_FOUND_DEFAULT,
+  NOT_FOUND_PATH_CONTEXTS,
+  NOT_FOUND_RECOVERY,
+} from "@/constants/notFoundPage";
 import NotFoundPage from "@/pages/NotFoundPage.vue";
 
 const mocks = vi.hoisted(() => ({
@@ -27,7 +32,7 @@ vi.mock("@/utils/publicSurface", () => ({
 
 const routerLinkStub = {
   props: ["to"],
-  template: '<a :href="typeof to === \'string\' ? to : \'#\'"><slot /></a>',
+  template: "<a :href=\"typeof to === 'string' ? to : '#'\"><slot /></a>",
 };
 
 function mountPage() {
@@ -45,9 +50,9 @@ describe("NotFoundPage", () => {
     mocks.isResumeSurface = false;
     const wrapper = mountPage();
 
-    expect(wrapper.get("h1").text()).toBe("This path isn't on Gleb.Y.");
+    expect(wrapper.get("h1").text()).toBe(NOT_FOUND_DEFAULT.heading);
     expect(wrapper.text()).toContain("404");
-    expect(wrapper.text()).toContain("Check the URL or jump to a section below.");
+    expect(wrapper.text()).toContain(NOT_FOUND_DEFAULT.body);
     expect(wrapper.text()).toContain("/this-does-not-exist");
     expect(wrapper.get("p.break-all").classes()).toContain("break-all");
 
@@ -56,10 +61,10 @@ describe("NotFoundPage", () => {
     expect(hrefs).toContain("/#experience");
     expect(hrefs).toContain("/tools");
     expect(hrefs).toContain("/news");
-    expect(wrapper.text()).toContain("experience");
-    expect(wrapper.text()).toContain("tools");
-    expect(wrapper.text()).toContain("news");
-    expect(wrapper.get("button").text()).toBe("Go back");
+    expect(wrapper.text()).toContain(NOT_FOUND_RECOVERY.experience);
+    expect(wrapper.text()).toContain(NOT_FOUND_RECOVERY.tools);
+    expect(wrapper.text()).toContain(NOT_FOUND_RECOVERY.news);
+    expect(wrapper.get("button").text()).toBe(NOT_FOUND_RECOVERY.goBack);
     expect(wrapper.text()).not.toMatch(/\bExperience\b/);
     expect(wrapper.text()).not.toMatch(/\bTools\b/);
     expect(wrapper.text()).not.toMatch(/\bNews\b/);
@@ -70,10 +75,12 @@ describe("NotFoundPage", () => {
     mocks.path = "/missing";
     mocks.isResumeSurface = false;
     mocks.back.mockClear();
+    const historyLength = vi.spyOn(window.history, "length", "get").mockReturnValue(2);
     const wrapper = mountPage();
 
     await wrapper.get("button").trigger("click");
     expect(mocks.back).toHaveBeenCalledTimes(1);
+    historyLength.mockRestore();
   });
 
   it("offers privacy recovery for mistyped privacy subpaths", () => {
@@ -84,7 +91,7 @@ describe("NotFoundPage", () => {
 
     const hrefs = wrapper.findAll("a").map((link) => link.attributes("href"));
     expect(hrefs).toContain("/privacy");
-    expect(wrapper.text()).toContain("privacy");
+    expect(wrapper.text()).toContain(NOT_FOUND_RECOVERY.privacy);
     expect(wrapper.text()).toContain("/privacy/asd");
   });
 
@@ -103,20 +110,20 @@ describe("NotFoundPage", () => {
   });
 
   it.each([
-    ["/pricing", "No public price list here.", "Compensation is role- and contract-specific"],
-    ["/rates", "No public price list here.", "Compensation is role- and contract-specific"],
-    ["/terms", "No public terms page.", "personal portfolio"],
-    ["/tos", "No public terms page.", "personal portfolio"],
-    ["/signup", "Signup isn't open.", "no public registration"],
-    ["/register", "Signup isn't open.", "no public registration"],
-  ] as const)("shows warm copy for %s", (path, title, bodySnippet) => {
+    ["/pricing", NOT_FOUND_PATH_CONTEXTS.pricing],
+    ["/rates", NOT_FOUND_PATH_CONTEXTS.rates],
+    ["/terms", NOT_FOUND_PATH_CONTEXTS.terms],
+    ["/tos", NOT_FOUND_PATH_CONTEXTS.tos],
+    ["/signup", NOT_FOUND_PATH_CONTEXTS.signup],
+    ["/register", NOT_FOUND_PATH_CONTEXTS.register],
+  ] as const)("shows warm copy for %s", (path, context) => {
     mocks.fullPath = path;
     mocks.path = path;
     mocks.isResumeSurface = false;
     const wrapper = mountPage();
 
-    expect(wrapper.get("h1").text()).toBe(title);
-    expect(wrapper.text()).toContain(bodySnippet);
+    expect(wrapper.get("h1").text()).toBe(context.title);
+    expect(wrapper.text()).toContain(context.body);
     expect(wrapper.text()).toContain(path);
   });
 
