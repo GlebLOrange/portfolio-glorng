@@ -1,3 +1,5 @@
+import { readStorageJson, removeStorageItem, writeStorageJson } from "@/utils/safeStorage";
+
 /** sessionStorage key for Feedback → EmailTool draft handoff (not secrets; still cleared on consume). */
 export const EMAIL_DRAFT_STORAGE_KEY = "glorng:email-draft";
 
@@ -29,7 +31,7 @@ export function parseEmailDraft(raw: unknown): EmailDraft | null {
 
 /** Persist an email draft for the next EmailTool mount. */
 export function writeEmailDraft(draft: EmailDraft): void {
-  sessionStorage.setItem(EMAIL_DRAFT_STORAGE_KEY, JSON.stringify(draft));
+  writeStorageJson("session", EMAIL_DRAFT_STORAGE_KEY, draft);
 }
 
 /**
@@ -37,14 +39,10 @@ export function writeEmailDraft(draft: EmailDraft): void {
  * Returns null when missing or invalid.
  */
 export function consumeEmailDraft(): EmailDraft | null {
-  const raw = sessionStorage.getItem(EMAIL_DRAFT_STORAGE_KEY);
-  sessionStorage.removeItem(EMAIL_DRAFT_STORAGE_KEY);
-  if (!raw) {
+  const parsed = readStorageJson("session", EMAIL_DRAFT_STORAGE_KEY);
+  removeStorageItem("session", EMAIL_DRAFT_STORAGE_KEY);
+  if (parsed === undefined) {
     return null;
   }
-  try {
-    return parseEmailDraft(JSON.parse(raw));
-  } catch {
-    return null;
-  }
+  return parseEmailDraft(parsed);
 }

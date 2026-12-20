@@ -1,29 +1,19 @@
 import { ref, type Ref } from "vue";
 
+import {
+  readStorageJson,
+  readStorageString,
+  writeStorageJson,
+  writeStorageString,
+} from "@/utils/safeStorage";
+
 function readStorage<T>(key: string, defaultValue: T): T {
-  if (typeof localStorage === "undefined") {
-    return defaultValue;
-  }
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw === null) {
-      return defaultValue;
-    }
-    return JSON.parse(raw) as T;
-  } catch {
-    return defaultValue;
-  }
+  const parsed = readStorageJson("local", key);
+  return parsed === undefined ? defaultValue : (parsed as T);
 }
 
 function writeStorage<T>(key: string, value: T): void {
-  if (typeof localStorage === "undefined") {
-    return;
-  }
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // ignore quota / private mode
-  }
+  writeStorageJson("local", key, value);
 }
 
 /**
@@ -58,15 +48,9 @@ export function useLocalStorageString(
 ): { value: Ref<string>; set: (next: string) => void } {
   const value = ref(defaultValue);
 
-  if (typeof localStorage !== "undefined") {
-    try {
-      const stored = localStorage.getItem(key)?.trim();
-      if (stored) {
-        value.value = stored;
-      }
-    } catch {
-      // ignore
-    }
+  const stored = readStorageString("local", key)?.trim();
+  if (stored) {
+    value.value = stored;
   }
 
   function set(next: string): void {
@@ -75,11 +59,7 @@ export function useLocalStorageString(
       return;
     }
     value.value = trimmed;
-    try {
-      localStorage.setItem(key, trimmed);
-    } catch {
-      // ignore
-    }
+    writeStorageString("local", key, trimmed);
   }
 
   return { value, set };

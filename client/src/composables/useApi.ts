@@ -16,8 +16,10 @@ type QueueEntry = {
 };
 let pendingQueue: QueueEntry[] = [];
 
-function isAuthRefreshRequest(url: string | undefined): boolean {
-  return typeof url === "string" && url.includes("/auth/refresh");
+function isAuthEndpointExemptFromRefresh(url: string | undefined): boolean {
+  if (typeof url !== "string") return false;
+  const pathname = url.split("?")[0] ?? "";
+  return /(?:^|\/)auth\/(?:refresh|login)\/?$/.test(pathname);
 }
 
 function flushQueue(error: unknown | null): void {
@@ -40,7 +42,7 @@ api.interceptors.response.use(
     if (error.response?.status !== 401 || !orig || orig._retry) {
       return Promise.reject(error);
     }
-    if (isAuthRefreshRequest(orig.url)) {
+    if (isAuthEndpointExemptFromRefresh(orig.url)) {
       return Promise.reject(error);
     }
 

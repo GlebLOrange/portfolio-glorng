@@ -264,6 +264,7 @@ export function useExpensesTool(quickAddRef: Ref<ExpenseQuickAddTarget | null> =
     handleExpenseSort: transactions.handleExpenseSort,
     openEdit: transactions.openEdit,
     openCreate: transactions.openCreate,
+    closeForm: transactions.closeForm,
     openSmartText: transactions.openSmartText,
     duplicateExpense: transactions.duplicateExpense,
     exportCsv: transactions.exportCsv,
