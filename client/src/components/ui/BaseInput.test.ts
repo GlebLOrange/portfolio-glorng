@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import BaseInput from "@/components/ui/BaseInput.vue";
 
 describe("BaseInput", () => {
-  it("hides the field name by default and keeps sr-only naming", () => {
+  it("renders a visible stacked label by default", () => {
     const wrapper = mount(BaseInput, {
       props: {
         id: "email",
@@ -12,9 +12,9 @@ describe("BaseInput", () => {
       },
     });
 
-    expect(wrapper.get("label.sr-only").attributes("for")).toBe("email");
-    expect(wrapper.get("label.sr-only").text()).toBe("Email");
-    expect(wrapper.find("label:not(.sr-only)").exists()).toBe(false);
+    expect(wrapper.get("label:not(.sr-only)").attributes("for")).toBe("email");
+    expect(wrapper.get("label:not(.sr-only)").text()).toBe("Email");
+    expect(wrapper.find("label.sr-only").exists()).toBe(false);
     expect(wrapper.get("input").attributes("id")).toBe("email");
   });
 
@@ -32,7 +32,7 @@ describe("BaseInput", () => {
     expect(wrapper.find("label:not(.sr-only)").exists()).toBe(false);
   });
 
-  it("renders a border-notch label when labelAlign is start", () => {
+  it("renders a stacked label above the input when labelAlign is start", () => {
     const wrapper = mount(BaseInput, {
       props: {
         id: "email",
@@ -41,8 +41,12 @@ describe("BaseInput", () => {
       },
     });
 
-    expect(wrapper.get("label:not(.sr-only)").attributes("for")).toBe("email");
+    const label = wrapper.get("label:not(.sr-only)");
+    expect(label.attributes("for")).toBe("email");
     expect(wrapper.find("span.text-surface-muted").exists()).toBe(false);
+    expect(label.element.compareDocumentPosition(wrapper.get("input").element)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
   });
 
   it("wires error text via aria-describedby and aria-invalid", () => {
@@ -130,7 +134,7 @@ describe("BaseInput", () => {
     expect(wrapper.find('button[aria-label="clear"]').exists()).toBe(false);
   });
 
-  it("empty labeled field keeps sr-only name and suppresses matching placeholder tip", () => {
+  it("empty labeled field keeps visible label and suppresses matching placeholder tip", () => {
     const wrapper = mount(BaseInput, {
       props: {
         id: "email",
@@ -140,8 +144,8 @@ describe("BaseInput", () => {
       },
     });
 
-    expect(wrapper.get("label.sr-only").text()).toBe("Email");
-    expect(wrapper.find("label:not(.sr-only)").exists()).toBe(false);
+    expect(wrapper.get("label:not(.sr-only)").text()).toBe("Email");
+    expect(wrapper.find("label.sr-only").exists()).toBe(false);
     expect(wrapper.find("#email-tip").exists()).toBe(false);
     expect(wrapper.get("input").attributes("title")).toBe("Email");
   });
@@ -156,8 +160,8 @@ describe("BaseInput", () => {
       },
     });
 
-    expect(wrapper.get("label.sr-only").text()).toBe("Email");
-    expect(wrapper.find("label:not(.sr-only)").exists()).toBe(false);
+    expect(wrapper.get("label:not(.sr-only)").text()).toBe("Email");
+    expect(wrapper.find("label.sr-only").exists()).toBe(false);
     expect(wrapper.get("#email-tip").text()).toBe("your@email.com");
     expect(wrapper.get("input").attributes("title")).toBe("Email");
   });
@@ -248,19 +252,24 @@ describe("BaseInput", () => {
     expect(wrapper.get('button[aria-label="clear"]').exists()).toBe(true);
   });
 
-  it("shows error in outer notch when error is present", () => {
+  it("keeps the visible label and renders error below when error is present", () => {
     const wrapper = mount(BaseInput, {
       props: {
         id: "pw",
         label: "password",
+        helper: "8+ characters",
         error: "Required field",
       },
     });
 
+    expect(wrapper.get("label:not(.sr-only)").text()).toBe("password");
+    expect(wrapper.get("#pw-helper").text()).toBe("8+ characters");
     expect(wrapper.get("#pw-error").text()).toBe("Required field");
     expect(wrapper.get("input").attributes("aria-invalid")).toBe("true");
-    // outer notch position is reserved for the error
-    expect(wrapper.find(".pt-2\\.5").exists()).toBe(true);
+    expect(wrapper.get("input").attributes("aria-describedby")).toBe("pw-error pw-helper");
+    expect(
+      wrapper.get("input").element.compareDocumentPosition(wrapper.get("#pw-error").element),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it("applies success and error border tones", () => {

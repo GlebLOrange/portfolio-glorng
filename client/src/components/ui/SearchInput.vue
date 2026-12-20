@@ -24,6 +24,8 @@ const props = withDefaults(
     placeholder?: string;
     /** Accessible name when placeholder is decorative. */
     ariaLabel?: string;
+    /** Visible inline label shown inside the leading edge when expanded (or always if non-collapsible). */
+    inlineLabel?: string;
     /** HTML minlength hint; search APIs gate at SEARCH_MIN_QUERY_LENGTH. */
     minLength?: number;
     /** Shrink control to content (tool action panels) instead of w-full. */
@@ -46,7 +48,8 @@ const overlayId = computed(() => `${inputId.value}-overlay`);
 const hasValue = computed(() => model.value.length > 0);
 const showOverlay = computed(() => Boolean(props.placeholder) && !hasValue.value);
 /** Decorative placeholder is not the accessible name. */
-const accessibleName = computed(() => props.ariaLabel || "search");
+const accessibleName = computed(() => props.ariaLabel || props.inlineLabel || "search");
+const showInlineLabel = computed(() => Boolean(props.inlineLabel) && !collapsed.value);
 const inputAttrs = computed(() => pickNativeAttrs(attrs));
 
 const inputEl = ref<HTMLInputElement | null>(null);
@@ -109,6 +112,13 @@ function clear(): void {
     >
       <SearchIcon class-name="size-4" />
     </span>
+    <label
+      v-if="showInlineLabel"
+      :for="inputId"
+      class="relative z-10 shrink-0 pl-1.5 pr-1 text-xs font-medium text-surface-muted"
+    >
+      {{ inlineLabel }}:
+    </label>
     <div
       :class="[
         'relative z-10 flex h-full min-w-0 flex-1 items-center',
@@ -124,7 +134,7 @@ function clear(): void {
         type="search"
         :minlength="minLength"
         :tabindex="collapsed ? -1 : undefined"
-        :aria-label="accessibleName"
+        :aria-label="showInlineLabel ? undefined : accessibleName"
         class="search-input-field relative z-10 h-full min-w-0 w-full border-0 bg-transparent py-0 pl-2 pr-1 text-left text-sm text-surface-light outline-none"
         v-bind="inputAttrs"
         @keydown.esc="collapsible && !hasValue ? (expandedState = false) : undefined"
@@ -135,7 +145,7 @@ function clear(): void {
         class="pointer-events-none absolute inset-y-0 left-2 right-1 z-0 flex items-center"
         aria-hidden="true"
       >
-        <span class="min-w-0 truncate text-sm text-surface-mid/50">
+        <span class="min-w-0 truncate text-sm text-surface-muted">
           {{ placeholder }}
         </span>
       </span>
