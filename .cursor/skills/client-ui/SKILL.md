@@ -78,7 +78,8 @@ Portfolio and marketing surfaces may use `accent-coral`, `accent-violet`, `accen
 - Reduce bright accent intensity on dark backgrounds (pale tokens already do this).
 - Preserve contrast between surface, border, and foreground layers.
 - Test charts, cards, and form controls in both modes.
-- Light defaults: page `#e5e7eb`, text `#111827`. Dark defaults: page `#111827`, text `#F9F9FB`.
+- Light defaults: page `#f7f8fa`, text `#14171f`. Dark defaults: page `#111318`, text `#eef1f6`.
+- Surface registers: `[data-surface="workspace"]` keeps compact tool/admin density; `[data-surface="editorial"]` is for public CV, News, and Tools headers (`--text-editorial-hero`, `--space-editorial-section`). Solid CTAs use `--palette-primary` with `--palette-on-primary`; accent text and links use `--palette-tertiary`.
 
 ## Accessibility (visual)
 

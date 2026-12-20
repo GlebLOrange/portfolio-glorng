@@ -159,11 +159,13 @@ function sectionCount(section: ToolsPageSection): number {
 
 <template>
   <PageShell
-    title="tools & services"
+    title="Tools & Services"
     :breadcrumbs="[{ label: 'tools', to: '/tools' }]"
     back-to="/"
     body-width="column"
-    omit-heading
+    surface="editorial"
+    visible-heading
+    description="Live public utilities running on this FastAPI + Vue stack."
   >
     <div
       v-for="notice in activeNotices"

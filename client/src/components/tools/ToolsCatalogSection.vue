@@ -41,7 +41,7 @@ function onToggle(event: Event): void {
 </script>
 
 <template>
-  <!-- Same visual weight as ToolsHubBoard h1; h2 keeps a single page outline. -->
+  <!-- Same visual weight as ToolsHubBoard h2; page h1 lives in PageChrome. -->
   <section v-if="!collapsible" :id="id" :class="SECTION_CLASS" :aria-labelledby="`${id}-heading`">
     <div class="flex items-center gap-3 sm:gap-4">
       <h2
@@ -60,11 +60,7 @@ function onToggle(event: Event): void {
 
   <details v-else :id="id" :open="open" :class="DETAILS_CLASS" @toggle="onToggle">
     <summary :class="SUMMARY_CLASS">
-      <ChevronIcon
-        direction="right"
-        :open="open"
-        class-name="size-3.5 text-surface-mid"
-      />
+      <ChevronIcon direction="right" :open="open" class-name="size-3.5 text-surface-mid" />
       <!-- No heading inside <summary> (AT drops/duplicates it); label once, count in the name. -->
       <span class="text-sm font-semibold text-surface-light" data-section-label>{{ label }}</span>
       <span class="ml-auto text-xs font-medium text-text-muted" aria-hidden="true">{{
