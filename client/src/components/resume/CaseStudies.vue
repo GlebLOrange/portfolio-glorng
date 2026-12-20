@@ -27,9 +27,13 @@ function isRepoHost(hostname: string): boolean {
 /** Short label for recruiters — avoid dumping the raw URL. */
 function linkLabel(url: string): string {
   try {
-    const host = new URL(url, "https://example.invalid").hostname;
-    if (isRepoHost(host)) {
+    const parsed = new URL(url, "https://example.invalid");
+    if (isRepoHost(parsed.hostname)) {
       return "repository";
+    }
+    const path = parsed.pathname.toLowerCase();
+    if (path.includes("/reference/security") || path.endsWith("security.html")) {
+      return "security docs";
     }
   } catch {
     // relative or non-URL path — fall through
@@ -49,7 +53,7 @@ function linkLabel(url: string): string {
       <div class="overflow-hidden">
         <img
           :src="projectArtForSlug(proj.slug, colorThemeResolved)"
-          :alt="`${proj.name} screenshot`"
+          :alt="`${proj.name} architecture diagram`"
           class="h-28 w-full object-cover object-center sm:h-32"
           width="640"
           height="200"

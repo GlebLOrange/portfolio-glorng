@@ -903,9 +903,9 @@ label {
   }
 }
 
-/** Soft tile wash — surface-card over page so compact cards still lift. */
+/** Soft tile wash — surface-grid over card so nested CV tiles lift. */
 @utility portfolio-cv-tile-wash {
-  background-color: var(--color-surface-card) !important;
+  background-color: var(--color-surface-grid) !important;
 }
 
 /** Primary tech/skill chips — 28% wash + primary text for AA contrast. */

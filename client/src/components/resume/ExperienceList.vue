@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import ChevronIcon from "@/components/icons/ChevronIcon.vue";
 import Spoiler from "@/components/ui/Spoiler.vue";
 import { Card } from "@/components/ui/card";
 import { PORTFOLIO_CV_TILE_CLASS } from "@/constants/portfolioSections";
@@ -36,9 +35,9 @@ const PROOF_COUNT = 3;
           :key="j"
           class="text-body flex gap-3"
         >
-          <ChevronIcon
-            direction="right"
-            class-name="mt-0.5 size-3.5 shrink-0 text-accent-golden"
+          <span
+            class="mt-1.5 size-1.5 shrink-0 rounded-[1px] bg-accent-golden"
+            aria-hidden="true"
           />
           <span>{{ highlight }}</span>
         </li>
@@ -54,9 +53,9 @@ const PROOF_COUNT = 3;
             :key="j"
             class="text-body flex gap-3"
           >
-            <ChevronIcon
-              direction="right"
-              class-name="mt-0.5 size-3.5 shrink-0 text-accent-golden"
+            <span
+              class="mt-1.5 size-1.5 shrink-0 rounded-[1px] bg-accent-golden"
+              aria-hidden="true"
             />
             <span>{{ highlight }}</span>
           </li>
