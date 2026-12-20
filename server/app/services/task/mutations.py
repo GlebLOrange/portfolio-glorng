@@ -140,7 +140,10 @@ class TaskMutationsMixin(TaskServiceBase):
                 },
             ),
         )
-        if task.google_event_id:
+        if task.google_event_id and new_status not in (
+            TaskStatus.CANCELLED,
+            TaskStatus.NOT_COMPLETED,
+        ):
             await self.enqueue_calendar_sync(
                 task_id=task.id,
                 action=SyncAction.UPDATE,

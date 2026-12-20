@@ -16,6 +16,7 @@ from app.db.documents.task import Task, TaskStatus
 from app.db.registry import DatabaseRegistry
 from app.services.task import (
     change_status,
+    create_reminder,
     get_closest_pending_tasks,
     get_task,
     reschedule_task,
@@ -35,6 +36,7 @@ from app.todobot.states.task import TaskBrowse
 from app.todobot.utils.action_help import toast_for
 from app.todobot.utils.markdown import escape_md
 from app.todobot.utils.nlp import parse_task_input
+from app.workers.scheduling import schedule_reminder, supersede_unsent_reminders
 
 router = Router()
 
@@ -210,6 +212,17 @@ async def _show_detail(
         reply_markup=markup,
     )
     await state.update_data(**{_SCREEN_MSG_KEY: sent.message_id})
+
+
+async def _recreate_reminder(
+    registry: DatabaseRegistry,
+    *,
+    task_id: int,
+    scheduled_at: datetime,
+) -> None:
+    await supersede_unsent_reminders(registry, task_id)
+    reminder = await create_reminder(registry, task_id=task_id, remind_at=scheduled_at)
+    await schedule_reminder(registry, reminder)
 
 
 async def _owned_task(
@@ -565,6 +578,11 @@ async def handle_my_tasks_callback(
             actor_id=telegram_user_id,
             source=AuditSource.TODOBOT,
         )
+        await _recreate_reminder(
+            registry,
+            task_id=task.id,
+            scheduled_at=task.scheduled_at,
+        )
         await state.update_data(**{_EDIT_DATE_KEY: None, _EDIT_TASK_KEY: None})
         await _show_detail(callback=callback, task=task, state=state)
         return
@@ -711,6 +729,11 @@ async def handle_my_tasks_time_text(
         actor_type=AuditActorType.TELEGRAM,
         actor_id=message.from_user.id,
         source=AuditSource.TODOBOT,
+    )
+    await _recreate_reminder(
+        registry,
+        task_id=task.id,
+        scheduled_at=task.scheduled_at,
     )
     await state.update_data(**{_EDIT_DATE_KEY: None, _EDIT_TASK_KEY: None})
     await state.set_state(TaskBrowse.browsing)

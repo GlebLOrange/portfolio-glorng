@@ -140,19 +140,6 @@ describe("ToolsPage catalog", () => {
     expect(wrapper.get('[data-testid="crumbs"]').text()).toBe("tools");
   });
 
-  it("shows video in the hub when authenticated with access", async () => {
-    canAccessMock.mockImplementation((slug: string) => slug === "vid-download");
-
-    const wrapper = mountPage();
-    await flushPromises();
-
-    const pills = wrapper.get("#utils").get('[aria-label="Utility tools"]');
-    expect(pills.text()).toMatch(/video/i);
-    expect(wrapper.find("#content").exists()).toBe(true);
-    expect(wrapper.get("#content").text()).not.toMatch(/video/i);
-    expect(tileTitleCount(wrapper, "video downloader")).toBe(0);
-  });
-
   it("shows file share and data extract in the hub and yours on content cards", async () => {
     canAccessMock.mockImplementation((slug: string) =>
       ["expenses", "file-share", "data-extract"].includes(slug),
@@ -283,10 +270,9 @@ describe("tools page group order", () => {
     expect(sections[1]?.services.map((tool) => tool.slug)).toEqual(["recipes"]);
   });
 
-  it("excludes health-checker and vid-download from the guest public catalog", () => {
+  it("excludes health-checker and expenses from the guest public catalog", () => {
     const slugs = publicToolsAsServices().map((tool) => tool.slug);
     expect(slugs).not.toContain("health-checker");
-    expect(slugs).not.toContain("vid-download");
     expect(slugs).not.toContain("expenses");
     expect(slugs).toContain("weather");
   });

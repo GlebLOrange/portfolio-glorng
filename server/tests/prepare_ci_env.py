@@ -15,7 +15,6 @@ CI_DEFAULTS = {
     "FERNET_SECRET": TEST_FERNET_KEY,
     "REDIS_PASSWORD": TEST_REDIS_PASSWORD,
     "REDIS_URL": f"redis://:{TEST_REDIS_PASSWORD}@127.0.0.1:6379/0",
-    "REDIS_CACHE_URL": f"redis://:{TEST_REDIS_PASSWORD}@127.0.0.1:6380/0",
     "UNTRUSTED_URL_TOOLS_ENABLED": "false",
     "UNTRUSTED_URL_TOOLS_EGRESS_ISOLATED": "false",
     "TELEGRAM_ALLOWED_USER_ID": "123456",
@@ -49,21 +48,17 @@ PRODUCTION_BASE = {
     "JWT_SECRET": TEST_JWT_KEY,
     "FERNET_SECRET": TEST_FERNET_KEY,
     "MONGODB_PASSWORD": "ci-mongodb-password-long-enough",
-    "RABBITMQ_PASSWORD": "ci-rabbitmq-password-long-enough",
     "REDIS_PASSWORD": TEST_REDIS_PASSWORD,
     "REDIS_URL": f"redis://:{TEST_REDIS_PASSWORD}@127.0.0.1:6379/0",
-    "REDIS_CACHE_URL": f"redis://:{TEST_REDIS_PASSWORD}@127.0.0.1:6380/0",
     "UNTRUSTED_URL_TOOLS_ENABLED": "false",
 }
 
 write_env(
     TESTS / ".env.test",
-    USE_SQLITE_TESTS="true",
     JWT_SECRET=TEST_JWT_KEY,
     FERNET_SECRET=TEST_FERNET_KEY,
     REDIS_PASSWORD=TEST_REDIS_PASSWORD,
     REDIS_URL=f"redis://:{TEST_REDIS_PASSWORD}@127.0.0.1:6379/0",
-    REDIS_CACHE_URL=f"redis://:{TEST_REDIS_PASSWORD}@127.0.0.1:6380/0",
     TELEGRAM_ALLOWED_USER_ID="123456",
     UNTRUSTED_URL_TOOLS_ENABLED="true",
     UNTRUSTED_URL_TOOLS_EGRESS_ISOLATED="true",
@@ -76,12 +71,6 @@ SCENARIOS: dict[str, dict[str, str]] = {
         **PRODUCTION_BASE,
         "TELEGRAM_BOT_TO_DO_TOKEN": "ci-test-token",
         "TELEGRAM_ALLOWED_USER_ID": "0",
-    },
-    "production-weak-postgres.env": {
-        **PRODUCTION_BASE,
-        "ENABLE_POSTGRES": "true",
-        "DATABASE_URL": "postgresql+asyncpg://test:test@localhost:5432/test",
-        "POSTGRES_PASSWORD": "weak",
     },
     "production-weak-redis.env": {
         **PRODUCTION_BASE,

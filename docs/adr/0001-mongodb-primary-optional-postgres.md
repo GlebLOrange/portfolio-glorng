@@ -1,20 +1,20 @@
-# ADR 0001: MongoDB primary with optional PostgreSQL
+# ADR 0001: MongoDB-only primary datastore with single Redis
 
-- **Status:** Accepted
+- **Status:** Accepted (updated for Mongo-only architecture)
 - **Date:** 2026-07-19
-- **Updated:** 2026-09-23
+- **Updated:** 2026-12-20
 
 ## Context
 
-The platform needs a primary document store for portfolio and tool data, plus optional full-text search and audit secondary storage. Not every deploy wants Postgres or Elasticsearch.
+The platform originally kept PostgreSQL and Elasticsearch as optional secondary stores alongside MongoDB and Redis. Maintaining SQLAlchemy/Alembic models, dual-write mirrors, and a separate search cluster added operational and schema drift overhead without serving active runtime traffic.
 
 ## Decision
 
-Use **MongoDB as the primary database**. PostgreSQL is optional (`--profile postgres`) for connection/bootstrap demos. Search and audit **dual-write** to Postgres require an extra opt-in (`POSTGRES_MIRROR_ENABLED=true`). Elasticsearch is optional for search (`make dev-search`). Feature flags and empty URLs keep lite mode free of those dependencies.
+Use **MongoDB as the sole database** and a **single Redis instance** for ephemeral state (token blacklist, rate limits, cache, Telegram FSM, and email dispatch claims). PostgreSQL, SQLAlchemy/Alembic migrations, dual-write mirrors, Elasticsearch, and any separate cache Redis instance have been removed from the active runtime stack.
 
 ## Consequences
 
-- Lite and ultra-lite workflows stay simple (Mongo + Redis).
-- Enabling Postgres alone does not change the search/audit write path.
-- Search/audit features must tolerate missing Postgres/ES.
-- Schema and migration stories differ by store; ops docs cover each path.
+- Every deployment topology (lite, ultra-lite, full prod) operates with MongoDB + one Redis instance.
+- Search documents, audit events, tasks, reminders, and app logs all live in MongoDB with explicit index initialization via `scripts/db_init.sh`.
+- Backups and restore drills target MongoDB, Redis, and media volumes only.
+- Earlier references to `POSTGRES_MIRROR_ENABLED`, Alembic migrations, or Elasticsearch profiles are retired.

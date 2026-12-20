@@ -27,11 +27,12 @@ async def test_ready_returns_dependency_checks(client: AsyncClient) -> None:
     assert isinstance(memory["maxmemory_policy"], str)
 
 
-async def test_ready_includes_rabbitmq_check(client: AsyncClient) -> None:
+async def test_ready_omits_rabbitmq_check(client: AsyncClient) -> None:
     response = await client.get("/api/ready")
     body = response.json()
-    assert "rabbitmq" in body["checks"]
-    assert body["checks"]["rabbitmq"] in {"ok", "degraded"}
+    assert "rabbitmq" not in body["checks"]
+    assert body["checks"]["mongodb"] == "ok"
+    assert body["checks"]["redis"] in {"ok", "warn"}
 
 
 @pytest.mark.asyncio

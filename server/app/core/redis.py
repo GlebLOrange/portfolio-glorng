@@ -50,12 +50,10 @@ async def _connect_redis(url: str, *, label: str) -> Redis:
 
 
 async def init_redis(url: str, cache_url: str | None = None) -> None:
-    """Initialize security Redis and optional cache Redis before accepting traffic.
+    """Initialize Redis before accepting traffic.
 
-    When ``cache_url`` is empty or equals ``url``, cache helpers share the security
-    client. Production should point ``REDIS_CACHE_URL`` at a separate Redis with
-    ``allkeys-lru`` so cache pressure cannot block blacklist or rate-limit writes
-    on the ``noeviction`` security instance.
+    When ``cache_url`` is empty or equals ``url``, cache helpers share the primary
+    client.
     """
     global _redis, _redis_cache
     _redis = await _connect_redis(url, label="security")

@@ -16,7 +16,7 @@ export const TOOLS_PAGE_GROUP_LABELS: Record<ToolsPageGroupId, string> = {
 export const TOOLS_PAGE_DEMO_SLUGS = new Set(["recipes"]);
 
 /** Capability extras that show a "yours" chip when listed as tiles. */
-const YOURS_CHIP_SLUGS = new Set(["expenses", "file-share", "vid-download", "data-extract"]);
+const YOURS_CHIP_SLUGS = new Set(["expenses", "file-share", "data-extract"]);
 
 /**
  * Utils tools open as standalone PageShell pages. Content and server stay catalog cards.
@@ -30,7 +30,6 @@ const SLUG_TO_GROUP: Record<string, ToolsPageGroupId> = {
   "url-shortener": "utils",
   "file-share": "utils",
   "data-extract": "utils",
-  "vid-download": "utils",
   email: "utils",
   "ai-chat": "utils",
   recipes: "content",

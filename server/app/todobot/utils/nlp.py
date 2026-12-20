@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time
 
 import dateparser
+from dateparser.search import search_dates
 
 from app.core.utils import local_now
 from app.settings import get_settings
@@ -57,29 +58,15 @@ def _extract_datetime(text: str) -> tuple[datetime | None, str]:
     if not parsed:
         return None, text
 
-    cleaned = dateparser.parse(
-        text,
-        settings={**parser_settings, "RETURN_AS_TIMEZONE_AWARE": False},
-    )
-
+    matches = search_dates(text, languages=["en"], settings=parser_settings)
     remaining = text
-    if cleaned:
-        for token in _datetime_tokens(text):
-            test = dateparser.parse(token, settings=parser_settings)
-            if test:
-                remaining = remaining.replace(token, "", 1).strip()
+    if matches:
+        for token, _dt in matches:
+            remaining = remaining.replace(token, "", 1).strip()
+    else:
+        remaining = ""
 
     return parsed, remaining
-
-
-def _datetime_tokens(text: str) -> list[str]:
-    """Generate candidate date/time substrings to try parsing."""
-    words = text.split()
-    candidates = []
-    for length in range(len(words), 0, -1):
-        for start in range(len(words) - length + 1):
-            candidates.append(" ".join(words[start : start + length]))
-    return candidates
 
 
 def _extract_location(text: str) -> tuple[str | None, str]:

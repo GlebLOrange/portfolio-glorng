@@ -1,5 +1,5 @@
 # Minimal default stack (used by `make` / `make dev`).
-# Vite runs on the host: `make dev-lite-client`. No RabbitMQ / client container.
+# Vite runs on the host: `make dev-lite-client`. No client container.
 services:
   client:
     profiles:

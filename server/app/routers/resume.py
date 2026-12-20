@@ -1,4 +1,4 @@
-"""Public resume API — JSON payload, PDF, recruiter text, filtered profile."""
+"""Public resume API — JSON payload, recruiter text, filtered profile."""
 
 from typing import Annotated, Any
 
@@ -14,11 +14,9 @@ from app.schemas.resume import ResumeProfileSelection
 from app.services.github_portfolio import get_public_github_repos
 from app.services.resume_export import (
     build_recruiter_profile,
-    resume_dict_for_pdf,
     resume_json_bytes,
     select_resume,
 )
-from app.services.resume_pdf import get_cached_resume_pdf
 
 router = APIRouter()
 
@@ -44,23 +42,6 @@ async def get_resume(registry: DbRegistry, settings: AppSettings) -> dict[str, A
         "repos": [repo.model_dump() for repo in repos],
     }
     return data
-
-
-@router.get(
-    "/pdf",
-    summary="Download resume PDF",
-    description="Generate and download the public portfolio resume as a PDF.",
-    dependencies=[Depends(rate_limit_api)],
-)
-async def download_resume_pdf() -> Response:
-    pdf = await get_cached_resume_pdf(resume_dict_for_pdf())
-    return Response(
-        content=pdf,
-        media_type="application/pdf",
-        headers={
-            "Content-Disposition": attachment_content_disposition("gleb.y.cv.pdf"),
-        },
-    )
 
 
 @router.get(

@@ -19,7 +19,6 @@ describe("toolIntros", () => {
       tasks: "tasks and reminders",
       expenses: "track spending",
       "file-share": "share files",
-      "vid-download": "save videos",
       "data-extract": "rows from files",
       news: "news digest",
       email: "send email",

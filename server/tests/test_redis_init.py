@@ -40,7 +40,7 @@ async def test_init_redis_separate_cache_client() -> None:
     ) as from_url:
         await init_redis(
             "redis://:pass@redis:6379/0",
-            "redis://:pass@redis-cache:6379/0",
+            "redis://:pass@redis-secondary:6379/0",
         )
     assert from_url.call_count == 2
     assert security.ping.await_count == 1

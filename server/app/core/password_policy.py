@@ -5,6 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 
 PASSWORD_MIN_LENGTH = 12
+PASSWORD_MAX_BYTES = 72
 PASSWORD_PATTERN = re.compile(
     r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{12,}$",
 )
@@ -22,6 +23,10 @@ def _common_passwords() -> frozenset[str]:
 
 def validate_password_strength(password: str) -> str:
     """Return password when it meets policy; raise ValueError otherwise."""
+    if len(password.encode("utf-8")) > PASSWORD_MAX_BYTES:
+        raise ValueError(
+            f"Password must not exceed {PASSWORD_MAX_BYTES} bytes when UTF-8 encoded"
+        )
     if not PASSWORD_PATTERN.match(password):
         raise ValueError(_PASSWORD_ERROR)
     if password.lower() in _common_passwords():

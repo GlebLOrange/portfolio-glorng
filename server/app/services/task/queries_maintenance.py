@@ -107,5 +107,6 @@ class TaskMaintenanceMixin(TaskServiceBase):
         )
         for task in tasks:
             await remove_task(self.registry, task.id)
+            await self._tasks().delete_related_for_task(task.id)
             await self._tasks().delete(task.id)
         return len(tasks)

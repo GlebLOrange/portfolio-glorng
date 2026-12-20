@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Daily DB maintenance: backup MongoDB/Redis/media (+ Postgres if enabled),
-# verify, rotate, migrate, optional offsite, notify.
-# Dumps run before migrate so a failed migrate still leaves a pre-change archive.
-# Usage: scripts/db_maintenance.sh [--check-stale]
+# Daily DB maintenance: backup MongoDB/Redis/media,
+# verify, rotate, optional offsite, notify.
+# Migration runs separately via --migrate.
+# Usage: scripts/db_maintenance.sh [-f <compose-file>]... [--check-stale|--migrate]
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -10,6 +10,7 @@ cd "$root"
 
 BACKUP_LOG_PATH="${BACKUP_CRON_LOG:-$root/logs/backup.log}"
 BACKUP_LOG_MAX_BYTES="${BACKUP_LOG_MAX_BYTES:-5242880}"
+CLI_COMPOSE_FILES=()
 
 log() {
   printf '[%s] %s\n' "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" "$*" >&2
@@ -18,10 +19,6 @@ log() {
 fail() {
   log "ERROR: $*"
   exit 1
-}
-
-postgres_enabled() {
-  [[ "${ENABLE_POSTGRES:-false}" == "true" ]]
 }
 
 require_nonempty() {
@@ -67,12 +64,6 @@ load_env() {
   : "${MONGODB_PASSWORD:?MONGODB_PASSWORD is required}"
   : "${REDIS_PASSWORD:?REDIS_PASSWORD is required}"
 
-  if postgres_enabled; then
-    : "${POSTGRES_USER:?POSTGRES_USER is required when ENABLE_POSTGRES=true}"
-    : "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required when ENABLE_POSTGRES=true}"
-    : "${POSTGRES_DB:?POSTGRES_DB is required when ENABLE_POSTGRES=true}"
-  fi
-
   apply_backup_defaults
 }
 
@@ -83,30 +74,33 @@ load_env_notify() {
 }
 
 compose() {
-  docker compose -f "$BACKUP_COMPOSE_FILE" "$@"
+  local -a compose_args=()
+  local -a files=()
+  local f
+  if (( ${#CLI_COMPOSE_FILES[@]} > 0 )); then
+    files=("${CLI_COMPOSE_FILES[@]}")
+  else
+    read -r -a files <<<"${BACKUP_COMPOSE_FILE:-docker-compose.prod.yml}"
+  fi
+  for f in "${files[@]}"; do
+    compose_args+=(-f "$f")
+  done
+  docker compose "${compose_args[@]}" "$@"
 }
 
-compose_postgres() {
-  compose --profile postgres "$@"
+redis_cli() {
+  REDISCLI_AUTH="$REDIS_PASSWORD" compose exec -T -e REDISCLI_AUTH redis redis-cli "$@"
 }
 
 ensure_stack_ready() {
   compose up -d mongodb redis
-  compose exec -T mongodb mongosh \
-    --username "$MONGODB_USER" \
-    --password "$MONGODB_PASSWORD" \
-    --authenticationDatabase admin \
-    --quiet \
-    --eval "db.adminCommand('ping').ok" >/dev/null
-
-  if postgres_enabled; then
-    compose_postgres up -d db
-    compose_postgres exec -T db pg_isready -U "$POSTGRES_USER" >/dev/null
-  fi
+  compose exec -T mongodb sh -c \
+    'mongosh --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --quiet --eval "db.adminCommand(\"ping\").ok"' \
+    >/dev/null
 }
 
 run_migrate() {
-  log "Running migrate service (Mongo indexes; Alembic if Postgres enabled)"
+  log "Running migrate service (Mongo indexes)"
   compose run --rm migrate
 }
 
@@ -118,11 +112,9 @@ backup_mongodb() {
 
   log "Backing up MongoDB to $dump_path"
   # Full instance archive (all DBs) for disaster recovery of the primary store.
-  compose exec -T mongodb mongodump \
-    --username "$MONGODB_USER" \
-    --password "$MONGODB_PASSWORD" \
-    --authenticationDatabase admin \
-    --archive | gzip >"$dump_path"
+  compose exec -T mongodb sh -c \
+    'exec mongodump --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --archive' \
+    | gzip >"$dump_path"
 
   require_nonempty "$dump_path" "MongoDB dump"
   verify_gzip "$dump_path" "MongoDB dump"
@@ -131,28 +123,30 @@ backup_mongodb() {
   echo "$dump_path"
 }
 
-backup_postgres() {
-  local stamp="$1"
-  local out_dir="$BACKUP_DIR/postgres"
-  local dump_path="$out_dir/proj_portfolio_${stamp}.dump.gz"
-  mkdir -p "$out_dir"
-
-  log "Backing up Postgres to $dump_path"
-  compose_postgres exec -T db pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB" | gzip >"$dump_path"
-  require_nonempty "$dump_path" "Postgres dump"
-  verify_gzip "$dump_path" "Postgres dump"
-  ln -sf "$(basename "$dump_path")" "$out_dir/proj_portfolio_latest.dump.gz"
-  echo "$dump_path"
-}
-
 backup_redis() {
   local stamp="$1"
   local out_dir="$BACKUP_DIR/redis"
   local out_path="$out_dir/proj_portfolio_redis_${stamp}.rdb"
+  local lastsave_before lastsave_now in_progress
+  local waited=0
+  local max_wait="${REDIS_BGSAVE_TIMEOUT_SECONDS:-120}"
   mkdir -p "$out_dir"
 
   log "Backing up Redis to $out_path"
-  compose exec -T redis redis-cli -a "$REDIS_PASSWORD" SAVE >/dev/null
+  lastsave_before="$(redis_cli LASTSAVE | tr -d '[:space:]')"
+  redis_cli BGSAVE >/dev/null
+  while (( waited < max_wait )); do
+    sleep 1
+    waited=$(( waited + 1 ))
+    lastsave_now="$(redis_cli LASTSAVE | tr -d '[:space:]')"
+    in_progress="$(redis_cli INFO persistence | tr -d '\r' | awk -F: '/^rdb_bgsave_in_progress:/{print $2}')"
+    if [[ "$lastsave_now" != "$lastsave_before" || "$in_progress" == "0" ]]; then
+      break
+    fi
+  done
+  if (( waited >= max_wait )); then
+    fail "Redis BGSAVE did not complete within ${max_wait}s"
+  fi
   compose cp "redis:/data/dump.rdb" "$out_path"
   require_nonempty "$out_path" "Redis dump"
   ln -sf "$(basename "$out_path")" "$out_dir/proj_portfolio_redis_latest.rdb"
@@ -224,10 +218,6 @@ rotate_backups() {
   log "Rotating backups (keep ${BACKUP_RETENTION_DAYS} days, ${BACKUP_RETENTION_WEEKS} weekly Sunday copies)"
   rotate_dated_backups "$BACKUP_DIR/mongodb" "proj_portfolio_mongo_*.archive.gz" "proj_portfolio_mongo_latest.archive.gz"
 
-  if postgres_enabled; then
-    rotate_dated_backups "$BACKUP_DIR/postgres" "proj_portfolio_*.dump.gz" "proj_portfolio_latest.dump.gz"
-  fi
-
   # Media is durable user content — same daily + Sunday policy as Mongo.
   rotate_dated_backups "$BACKUP_DIR/media" "proj_portfolio_media_*.tar.gz" "proj_portfolio_media_latest.tar.gz"
 
@@ -238,19 +228,9 @@ rotate_backups() {
 verify_mongodb_backup() {
   local dump_path="$1"
   log "Verifying MongoDB backup integrity (mongorestore --dryRun)"
-  gunzip -c "$dump_path" | compose exec -T mongodb mongorestore \
-    --username "$MONGODB_USER" \
-    --password "$MONGODB_PASSWORD" \
-    --authenticationDatabase admin \
-    --archive \
-    --dryRun \
+  gunzip -c "$dump_path" | compose exec -T mongodb sh -c \
+    'exec mongorestore --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --archive --dryRun' \
     >/dev/null
-}
-
-verify_postgres_backup() {
-  local dump_path="$1"
-  log "Verifying Postgres backup integrity"
-  gunzip -c "$dump_path" | compose_postgres exec -T db pg_restore --list >/dev/null
 }
 
 # Host Telegram notify — does not require the API container.
@@ -383,16 +363,13 @@ release_lock() {
 run_maintenance() {
   load_env
   mkdir -p "$BACKUP_DIR/mongodb" "$BACKUP_DIR/redis" "$BACKUP_DIR/media" logs
-  if postgres_enabled; then
-    mkdir -p "$BACKUP_DIR/postgres"
-  fi
 
   rotate_backup_log
 
   acquire_lock
   trap release_lock EXIT
 
-  local stamp mongo_dump_path pg_dump_path detail
+  local stamp mongo_dump_path detail
   stamp="$(date +"%Y-%m-%d_%H%M")"
   detail="stamp=${stamp}"
 
@@ -400,37 +377,60 @@ run_maintenance() {
 
   ensure_stack_ready
 
-  # Dump + verify first so migrate failures leave a usable pre-change archive.
   mongo_dump_path="$(backup_mongodb "$stamp")"
-  if postgres_enabled; then
-    pg_dump_path="$(backup_postgres "$stamp")"
-  fi
   backup_redis "$stamp"
   backup_media "$stamp"
-  rotate_backups
   verify_mongodb_backup "$mongo_dump_path"
-  if postgres_enabled; then
-    verify_postgres_backup "$pg_dump_path"
-  fi
+  rotate_backups
   run_offsite_backup
-
-  run_migrate
 
   write_last_success
   log "DB maintenance completed successfully"
   notify_result success "$detail"
 }
 
+run_migrate_only() {
+  load_env
+  mkdir -p "$BACKUP_DIR" logs
+  acquire_lock
+  trap release_lock EXIT
+  ensure_stack_ready
+  run_migrate
+}
+
 main() {
-  case "${1:-}" in
+  local action=""
+  while (( $# > 0 )); do
+    case "$1" in
+      -f)
+        if (( $# < 2 )) || [[ -z "$2" ]]; then
+          fail "-f requires a compose file path"
+        fi
+        CLI_COMPOSE_FILES+=("$2")
+        shift 2
+        ;;
+      --check-stale|--migrate)
+        if [[ -n "$action" ]]; then
+          fail "multiple actions specified: $action and $1"
+        fi
+        action="$1"
+        shift
+        ;;
+      *)
+        fail "unknown argument: $1 (use [-f <compose-file>]... [--check-stale|--migrate])"
+        ;;
+    esac
+  done
+
+  case "$action" in
     --check-stale)
       check_stale
       ;;
-    "" )
-      run_maintenance
+    --migrate)
+      run_migrate_only
       ;;
-    *)
-      fail "unknown argument: $1 (use --check-stale or no args)"
+    "")
+      run_maintenance
       ;;
   esac
 }

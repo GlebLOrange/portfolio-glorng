@@ -13,7 +13,6 @@ const TOOLS_NAV_PATHS = [
   "/expenses",
   "/file-share",
   "/data-extract",
-  "/vid-download",
   "/health-checker",
 ] as const;
 

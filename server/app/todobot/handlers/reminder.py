@@ -163,10 +163,10 @@ async def handle_postpone_preset(
         await callback.message.answer("Send a new date/time (e.g. tomorrow 3pm).")
         return
 
-    now = local_now()
     if choice == "1h":
-        new_at = local_naive_to_utc(now.replace(tzinfo=None) + timedelta(hours=1))
+        new_at = datetime.now(UTC) + timedelta(hours=1)
     elif choice == "tm09":
+        now = local_now()
         tomorrow = (now + timedelta(days=1)).replace(
             hour=9,
             minute=0,

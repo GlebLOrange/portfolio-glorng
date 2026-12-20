@@ -15,7 +15,7 @@ Use this when changing Python code under `server/`.
 - Dependencies are managed by `uv` in `server/pyproject.toml` and `server/uv.lock`.
 - Ruff is the source of truth for formatting and linting.
 - Configuration belongs in environment-backed settings, not hardcoded constants.
-- Primary data store is Motor/MongoDB. Optional Postgres is secondary. Do not assume SQLAlchemy, Alembic, Poetry, or `fastapi-users`.
+- Primary data store is Motor/MongoDB with a single Redis instance for ephemeral state. Do not assume PostgreSQL, Elasticsearch, SQLAlchemy, Alembic, Poetry, or `fastapi-users`.
 
 ## Key Principles
 
@@ -50,7 +50,7 @@ Use this when changing Python code under `server/`.
 
 - Use async database clients and avoid blocking I/O in request handlers.
 - Keep list endpoints paginated or explicitly bounded.
-- Check MongoDB/PostgreSQL indexes before adding query patterns that sort, filter, or search at scale.
+- Check MongoDB indexes before adding query patterns that sort, filter, or search at scale.
 - Treat Redis, RabbitMQ, external APIs, and LLM output as fallible external boundaries.
 
 ## Tests

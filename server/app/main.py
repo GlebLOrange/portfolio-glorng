@@ -8,11 +8,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.core.app_log_persist import start_app_log_worker, stop_app_log_worker
-from app.core.elasticsearch import (
-    close_elasticsearch,
-    init_elasticsearch,
-    is_elasticsearch_enabled,
-)
 from app.core.exceptions import ApiError
 from app.core.logging import logger
 from app.core.mongodb import bind_mongodb, clear_mongodb
@@ -20,8 +15,6 @@ from app.core.redis import close_redis, init_redis
 from app.db.init_service import DatabaseInitService
 from app.db.registry import DatabaseRegistry
 from app.openapi import configure_openapi
-from app.services.elasticsearch_app_logs import ensure_app_logs_index
-from app.services.elasticsearch_search import ensure_index
 from app.services.search_bootstrap import bootstrap_resume_index
 from app.settings import get_settings
 from app.workers.queue import close_job_queue, init_job_queue
@@ -33,7 +26,7 @@ def _init_sentry() -> None:
     if not settings.sentry_enabled():
         return
 
-    sentry_sdk.init(
+    sentry_sdk.init(  # type: ignore[call-arg]
         dsn=settings.SERVER_SENTRY_DSN,
         environment=settings.APP_ENV,
         release=settings.SERVER_SENTRY_RELEASE or None,
@@ -60,19 +53,6 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
 
     await init_redis(settings.REDIS_URL, settings.REDIS_CACHE_URL or None)
 
-    if settings.elasticsearch_enabled():
-        await init_elasticsearch(settings.ELASTICSEARCH_URL)
-        if is_elasticsearch_enabled():
-            try:
-                await ensure_index()
-                await ensure_app_logs_index()
-            except Exception as exc:
-                logger.error(
-                    "Elasticsearch index setup failed; external search disabled",
-                    error=exc,
-                )
-                await close_elasticsearch()
-
     registry = DatabaseRegistry()
     init_svc = DatabaseInitService(registry, settings)
     await init_svc.startup()
@@ -92,7 +72,6 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
     await stop_app_log_worker()
     await init_svc.shutdown()
     clear_mongodb()
-    await close_elasticsearch()
     await close_redis()
     logger.info("Shutdown complete")
 
@@ -119,7 +98,6 @@ def create_app() -> FastAPI:
                 error=exc,
                 context={"path": str(request.url.path)},
             )
-            sentry_sdk.capture_exception(exc)
         return JSONResponse(
             status_code=exc.status_code,
             content={"detail": exc.message},
@@ -153,7 +131,6 @@ def create_app() -> FastAPI:
             error=exc,
             context={"path": str(request.url.path)},
         )
-        sentry_sdk.capture_exception(exc)
         return JSONResponse(
             status_code=500,
             content={"detail": "Internal server error"},

@@ -390,6 +390,122 @@ class TestSyncTaskToGoogle:
         minutes = await _reminder_minutes_for_task(registry, task)
         assert minutes == [30]
 
+    @patch("app.services.calendar._build_service")
+    async def test_delete_absent_task_uses_allowed_user_id(
+        self,
+        mock_service_fn: MagicMock,
+        registry: DatabaseRegistry,
+    ) -> None:
+        from types import SimpleNamespace
+
+        allowed_uid = 777001
+        await create_google_credential(registry, telegram_user_id=allowed_uid)
+        task = await create_task(
+            registry,
+            telegram_user_id=allowed_uid,
+            google_event_id="gcal_orphan",
+        )
+        item = await create_sync_queue_item(
+            registry,
+            task_id=task.id,
+            action=SyncAction.DELETE,
+            google_event_id="gcal_orphan",
+        )
+        assert registry.tasks is not None
+        await registry.tasks.delete(task.id)
+
+        mock_service = MagicMock()
+        mock_service_fn.return_value = mock_service
+
+        with patch(
+            "app.services.calendar.get_settings",
+            return_value=SimpleNamespace(TELEGRAM_ALLOWED_USER_ID=allowed_uid),
+        ):
+            reason = await sync_task_to_google(registry, item)
+
+        assert reason is None
+        mock_service.events().delete.assert_called_once()
+
+    async def test_delete_absent_task_returns_not_found_when_allowed_user_unset(
+        self,
+        registry: DatabaseRegistry,
+    ) -> None:
+        from types import SimpleNamespace
+
+        task = await create_task(registry, google_event_id="gcal_orphan_2")
+        item = await create_sync_queue_item(
+            registry,
+            task_id=task.id,
+            action=SyncAction.DELETE,
+            google_event_id="gcal_orphan_2",
+        )
+        assert registry.tasks is not None
+        await registry.tasks.delete(task.id)
+
+        with patch(
+            "app.services.calendar.get_settings",
+            return_value=SimpleNamespace(TELEGRAM_ALLOWED_USER_ID=0),
+        ):
+            reason = await sync_task_to_google(registry, item)
+
+        assert reason == "Task not found"
+
+    async def test_build_service_caches_and_refreshes_on_expiry(
+        self,
+        registry: DatabaseRegistry,
+    ) -> None:
+        from types import SimpleNamespace
+
+        from app.services.calendar import (
+            GOOGLE_API_TIMEOUT_SECONDS,
+            _build_service,
+            _clear_service_cache,
+        )
+
+        cred = await create_google_credential(registry, telegram_user_id=777002)
+        _clear_service_cache()
+
+        mock_creds = MagicMock()
+        mock_creds.valid = True
+        mock_creds.expired = False
+        mock_service = MagicMock()
+
+        try:
+            with (
+                patch(
+                    "app.services.calendar.get_settings",
+                    return_value=SimpleNamespace(
+                        GOOGLE_CLIENT_ID="cid",
+                        GOOGLE_CLIENT_SECRET="csec",
+                    ),
+                ),
+                patch(
+                    "app.services.calendar.read_google_refresh_token",
+                    return_value="rt",
+                ),
+                patch("app.services.calendar.Credentials", return_value=mock_creds),
+                patch("app.services.calendar.httplib2.Http") as mock_http_cls,
+                patch("app.services.calendar.google_auth_httplib2.AuthorizedHttp"),
+                patch("app.services.calendar.build", return_value=mock_service) as bld,
+            ):
+                s1 = _build_service(cred)
+                s2 = _build_service(cred)
+                assert s1 is mock_service
+                assert s2 is mock_service
+                assert bld.call_count == 1
+                assert mock_creds.refresh.call_count == 1
+                mock_http_cls.assert_called_once_with(
+                    timeout=GOOGLE_API_TIMEOUT_SECONDS
+                )
+
+                mock_creds.expired = True
+                s3 = _build_service(cred)
+                assert s3 is mock_service
+                assert bld.call_count == 1
+                assert mock_creds.refresh.call_count == 2
+        finally:
+            _clear_service_cache()
+
 
 # --- process_sync_queue ---
 
