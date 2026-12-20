@@ -43,48 +43,6 @@
   status-cyan = info/secondary blue. accent-coral aliases primary so existing utilities follow.
 */
 :root,
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --palette-primary: #fafafa;
-  --palette-on-primary: #09090b;
-  --palette-primary-container: #27272a;
-  --palette-on-primary-container: #fafafa;
-  --palette-accent-coral: var(--palette-primary);
-  --palette-status-success: #34d399;
-  --palette-status-cyan: #7dd3fc;
-  --palette-status-error: #fca5a5;
-  --palette-error-container: #7f1d1d;
-  --palette-on-error: #ffffff;
-  --palette-status-critical: #fecaca;
-  --palette-status-warning: #fbbf24;
-  --palette-surface-light: #fafafa;
-  --palette-surface-sage: #a1a1aa;
-  --palette-surface-mid: #a1a1aa;
-  --palette-surface-muted: #a1a1aa;
-  --palette-surface-dark: #09090b;
-  --palette-surface-card: #18181b;
-  --palette-surface-border: #27272a;
-  --palette-surface-grid: #27272a;
-  --palette-tertiary: #fafafa;
-  --palette-on-tertiary: #09090b;
-  --palette-tertiary-container: #27272a;
-  --palette-on-tertiary-container: #fafafa;
-  --palette-accent-violet: var(--palette-tertiary);
-  --palette-accent-golden: #a1a1aa;
-  --palette-custom: var(--palette-status-cyan);
-  --palette-on-custom: #09090b;
-  --palette-label-ink: #fafafa;
-  --palette-on-accent: var(--palette-on-primary);
-  --palette-theme-color: #09090b;
-  --diagram-bg: #18181b;
-  --diagram-node: #27272a;
-  --diagram-stroke: #3f3f46;
-  --diagram-ink: #fafafa;
-  --diagram-accent: #fafafa;
-  --site-bg-image: none;
-  --site-bg-scrim: none;
-}
-
 html[data-theme="light"] {
   color-scheme: light;
   --palette-primary: #09090b;
@@ -125,6 +83,48 @@ html[data-theme="light"] {
   --diagram-accent: #09090b;
   --site-bg-scrim: none;
   --site-bg-image: none;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --palette-primary: #fafafa;
+  --palette-on-primary: #09090b;
+  --palette-primary-container: #27272a;
+  --palette-on-primary-container: #fafafa;
+  --palette-accent-coral: var(--palette-primary);
+  --palette-status-success: #34d399;
+  --palette-status-cyan: #7dd3fc;
+  --palette-status-error: #fca5a5;
+  --palette-error-container: #7f1d1d;
+  --palette-on-error: #ffffff;
+  --palette-status-critical: #fecaca;
+  --palette-status-warning: #fbbf24;
+  --palette-surface-light: #fafafa;
+  --palette-surface-sage: #a1a1aa;
+  --palette-surface-mid: #a1a1aa;
+  --palette-surface-muted: #a1a1aa;
+  --palette-surface-dark: #09090b;
+  --palette-surface-card: #18181b;
+  --palette-surface-border: #27272a;
+  --palette-surface-grid: #27272a;
+  --palette-tertiary: #fafafa;
+  --palette-on-tertiary: #09090b;
+  --palette-tertiary-container: #27272a;
+  --palette-on-tertiary-container: #fafafa;
+  --palette-accent-violet: var(--palette-tertiary);
+  --palette-accent-golden: #a1a1aa;
+  --palette-custom: var(--palette-status-cyan);
+  --palette-on-custom: #09090b;
+  --palette-label-ink: #fafafa;
+  --palette-on-accent: var(--palette-on-primary);
+  --palette-theme-color: #09090b;
+  --diagram-bg: #18181b;
+  --diagram-node: #27272a;
+  --diagram-stroke: #3f3f46;
+  --diagram-ink: #fafafa;
+  --diagram-accent: #fafafa;
+  --site-bg-image: none;
+  --site-bg-scrim: none;
 }
 
 /* Scoped editorial surface register (public CV / News / Tools headers). */
@@ -793,13 +793,13 @@ html[data-theme="light"] {
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 0.875rem 0.875rem;
-  /* dark theme (default): surface-muted #a1a1aa */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* light theme (default): surface-muted #71717a */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
-html[data-theme="light"] .field-select-chevron {
-  /* light theme: surface-muted #71717a */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+html[data-theme="dark"] .field-select-chevron {
+  /* dark theme: surface-muted #a1a1aa */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 @utility alert-surface-warning {
@@ -807,7 +807,7 @@ html[data-theme="light"] .field-select-chevron {
 }
 
 html {
-  /* color-scheme set per [data-theme]; :root falls back to dark tokens before FOUC */
+  /* color-scheme set per [data-theme]; :root falls back to light tokens before FOUC */
   scroll-behavior: smooth;
   font-size: 112.5%;
   -webkit-text-size-adjust: 100%;
@@ -922,7 +922,7 @@ label {
 }
 
 .site-header-shell {
-  max-width: 1120px;
+  max-width: 72rem;
 }
 
 .portfolio-cv--bento {
@@ -953,6 +953,20 @@ label {
 .bento-card:hover {
   border-color: color-mix(in srgb, var(--color-surface-muted) 70%, var(--color-surface-border));
   box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.07);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-card,
+  .bento-card:hover {
+    transition: none;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+  }
+}
+
+.philosophy-tile {
+  background: #09090b;
+  color: #fafafa;
+  border-color: #27272a;
 }
 
 .bg-dot-grid {

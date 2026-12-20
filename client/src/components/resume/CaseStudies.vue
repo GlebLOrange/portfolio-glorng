@@ -66,7 +66,8 @@ function closeProject(): void {
     <article
       v-for="proj in projects"
       :key="proj.slug"
-      class="bento-card cv-print-entry min-w-0 overflow-hidden"
+      class="bento-card cv-print-entry min-w-0 cursor-pointer overflow-hidden"
+      @click="openProject(proj)"
     >
       <CaseStudyDiagram :project="proj" />
 
@@ -77,7 +78,7 @@ function closeProject(): void {
             type="button"
             class="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-surface-border text-surface-muted transition-colors hover:border-surface-light hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral print:hidden"
             :aria-label="`Inspect ${proj.name}`"
-            @click="openProject(proj)"
+            @click.stop="openProject(proj)"
           >
             <span aria-hidden="true">↗</span>
           </button>
@@ -91,7 +92,7 @@ function closeProject(): void {
           <p class="mt-0.5 text-sm leading-relaxed text-surface-light">{{ proj.result }}</p>
         </div>
 
-        <Spoiler v-if="proj.problem || proj.approach" label="Problem & approach">
+        <Spoiler v-if="proj.problem || proj.approach" label="Problem & approach" @click.stop>
           <dl class="mt-3 space-y-2 border-t border-surface-border pt-3">
             <div v-if="proj.problem">
               <dt class="text-label text-surface-muted">Problem</dt>
@@ -110,7 +111,7 @@ function closeProject(): void {
           </span>
         </div>
 
-        <p v-if="proj.url" class="mt-1">
+        <p v-if="proj.url" class="mt-1" @click.stop>
           <a
             v-if="isExternal(proj.url)"
             :href="proj.url"
@@ -170,8 +171,26 @@ function closeProject(): void {
       </div>
     </div>
     <template #footer>
-      <div class="flex justify-end">
+      <div class="flex flex-wrap items-center justify-end gap-2">
         <BaseButton variant="outline" :icon="false" @click="closeProject">Close</BaseButton>
+        <a
+          v-if="selected?.url && isExternal(selected.url)"
+          :href="selected.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex h-11 min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-medium text-on-primary"
+        >
+          {{ linkLabel(selected.url) }}
+          <span class="sr-only">(opens in new tab)</span>
+        </a>
+        <RouterLink
+          v-else-if="selected?.url"
+          :to="selected.url"
+          class="inline-flex h-11 min-h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-on-primary"
+          @click="closeProject"
+        >
+          {{ linkLabel(selected.url) }}
+        </RouterLink>
       </div>
     </template>
   </BaseModal>

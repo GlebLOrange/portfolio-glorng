@@ -32,7 +32,7 @@ There is **no route-level CSS split** today: one global stylesheet covers portfo
 
 - **Chart.js** — not in entry JS/CSS preload (see `check-entry-preloads.mjs`).
 - **Cookie consent library CSS** — separate async chunk; theme overrides moved to `cookieconsent-theme.css` (loaded with consent, not in `index-*.css`).
-- **IBM Plex 600** — not in critical path (preload 400/700 in `index.html`; 600 loads idle).
+- **Inter 600** — not in critical path (preload 400/700 in `index.html`; 600 loads idle).
 
 ## Recommendations (priority)
 

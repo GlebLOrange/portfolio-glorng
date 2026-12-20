@@ -93,7 +93,7 @@ const sectionLinks = computed(() => {
     <slot name="banners" />
 
     <div class="portfolio-bento-shell space-y-12">
-      <section id="about" class="scroll-mt-24">
+      <section id="about" class="scroll-mt-36">
         <ResumeHero
           :resume="resume"
           :current-role="currentRole"
@@ -111,7 +111,7 @@ const sectionLinks = computed(() => {
         />
       </section>
 
-      <section v-if="showSkills || resume.hiring_note" id="stack" class="scroll-mt-24">
+      <section v-if="showSkills || resume.hiring_note" id="stack" class="scroll-mt-36">
         <span id="skills" class="sr-only" aria-hidden="true" />
         <div class="mb-6 flex items-center justify-between gap-3">
           <h2 class="font-mono text-sm uppercase tracking-wider text-surface-muted">
@@ -124,29 +124,29 @@ const sectionLinks = computed(() => {
           </div>
           <aside
             v-if="resume.hiring_note"
-            class="cv-print-entry relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-surface-border bg-primary p-6 text-on-primary sm:p-7 md:col-span-5"
+            class="philosophy-tile cv-print-entry relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border p-6 sm:p-7 md:col-span-5"
           >
             <div>
               <p
-                class="mb-6 inline-flex items-center gap-1.5 rounded-md border border-on-primary/20 bg-on-primary/10 px-2.5 py-1 font-mono text-[11px] text-on-primary/80"
+                class="mb-6 inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-white/10 px-2.5 py-1 font-mono text-[11px] text-white/80"
               >
                 hiring.note
                 <span class="size-1.5 rounded-full bg-status-success" aria-hidden="true" />
               </p>
               <h3 class="mb-3 text-xl font-semibold tracking-tight">For recruiters</h3>
-              <p class="text-sm leading-relaxed text-on-primary/80">{{ resume.hiring_note }}</p>
+              <p class="text-sm leading-relaxed text-white/80">{{ resume.hiring_note }}</p>
             </div>
-            <div class="mt-8 grid grid-cols-3 gap-2 border-t border-on-primary/20 pt-5 text-sm">
+            <div class="mt-8 grid grid-cols-3 gap-2 border-t border-white/20 pt-5 text-sm">
               <div>
-                <div class="text-xs text-on-primary/60">Focus</div>
+                <div class="text-xs text-white/60">Focus</div>
                 <div class="mt-0.5 font-medium">APIs & ops</div>
               </div>
               <div>
-                <div class="text-xs text-on-primary/60">Base</div>
+                <div class="text-xs text-white/60">Base</div>
                 <div class="mt-0.5 font-medium">{{ resume.location || "Remote" }}</div>
               </div>
               <div>
-                <div class="text-xs text-on-primary/60">Status</div>
+                <div class="text-xs text-white/60">Status</div>
                 <div class="mt-0.5 font-medium">{{ resume.availability || "Open" }}</div>
               </div>
             </div>
@@ -154,7 +154,7 @@ const sectionLinks = computed(() => {
         </div>
       </section>
 
-      <section v-if="showProjects" id="projects" class="scroll-mt-24 space-y-5">
+      <section v-if="showProjects" id="projects" class="scroll-mt-36 space-y-5">
         <span id="case-studies" class="sr-only" aria-hidden="true" />
         <div class="flex items-center justify-between gap-3">
           <h2 class="font-mono text-sm uppercase tracking-wider text-surface-muted">
@@ -186,7 +186,7 @@ const sectionLinks = computed(() => {
       <section
         v-if="showExperience"
         id="experience"
-        class="scroll-mt-24 space-y-5 border-t border-surface-border pt-10"
+        class="scroll-mt-36 space-y-5 border-t border-surface-border pt-10"
       >
         <div class="grid grid-cols-1 gap-8 md:grid-cols-12">
           <div class="md:col-span-4">
@@ -217,7 +217,7 @@ const sectionLinks = computed(() => {
       <section
         v-if="showEducation"
         id="education"
-        class="scroll-mt-24 space-y-5 border-t border-surface-border pt-10"
+        class="scroll-mt-36 space-y-5 border-t border-surface-border pt-10"
       >
         <h2 class="text-xl font-semibold tracking-tight text-surface-light">Education</h2>
         <EducationList :education="education" />
@@ -226,7 +226,7 @@ const sectionLinks = computed(() => {
       <section
         v-if="showCertifications"
         id="certifications"
-        class="scroll-mt-24 space-y-4 border-t border-surface-border pt-10"
+        class="scroll-mt-36 space-y-4 border-t border-surface-border pt-10"
       >
         <h2 class="text-xl font-semibold tracking-tight text-surface-light">Certifications</h2>
         <ul class="m-0 list-none space-y-2.5 p-0">
@@ -243,7 +243,7 @@ const sectionLinks = computed(() => {
       <section
         v-if="showLanguages"
         id="languages"
-        class="scroll-mt-24 space-y-4 border-t border-surface-border pt-10"
+        class="scroll-mt-36 space-y-4 border-t border-surface-border pt-10"
       >
         <h2 class="text-xl font-semibold tracking-tight text-surface-light">Languages</h2>
         <ul class="m-0 list-none space-y-2 p-0">
@@ -259,7 +259,7 @@ const sectionLinks = computed(() => {
       <section
         v-if="showContacts"
         id="contact"
-        class="scroll-mt-24 space-y-5 border-t border-surface-border pt-10"
+        class="scroll-mt-36 space-y-5 border-t border-surface-border pt-10"
       >
         <span id="contacts" class="sr-only" aria-hidden="true" />
         <div>
