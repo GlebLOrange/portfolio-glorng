@@ -3,6 +3,8 @@ import { computed } from "vue";
 
 import CopyIcon from "@/components/icons/CopyIcon.vue";
 import DownloadIcon from "@/components/icons/DownloadIcon.vue";
+import LayersIcon from "@/components/icons/LayersIcon.vue";
+import LocationIcon from "@/components/icons/LocationIcon.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import { useClipboard } from "@/composables/useClipboard";
 import type { Experience, ResumeData } from "@/types";
@@ -17,7 +19,7 @@ const props = withDefaults(
   }>(),
   {
     currentRole: null,
-    downloadLabel: "download PDF",
+    downloadLabel: "download CV",
     isDownloadingCv: false,
     showPrintFallback: false,
   },
@@ -65,17 +67,19 @@ async function copyEmail(): Promise<void> {
         <li
           v-if="locationLabel"
           class="inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-surface-card px-3 py-1 text-xs font-medium text-surface-light"
+          :title="`location: ${locationLabel}`"
+          :aria-label="`location: ${locationLabel}`"
         >
-          <span class="size-1.5 rounded-full bg-surface-muted" aria-hidden="true" />
-          location:
+          <LocationIcon class-name="size-3.5 shrink-0 text-surface-muted" />
           <span class="font-normal text-surface-muted">{{ locationLabel }}</span>
         </li>
         <li
           v-if="stackHint"
           class="inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-surface-card px-3 py-1 text-xs font-medium text-surface-light"
+          :title="`stack: ${stackHint}`"
+          :aria-label="`stack: ${stackHint}`"
         >
-          <span class="size-1.5 rounded-full bg-surface-muted" aria-hidden="true" />
-          stack:
+          <LayersIcon class-name="size-3.5 shrink-0 text-surface-muted" />
           <span class="font-normal text-surface-muted">{{ stackHint }}</span>
         </li>
         <li
@@ -122,11 +126,11 @@ async function copyEmail(): Promise<void> {
           explore projects
         </a>
         <BaseButton v-if="email" variant="outline" :icon="false" @click="copyEmail">
-          {{ email }}
           <CopyIcon class-name="size-4 shrink-0 text-surface-muted" />
+          copy email
         </BaseButton>
         <BaseButton
-          variant="outline"
+          variant="hero"
           :icon="false"
           :disabled="isDownloadingCv"
           :loading="isDownloadingCv"

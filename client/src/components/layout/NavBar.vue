@@ -4,20 +4,17 @@ import { useRoute, useRouter } from "vue-router";
 
 import SiteLogo from "@/components/brand/SiteLogo.vue";
 import CloseIcon from "@/components/icons/CloseIcon.vue";
-import CopyIcon from "@/components/icons/CopyIcon.vue";
 import DownloadIcon from "@/components/icons/DownloadIcon.vue";
 import MenuIcon from "@/components/icons/MenuIcon.vue";
 import MoonIcon from "@/components/icons/MoonIcon.vue";
 import SunIcon from "@/components/icons/SunIcon.vue";
 import NavMobileMenu from "@/components/layout/NavMobileMenu.vue";
 import IconActionButton from "@/components/ui/IconActionButton.vue";
-import { useClipboard } from "@/composables/useClipboard";
 import { useColorTheme } from "@/composables/useColorTheme";
 import { useResumeCvActions } from "@/composables/useResumeCvActions";
 import { useScrollDirection } from "@/composables/useScrollDirection";
 import { iconActionClass } from "@/constants/httpStatusColors";
 import { PORTFOLIO_SECTION_LINKS } from "@/constants/portfolioSections";
-import { RESUME_FALLBACK } from "@/constants/resumeFallback";
 import { useAuthStore } from "@/stores/auth";
 import { goHome } from "@/utils/goHome";
 import { resolveNavSection } from "@/utils/navCurrent";
@@ -31,7 +28,6 @@ let resizeObserver: ResizeObserver | null = null;
 
 const auth = useAuthStore();
 const { preference: colorThemePreference, cyclePreference } = useColorTheme();
-const { copy } = useClipboard();
 const { downloadCv, isDownloadingCv } = useResumeCvActions();
 const router = useRouter();
 const route = useRoute();
@@ -46,7 +42,6 @@ const isPortfolio = computed(
 const menuToggleClass = computed(() =>
   ["md:hidden self-center", iconActionClass("1xx", mobileOpen.value, { neutral: true })].join(" "),
 );
-const contactEmail = RESUME_FALLBACK.links.email?.trim() ?? "";
 
 const themeToggleLabel = computed(() => {
   if (colorThemePreference.value === "light") {
@@ -118,11 +113,6 @@ async function handleGoHome(): Promise<void> {
   showHeader();
   await goHome(router);
 }
-
-async function copyEmail(): Promise<void> {
-  if (!contactEmail) return;
-  await copy(contactEmail);
-}
 </script>
 
 <template>
@@ -185,16 +175,6 @@ async function copyEmail(): Promise<void> {
                   tools
                 </RouterLink>
 
-                <RouterLink
-                  v-if="!auth.isAuthenticated"
-                  to="/login"
-                  class="nav-link-quiet nav-item"
-                  :class="{ 'text-surface-light nav-current': navSection === 'login' }"
-                  :aria-current="navSection === 'login' ? 'page' : undefined"
-                >
-                  login
-                </RouterLink>
-
                 <template v-if="auth.isAuthenticated">
                   <span class="mx-1 h-4 w-px bg-surface-border" aria-hidden="true" />
 
@@ -220,25 +200,6 @@ async function copyEmail(): Promise<void> {
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-              <button
-                v-if="contactEmail"
-                type="button"
-                class="hidden min-h-11 items-center gap-1.5 rounded-lg border border-surface-border bg-surface-card px-3.5 text-xs font-medium text-surface-light transition-colors hover:bg-surface-grid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral lg:inline-flex"
-                @click="copyEmail"
-              >
-                <CopyIcon class-name="size-3.5 shrink-0 text-surface-muted" />
-                copy email
-              </button>
-              <button
-                type="button"
-                class="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-medium text-on-primary transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral disabled:opacity-50"
-                :disabled="isDownloadingCv"
-                @click="downloadCv"
-              >
-                <DownloadIcon class-name="size-3.5 shrink-0" />
-                {{ isDownloadingCv ? "downloading…" : "download cv" }}
-              </button>
-
               <button
                 v-if="auth.isAuthenticated"
                 type="button"

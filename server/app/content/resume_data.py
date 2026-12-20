@@ -39,6 +39,8 @@ _RESUME_RAW: dict[str, Any] = {
                 "Celery",
                 "Redis",
                 "RabbitMQ",
+                "httpx",
+                "OpenAPI",
             ],
         },
         {
@@ -75,6 +77,8 @@ _RESUME_RAW: dict[str, Any] = {
                 "search indexing",
                 "caching",
                 "automation tooling",
+                "Sentry",
+                "OpenTelemetry",
             ],
         },
         {
