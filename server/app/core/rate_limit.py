@@ -1,5 +1,7 @@
 """Redis-backed fixed-window rate limiter."""
 
+from typing import Any
+
 from fastapi import Request
 from redis.exceptions import RedisError
 
@@ -39,14 +41,20 @@ class RateLimiter:
         self.requests = requests
         self.window = window
         self.fail_open = fail_open
+        self._script: Any | None = None
+        self._script_client_id: int | None = None
 
     async def __call__(self, request: Request) -> None:
         client_addr = client_ip(request)
-        key = f"{RATE_LIMIT_PREFIX}{request.url.path}:{client_addr}"
+        route = request.scope.get("route")
+        route_path = getattr(route, "path", None) or request.url.path
+        key = f"{RATE_LIMIT_PREFIX}{route_path}:{client_addr}"
         try:
             redis = get_redis_client()
-            script = redis.register_script(_INCR_EXPIRE_LUA)
-            current = int(await script(keys=[key], args=[self.window]))
+            if self._script is None or self._script_client_id != id(redis):
+                self._script = redis.register_script(_INCR_EXPIRE_LUA)
+                self._script_client_id = id(redis)
+            current = int(await self._script(keys=[key], args=[self.window]))
         except RedisError as exc:
             if not self.fail_open:
                 logger.warning(

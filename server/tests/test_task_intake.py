@@ -47,6 +47,26 @@ async def test_store_inbound_idempotent(registry: DatabaseRegistry) -> None:
 
 
 @pytest.mark.asyncio
+async def test_store_inbound_scoped_by_chat_id(registry: DatabaseRegistry) -> None:
+    svc = TaskIntakeService(registry)
+    chat_a = await svc.store_inbound_message(
+        telegram_user_id=1,
+        telegram_message_id=42,
+        chat_id=100,
+        text="Chat A task",
+    )
+    chat_b = await svc.store_inbound_message(
+        telegram_user_id=2,
+        telegram_message_id=42,
+        chat_id=200,
+        text="Chat B task",
+    )
+    assert chat_a.id != chat_b.id
+    assert chat_a.chat_id == 100
+    assert chat_b.chat_id == 200
+
+
+@pytest.mark.asyncio
 @patch("app.workers.tasks.process_sync_queue", new_callable=AsyncMock)
 @patch("app.workers.queue.get_job_queue")
 async def test_confirm_intake_creates_task_and_sync_queue(

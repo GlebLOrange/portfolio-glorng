@@ -127,22 +127,25 @@ async def _send_welcome(
     state: FSMContext | None = None,
     *,
     edit_msg_id: int | None = None,
+    telegram_user_id: int | None = None,
 ) -> None:
     """Send or edit the welcome dashboard; plant reply keyboard when needed."""
     settings = get_settings()
     timezone_name = settings.TIMEZONE
-    telegram_user_id = message.from_user.id if message.from_user else None
+    uid = (
+        telegram_user_id
+        if telegram_user_id is not None
+        else (message.from_user.id if message.from_user else None)
+    )
     calendar_connected = False
     pending: list[Task] = []
-    if telegram_user_id is not None:
+    if uid is not None:
         if registry.credentials is not None:
-            cred = await registry.credentials.get_google_for_telegram_user(
-                telegram_user_id,
-            )
+            cred = await registry.credentials.get_google_for_telegram_user(uid)
             calendar_connected = cred is not None
         pending = await get_pending_tasks(
             registry,
-            telegram_user_id=telegram_user_id,
+            telegram_user_id=uid,
             limit=_WELCOME_FETCH_LIMIT,
         )
 
@@ -197,6 +200,8 @@ async def _do_restart(
     message: Message,
     state: FSMContext,
     registry: DatabaseRegistry,
+    *,
+    telegram_user_id: int | None = None,
 ) -> None:
     """Clear FSM, delete tracked flow messages, and refresh welcome in place."""
     data = await state.get_data()
@@ -212,6 +217,7 @@ async def _do_restart(
         registry,
         state,
         edit_msg_id=edit_msg_id if isinstance(edit_msg_id, int) else None,
+        telegram_user_id=telegram_user_id,
     )
 
 
@@ -307,7 +313,7 @@ async def welcome_inline_actions(
     state: FSMContext,
     registry: DatabaseRegistry,
 ) -> None:
-    if not callback.data or not callback.message:
+    if not callback.data or not callback.message or not callback.from_user:
         return
     parts = callback.data.split(":")
     if len(parts) < 2:
@@ -331,17 +337,31 @@ async def welcome_inline_actions(
         await state.clear()
         from app.todobot.handlers.task_manage import cmd_tasks
 
-        await cmd_tasks(callback.message, registry, state)
+        await cmd_tasks(
+            callback.message,
+            registry,
+            state,
+            telegram_user_id=callback.from_user.id,
+        )
         return
     if action in {"cal", "connect"}:
         await state.clear()
         from app.todobot.handlers.calendar import open_calendar_entry
 
-        await open_calendar_entry(callback.message, registry)
+        await open_calendar_entry(
+            callback.message,
+            registry,
+            telegram_user_id=callback.from_user.id,
+        )
         return
     if action == "help":
         await state.clear()
         await _send_help(callback.message)
         return
     if action == "restart":
-        await _do_restart(callback.message, state, registry)
+        await _do_restart(
+            callback.message,
+            state,
+            registry,
+            telegram_user_id=callback.from_user.id,
+        )

@@ -146,7 +146,7 @@ async def test_google_oauth_state_is_one_time_use(
         "from_client_config",
         MagicMock(return_value=mock_flow),
     )
-    monkeypatch.setattr(callbacks_router, "Bot", MagicMock(return_value=AsyncMock()))
+    monkeypatch.setattr(callbacks_router, "notify_todobot_user", AsyncMock())
 
     first = await client.get(
         "/api/callbacks/google",

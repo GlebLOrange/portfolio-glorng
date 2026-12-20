@@ -25,7 +25,7 @@ dependencies = [
     "google-auth-oauthlib==1.6.*",
     "google-api-python-client==2.204.*",
     "yt-dlp>=2026.12.12",
-    "elasticsearch[async]==9.5.*",
+    "elasticsearch[async]==9.6.*",
     "motor==3.7.*",
     "weasyprint==70.*",
     "defusedxml==0.7.*",
