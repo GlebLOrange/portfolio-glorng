@@ -16,14 +16,14 @@ const role = computed(() => props.currentRole ?? props.resume.experience[0] ?? n
 
 <template>
   <aside
-    class="cv-print-entry flex flex-col justify-between rounded-xl border border-surface-border bg-surface-card p-5"
+    class="cv-print-entry flex h-full flex-col justify-between rounded-lg border border-surface-border bg-surface-card p-5"
   >
     <div>
       <p class="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-tertiary">
         Live system architecture
       </p>
 
-      <div class="mt-3 overflow-hidden rounded-lg border border-surface-border bg-surface-grid">
+      <div class="case-study-diagram mt-3 overflow-hidden rounded-lg border border-surface-border bg-surface-grid">
         <svg
           data-arch-diagram="live-system-flow"
           viewBox="0 0 320 132"

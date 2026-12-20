@@ -39,13 +39,13 @@ function iconFor(label: string) {
           class="group flex min-h-11 items-center gap-3 rounded-lg p-1.5 transition-colors hover:bg-surface-grid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
         >
           <span
-            class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-tertiary"
+            class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-grid text-surface-sage"
             aria-hidden="true"
           >
             <component :is="iconFor(stat.label)" class-name="size-4" />
           </span>
           <span class="min-w-0">
-            <span class="font-data block text-lg font-bold leading-tight text-surface-light group-hover:text-tertiary">
+            <span class="font-mono block text-lg font-bold leading-tight text-surface-light">
               {{ stat.value }}
             </span>
             <span class="block text-xs text-surface-muted">{{ stat.label }}</span>
@@ -55,7 +55,7 @@ function iconFor(label: string) {
 
       <li v-if="resume.location" class="flex items-center gap-3 p-1.5">
         <span
-          class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-tertiary"
+          class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-grid text-surface-sage"
           aria-hidden="true"
         >
           <LocationIcon class-name="size-4" />

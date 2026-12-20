@@ -85,8 +85,9 @@ const overviewGridClass = computed(() => {
   return "grid-cols-1";
 });
 
-const sectionLinks = computed(() =>
-  PORTFOLIO_SECTION_LINKS.filter((link) => {
+const sectionLinks = computed(() => {
+  if (props.mode === "portfolio") return [];
+  return PORTFOLIO_SECTION_LINKS.filter((link) => {
     if (link.href === "#about") return showOverview.value;
     if (link.href === "#case-studies") return showProjects.value;
     if (link.href === "#experience") return showExperience.value;
@@ -94,19 +95,26 @@ const sectionLinks = computed(() =>
     if (link.href === "#education") return showEducation.value;
     if (link.href === "#contacts") return showContacts.value;
     return true;
-  }),
-);
+  });
+});
 </script>
 
 <template>
   <div
     class="portfolio-cv bg-page text-surface-light"
+    :class="mode === 'portfolio' ? 'portfolio-cv--m3' : ''"
     data-surface="editorial"
     :aria-busy="loading"
   >
     <slot name="banners" />
 
-    <div class="mx-auto max-w-5xl space-y-12 px-6 pb-16">
+    <div
+      :class="
+        mode === 'portfolio'
+          ? 'portfolio-m3-shell'
+          : 'mx-auto max-w-5xl space-y-12 px-6 pb-16'
+      "
+    >
       <div>
         <ResumeHero
           :resume="resume"
@@ -119,17 +127,24 @@ const sectionLinks = computed(() =>
           @print="emit('print')"
         />
 
-        <ResumeAnchorBar v-if="sectionLinks.length > 1" :links="sectionLinks" />
+        <ResumeAnchorBar
+          v-if="mode !== 'portfolio' && sectionLinks.length > 1"
+          :links="sectionLinks"
+        />
       </div>
 
       <section v-if="showOverview" id="about" class="scroll-mt-24">
-        <div class="grid items-stretch gap-5" :class="overviewGridClass">
+        <div
+          class="grid items-stretch gap-5"
+          :class="mode === 'portfolio' ? 'portfolio-m3-overview' : overviewGridClass"
+        >
           <Card
             v-if="showAbout"
             surface="card"
             padding="compact"
             bordered
             class="cv-print-entry flex h-full min-w-0 flex-col gap-3"
+            :class="mode === 'portfolio' ? 'portfolio-m3-about' : ''"
           >
             <h2 class="text-base font-semibold text-surface-light">About</h2>
             <p v-if="resume.bio" class="text-sm leading-relaxed text-surface-sage">
@@ -150,15 +165,27 @@ const sectionLinks = computed(() =>
             v-if="showSkills"
             id="skills"
             class="min-w-0 scroll-mt-24"
-            :class="showAbout && showGlance ? 'md:order-3 md:col-span-2 lg:order-2 lg:col-span-1' : ''"
+            :class="
+              mode === 'portfolio'
+                ? 'portfolio-m3-skills'
+                : showAbout && showGlance
+                  ? 'md:order-3 md:col-span-2 lg:order-2 lg:col-span-1'
+                  : ''
+            "
           >
-            <SkillsGrid :skills="resume.skills" />
+            <SkillsGrid :skills="resume.skills" :layout="mode === 'portfolio' ? 'grid' : 'list'" />
           </div>
 
           <div
             v-if="showGlance"
             class="min-w-0"
-            :class="showAbout && showSkills ? 'md:order-2 lg:order-3' : ''"
+            :class="
+              mode === 'portfolio'
+                ? 'portfolio-m3-glance'
+                : showAbout && showSkills
+                  ? 'md:order-2 lg:order-3'
+                  : ''
+            "
           >
             <PortfolioGlance :resume="resume" />
           </div>

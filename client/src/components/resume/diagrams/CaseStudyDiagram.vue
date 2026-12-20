@@ -15,7 +15,9 @@ const diagramKind = computed(() => projectDiagramKind(props.project.slug));
 </script>
 
 <template>
-  <div class="aspect-[56/19] w-full overflow-hidden border-b border-surface-border bg-surface-grid">
+  <div
+    class="case-study-diagram aspect-[56/19] w-full overflow-hidden border-b border-surface-border bg-surface-grid"
+  >
     <CookieAuthDiagram v-if="diagramKind === 'cookie-auth-csrf'" :title="project.name" />
     <SsrfFetchDiagram v-else-if="diagramKind === 'ssrf-safe-fetch'" :title="project.name" />
     <FallbackFlowDiagram v-else :project="project" />

@@ -3,13 +3,25 @@ import { Card } from "@/components/ui/card";
 import { PORTFOLIO_CV_CHIP_CLASS } from "@/constants/portfolioSections";
 import type { SkillGroup } from "@/types";
 
-defineProps<{
-  skills: SkillGroup[];
-}>();
+withDefaults(
+  defineProps<{
+    skills: SkillGroup[];
+    layout?: "list" | "grid";
+  }>(),
+  {
+    layout: "list",
+  },
+);
 </script>
 
 <template>
-  <Card surface="card" padding="compact" bordered class="cv-print-entry h-full min-w-0">
+  <Card
+    v-if="layout === 'list'"
+    surface="card"
+    padding="compact"
+    bordered
+    class="cv-print-entry h-full min-w-0"
+  >
     <h3 class="mb-3 text-base font-semibold text-surface-light">Key skills</h3>
     <dl class="m-0 divide-y divide-surface-border/70 p-0">
       <div
@@ -34,4 +46,22 @@ defineProps<{
       </div>
     </dl>
   </Card>
+
+  <div v-else class="cv-print-entry min-w-0">
+    <h2 class="mb-4 font-semibold text-surface-light">Key skills</h2>
+    <div class="skills-grid">
+      <article v-for="group in skills" :key="group.category" class="skills-grid-card">
+        <h3 class="mb-3 font-semibold text-surface-light">{{ group.category }}</h3>
+        <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+          <li
+            v-for="item in group.items"
+            :key="item"
+            :class="[PORTFOLIO_CV_CHIP_CLASS, 'text-xs']"
+          >
+            {{ item }}
+          </li>
+        </ul>
+      </article>
+    </div>
+  </div>
 </template>

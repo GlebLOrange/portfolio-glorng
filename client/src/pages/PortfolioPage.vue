@@ -109,7 +109,7 @@ onUnmounted(() => {
     @print="printPage"
   >
     <template #banners>
-      <div v-if="apiError" class="mx-auto max-w-5xl px-6 pt-4 print:hidden">
+      <div v-if="apiError" class="site-header-shell mx-auto w-full px-6 pt-4 print:hidden">
         <ErrorState
           compact
           message="Couldn’t load live resume data — showing cached portfolio."

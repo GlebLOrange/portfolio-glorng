@@ -20,12 +20,8 @@ const route = useRoute();
 const router = useRouter();
 const menuRoot = ref<HTMLElement | null>(null);
 
-const isPortfolio = computed(
-  () => route.path === "/" || route.name === "home" || route.name === "portfolio",
-);
 const navSection = computed(() => resolveNavSection(route.path));
-
-const sectionLinks = PORTFOLIO_SECTION_LINKS;
+const isPortfolio = computed(() => navSection.value === "portfolio");
 
 useScrollLock(() => props.open);
 
@@ -103,26 +99,11 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
     ref="menuRoot"
     class="md:hidden border-t border-surface-border bg-surface-card"
   >
-    <div class="mx-auto flex max-w-5xl flex-col nav-menu px-6 py-4">
-      <template v-if="isPortfolio">
-        <p class="text-label text-surface-mid px-2 py-1 mb-1">On this page</p>
-        <a
-          v-for="link in sectionLinks"
-          :key="link.href"
-          :href="link.href"
-          class="nav-link nav-item text-base hover:bg-surface-card"
-          @click="handleSectionClick"
-        >
-          {{ link.label }}
-        </a>
-
-        <div class="border-t border-surface-border my-2" />
-      </template>
-
+    <div class="site-header-shell mx-auto flex w-full flex-col nav-menu px-6 py-4">
       <RouterLink
         to="/"
         class="nav-link-accent nav-item text-base font-medium hover:bg-surface-grid"
-        :class="{ 'text-tertiary nav-current': navSection === 'portfolio' }"
+        :class="{ 'text-surface-light nav-current': navSection === 'portfolio' }"
         :aria-current="navSection === 'portfolio' ? 'page' : undefined"
         @click.prevent="emit('go-home')"
       >
@@ -131,33 +112,39 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
 
       <template v-if="!isResumeSurface">
         <RouterLink
-          to="/tools"
-          class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
-          :class="{ 'text-tertiary nav-current': navSection === 'tools' }"
-          :aria-current="navSection === 'tools' ? 'page' : undefined"
-          @click="emit('close')"
-        >
-          Tools
-        </RouterLink>
-
-        <RouterLink
           to="/news"
           class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
-          :class="{ 'text-tertiary nav-current': navSection === 'news' }"
+          :class="{ 'text-surface-light nav-current': navSection === 'news' }"
           :aria-current="navSection === 'news' ? 'page' : undefined"
           @click="emit('close')"
         >
           News
         </RouterLink>
+
+        <RouterLink
+          to="/tools"
+          class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
+          :class="{ 'text-surface-light nav-current': navSection === 'tools' }"
+          :aria-current="navSection === 'tools' ? 'page' : undefined"
+          @click="emit('close')"
+        >
+          Tools
+        </RouterLink>
       </template>
 
-      <RouterLink
-        to="/#contacts"
-        class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
-        @click="emit('close')"
-      >
-        Contact
-      </RouterLink>
+      <template v-if="isPortfolio">
+        <div class="border-t border-surface-border my-2" />
+        <p class="text-label text-surface-mid px-2 py-1 mb-1">On this page</p>
+        <a
+          v-for="link in PORTFOLIO_SECTION_LINKS"
+          :key="link.href"
+          :href="link.href"
+          class="nav-link nav-item text-base hover:bg-surface-card"
+          @click="handleSectionClick"
+        >
+          {{ link.label }}
+        </a>
+      </template>
 
       <template v-if="!isResumeSurface && auth.isAuthenticated">
         <div class="border-t border-surface-border my-2" />
@@ -165,7 +152,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         <RouterLink
           to="/admin"
           class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
-          :class="{ 'text-tertiary nav-current': navSection === 'admin' }"
+          :class="{ 'text-surface-light nav-current': navSection === 'admin' }"
           :aria-current="navSection === 'admin' ? 'page' : undefined"
           @click="emit('close')"
         >
@@ -175,7 +162,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         <RouterLink
           to="/settings"
           class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
-          :class="{ 'text-tertiary nav-current': navSection === 'settings' }"
+          :class="{ 'text-surface-light nav-current': navSection === 'settings' }"
           :aria-current="navSection === 'settings' ? 'page' : undefined"
           @click="emit('close')"
         >

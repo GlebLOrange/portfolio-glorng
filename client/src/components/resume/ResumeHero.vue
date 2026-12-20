@@ -46,8 +46,10 @@ const coreStackChips = computed(() => {
 </script>
 
 <template>
-  <header class="grid items-stretch gap-8 pb-8 pt-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:pt-10">
-    <div class="flex flex-col justify-center space-y-5">
+  <header
+    class="resume-hero grid items-stretch gap-8 pb-8 pt-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:pt-10"
+  >
+    <div class="resume-hero-copy flex flex-col justify-center space-y-5">
       <div class="space-y-3">
         <p class="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-tertiary">
           {{ resume.title }}
@@ -103,6 +105,8 @@ const coreStackChips = computed(() => {
       </p>
     </div>
 
-    <ResumeArchPreview :resume="resume" :current-role="currentRole" />
+    <div class="resume-hero-aside min-w-0">
+      <ResumeArchPreview :resume="resume" :current-role="currentRole" />
+    </div>
   </header>
 </template>

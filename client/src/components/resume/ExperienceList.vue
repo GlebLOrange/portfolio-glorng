@@ -21,7 +21,7 @@ const PROOF_COUNT = 3;
           <h3 class="card-title">{{ exp.role }}</h3>
           <p class="mt-0.5 text-sm text-surface-muted">{{ exp.company }}</p>
         </div>
-        <span class="shrink-0 font-mono text-xs text-surface-muted">
+        <span class="experience-period shrink-0 font-mono text-xs text-surface-muted">
           {{ exp.period }}
         </span>
       </div>
