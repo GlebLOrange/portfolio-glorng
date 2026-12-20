@@ -13,7 +13,6 @@ from pydantic_settings import (
     SettingsConfigDict,
 )
 from pydantic_settings.sources import DotEnvSettingsSource
-from sqlalchemy.engine import make_url
 
 _WEAK_SECRET_MARKERS = ("do-not-use", "changeme", "replace-with", "secret")
 
@@ -50,14 +49,6 @@ def _password_from_redis_url(url: str) -> str:
     return urlparse(url).password or ""
 
 
-_COMPOSE_DB_HOST = "db"
-_COMPOSE_DB_PORT = 5432
-_HOST_DB_HOST = "127.0.0.1"
-_HOST_DB_PORT = 5433
-_COMPOSE_ES_HOST = "elasticsearch"
-_COMPOSE_ES_PORT = 9200
-_HOST_ES_HOST = "127.0.0.1"
-_HOST_ES_PORT = 9200
 _COMPOSE_MONGO_HOST = "mongodb"
 _COMPOSE_MONGO_PORT = 27017
 _HOST_MONGO_HOST = "127.0.0.1"
@@ -66,9 +57,6 @@ _COMPOSE_REDIS_HOST = "redis"
 _COMPOSE_REDIS_PORT = 6379
 _HOST_REDIS_HOST = "127.0.0.1"
 _HOST_REDIS_PORT = 6379
-_COMPOSE_REDIS_CACHE_HOST = "redis-cache"
-_COMPOSE_REDIS_CACHE_PORT = 6379
-_HOST_REDIS_CACHE_PORT = 6380
 
 
 def _scrub_url_credentials(url: str) -> str:
@@ -79,28 +67,6 @@ def _scrub_url_credentials(url: str) -> str:
     if "@" in rest:
         rest = rest.rsplit("@", 1)[1]
     return f"{scheme}://{rest}"
-
-
-def _resolve_database_url(url: str) -> str:
-    """Map Docker Compose DB host to localhost when running on the host."""
-    if Path("/.dockerenv").exists():
-        return url
-    parsed = make_url(url)
-    compose_port = parsed.port or _COMPOSE_DB_PORT
-    if parsed.host == _COMPOSE_DB_HOST and compose_port == _COMPOSE_DB_PORT:
-        parsed = parsed.set(host=_HOST_DB_HOST, port=_HOST_DB_PORT)
-    return parsed.render_as_string(hide_password=False)
-
-
-def _resolve_elasticsearch_url(url: str) -> str:
-    """Map Docker Compose Elasticsearch host to localhost when running on the host."""
-    if Path("/.dockerenv").exists():
-        return url
-    parsed = urlparse(url)
-    port = parsed.port or _COMPOSE_ES_PORT
-    if parsed.hostname == _COMPOSE_ES_HOST and port == _COMPOSE_ES_PORT:
-        return parsed._replace(netloc=f"{_HOST_ES_HOST}:{_HOST_ES_PORT}").geturl()
-    return url
 
 
 def _build_mongodb_url(
@@ -146,27 +112,19 @@ def _resolve_mongodb_url(url: str) -> str:
 
 
 def _resolve_redis_url(url: str) -> str:
-    """Map Docker Compose Redis hosts to localhost when running on the host."""
+    """Map Docker Compose Redis host to localhost when running on the host."""
     if Path("/.dockerenv").exists():
         return url
     parsed = urlparse(url)
     port = parsed.port or _COMPOSE_REDIS_PORT
-    host_port: int | None = None
-    if parsed.hostname == _COMPOSE_REDIS_HOST and port == _COMPOSE_REDIS_PORT:
-        host_port = _HOST_REDIS_PORT
-    elif (
-        parsed.hostname == _COMPOSE_REDIS_CACHE_HOST
-        and port == _COMPOSE_REDIS_CACHE_PORT
-    ):
-        host_port = _HOST_REDIS_CACHE_PORT
-    if host_port is None:
+    if parsed.hostname != _COMPOSE_REDIS_HOST or port != _COMPOSE_REDIS_PORT:
         return url
     auth = ""
     if parsed.username or parsed.password is not None:
         user = parsed.username or ""
         password = parsed.password or ""
         auth = f"{user}:{password}@"
-    netloc = f"{auth}{_HOST_REDIS_HOST}:{host_port}"
+    netloc = f"{auth}{_HOST_REDIS_HOST}:{_HOST_REDIS_PORT}"
     return parsed._replace(netloc=netloc).geturl()
 
 
@@ -289,12 +247,6 @@ class Settings(BaseSettings):
                 "UNTRUSTED_URL_TOOLS_EGRESS_ISOLATED=true in production/staging"
             )
             raise ValueError(msg)
-        if is_deployed_env(self.APP_ENV) and (
-            len(self.RABBITMQ_PASSWORD) < 16
-            or any(m in self.RABBITMQ_PASSWORD.lower() for m in _WEAK_SECRET_MARKERS)
-        ):
-            msg = "RABBITMQ_PASSWORD is too weak for production/staging; use 16+ chars"
-            raise ValueError(msg)
         if (
             is_deployed_env(self.APP_ENV)
             and self.TELEGRAM_BOT_TO_DO_TOKEN
@@ -311,12 +263,6 @@ class Settings(BaseSettings):
                 _password_from_redis_url(self.REDIS_URL),
                 min_len=16,
             )
-            if self.enable_postgres():
-                _validate_production_password(
-                    "POSTGRES_PASSWORD",
-                    self.POSTGRES_PASSWORD,
-                    min_len=16,
-                )
             if self.enable_mongodb():
                 _validate_production_password(
                     "MONGODB_PASSWORD",
@@ -327,118 +273,30 @@ class Settings(BaseSettings):
 
     # Database backends
     ENABLE_MONGODB: bool
-    ENABLE_POSTGRES: bool
     PRIMARY_DATABASE: Literal["mongodb"]
     RUN_MIGRATIONS: bool
     RUN_SEED: bool
-
-    # Postgres (optional secondary store)
-    POSTGRES_USER: str
-    POSTGRES_PASSWORD: str
-    POSTGRES_DB: str
-
-    # Database URL (required when ENABLE_POSTGRES; sqlite allowed only in dev/test)
-    DATABASE_URL: str
 
     @model_validator(mode="after")
     def _validate_database_backends(self) -> Settings:
         if self.enable_mongodb() and not self.MONGODB_URL.strip():
             msg = "MONGODB_URL is required when ENABLE_MONGODB is true"
             raise ValueError(msg)
-        if self.enable_postgres():
-            if not self.DATABASE_URL.strip():
-                msg = "DATABASE_URL is required when ENABLE_POSTGRES is true"
-                raise ValueError(msg)
-            if not self.POSTGRES_USER or not self.POSTGRES_DB:
-                msg = (
-                    "POSTGRES_USER and POSTGRES_DB required "
-                    "when ENABLE_POSTGRES is true"
-                )
-                raise ValueError(msg)
-        if self.DATABASE_URL.startswith("sqlite") and self.APP_ENV not in {
-            "development",
-            "test",
-        }:
-            msg = "SQLite is only allowed when APP_ENV is development or test"
-            raise ValueError(msg)
         if self.APP_ENV in {"production", "staging"} and not self.enable_mongodb():
             msg = "MongoDB must be enabled in production and staging"
             raise ValueError(msg)
         return self
 
-    @model_validator(mode="after")
-    def _normalize_database_url(self) -> Settings:
-        if not self.DATABASE_URL.strip():
-            return self
-
-        if self.POSTGRES_USER and self.POSTGRES_PASSWORD and self.POSTGRES_DB:
-            normalized = self.DATABASE_URL
-            for token, placeholder in {
-                "${POSTGRES_USER}": "u",
-                "${POSTGRES_PASSWORD}": "p",
-                "${POSTGRES_DB}": self.POSTGRES_DB,
-            }.items():
-                normalized = normalized.replace(token, placeholder)
-            parsed = make_url(_scrub_url_credentials(normalized))
-            parsed = parsed.set(
-                username=self.POSTGRES_USER,
-                password=self.POSTGRES_PASSWORD,
-                database=self.POSTGRES_DB,
-            )
-        else:
-            url = self.DATABASE_URL
-            for token, value in {
-                "${POSTGRES_USER}": self.POSTGRES_USER,
-                "${POSTGRES_PASSWORD}": quote(self.POSTGRES_PASSWORD, safe=""),
-                "${POSTGRES_DB}": self.POSTGRES_DB,
-            }.items():
-                url = url.replace(token, value)
-            parsed = make_url(url)
-
-        self.DATABASE_URL = _resolve_database_url(
-            parsed.render_as_string(hide_password=False)
-        )
-        return self
-
     def enable_mongodb(self) -> bool:
         return self.ENABLE_MONGODB
-
-    def enable_postgres(self) -> bool:
-        return self.ENABLE_POSTGRES
-
-    # Opt-in Postgres mirror for search/audit dual-write (requires ENABLE_POSTGRES).
-    # Default off so Mongo remains the only write path even when Postgres is up.
-    POSTGRES_MIRROR_ENABLED: bool = False
-
-    def postgres_mirror_enabled(self) -> bool:
-        """Whether search/audit dual-write and Postgres FTS reads are active."""
-        return self.enable_postgres() and self.POSTGRES_MIRROR_ENABLED
-
-    # Elasticsearch (optional; empty disables the external search backend)
-    ELASTICSEARCH_URL: str = ""
-    ELASTICSEARCH_INDEX: str = "search_documents"
-    ELASTICSEARCH_APP_LOGS_INDEX: str = "app_logs"
-    APP_LOG_ES_ENABLED: bool = True
-
-    @model_validator(mode="after")
-    def _normalize_elasticsearch_url(self) -> Settings:
-        if self.ELASTICSEARCH_URL:
-            self.ELASTICSEARCH_URL = _resolve_elasticsearch_url(self.ELASTICSEARCH_URL)
-        return self
-
-    def elasticsearch_enabled(self) -> bool:
-        return bool(self.ELASTICSEARCH_URL.strip())
-
-    def app_log_es_enabled(self) -> bool:
-        return self.elasticsearch_enabled() and self.APP_LOG_ES_ENABLED
 
     # MongoDB (primary document store)
     MONGODB_USER: str
     MONGODB_PASSWORD: str
     MONGODB_DB: str
     MONGODB_URL: str
-    # Motor pool defaults sized for local lite: API + Celery worker/beat + bot
-    # against ~512MB Mongo (~4x (maxPoolSize+2) sockets worst case).
+    # Motor pool defaults sized for local lite: API + bot
+    # against ~512MB Mongo (~2x (maxPoolSize+2) sockets worst case).
     MONGODB_MAX_POOL_SIZE: int = 10
     MONGODB_MIN_POOL_SIZE: int = 0
     MONGODB_MAX_IDLE_TIME_MS: int = 60_000
@@ -497,30 +355,6 @@ class Settings(BaseSettings):
         if self.REDIS_CACHE_URL:
             self.REDIS_CACHE_URL = _resolve_redis_url(self.REDIS_CACHE_URL)
         return self
-
-    @model_validator(mode="after")
-    def _warn_shared_redis_cache(self) -> Settings:
-        """Staging/production should isolate cache (LRU) from security Redis."""
-        if self.APP_ENV not in {"production", "staging"}:
-            return self
-        cache = (self.REDIS_CACHE_URL or "").strip()
-        security = (self.REDIS_URL or "").strip()
-        if cache and cache != security:
-            return self
-        import logging
-
-        logging.getLogger("app.settings").warning(
-            "REDIS_CACHE_URL is empty or equals REDIS_URL in %s; "
-            "use a dedicated allkeys-lru Redis so cache eviction cannot "
-            "affect blacklist/rate-limit keys on the noeviction instance",
-            self.APP_ENV,
-        )
-        return self
-
-    # RabbitMQ / Celery
-    RABBITMQ_USER: str
-    RABBITMQ_PASSWORD: str
-    CELERY_BROKER_URL: str
 
     # JWT
     JWT_SECRET: str
@@ -620,7 +454,7 @@ class Settings(BaseSettings):
     AI_SEARCH_ENABLED: bool
     # Ledger + public expense calculator (opt-in; off until re-enabled)
     EXPENSES_ENABLED: bool = False
-    # yt-dlp, file-share, outbound health-checker (opt-in; off on public deploys)
+    # file-share, outbound health-checker (opt-in; off on public deploys)
     UNTRUSTED_URL_TOOLS_ENABLED: bool = False
     # Operator acknowledgement that untrusted tools run with isolated egress.
     UNTRUSTED_URL_TOOLS_EGRESS_ISOLATED: bool = False
@@ -667,16 +501,11 @@ class Settings(BaseSettings):
     E2E_EMAIL: str
     E2E_PASSWORD: str
 
-    # Test-only helpers (empty/false in production .env)
-    USE_SQLITE_TESTS: bool
-    POSTGRES_TEST_URL: str
-
     # App
     APP_ENV: str
     LOG_LEVEL: str = "INFO"
     LOG_REQUESTS: bool
     LOG_REQUEST_BODIES: bool
-    CELERY_TASK_ALWAYS_EAGER: bool
     APP_LOG_PERSIST_ENABLED: bool
     APP_LOG_PERSIST_MIN_LEVEL: str
     APP_LOG_RETENTION_DAYS: int

@@ -8,6 +8,7 @@ import { api } from "@/composables/useApi";
 import { useNotify } from "@/composables/useNotify";
 import { usePermissions } from "@/composables/usePermissions";
 import type { PaginatedRecipes, Recipe, RecipeSort } from "@/types";
+import { createLatestGuard } from "@/utils/latestGuard";
 
 export interface RecipeFormData {
   title: string;
@@ -65,6 +66,7 @@ export function useRecipes() {
   const editingId = ref<number | null>(null);
   const form = ref<RecipeFormData>(emptyForm());
   let loadGeneration = 0;
+  const detailGuard = createLatestGuard();
 
   const recipeTags = ref<string[]>([]);
   const { loading: listLoading, lastError: listError, run: runList } = useApiAction();
@@ -152,6 +154,7 @@ export function useRecipes() {
   }
 
   async function openDetail(recipeId: number): Promise<void> {
+    const token = detailGuard.next();
     selectedRecipeId.value = recipeId;
     setRecipeQuery(recipeId);
     const data = await runDetail(
@@ -161,6 +164,7 @@ export function useRecipes() {
       },
       { errorFallback: "Failed to load recipe", logContext: "recipes.openDetail" },
     );
+    if (!detailGuard.isCurrent(token)) return;
     if (data) {
       selectedRecipe.value = data;
       return;
@@ -171,6 +175,7 @@ export function useRecipes() {
   }
 
   function closeDetail(): void {
+    detailGuard.invalidate();
     selectedRecipe.value = null;
     selectedRecipeId.value = null;
     showCookMode.value = false;
@@ -265,6 +270,7 @@ export function useRecipes() {
         } else {
           await api.post("/tools/recipes", payload);
         }
+        return true;
       },
       {
         successMessage: editingId.value ? "Recipe updated" : "Recipe created",
@@ -272,7 +278,7 @@ export function useRecipes() {
         logContext: "recipes.save",
       },
     );
-    if (result === null) return;
+    if (!result) return;
 
     showForm.value = false;
     const savedId = editingId.value;
@@ -308,6 +314,7 @@ export function useRecipes() {
     const result = await runDelete(
       async () => {
         await api.delete(`/tools/recipes/${recipeId}`);
+        return true;
       },
       {
         successMessage: "Recipe deleted",
@@ -315,7 +322,7 @@ export function useRecipes() {
         logContext: "recipes.delete",
       },
     );
-    if (result === null) return;
+    if (!result) return;
 
     showDeleteConfirm.value = false;
     pendingDeleteRecipe.value = null;
@@ -351,21 +358,28 @@ export function useRecipes() {
   }
 
   let debounceTimer: ReturnType<typeof setTimeout> | undefined;
+  function resetToFirstPageAndLoad(): void {
+    if (page.value !== 1) {
+      page.value = 1;
+      return;
+    }
+    void loadRecipes();
+  }
+
   watch([effectiveSearch, effectiveTag], () => {
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
-      page.value = 1;
-      void loadRecipes();
+      resetToFirstPageAndLoad();
     }, 300);
   });
 
   watch(sort, () => {
-    page.value = 1;
-    void loadRecipes();
+    resetToFirstPageAndLoad();
   });
 
   onUnmounted(() => {
     clearTimeout(debounceTimer);
+    detailGuard.invalidate();
   });
 
   watch(page, () => {

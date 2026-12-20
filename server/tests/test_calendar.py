@@ -316,6 +316,196 @@ class TestSyncTaskToGoogle:
         reason = await sync_task_to_google(registry, item)
         assert reason == "Task not found"
 
+    @patch("app.services.calendar._build_service")
+    async def test_create_uses_deterministic_id_and_handles_409(
+        self, mock_service_fn: MagicMock, registry: DatabaseRegistry
+    ) -> None:
+        from googleapiclient.errors import HttpError
+
+        task = await create_task(registry)
+        await create_google_credential(registry, telegram_user_id=task.telegram_user_id)
+        item = await create_sync_queue_item(
+            registry, task_id=task.id, action=SyncAction.CREATE
+        )
+
+        resp = MagicMock()
+        resp.status = 409
+        mock_service = MagicMock()
+        mock_service.events().insert().execute.side_effect = HttpError(
+            resp=resp, content=b"conflict"
+        )
+        mock_service_fn.return_value = mock_service
+
+        reason = await sync_task_to_google(registry, item)
+        assert reason is None
+        updated = await registry.tasks.get(task.id)
+        assert updated.google_event_id == f"glorngtask{task.id}"
+
+    @patch("app.services.calendar._build_service")
+    async def test_delete_treats_404_and_410_as_success(
+        self, mock_service_fn: MagicMock, registry: DatabaseRegistry
+    ) -> None:
+        from googleapiclient.errors import HttpError
+
+        task = await create_task(registry, google_event_id="gcal_gone")
+        await create_google_credential(registry, telegram_user_id=task.telegram_user_id)
+        item = await create_sync_queue_item(
+            registry, task_id=task.id, action=SyncAction.DELETE
+        )
+
+        for status in (404, 410):
+            resp = MagicMock()
+            resp.status = status
+            mock_service = MagicMock()
+            mock_service.events().delete().execute.side_effect = HttpError(
+                resp=resp, content=b"gone"
+            )
+            mock_service_fn.return_value = mock_service
+
+            reason = await sync_task_to_google(registry, item)
+            assert reason is None
+
+    async def test_reminder_minutes_capped_at_google_max(
+        self, registry: DatabaseRegistry
+    ) -> None:
+        from app.services.calendar import (
+            MAX_POPUP_REMINDER_MINUTES,
+            _reminder_minutes_for_task,
+        )
+        from app.services.task import create_reminder
+
+        scheduled = datetime.now(UTC) + timedelta(days=60)
+        task = await create_task(registry, scheduled_at=scheduled)
+        await create_reminder(
+            registry,
+            task_id=task.id,
+            remind_at=scheduled - timedelta(minutes=MAX_POPUP_REMINDER_MINUTES + 60),
+        )
+        await create_reminder(
+            registry,
+            task_id=task.id,
+            remind_at=scheduled - timedelta(minutes=30),
+        )
+
+        minutes = await _reminder_minutes_for_task(registry, task)
+        assert minutes == [30]
+
+    @patch("app.services.calendar._build_service")
+    async def test_delete_absent_task_uses_allowed_user_id(
+        self,
+        mock_service_fn: MagicMock,
+        registry: DatabaseRegistry,
+    ) -> None:
+        from types import SimpleNamespace
+
+        allowed_uid = 777001
+        await create_google_credential(registry, telegram_user_id=allowed_uid)
+        task = await create_task(
+            registry,
+            telegram_user_id=allowed_uid,
+            google_event_id="gcal_orphan",
+        )
+        item = await create_sync_queue_item(
+            registry,
+            task_id=task.id,
+            action=SyncAction.DELETE,
+            google_event_id="gcal_orphan",
+        )
+        assert registry.tasks is not None
+        await registry.tasks.delete(task.id)
+
+        mock_service = MagicMock()
+        mock_service_fn.return_value = mock_service
+
+        with patch(
+            "app.services.calendar.get_settings",
+            return_value=SimpleNamespace(TELEGRAM_ALLOWED_USER_ID=allowed_uid),
+        ):
+            reason = await sync_task_to_google(registry, item)
+
+        assert reason is None
+        mock_service.events().delete.assert_called_once()
+
+    async def test_delete_absent_task_returns_not_found_when_allowed_user_unset(
+        self,
+        registry: DatabaseRegistry,
+    ) -> None:
+        from types import SimpleNamespace
+
+        task = await create_task(registry, google_event_id="gcal_orphan_2")
+        item = await create_sync_queue_item(
+            registry,
+            task_id=task.id,
+            action=SyncAction.DELETE,
+            google_event_id="gcal_orphan_2",
+        )
+        assert registry.tasks is not None
+        await registry.tasks.delete(task.id)
+
+        with patch(
+            "app.services.calendar.get_settings",
+            return_value=SimpleNamespace(TELEGRAM_ALLOWED_USER_ID=0),
+        ):
+            reason = await sync_task_to_google(registry, item)
+
+        assert reason == "Task not found"
+
+    async def test_build_service_caches_and_refreshes_on_expiry(
+        self,
+        registry: DatabaseRegistry,
+    ) -> None:
+        from types import SimpleNamespace
+
+        from app.services.calendar import (
+            GOOGLE_API_TIMEOUT_SECONDS,
+            _build_service,
+            _clear_service_cache,
+        )
+
+        cred = await create_google_credential(registry, telegram_user_id=777002)
+        _clear_service_cache()
+
+        mock_creds = MagicMock()
+        mock_creds.valid = True
+        mock_creds.expired = False
+        mock_service = MagicMock()
+
+        try:
+            with (
+                patch(
+                    "app.services.calendar.get_settings",
+                    return_value=SimpleNamespace(
+                        GOOGLE_CLIENT_ID="cid",
+                        GOOGLE_CLIENT_SECRET="csec",
+                    ),
+                ),
+                patch(
+                    "app.services.calendar.read_google_refresh_token",
+                    return_value="rt",
+                ),
+                patch("app.services.calendar.Credentials", return_value=mock_creds),
+                patch("app.services.calendar.httplib2.Http") as mock_http_cls,
+                patch("app.services.calendar.google_auth_httplib2.AuthorizedHttp"),
+                patch("app.services.calendar.build", return_value=mock_service) as bld,
+            ):
+                s1 = _build_service(cred)
+                s2 = _build_service(cred)
+                assert s1 is mock_service
+                assert s2 is mock_service
+                assert bld.call_count == 1
+                assert mock_creds.refresh.call_count == 1
+                mock_http_cls.assert_called_once_with(
+                    timeout=GOOGLE_API_TIMEOUT_SECONDS
+                )
+
+                mock_creds.expired = True
+                s3 = _build_service(cred)
+                assert s3 is mock_service
+                assert bld.call_count == 1
+                assert mock_creds.refresh.call_count == 2
+        finally:
+            _clear_service_cache()
+
 
 # --- process_sync_queue ---
 
@@ -379,7 +569,29 @@ class TestProcessSyncQueue:
         assert updated.attempts == 1
         assert "API down" in (updated.last_error or "")
 
+    async def test_claim_next_pending_sync_prevents_double_claim(
+        self,
+        registry: DatabaseRegistry,
+    ) -> None:
+        task = await create_task(registry)
+        item = await create_sync_queue_item(
+            registry, task_id=task.id, action=SyncAction.CREATE
+        )
+        now = datetime.now(UTC)
+        assert registry.tasks is not None
+
+        first = await registry.tasks.claim_next_pending_sync(now=now, lease_seconds=120)
+        second = await registry.tasks.claim_next_pending_sync(
+            now=now, lease_seconds=120
+        )
+
+        assert first is not None
+        assert first.id == item.id
+        assert first.status == SyncStatus.IN_PROGRESS
+        assert second is None
+
     @patch("app.services.calendar._build_service")
+    @patch("app.workers.tasks.notify_admin", new_callable=AsyncMock)
     @patch(
         "app.workers.tasks.get_worker_registry",
         new_callable=AsyncMock,
@@ -387,6 +599,7 @@ class TestProcessSyncQueue:
     async def test_marks_failed_after_max_attempts(
         self,
         mock_registry_fn: AsyncMock,
+        mock_notify: AsyncMock,
         mock_service_fn: MagicMock,
         registry: DatabaseRegistry,
     ) -> None:
@@ -412,6 +625,8 @@ class TestProcessSyncQueue:
         assert updated is not None
         assert updated.status == SyncStatus.FAILED
         assert updated.attempts == 5
+        assert updated.error_notified is True
+        mock_notify.assert_awaited_once()
 
     @patch(
         "app.workers.tasks.get_worker_registry",
@@ -467,10 +682,10 @@ class TestProcessSyncQueue:
 
 class TestGoogleOAuthCallback:
     @patch("app.routers.callbacks.Flow")
-    @patch("app.routers.callbacks.Bot")
+    @patch("app.routers.callbacks.notify_todobot_user", new_callable=AsyncMock)
     async def test_stores_credential(
         self,
-        mock_bot_cls: MagicMock,
+        mock_notify: AsyncMock,
         mock_flow_cls: MagicMock,
         client: AsyncClient,
     ) -> None:
@@ -489,9 +704,6 @@ class TestGoogleOAuthCallback:
         mock_flow.credentials = mock_creds
         mock_flow_cls.from_client_config.return_value = mock_flow
 
-        mock_bot = AsyncMock()
-        mock_bot_cls.return_value = mock_bot
-
         resp = await client.get(
             "/api/callbacks/google",
             params={"code": "auth-code", "state": state},
@@ -499,6 +711,18 @@ class TestGoogleOAuthCallback:
 
         assert resp.status_code == 200
         assert "Connected" in resp.text
+        mock_notify.assert_awaited_once_with(
+            123456,
+            "Google Calendar connected successfully!",
+        )
+
+    async def test_returns_400_on_oauth_error_param(self, client: AsyncClient) -> None:
+        resp = await client.get(
+            "/api/callbacks/google",
+            params={"state": "some-state", "error": "access_denied"},
+        )
+        assert resp.status_code == 400
+        assert "Error" in resp.text
 
     @patch("app.routers.callbacks.Flow")
     async def test_rejects_missing_refresh_token(

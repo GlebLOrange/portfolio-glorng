@@ -4,21 +4,19 @@ import { describe, expect, it } from "vitest";
 import SiteLogo from "@/components/brand/SiteLogo.vue";
 
 describe("SiteLogo", () => {
-  it("renders an inline aria-hidden SVG with two theme-token-bound paths", () => {
+  it("renders an aria-hidden ink monogram tile with a geometric G", () => {
     const wrapper = mount(SiteLogo);
 
     expect(wrapper.find("img").exists()).toBe(false);
-    const svg = wrapper.get("svg");
-    expect(svg.attributes("aria-hidden")).toBe("true");
-    expect(svg.attributes("viewBox")).toBe("0 0 100 100");
-    expect(svg.attributes("width")).toBe("100");
-    expect(svg.attributes("height")).toBe("100");
-    expect(svg.classes()).toContain("text-surface-light");
+    const tile = wrapper.get("span");
+    expect(tile.attributes("aria-hidden")).toBe("true");
+    expect(tile.classes()).toContain("bg-primary");
+    expect(tile.classes()).toContain("text-on-primary");
+    expect(tile.classes()).toContain("rounded-lg");
 
-    const paths = svg.findAll("path");
-    expect(paths).toHaveLength(2);
-    expect(paths[0].attributes("fill")).toBe("currentColor");
-    expect(paths[1].attributes("fill")).toBe("var(--color-tertiary)");
+    const svg = wrapper.get("svg");
+    expect(svg.attributes("viewBox")).toBe("0 0 24 24");
+    expect(svg.findAll("path").length).toBeGreaterThanOrEqual(2);
   });
 
   it("preserves variant, className, and priority props without rendering raster images", () => {
@@ -26,10 +24,10 @@ describe("SiteLogo", () => {
       props: { variant: "full", className: "h-7 w-7", priority: true },
     });
 
-    const svg = wrapper.get("svg");
+    const tile = wrapper.get("span");
     expect(wrapper.find("img").exists()).toBe(false);
-    expect(svg.classes()).toContain("h-7");
-    expect(svg.classes()).toContain("w-7");
-    expect(svg.classes()).toContain("aspect-square");
+    expect(tile.classes()).toContain("h-7");
+    expect(tile.classes()).toContain("w-7");
+    expect(tile.classes()).toContain("aspect-square");
   });
 });

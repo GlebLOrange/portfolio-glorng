@@ -5,12 +5,14 @@ import { captureClientError } from "@/instrument";
 import { getApiErrorMessageFromBlob } from "@/types/api";
 import { downloadResumeExport } from "@/utils/resumeDownload";
 
-/** Shared actions & fallback telemetry for PortfolioPage and ProfilePage. */
+/** Shared chrome + page CV actions so header Download CV and hero print fallback stay in sync. */
+const inquiryOpen = ref(false);
+const isDownloadingCv = ref(false);
+const showPrintFallback = ref(false);
+
+/** Shared actions & fallback telemetry for PortfolioPage, ProfilePage, and site chrome. */
 export function useResumeCvActions() {
   const { toast } = useNotify();
-  const inquiryOpen = ref(false);
-  const isDownloadingCv = ref(false);
-  const showPrintFallback = ref(false);
 
   async function downloadCv(): Promise<void> {
     if (isDownloadingCv.value) return;

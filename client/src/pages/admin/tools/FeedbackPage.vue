@@ -9,7 +9,6 @@ import AdminFilterChip from "@/components/admin/AdminFilterChip.vue";
 import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
 import AdminListFooter from "@/components/admin/AdminListFooter.vue";
 import AdminListSkeleton from "@/components/admin/AdminListSkeleton.vue";
-import AdminListToolbar from "@/components/admin/AdminListToolbar.vue";
 import {
   ADMIN_TD_CLASS,
   ADMIN_TD_MUTED_CLASS,
@@ -22,6 +21,7 @@ import ArchiveIcon from "@/components/icons/ArchiveIcon.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import IconActionButton from "@/components/ui/IconActionButton.vue";
+import ListFilterToolbar from "@/components/ui/ListFilterToolbar.vue";
 import StatusBadge from "@/components/ui/StatusBadge.vue";
 import { feedbackStatusClass } from "@/constants/filterColors";
 import { ADMIN_LIST_PAGE_SIZE } from "@/constants/pagination";
@@ -82,9 +82,7 @@ const activeFilterLabel = computed(
   () => STATUS_FILTERS.find((chip) => chip.value === filter.value)?.label,
 );
 const emptyDescription = computed(() =>
-  filter.value
-    ? `no feedback messages with status '${filter.value}'`
-    : "no feedback messages",
+  filter.value ? `no feedback messages with status '${filter.value}'` : "no feedback messages",
 );
 
 function reply(item: FeedbackItem): void {
@@ -220,108 +218,98 @@ onMounted(load);
     back-to="/tools"
     body-width="column"
   >
-    <AdminListSkeleton v-if="loading" label="Loading feedback" />
+    <ListFilterToolbar>
+      <AdminFilterDropdown
+        ref="filterDropdown"
+        :has-active-filters="hasActiveFilters"
+        :active-label="activeFilterLabel"
+        :option-labels="STATUS_FILTERS.map((chip) => chip.label)"
+        @clear="clearFilters"
+      >
+        <template #chips>
+          <AdminFilterChip
+            v-for="chip in STATUS_FILTERS"
+            :key="chip.value"
+            :label="chip.label"
+            :active="filter === chip.value"
+            :color-class="feedbackStatusClass(chip.value)"
+            @click="setFilter(chip.value)"
+          />
+        </template>
+      </AdminFilterDropdown>
+    </ListFilterToolbar>
 
-    <template v-else>
-      <div class="page-tool-actions">
-        <AdminListToolbar>
-          <template #start>
-            <AdminFilterDropdown
-              ref="filterDropdown"
-              :has-active-filters="hasActiveFilters"
-              :active-label="activeFilterLabel"
-              :option-labels="STATUS_FILTERS.map((chip) => chip.label)"
-              @clear="clearFilters"
+    <AdminListSkeleton v-if="loading && items.length === 0" label="Loading feedback" />
+
+    <EmptyState v-else-if="items.length === 0" class="mt-4" :description="emptyDescription" />
+
+    <div v-else class="mt-1 w-full min-w-0 self-stretch">
+      <AdminDataTable table-label="feedback messages">
+        <template #header>
+          <AdminSortableTh label="date" :direction="sortAriaSort()" @sort="toggleCreatedSort" />
+          <th :class="ADMIN_TH_CLASS" scope="col">status</th>
+          <th :class="ADMIN_TH_CLASS" scope="col">user</th>
+          <th :class="ADMIN_TH_CLASS" scope="col">title</th>
+          <th :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">actions</th>
+        </template>
+
+        <AdminDataRow
+          v-for="item in items"
+          :key="item.id"
+          v-memo="[item, drawerOpen && selectedItem?.id === item.id]"
+          interactive
+          nested-interactive
+          :col-span="5"
+          :expanded="drawerOpen && selectedItem?.id === item.id"
+          @click="openItem(item)"
+        >
+          <td :class="ADMIN_TD_MUTED_CLASS">{{ formatDate(item.created_at) }}</td>
+          <td :class="ADMIN_TD_CLASS">
+            <button
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+              :aria-label="ADVANCE_STATUS_LABEL[item.status] ?? 'change status'"
+              @click.stop="advanceStatus(item)"
+              @keydown.stop
             >
-              <template #chips>
-                <AdminFilterChip
-                  v-for="chip in STATUS_FILTERS"
-                  :key="chip.value"
-                  :label="chip.label"
-                  :active="filter === chip.value"
-                  :color-class="feedbackStatusClass(chip.value)"
-                  @click="setFilter(chip.value)"
-                />
-              </template>
-            </AdminFilterDropdown>
+              <RefreshIcon class-name="size-3.5 shrink-0" />
+              <StatusBadge :label="item.status" :class-name="feedbackStatusClass(item.status)" />
+            </button>
+          </td>
+          <td :class="ADMIN_TD_MUTED_CLASS" :title="item.email">{{ item.email }}</td>
+          <td :class="ADMIN_TD_TITLE_CLASS">
+            <p class="truncate text-sm lowercase text-surface-light" :title="item.theme">
+              {{ item.theme }}
+            </p>
+            <p class="mt-0.5 truncate text-xs text-surface-mid" :title="item.message">
+              {{ item.message }}
+            </p>
+          </td>
+          <template #actions>
+            <IconActionButton
+              v-if="item.status === 'archived'"
+              quiet
+              action="create"
+              :aria-label="`unarchive ${item.theme}`"
+              title="unarchive"
+              @click="unarchiveItem(item)"
+            >
+              <ArchiveIcon restore class-name="size-4" />
+            </IconActionButton>
+            <IconActionButton
+              v-else
+              quiet
+              action="create"
+              :aria-label="`archive ${item.theme}`"
+              title="archive"
+              @click="archiveItem(item)"
+            >
+              <ArchiveIcon class-name="size-4" />
+            </IconActionButton>
           </template>
-        </AdminListToolbar>
-      </div>
-
-      <EmptyState
-        v-if="items.length === 0"
-        class="mt-4"
-        :description="emptyDescription"
-      />
-
-      <div v-else class="mt-1 w-full min-w-0 self-stretch">
-        <AdminDataTable table-label="feedback messages">
-          <template #header>
-            <AdminSortableTh label="date" :direction="sortAriaSort()" @sort="toggleCreatedSort" />
-            <th :class="ADMIN_TH_CLASS" scope="col">status</th>
-            <th :class="ADMIN_TH_CLASS" scope="col">user</th>
-            <th :class="ADMIN_TH_CLASS" scope="col">title</th>
-            <th :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">actions</th>
-          </template>
-
-          <AdminDataRow
-            v-for="item in items"
-            :key="item.id"
-            v-memo="[item, drawerOpen && selectedItem?.id === item.id]"
-            interactive
-            nested-interactive
-            :col-span="5"
-            :expanded="drawerOpen && selectedItem?.id === item.id"
-            @click="openItem(item)"
-          >
-            <td :class="ADMIN_TD_MUTED_CLASS">{{ formatDate(item.created_at) }}</td>
-            <td :class="ADMIN_TD_CLASS">
-              <button
-                type="button"
-                class="inline-flex items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
-                :aria-label="ADVANCE_STATUS_LABEL[item.status] ?? 'change status'"
-                @click.stop="advanceStatus(item)"
-                @keydown.stop
-              >
-                <RefreshIcon class-name="size-3.5 shrink-0" />
-                <StatusBadge :label="item.status" :class-name="feedbackStatusClass(item.status)" />
-              </button>
-            </td>
-            <td :class="ADMIN_TD_MUTED_CLASS" :title="item.email">{{ item.email }}</td>
-            <td :class="ADMIN_TD_TITLE_CLASS">
-              <p class="truncate text-sm lowercase text-surface-light" :title="item.theme">
-                {{ item.theme }}
-              </p>
-              <p class="mt-0.5 truncate text-xs text-surface-mid" :title="item.message">
-                {{ item.message }}
-              </p>
-            </td>
-            <template #actions>
-              <IconActionButton
-                v-if="item.status === 'archived'"
-                quiet
-                action="create"
-                aria-label="unarchive"
-                title="unarchive"
-                @click="unarchiveItem(item)"
-              >
-                <ArchiveIcon restore class-name="size-4" />
-              </IconActionButton>
-              <IconActionButton
-                v-else
-                quiet
-                action="create"
-                aria-label="archive"
-                title="archive"
-                @click="archiveItem(item)"
-              >
-                <ArchiveIcon class-name="size-4" />
-              </IconActionButton>
-            </template>
-          </AdminDataRow>
-        </AdminDataTable>
-      </div>
-    </template>
+        </AdminDataRow>
+      </AdminDataTable>
+    </div>
 
     <FeedbackDetailDrawer
       :open="drawerOpen"

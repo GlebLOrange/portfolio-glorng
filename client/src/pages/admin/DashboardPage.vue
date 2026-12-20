@@ -18,11 +18,7 @@ const linkClass =
       <MaintenanceJobActions v-if="isSuperuser" mode="hub" />
       <nav class="flex flex-wrap gap-2" aria-label="admin destinations">
         <RouterLink to="/tools" :class="[linkClass, FOCUS_RING_DEFAULT]">tools</RouterLink>
-        <RouterLink
-          v-if="isSuperuser"
-          to="/admin/users"
-          :class="[linkClass, FOCUS_RING_DEFAULT]"
-        >
+        <RouterLink v-if="isSuperuser" to="/admin/users" :class="[linkClass, FOCUS_RING_DEFAULT]">
           users
         </RouterLink>
         <RouterLink

@@ -81,9 +81,8 @@ describe("setupCookieConsent", () => {
     mocks.sentryEnabled = false;
     mocks.acceptedCategory.mockReturnValue(false);
 
-    const { setupCookieConsent, showCookiePreferences } = await import(
-      "@/composables/useCookieConsent"
-    );
+    const { setupCookieConsent, showCookiePreferences } =
+      await import("@/composables/useCookieConsent");
     const { cookieConsentState } = await import("@/composables/useCookieConsentState");
     setupCookieConsent({} as App);
 

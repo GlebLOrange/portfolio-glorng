@@ -23,7 +23,7 @@ describe("ToastContainer", () => {
 
     toast("saved", "success");
     const success = mount(ToastContainer, { props: { variant: "overlay" } });
-    expect(success.get("[aria-label='notifications'] > *").classes()).toEqual(
+    expect(success.get("[role='status']").classes()).toEqual(
       expect.arrayContaining([
         "!bg-status-success/10",
         "!border-status-success/30",
@@ -32,13 +32,12 @@ describe("ToastContainer", () => {
         "hover:!border-status-success/50",
       ]),
     );
-    expect(success.get("[role='status']").classes()).toContain("text-status-success");
     success.unmount();
     clearToasts();
 
     toast("failed", "error");
     const error = mount(ToastContainer, { props: { variant: "overlay" } });
-    expect(error.get("[aria-label='notifications'] > *").classes()).toEqual(
+    expect(error.get("[role='alert']").classes()).toEqual(
       expect.arrayContaining([
         "!bg-status-error/10",
         "!border-status-error/30",
@@ -47,13 +46,12 @@ describe("ToastContainer", () => {
         "hover:!border-status-error/50",
       ]),
     );
-    expect(error.get("[role='alert']").classes()).toContain("text-status-error");
     error.unmount();
     clearToasts();
 
     toast("hello", "info");
     const info = mount(ToastContainer, { props: { variant: "overlay" } });
-    expect(info.get("[aria-label='notifications'] > *").classes()).toEqual(
+    expect(info.get("[role='status']").classes()).toEqual(
       expect.arrayContaining([
         "!bg-accent-coral/10",
         "!border-accent-coral/30",
@@ -62,17 +60,22 @@ describe("ToastContainer", () => {
         "hover:!border-accent-coral/50",
       ]),
     );
-    expect(info.get("[role='status']").classes()).toContain("text-accent-coral");
     info.unmount();
   });
 
-  it("prefers error surface when the queue is mixed", () => {
+  it("tints each toast card independently when the queue is mixed", () => {
     const { toast } = useNotify();
     toast("ok", "success");
     toast("nope", "error");
 
     const wrapper = mount(ToastContainer, { props: { variant: "overlay" } });
-    expect(wrapper.get("[aria-label='notifications'] > *").classes()).toEqual(
+    const stack = wrapper.get("[aria-label='notifications'] > *");
+    expect(stack.classes()).not.toContain("!bg-status-error/10");
+    expect(stack.classes()).not.toContain("!bg-status-success/10");
+    expect(wrapper.get("[role='status']").classes()).toEqual(
+      expect.arrayContaining(["!bg-status-success/10", "!border-status-success/30"]),
+    );
+    expect(wrapper.get("[role='alert']").classes()).toEqual(
       expect.arrayContaining(["!bg-status-error/10", "!border-status-error/30"]),
     );
   });

@@ -126,6 +126,8 @@ export function useExpenseCalculator() {
     ratesLoading.value = true;
     try {
       exchangeRates.value = await fetchExchangeRates();
+    } catch {
+      exchangeRates.value = null;
     } finally {
       ratesLoading.value = false;
     }

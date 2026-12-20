@@ -16,10 +16,11 @@ import {
   NEWS_TITLE_MAX_LENGTH,
 } from "@/constants/news";
 import { useNews } from "@/composables/useNews";
+import { formFromArticle } from "@/composables/useNewsAdmin";
 import { useNotify } from "@/composables/useNotify";
 import { usePermissions } from "@/composables/usePermissions";
 import { useScrollListFingerprint } from "@/composables/useScrollListFingerprint";
-import type { NewsArticle, NewsArticleFormData, NewsArticleUpdate } from "@/types";
+import type { NewsArticleFormData, NewsArticleUpdate } from "@/types";
 import { normalizeHttpUrl } from "@/utils/newsForms";
 
 const route = useRoute();
@@ -71,29 +72,6 @@ function emptyForm(): NewsArticleFormData {
     ai_model: "",
     ai_input_hash: "",
     ingest_error: "",
-  };
-}
-
-function formFromArticle(item: NewsArticle): NewsArticleFormData {
-  return {
-    slug: item.slug,
-    status: item.status,
-    source_id: item.source_id,
-    source_name: item.source_name,
-    source_url: item.source_url,
-    source_feed_url: item.source_feed_url,
-    source_published_at: item.source_published_at?.slice(0, 16) ?? "",
-    original_title: item.original_title,
-    title: item.title,
-    summary: item.summary,
-    bullets: [],
-    tags: item.tags.join(", "),
-    language: item.language,
-    published_at: item.published_at?.slice(0, 16) ?? "",
-    telegram_message_id: item.telegram_message_id?.toString() ?? "",
-    ai_model: item.ai_model ?? "",
-    ai_input_hash: item.ai_input_hash ?? "",
-    ingest_error: item.ingest_error ?? "",
   };
 }
 

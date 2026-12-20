@@ -9,7 +9,7 @@ cd "$root"
 COMPOSE_CACHE="-f docker-compose.cache.yml"
 COMPOSE_LITE="-f docker-compose.yml -f docker-compose.lite.yml ${COMPOSE_CACHE}"
 COMPOSE_PROD="-f docker-compose.prod.yml ${COMPOSE_CACHE}"
-LITE_SERVICES="mongodb redis redis-cache server nginx"
+LITE_SERVICES="mongodb redis server nginx"
 OPS_STACK="${OPS_STACK:-lite}"
 
 # Safe prune list for docker-maintain. Self-check rejects volume / system / -a.

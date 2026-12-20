@@ -8,6 +8,7 @@ import BaseButton from "@/components/ui/BaseButton.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import { api } from "@/composables/useApi";
 import { getApiErrorMessage } from "@/types/api";
+import { createLatestGuard } from "@/utils/latestGuard";
 
 type MaintenanceStatus = "idle" | "running" | "ok" | "failed";
 export type MaintenanceJob = "backup" | "stale" | "sync" | "cleanup" | "seed";
@@ -168,9 +169,13 @@ function outcomeLabel(jobId: MaintenanceJob): string {
   return outcome.detail || outcome.status;
 }
 
+const statusGuard = createLatestGuard();
+
 async function loadStatus(): Promise<void> {
+  const token = statusGuard.next();
   try {
     const { data } = await api.get<MaintenanceInfo>("/admin/maintenance");
+    if (!statusGuard.isCurrent(token)) return;
     info.value = data;
     if (data.detail && data.status !== "idle") {
       if (data.status === "failed") {
@@ -182,15 +187,19 @@ async function loadStatus(): Promise<void> {
       }
     }
   } catch {
+    if (!statusGuard.isCurrent(token)) return;
     loadError.value = "could not load maintenance status";
   } finally {
-    loaded.value = true;
+    if (statusGuard.isCurrent(token)) {
+      loaded.value = true;
+    }
   }
 }
 
 function startPolling(): void {
   if (pollTimer) return;
   pollTimer = setInterval(() => {
+    if (typeof document !== "undefined" && document.hidden) return;
     void loadStatus();
   }, 2000);
 }
@@ -252,7 +261,8 @@ async function confirmRun(): Promise<void> {
       last_outcomes: data.last_outcomes ?? info.value?.last_outcomes,
     };
     statusMessage.value = data.detail || `${job} is running`;
-    startPolling();
+    if (data.status === "running") startPolling();
+    else stopPolling();
   } catch (err: unknown) {
     actionError.value = getApiErrorMessage(err, "maintenance failed").toLowerCase();
     token.value = "";
@@ -298,7 +308,7 @@ onUnmounted(() => {
         @error="onCaptchaError"
       />
 
-      <ul class="divide-y divide-surface-border/60" role="list">
+      <ul class="divide-y divide-surface-border/60">
         <li
           v-for="job in JOBS"
           :key="job.id"
@@ -308,17 +318,14 @@ onUnmounted(() => {
             <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <span class="text-sm font-semibold text-surface-light">{{ job.label }}</span>
               <span class="text-xs lowercase text-surface-sage">{{ job.where }}</span>
-              <span
-                v-if="jobBlocked(job)"
-                class="text-xs lowercase text-surface-sage"
-              >
+              <span v-if="jobBlocked(job)" class="text-xs lowercase text-surface-sage">
                 (host script not ready)
               </span>
             </div>
             <p v-if="mode === 'page'" class="text-sm lowercase text-surface-sage">
               {{ job.effect }}
             </p>
-            <p class="text-xs lowercase text-surface-mid" role="status">
+            <p class="text-xs lowercase text-surface-mid">
               {{ outcomeLabel(job.id) }}
             </p>
           </div>
@@ -329,6 +336,7 @@ onUnmounted(() => {
             :icon="false"
             size="sm"
             class="shrink-0 gap-1.5 self-start"
+            :aria-label="`run ${job.label}`"
             :disabled="!canStartJob(job)"
             :loading="starting && pendingJob === job.id"
             @click="openConfirm(job.id)"
@@ -360,9 +368,12 @@ onUnmounted(() => {
     <pre
       v-if="info?.report && info.status !== 'running'"
       class="max-h-48 overflow-auto rounded-lg bg-surface-card px-3 py-2 text-xs text-surface-mid whitespace-pre-wrap"
+      >{{ info.report }}</pre>
+    <p
+      v-else-if="statusMessage && info?.status === 'running'"
+      class="text-sm lowercase text-surface-sage"
       role="status"
-    >{{ info.report }}</pre>
-    <p v-else-if="statusMessage && info?.status === 'running'" class="text-sm lowercase text-surface-sage" role="status">
+    >
       {{ statusMessage }}
     </p>
     <p v-if="actionError" class="text-sm lowercase text-status-error" role="alert">

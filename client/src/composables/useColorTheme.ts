@@ -1,5 +1,6 @@
 import { computed, onMounted, ref, type Ref } from "vue";
 import { THEME_COLOR } from "@/constants/themeColors";
+import { readStorageString, writeStorageString } from "@/utils/safeStorage";
 
 /** Persisted color theme (explicit light or dark only). */
 export type ColorThemePreference = "light" | "dark";
@@ -9,8 +10,8 @@ export type ColorThemeResolved = ColorThemePreference;
 
 export const COLOR_THEME_STORAGE_KEY = "glorng-color-theme";
 
-/** Unset / invalid localStorage → dark (FOUC script must match). */
-export const DEFAULT_COLOR_THEME_PREFERENCE: ColorThemePreference = "dark";
+/** Unset / invalid localStorage → light (FOUC script must match). */
+export const DEFAULT_COLOR_THEME_PREFERENCE: ColorThemePreference = "light";
 
 function themeColorFor(theme: ColorThemeResolved): string {
   return THEME_COLOR[theme];
@@ -23,7 +24,7 @@ const resolved = colorThemeResolved;
 
 function systemPrefersDark(): boolean {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return true;
+    return false;
   }
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
@@ -38,25 +39,14 @@ function migrateLegacyPreference(raw: string | null | undefined): ColorThemePref
 }
 
 function readPreference(): ColorThemePreference {
-  if (typeof localStorage === "undefined") {
-    return DEFAULT_COLOR_THEME_PREFERENCE;
-  }
-  try {
-    const raw = localStorage.getItem(COLOR_THEME_STORAGE_KEY)?.trim();
-    const migrated = migrateLegacyPreference(raw);
-    if (migrated) {
-      // ponytail: rewrite legacy `system` so toggle never resurfaces it
-      if (raw === "system") {
-        try {
-          localStorage.setItem(COLOR_THEME_STORAGE_KEY, migrated);
-        } catch {
-          // ignore
-        }
-      }
-      return migrated;
+  const raw = readStorageString("local", COLOR_THEME_STORAGE_KEY)?.trim();
+  const migrated = migrateLegacyPreference(raw);
+  if (migrated) {
+    // ponytail: rewrite legacy `system` so toggle never resurfaces it
+    if (raw === "system") {
+      writeStorageString("local", COLOR_THEME_STORAGE_KEY, migrated);
     }
-  } catch {
-    // ignore
+    return migrated;
   }
   return DEFAULT_COLOR_THEME_PREFERENCE;
 }
@@ -87,14 +77,7 @@ export function applyColorTheme(theme: ColorThemeResolved): void {
 }
 
 function persistPreference(pref: ColorThemePreference): void {
-  if (typeof localStorage === "undefined") {
-    return;
-  }
-  try {
-    localStorage.setItem(COLOR_THEME_STORAGE_KEY, pref);
-  } catch {
-    // ignore
-  }
+  writeStorageString("local", COLOR_THEME_STORAGE_KEY, pref);
 }
 
 /**

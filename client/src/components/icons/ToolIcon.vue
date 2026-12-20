@@ -28,7 +28,6 @@ import ToolsGlyph from "@/components/icons/glyphs/ToolsGlyph.vue";
 import UnitConverterGlyph from "@/components/icons/glyphs/UnitConverterGlyph.vue";
 import UrlShortenerGlyph from "@/components/icons/glyphs/UrlShortenerGlyph.vue";
 import UsersGlyph from "@/components/icons/glyphs/UsersGlyph.vue";
-import VidDownloadGlyph from "@/components/icons/glyphs/VidDownloadGlyph.vue";
 import WeatherGlyph from "@/components/icons/glyphs/WeatherGlyph.vue";
 
 /**
@@ -54,7 +53,6 @@ const GLYPH_BY_SLUG: Record<string, Component> = {
   "qr-generator": QrGeneratorGlyph,
   "unit-converter": UnitConverterGlyph,
   weather: WeatherGlyph,
-  "vid-download": VidDownloadGlyph,
   "ai-chat": AiChatGlyph,
   "data-extract": DataExtractGlyph,
   "health-checker": HealthCheckerGlyph,

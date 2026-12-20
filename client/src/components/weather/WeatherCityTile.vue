@@ -32,18 +32,18 @@ const emit = defineEmits<{
 
 const cardClass = computed(() =>
   props.active
-    ? "page-weather-tile-card h-full !pt-9 border-accent-coral bg-accent-coral/10"
-    : "page-weather-tile-card h-full !pt-9",
+    ? "page-weather-tile-card h-full !pt-9 !text-left border-accent-coral bg-accent-coral/10"
+    : "page-weather-tile-card h-full !pt-9 !text-left",
 );
 
 const pinLabel = computed(() =>
-  props.isDefault ? `${props.query} is the default location` : `set ${props.query} as default location`,
+  props.isDefault
+    ? `${props.query} is the default location`
+    : `set ${props.query} as default location`,
 );
 
 const removeLabel = computed(() =>
-  props.removable
-    ? `remove ${props.query}`
-    : `default location ${props.query} cannot be removed`,
+  props.removable ? `remove ${props.query}` : `default location ${props.query} cannot be removed`,
 );
 
 function handleRemove(event: MouseEvent): void {
@@ -74,7 +74,7 @@ function handlePin(event: MouseEvent): void {
       @click="emit('select')"
     >
       <Card variant="compact" :hoverable="!props.active" :class="cardClass">
-        <WeatherSummaryContent :query="query" align="center" dense :interactive="!props.active" />
+        <WeatherSummaryContent :query="query" align="left" dense :interactive="!props.active" />
       </Card>
     </button>
     <div class="absolute right-1 top-1 z-10 flex items-center gap-2">

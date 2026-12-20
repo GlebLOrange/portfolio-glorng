@@ -106,13 +106,6 @@ export const PRIVACY_PAGE = {
   ] satisfies PrivacyServerRow[],
   otherServices: [
     {
-      id: "spotify",
-      label: "Spotify",
-      href: "https://www.spotify.com/legal/privacy-policy/",
-      detail:
-        "now-playing title, artist, and album art for the site owner only (proxied through this site; visitors do not sign in to Spotify).",
-    },
-    {
       id: "wttr",
       label: "wttr.in",
       href: "https://wttr.in/:help",

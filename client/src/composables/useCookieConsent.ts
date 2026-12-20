@@ -174,9 +174,9 @@ export function setupCookieConsent(app?: App): void {
 
     guiOptions: {
       consentModal: {
-        layout: "bar inline",
-        position: "bottom",
-        equalWeightButtons: true,
+        layout: "box inline",
+        position: "bottom right",
+        equalWeightButtons: false,
       },
       preferencesModal: {
         layout: "box",
@@ -193,7 +193,7 @@ export function setupCookieConsent(app?: App): void {
       translations: {
         en: {
           consentModal: {
-            title: "Cookie preferences",
+            label: "Cookie preferences",
             description:
               isFirebaseAnalyticsEnabled && isSentryEnabled
                 ? "This site uses cookies for analytics and error monitoring to improve your experience. You can choose which categories to allow."
@@ -202,16 +202,16 @@ export function setupCookieConsent(app?: App): void {
                   : isSentryEnabled
                     ? "This site uses cookies for error monitoring to improve your experience. You can choose which categories to allow."
                     : "This site uses essential cookies only. There are no optional categories to choose.",
-            acceptAllBtn: "Accept all",
-            acceptNecessaryBtn: "Reject all",
-            showPreferencesBtn: "Manage preferences",
+            acceptAllBtn: "accept all",
+            acceptNecessaryBtn: "reject all",
+            showPreferencesBtn: "manage preferences",
             footer: '<a href="/privacy">Privacy Policy</a>',
           },
           preferencesModal: {
             title: "Cookie preferences",
-            acceptAllBtn: "Accept all",
-            acceptNecessaryBtn: "Reject all",
-            savePreferencesBtn: "Save preferences",
+            acceptAllBtn: "accept all",
+            acceptNecessaryBtn: "reject all",
+            savePreferencesBtn: "save preferences",
             closeIconLabel: "close",
             sections: preferenceSections,
           },

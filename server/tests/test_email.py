@@ -2,8 +2,8 @@ import pytest
 from httpx import AsyncClient
 
 from app.core.email import (
-    ConsoleBackend,
     SMTP_TIMEOUT_SECONDS,
+    ConsoleBackend,
     render_verification_email,
     render_verification_email_plain,
 )

@@ -79,15 +79,20 @@ async function loadGithubReposIfNeeded(): Promise<void> {
   }
 }
 
+let isUnmounted = false;
+
 onMounted(() => {
   void loadResume().then(() => {
+    if (isUnmounted) return;
     cancelGithubIdle = runWhenIdle(() => {
+      if (isUnmounted) return;
       void loadGithubReposIfNeeded();
     });
   });
 });
 
 onUnmounted(() => {
+  isUnmounted = true;
   cancelGithubIdle?.();
   cancelGithubIdle = null;
 });

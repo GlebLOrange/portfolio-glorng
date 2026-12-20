@@ -8,10 +8,11 @@ import AdminFilterChip from "@/components/admin/AdminFilterChip.vue";
 import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
 import AdminListSkeleton from "@/components/admin/AdminListSkeleton.vue";
 import AdminListFooter from "@/components/admin/AdminListFooter.vue";
-import AdminListToolbar from "@/components/admin/AdminListToolbar.vue";
 import PageShell from "@/components/layout/PageShell.vue";
+import ChevronIcon from "@/components/icons/ChevronIcon.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
+import ListFilterToolbar from "@/components/ui/ListFilterToolbar.vue";
 import StatusBadge from "@/components/ui/StatusBadge.vue";
 import {
   ADMIN_TD_CLASS,
@@ -190,41 +191,37 @@ onMounted(load);
     />
 
     <template v-else>
-      <div class="page-tool-actions">
-        <AdminListToolbar>
-          <template #start>
-            <AdminFilterDropdown
-              ref="filterDropdown"
-              :has-active-filters="hasActiveFilters"
-              :active-label="activeFilterLabel"
-              :option-labels="[
-                ...CATEGORY_FILTERS.map((chip) => chip.label),
-                ...PERIOD_FILTERS.map((chip) => chip.label),
-              ]"
-              @clear="clearFilters"
-            >
-              <template #chips>
-                <AdminFilterChip
-                  v-for="chip in CATEGORY_FILTERS"
-                  :key="chip.value"
-                  :label="chip.label"
-                  :active="category === chip.value"
-                  :color-class="auditCategoryClass(chip.value)"
-                  @click="setCategoryFilter(chip.value)"
-                />
-                <AdminFilterChip
-                  v-for="chip in PERIOD_FILTERS"
-                  :key="chip.value"
-                  :label="chip.label"
-                  :active="period === chip.value"
-                  :color-class="PERIOD_CHIP_CLASS"
-                  @click="setPeriodFilter(chip.value)"
-                />
-              </template>
-            </AdminFilterDropdown>
+      <ListFilterToolbar>
+        <AdminFilterDropdown
+          ref="filterDropdown"
+          :has-active-filters="hasActiveFilters"
+          :active-label="activeFilterLabel"
+          :option-labels="[
+            ...CATEGORY_FILTERS.map((chip) => chip.label),
+            ...PERIOD_FILTERS.map((chip) => chip.label),
+          ]"
+          @clear="clearFilters"
+        >
+          <template #chips>
+            <AdminFilterChip
+              v-for="chip in CATEGORY_FILTERS"
+              :key="chip.value"
+              :label="chip.label"
+              :active="category === chip.value"
+              :color-class="auditCategoryClass(chip.value)"
+              @click="setCategoryFilter(chip.value)"
+            />
+            <AdminFilterChip
+              v-for="chip in PERIOD_FILTERS"
+              :key="chip.value"
+              :label="chip.label"
+              :active="period === chip.value"
+              :color-class="PERIOD_CHIP_CLASS"
+              @click="setPeriodFilter(chip.value)"
+            />
           </template>
-        </AdminListToolbar>
-      </div>
+        </AdminFilterDropdown>
+      </ListFilterToolbar>
 
       <ErrorState v-if="listError" class="mt-4" :message="listError" show-retry @retry="load" />
 

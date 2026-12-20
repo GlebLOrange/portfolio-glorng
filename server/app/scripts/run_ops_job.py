@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import sys
 
 from app.core.logging import logger
-from app.workers.async_runner import run_async
 from app.workers.tasks import (
     cleanup_expired_shares,
     cleanup_health_results,
@@ -42,11 +42,11 @@ def run_job(name: str) -> None:
         raise SystemExit(_usage())
 
     if job == "sync":
-        run_async(process_sync_queue())
+        asyncio.run(process_sync_queue())
         logger.info("Ops job sync finished")
         return
 
-    run_async(_run_cleanup())
+    asyncio.run(_run_cleanup())
     logger.info("Ops job cleanup finished")
 
 

@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { computed } from "vue";
+
 import { Card } from "@/components/ui/card";
 import { PORTFOLIO_CV_CHIP_CLASS } from "@/constants/portfolioSections";
 import type { SkillGroup } from "@/types";
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     skills: SkillGroup[];
     layout?: "list" | "grid";
@@ -11,6 +13,12 @@ withDefaults(
   {
     layout: "list",
   },
+);
+
+const visibleSkills = computed(() =>
+  props.skills.flatMap((group) =>
+    group.items.map((item) => ({ item, category: group.category })),
+  ),
 );
 </script>
 
@@ -47,21 +55,22 @@ withDefaults(
     </dl>
   </Card>
 
-  <div v-else class="cv-print-entry min-w-0">
-    <h2 class="mb-4 font-semibold text-surface-light">Key skills</h2>
-    <div class="skills-grid">
-      <article v-for="group in skills" :key="group.category" class="skills-grid-card">
-        <h3 class="mb-3 font-semibold text-surface-light">{{ group.category }}</h3>
-        <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
-          <li
-            v-for="item in group.items"
-            :key="item"
-            :class="[PORTFOLIO_CV_CHIP_CLASS, 'text-xs']"
-          >
-            {{ item }}
-          </li>
-        </ul>
-      </article>
+  <div v-else class="bento-card cv-print-entry min-w-0 p-6 sm:p-7">
+    <div class="mb-6">
+      <h3 class="text-lg font-semibold tracking-tight text-surface-light">core tech stack</h3>
+      <p class="mt-0.5 text-sm text-surface-muted">
+        production-tested tools across backend, data, frontend, and infra.
+      </p>
     </div>
+
+    <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+      <li
+        v-for="entry in visibleSkills"
+        :key="`${entry.category}-${entry.item}`"
+        :class="[PORTFOLIO_CV_CHIP_CLASS, 'text-xs']"
+      >
+        {{ entry.item }}
+      </li>
+    </ul>
   </div>
 </template>

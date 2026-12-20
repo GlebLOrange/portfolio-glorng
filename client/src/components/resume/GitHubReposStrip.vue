@@ -37,7 +37,6 @@ defineProps<{
         rel="noopener noreferrer"
         surface="card"
         padding="compact"
-        bordered
         hoverable
       >
         <h3 class="card-title text-base">

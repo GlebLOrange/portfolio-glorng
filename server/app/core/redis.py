@@ -6,7 +6,7 @@ from redis.exceptions import RedisError
 
 from app.core.logging import logger
 from app.core.redis_keys import BLACKLIST_PREFIX
-from app.settings import get_settings
+from app.settings import get_settings, is_deployed_env
 
 _redis: Redis | None = None
 _redis_cache: Redis | None = None
@@ -50,12 +50,10 @@ async def _connect_redis(url: str, *, label: str) -> Redis:
 
 
 async def init_redis(url: str, cache_url: str | None = None) -> None:
-    """Initialize security Redis and optional cache Redis before accepting traffic.
+    """Initialize Redis before accepting traffic.
 
-    When ``cache_url`` is empty or equals ``url``, cache helpers share the security
-    client. Production should point ``REDIS_CACHE_URL`` at a separate Redis with
-    ``allkeys-lru`` so cache pressure cannot block blacklist or rate-limit writes
-    on the ``noeviction`` security instance.
+    When ``cache_url`` is empty or equals ``url``, cache helpers share the primary
+    client.
     """
     global _redis, _redis_cache
     _redis = await _connect_redis(url, label="security")
@@ -199,13 +197,13 @@ async def try_blacklist_token(jti: str, ttl: int) -> bool:
 
 
 async def is_token_blacklisted(jti: str) -> bool:
-    """Return True when token is revoked; fail-closed in production on Redis errors."""
+    """Return True if revoked; fail closed in deployed envs on Redis errors."""
     try:
         result: Any = await get_redis_client().get(f"{BLACKLIST_PREFIX}{jti}")
         return result is not None
     except RedisError as exc:
         settings = get_settings()
-        fail_closed = settings.APP_ENV == "production"
+        fail_closed = is_deployed_env(settings.APP_ENV)
         logger.warning(
             "Redis blacklist check failed",
             error=exc,

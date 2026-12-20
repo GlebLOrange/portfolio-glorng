@@ -16,49 +16,12 @@ x-harden: &default-harden
   logging: *default-logging
 
 services:
-  db:
-    <<: *default-harden
-    image: postgres:18.4-alpine
-    profiles:
-      - postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-    volumes:
-      - pgdata:/var/lib/postgresql
-      - ./server/app/db/init:/docker-entrypoint-initdb.d:ro
-    networks:
-      - backend
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  rabbitmq:
-    <<: *default-harden
-    image: rabbitmq:4.1.3-management-alpine
-    restart: unless-stopped
-    environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
-    volumes:
-      - rabbitmq_data:/var/lib/rabbitmq
-      - ./rabbitmq/celery-compat.conf:/etc/rabbitmq/conf.d/10-celery-compat.conf:ro
-    networks:
-      - backend
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   mongodb:
     <<: *default-harden
     image: mongo:8.0.9
     restart: unless-stopped
+    command: ["mongod", "--wiredTigerCacheSizeGB", "${MONGO_WIREDTIGER_CACHE_GB:-0.5}"]
+    mem_limit: ${MONGODB_MEM_LIMIT:-1024m}
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGODB_USER}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGODB_PASSWORD}
@@ -76,6 +39,7 @@ services:
     <<: *default-harden
     image: redis:8.2.3-alpine
     restart: unless-stopped
+    mem_limit: ${REDIS_MEM_LIMIT:-320m}
     command: >
       redis-server
       --requirepass ${REDIS_PASSWORD}
@@ -85,27 +49,6 @@ services:
       REDISCLI_AUTH: ${REDIS_PASSWORD}
     volumes:
       - redis_data:/data
-    networks:
-      - backend
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-
-  redis-cache:
-    <<: *default-harden
-    image: redis:8.2.3-alpine
-    restart: unless-stopped
-    command: >
-      redis-server
-      --requirepass ${REDIS_PASSWORD}
-      --maxmemory 128mb
-      --maxmemory-policy allkeys-lru
-      --save ""
-      --appendonly no
-    environment:
-      REDISCLI_AUTH: ${REDIS_PASSWORD}
     networks:
       - backend
     healthcheck:
@@ -138,8 +81,9 @@ services:
     build:
       context: ./server
       dockerfile: Dockerfile
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4 --forwarded-allow-ips="127.0.0.1"
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-2} --forwarded-allow-ips="${DOCKER_BACKEND_SUBNET:-172.28.0.0/24}"
     restart: unless-stopped
+    mem_limit: ${SERVER_MEM_LIMIT:-768m}
     volumes:
       - server_media:/app/media
       - ./.env:/run/glorng/.env:ro
@@ -147,17 +91,12 @@ services:
     environment:
       PYTHONPATH: /app
       GLORNG_ENV_FILE: /run/glorng/.env
-      OTEL_SERVICE_NAME: glorng-api
     networks:
       - backend
     depends_on:
       mongodb:
         condition: service_healthy
       redis:
-        condition: service_healthy
-      redis-cache:
-        condition: service_healthy
-      rabbitmq:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
@@ -168,64 +107,6 @@ services:
       retries: 5
       start_period: 45s
 
-  worker:
-    <<: *default-harden
-    build:
-      context: ./server
-      dockerfile: Dockerfile
-    command: celery -A app.workers.celery_app worker --loglevel=info -Q celery
-    restart: unless-stopped
-    volumes:
-      - ./.env:/run/glorng/.env:ro
-      - ./shared/expense_catalog.json:/shared/expense_catalog.json:ro
-    environment:
-      PYTHONPATH: /app
-      GLORNG_ENV_FILE: /run/glorng/.env
-      OTEL_SERVICE_NAME: glorng-worker
-      NEWS_INGEST_ENABLED: "true"
-    networks:
-      - backend
-    depends_on:
-      mongodb:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      redis-cache:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-      migrate:
-        condition: service_completed_successfully
-
-  beat:
-    <<: *default-harden
-    build:
-      context: ./server
-      dockerfile: Dockerfile
-    command: celery -A app.workers.celery_app beat --loglevel=info
-    restart: unless-stopped
-    volumes:
-      - ./.env:/run/glorng/.env:ro
-      - ./shared/expense_catalog.json:/shared/expense_catalog.json:ro
-    environment:
-      PYTHONPATH: /app
-      GLORNG_ENV_FILE: /run/glorng/.env
-      OTEL_SERVICE_NAME: glorng-beat
-      NEWS_INGEST_ENABLED: "true"
-    networks:
-      - backend
-    depends_on:
-      mongodb:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      redis-cache:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-      migrate:
-        condition: service_completed_successfully
-
   todobot:
     <<: *default-harden
     build:
@@ -233,12 +114,15 @@ services:
       dockerfile: Dockerfile
     command: python -m app.todobot.main
     restart: unless-stopped
+    mem_limit: ${TODOBOT_MEM_LIMIT:-320m}
     volumes:
+      - server_media:/app/media
       - ./.env:/run/glorng/.env:ro
       - ./shared/expense_catalog.json:/shared/expense_catalog.json:ro
     environment:
       PYTHONPATH: /app
       GLORNG_ENV_FILE: /run/glorng/.env
+      NEWS_INGEST_ENABLED: "true"
     networks:
       - backend
     depends_on:
@@ -246,12 +130,30 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      redis-cache:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
       migrate:
         condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import os, pathlib, sys
+          me = str(os.getpid())
+          for p in pathlib.Path("/proc").glob("[0-9]*/cmdline"):
+              if p.parent.name == me:
+                  continue
+              try:
+                  d = p.read_bytes()
+              except OSError:
+                  continue
+              if b"app.todobot.main" in d:
+                  sys.exit(0)
+          sys.exit(1)
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
 
   client:
     <<: *default-harden
@@ -277,6 +179,7 @@ services:
     <<: *default-harden
     image: nginx:1.30.2-alpine
     restart: unless-stopped
+    mem_limit: ${NGINX_MEM_LIMIT:-128m}
     ports:
       - "80:80"
     volumes:
@@ -307,9 +210,7 @@ services:
       start_period: 10s
 
 volumes:
-  pgdata:
   mongo_data:
-  rabbitmq_data:
   redis_data:
   server_media:
   client_dist:
@@ -317,3 +218,6 @@ volumes:
 networks:
   frontend:
   backend:
+    ipam:
+      config:
+        - subnet: ${DOCKER_BACKEND_SUBNET:-172.28.0.0/24}

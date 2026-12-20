@@ -175,7 +175,10 @@ async function savePassword(): Promise<void> {
         class="scroll-mt-40 rounded-lg border border-surface-border bg-surface-card p-6 md:scroll-mt-44"
         aria-labelledby="settings-profile-heading"
       >
-        <h2 id="settings-profile-heading" class="mb-2 text-xs font-semibold tracking-[0.24em] text-tertiary">
+        <h2
+          id="settings-profile-heading"
+          class="mb-2 text-xs font-semibold tracking-[0.24em] text-tertiary"
+        >
           profile
         </h2>
         <SettingsPreferencesSection
@@ -193,7 +196,10 @@ async function savePassword(): Promise<void> {
         class="scroll-mt-40 rounded-lg border border-surface-border bg-surface-card p-6 md:scroll-mt-44"
         aria-labelledby="settings-account-heading"
       >
-        <h2 id="settings-account-heading" class="mb-2 text-xs font-semibold tracking-[0.24em] text-tertiary">
+        <h2
+          id="settings-account-heading"
+          class="mb-2 text-xs font-semibold tracking-[0.24em] text-tertiary"
+        >
           account
         </h2>
         <SettingsAccountSection
@@ -217,11 +223,7 @@ async function savePassword(): Promise<void> {
 
     <template #footer>
       <div class="mx-auto flex w-full max-w-xl flex-col gap-6 pt-6">
-        <Card
-          v-if="accessibleTools.length"
-          variant="compact"
-          class="border border-surface-border"
-        >
+        <Card v-if="accessibleTools.length" variant="compact" class="border border-surface-border">
           <CardBody>
             <details class="group">
               <summary
@@ -229,9 +231,7 @@ async function savePassword(): Promise<void> {
               >
                 <span class="inline-flex items-center gap-2">
                   <span>tools you can open</span>
-                  <span class="text-xs font-normal text-surface-mid group-open:hidden"
-                    >closed</span
-                  >
+                  <span class="text-xs font-normal text-surface-mid group-open:hidden">closed</span>
                   <span class="hidden text-xs font-normal text-surface-mid group-open:inline"
                     >open</span
                   >

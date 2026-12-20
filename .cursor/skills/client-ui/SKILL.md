@@ -1,7 +1,7 @@
 ---
 name: client-ui
 description: >-
-  Toss-style visual language plus UX and accessibility priorities for the Vue client.
+  Zinc bento visual language plus UX and accessibility priorities for the Vue client.
   Use when changing pages, layout, styling, motion, forms, or accessibility.
 ---
 
@@ -63,14 +63,15 @@ If visual language and UX priorities conflict on look (decorative gradients, mul
 - Use semantic colors for status only: success, warning, error, and information.
 - Keep disabled and secondary states in grayscale.
 - Ensure status is never communicated by color alone.
-- Prefer **pale** (desaturated) status/brand tokens — not saturated neon fills. Solid CTAs use pale `accent-coral` with `on-accent` ink.
-- Dual theme: rebuild grayscale per mode via `html[data-theme]`; preference is **dark** or **light** (default dark). Same token names in light and dark.
+- Prefer grayscale structure. Solid CTAs use ink fill with inverted `on-accent` labels. Emerald is reserved for open-to-roles status.
+- Dual theme: rebuild grayscale per mode via `html[data-theme]`; preference is **dark** or **light** (default light). Same token names in light and dark.
 - Real tokens (`client/src/styles/main.css`): page `bg-page`/`bg-surface-dark`, card `bg-card`/`bg-surface-card`, text `text-text`/`text-surface-light`, secondary `text-surface-sage`/`text-surface-mid`, muted `text-text-muted`/`text-surface-muted` (AA ≥4.5:1 on page/card), borders `border-surface-border`, accent `accent-coral` (= `primary`) + `on-accent`, status `status-success|warning|error|cyan`. Prefer the semantic aliases in new code. Browser `theme-color`: `constants/themeColors.ts`.
+- UI type is self-hosted Inter; JetBrains Mono is for labels, chips, and technical accents.
 - Controls are **h-11 (44px)** (`CONTROL_SIZE`), compact h-9, keypad h-12. Focus ring: `FOCUS_RING_DEFAULT`; error fields use `ring-status-error` on Input/Textarea/Select alike.
 
 ## Marketing / portfolio exception
 
-Portfolio and marketing surfaces may use `accent-coral`, `accent-violet`, `accent-golden`, and `.accent-gradient` on brand name moments. Product and admin UI stays on a single `accent-coral` accent — no decorative gradients on buttons or tool screens.
+Portfolio surfaces follow the zinc bento layout: sticky blurred header, pill section nav, Copy email + Download CV, bento cards, and a dark philosophy tile. Product and admin UI stays on the same zinc tokens and a single primary accent — no decorative gradients on buttons or tool screens.
 
 ## Dark mode
 
@@ -78,7 +79,7 @@ Portfolio and marketing surfaces may use `accent-coral`, `accent-violet`, `accen
 - Reduce bright accent intensity on dark backgrounds (pale tokens already do this).
 - Preserve contrast between surface, border, and foreground layers.
 - Test charts, cards, and form controls in both modes.
-- Light defaults: page `#f7f8fa`, text `#14171f`. Dark defaults: page `#111318`, text `#eef1f6`.
+- Light defaults: page `#ffffff`, ink `#09090b`, muted `#71717a`, surface `#fafafa`, hairline `#e4e4e7`. Dark rebuild: page `#09090b`, card `#18181b`, hairline `#27272a`, text `#fafafa`, muted `#a1a1aa`.
 - Surface registers: `[data-surface="workspace"]` keeps compact tool/admin density; `[data-surface="editorial"]` is for public CV, News, and Tools headers (`--text-editorial-hero`, `--space-editorial-section`). Solid CTAs use `--palette-primary` with `--palette-on-primary`; accent text and links use `--palette-tertiary`.
 
 ## Accessibility (visual)

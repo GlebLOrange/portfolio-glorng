@@ -3,9 +3,14 @@ import { computed, nextTick, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import CloseIcon from "@/components/icons/CloseIcon.vue";
-import { useAuthStore } from "@/stores/auth";
+import CopyIcon from "@/components/icons/CopyIcon.vue";
+import DownloadIcon from "@/components/icons/DownloadIcon.vue";
+import { useClipboard } from "@/composables/useClipboard";
+import { useResumeCvActions } from "@/composables/useResumeCvActions";
 import { useScrollLock } from "@/composables/useScrollLock";
 import { PORTFOLIO_SECTION_LINKS } from "@/constants/portfolioSections";
+import { RESUME_FALLBACK } from "@/constants/resumeFallback";
+import { useAuthStore } from "@/stores/auth";
 import { resolveNavSection } from "@/utils/navCurrent";
 import { isResumeSurface } from "@/utils/publicSurface";
 
@@ -19,9 +24,17 @@ const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const menuRoot = ref<HTMLElement | null>(null);
+const { copy } = useClipboard();
+const { downloadCv, isDownloadingCv } = useResumeCvActions();
+const contactEmail = RESUME_FALLBACK.links.email?.trim() ?? "";
 
 const navSection = computed(() => resolveNavSection(route.path));
-const isPortfolio = computed(() => navSection.value === "portfolio");
+const isPortfolio = computed(
+  () =>
+    navSection.value === "portfolio" ||
+    route.path === "/profile" ||
+    route.path.startsWith("/profile/"),
+);
 
 useScrollLock(() => props.open);
 
@@ -70,6 +83,17 @@ function handleLogout(): void {
   void router.push("/");
 }
 
+async function copyEmail(): Promise<void> {
+  if (!contactEmail) return;
+  await copy(contactEmail);
+  emit("close");
+}
+
+async function handleDownloadCv(): Promise<void> {
+  await downloadCv();
+  emit("close");
+}
+
 watch(
   () => route.fullPath,
   () => emit("close"),
@@ -107,7 +131,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         :aria-current="navSection === 'portfolio' ? 'page' : undefined"
         @click.prevent="emit('go-home')"
       >
-        Portfolio
+        portfolio
       </RouterLink>
 
       <template v-if="!isResumeSurface">
@@ -118,7 +142,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
           :aria-current="navSection === 'news' ? 'page' : undefined"
           @click="emit('close')"
         >
-          News
+          news
         </RouterLink>
 
         <RouterLink
@@ -128,7 +152,18 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
           :aria-current="navSection === 'tools' ? 'page' : undefined"
           @click="emit('close')"
         >
-          Tools
+          tools
+        </RouterLink>
+
+        <RouterLink
+          v-if="!auth.isAuthenticated"
+          to="/login"
+          class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
+          :class="{ 'text-surface-light nav-current': navSection === 'login' }"
+          :aria-current="navSection === 'login' ? 'page' : undefined"
+          @click="emit('close')"
+        >
+          login
         </RouterLink>
       </template>
 
@@ -146,6 +181,26 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         </a>
       </template>
 
+      <div class="border-t border-surface-border my-2" />
+      <button
+        v-if="contactEmail"
+        type="button"
+        class="nav-link-quiet nav-item text-base hover:bg-surface-grid text-left"
+        @click="copyEmail"
+      >
+        <CopyIcon class-name="size-4 shrink-0" />
+        copy email
+      </button>
+      <button
+        type="button"
+        class="nav-link-quiet nav-item text-base hover:bg-surface-grid text-left"
+        :disabled="isDownloadingCv"
+        @click="handleDownloadCv"
+      >
+        <DownloadIcon class-name="size-4 shrink-0" />
+        {{ isDownloadingCv ? "downloading…" : "download cv" }}
+      </button>
+
       <template v-if="!isResumeSurface && auth.isAuthenticated">
         <div class="border-t border-surface-border my-2" />
 
@@ -156,7 +211,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
           :aria-current="navSection === 'admin' ? 'page' : undefined"
           @click="emit('close')"
         >
-          Admin
+          admin
         </RouterLink>
 
         <RouterLink
@@ -166,7 +221,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
           :aria-current="navSection === 'settings' ? 'page' : undefined"
           @click="emit('close')"
         >
-          Settings
+          settings
         </RouterLink>
 
         <button
@@ -175,7 +230,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
           @click="handleLogout"
         >
           <CloseIcon class-name="size-4 shrink-0" />
-          Logout
+          logout
         </button>
       </template>
     </div>

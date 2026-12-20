@@ -20,7 +20,6 @@ from app.services.task import (
 from app.todobot.keyboards.task import postpone_presets
 from app.todobot.states.task import TaskPostpone
 from app.todobot.utils.action_help import toast_for
-from app.todobot.utils.markdown import escape_md
 from app.todobot.utils.nlp import parse_datetime_text
 from app.workers.scheduling import schedule_reminder, supersede_unsent_reminders
 
@@ -95,20 +94,26 @@ async def handle_reminder_action(
         )
         await _strip_keyboard(callback)
         await callback.message.answer(
-            f'Task "{escape_md(task.title)}" completed!',
+            f'Task "{task.title}" completed!',
         )
         return
 
     if action == "snooze" and len(parts) == 4:
         # Keep ping-only snooze (does not shift scheduled_at).
-        minutes = int(parts[3])
+        try:
+            minutes = int(parts[3])
+        except ValueError:
+            return
+        if minutes <= 0 or minutes > 10_080:
+            await callback.answer("Invalid snooze duration.", show_alert=True)
+            return
         remind_at = datetime.now(UTC) + timedelta(minutes=minutes)
         await supersede_unsent_reminders(registry, task.id)
         reminder = await create_reminder(registry, task_id=task.id, remind_at=remind_at)
         await schedule_reminder(registry, reminder)
         await _strip_keyboard(callback)
         await callback.message.answer(
-            f'Snoozed! I\'ll remind you about "{escape_md(task.title)}" '
+            f'Snoozed! I\'ll remind you about "{task.title}" '
             f"in {minutes} minutes.",
         )
         return
@@ -158,10 +163,10 @@ async def handle_postpone_preset(
         await callback.message.answer("Send a new date/time (e.g. tomorrow 3pm).")
         return
 
-    now = local_now()
     if choice == "1h":
-        new_at = local_naive_to_utc(now.replace(tzinfo=None) + timedelta(hours=1))
+        new_at = datetime.now(UTC) + timedelta(hours=1)
     elif choice == "tm09":
+        now = local_now()
         tomorrow = (now + timedelta(days=1)).replace(
             hour=9,
             minute=0,
@@ -190,7 +195,7 @@ async def handle_postpone_preset(
     await _strip_keyboard(callback)
     when = format_scheduled_at(task.scheduled_at)
     await callback.message.answer(
-        f'Postponed "{escape_md(task.title)}" to {when}.',
+        f'Postponed "{task.title}" to {when}.',
     )
 
 
@@ -244,5 +249,5 @@ async def handle_postpone_datetime(
     await state.clear()
     when = format_scheduled_at(task.scheduled_at)
     await message.answer(
-        f'Postponed "{escape_md(task.title)}" to {when}.',
+        f'Postponed "{task.title}" to {when}.',
     )

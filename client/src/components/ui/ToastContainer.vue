@@ -108,19 +108,18 @@ onUnmounted(() => {
       </div>
     </Card>
 
-    <div
-      v-else
-      class="pointer-events-auto flex w-full max-w-sm flex-col gap-2"
-      :class="[TOAST_SURFACE[stackSurfaceType], TOAST_HOVER[stackSurfaceType]]"
-    >
+    <div v-else class="pointer-events-auto flex w-full max-w-sm flex-col gap-2">
       <Card
         v-for="t in visibleToasts"
         :key="t.id"
-        :tint="t.type === 'error' ? 'danger' : 'default'"
         variant="dense"
         :role="t.type === 'error' ? 'alert' : 'status'"
         :aria-live="t.type === 'error' ? 'assertive' : 'polite'"
-        :class="['flex w-full items-center gap-2', TOAST_TEXT[t.type]]"
+        :class="[
+          'flex w-full items-center gap-2 transition-colors duration-200',
+          TOAST_SURFACE[t.type],
+          TOAST_HOVER[t.type],
+        ]"
         @mouseenter="pause(t.id)"
         @mouseleave="resume(t.id)"
         @focusin="pause(t.id)"

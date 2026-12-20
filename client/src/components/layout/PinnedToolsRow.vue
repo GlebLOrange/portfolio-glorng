@@ -15,7 +15,6 @@ const PINNED_TOOLS_ROUTE_NAMES = new Set<string>([
   "qr-generator",
   "recipes",
   "shortener",
-  "vid-download",
   "tool-email",
 ]);
 

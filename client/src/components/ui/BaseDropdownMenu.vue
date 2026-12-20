@@ -1,16 +1,8 @@
 <script setup lang="ts">
-import {
-  computed,
-  nextTick,
-  onMounted,
-  onUnmounted,
-  ref,
-  useSlots,
-  useTemplateRef,
-  watch,
-} from "vue";
+import { computed, nextTick, ref, useId, useSlots, useTemplateRef, watch } from "vue";
 
 import ChevronIcon from "@/components/icons/ChevronIcon.vue";
+import { useOpenElementListeners } from "@/composables/useOpenElementListeners";
 import {
   classesForActionButton,
   SEMANTIC_ACTION_HTTP_FAMILY,
@@ -90,7 +82,10 @@ function getMenuItems(): HTMLElement[] {
   const menu = menuRef.value;
   if (!menu) return [];
   return Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]')).filter(
-    (item) => item.tabIndex >= 0 && !item.hasAttribute("disabled"),
+    (item) =>
+      item.tabIndex >= 0 &&
+      !item.hasAttribute("disabled") &&
+      item.getAttribute("aria-disabled") !== "true",
   );
 }
 
@@ -145,10 +140,10 @@ function close(restoreFocus = true): void {
   open.value = false;
 }
 
-function onDocumentClick(event: MouseEvent): void {
+function onDocumentClick(event: Event): void {
   if (!open.value) return;
   const root = rootRef.value;
-  if (root && !root.contains(event.target as Node)) {
+  if (root && event.target instanceof Node && !root.contains(event.target)) {
     close(false);
   }
 }
@@ -161,8 +156,8 @@ function onFocusOut(event: FocusEvent): void {
   close(false);
 }
 
-function onKeydown(event: KeyboardEvent): void {
-  if (!open.value) return;
+function onKeydown(event: Event): void {
+  if (!open.value || !(event instanceof KeyboardEvent)) return;
 
   if (event.key === "Escape") {
     event.stopPropagation();
@@ -194,11 +189,15 @@ function onItemSelect(): void {
   close();
 }
 
+const menuId = useId();
+
 watch(open, async (isOpen) => {
   if (isOpen) {
-    previouslyFocused = document.activeElement as HTMLElement | null;
+    previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     shouldRestoreFocus = true;
     await nextTick();
+    if (!open.value) return;
     syncSharedMinWidth();
     focusItem(0);
     return;
@@ -206,22 +205,16 @@ watch(open, async (isOpen) => {
   const restore = shouldRestoreFocus ? (previouslyFocused ?? triggerRef.value) : null;
   previouslyFocused = null;
   shouldRestoreFocus = true;
-  restore?.focus();
+  if (restore && restore.isConnected) {
+    restore.focus();
+  }
 });
 
-onMounted(async () => {
+useOpenElementListeners(open, [
   // Capture: drawer panels use @click.stop, which blocks bubble-phase document listeners.
-  document.addEventListener("click", onDocumentClick, true);
-  document.addEventListener("keydown", onKeydown);
-  await nextTick();
-  // Menu stays mounted (invisible when closed) so we can size the trigger up front.
-  syncSharedMinWidth();
-});
-
-onUnmounted(() => {
-  document.removeEventListener("click", onDocumentClick, true);
-  document.removeEventListener("keydown", onKeydown);
-});
+  { target: () => document, type: "click", handler: onDocumentClick, options: true },
+  { target: () => document, type: "keydown", handler: onKeydown },
+]);
 
 defineExpose({ close });
 </script>
@@ -234,6 +227,7 @@ defineExpose({ close });
       :class="triggerClass"
       aria-haspopup="menu"
       :aria-expanded="open"
+      :aria-controls="open ? menuId : undefined"
       :aria-label="props.ariaLabel"
       @click.stop="toggle"
     >
@@ -244,13 +238,17 @@ defineExpose({ close });
     </button>
 
     <div
+      :id="menuId"
       ref="menu"
       role="menu"
       :aria-hidden="!open"
       :class="[
-        'absolute z-10 rounded-lg border border-surface-border bg-surface-card py-1 shadow-lg',
+        'absolute z-20 origin-top rounded-xl border border-surface-border bg-surface-card py-1 shadow-lg transition-all duration-150 ease-out motion-reduce:transition-none',
         isLabeledTrigger ? 'left-0 right-0' : 'right-0 min-w-[10rem]',
-        open ? menuPositionClass : 'invisible pointer-events-none',
+        menuPositionClass,
+        open
+          ? 'translate-y-0 scale-100 opacity-100'
+          : 'pointer-events-none invisible -translate-y-1 scale-[0.98] opacity-0',
       ]"
       @click.stop
     >

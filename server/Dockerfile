@@ -4,7 +4,7 @@ WORKDIR /app
 
 FROM base AS builder
 
-RUN apk add --no-cache build-base rust cargo pango-dev cairo-dev gdk-pixbuf-dev libffi-dev
+RUN apk add --no-cache build-base rust cargo
 
 COPY --from=ghcr.io/astral-sh/uv:0.11.19 /uv /usr/local/bin/uv
 
@@ -18,15 +18,11 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 COPY . .
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev \
-    && uv pip install pip \
-    && .venv/bin/edot-bootstrap --action=install
+    uv sync --frozen --no-dev
 
 FROM base AS dev
 
-RUN apk add --no-cache ffmpeg build-base bash libstdc++ wget \
-    pango cairo gdk-pixbuf libffi fontconfig ttf-dejavu \
-    pango-dev cairo-dev gdk-pixbuf-dev libffi-dev
+RUN apk add --no-cache build-base bash libstdc++ wget
 
 COPY --from=ghcr.io/astral-sh/uv:0.11.19 /uv /usr/local/bin/uv
 
@@ -54,7 +50,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload
 
 FROM base AS production
 
-RUN apk add --no-cache ffmpeg wget pango cairo gdk-pixbuf libffi fontconfig ttf-dejavu
+RUN apk add --no-cache wget
 
 COPY --from=builder /app /app
 

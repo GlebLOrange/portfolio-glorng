@@ -43,10 +43,6 @@ OPENAPI_TAGS: list[dict[str, str]] = [
         "description": "Public ephemeral QR generation; admin library for saved SVGs.",
     },
     {
-        "name": "vid-download",
-        "description": "Video download helpers powered by yt-dlp.",
-    },
-    {
         "name": "health-checker",
         "description": "Monitor website and API uptime, latency, SSL, and DNS.",
     },

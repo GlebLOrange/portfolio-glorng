@@ -1,14 +1,21 @@
 import { ref, toValue, type MaybeRefOrGetter, type Ref } from "vue";
 
-const cache = new Map<string, { data: unknown; ts: number }>();
+interface CacheEntry {
+  data: unknown;
+  ts: number;
+  expiresAt: number;
+}
+
+const cache = new Map<string, CacheEntry>();
 const inflight = new Map<string, Promise<unknown>>();
 const DEFAULT_TTL_MS = 5 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 64;
+let cacheGeneration = 0;
 
-function pruneCache(ttlMs: number): void {
+function pruneCache(): void {
   const now = Date.now();
   for (const [key, entry] of cache) {
-    if (now - entry.ts >= ttlMs) {
+    if (now >= entry.expiresAt) {
       cache.delete(key);
     }
   }
@@ -28,16 +35,24 @@ async function fetchAndCache<T>(url: string, ttlMs: number): Promise<T> {
     return existing as Promise<T>;
   }
 
+  const startGen = cacheGeneration;
   // ponytail: defer axios until a fetch runs so clearCachedApi stays shell-safe
   const request = import("@/composables/useApi")
     .then(({ api }) => api.get<T>(url))
     .then((res) => {
-      cache.set(url, { data: res.data, ts: Date.now() });
-      pruneCache(ttlMs);
+      if (startGen === cacheGeneration) {
+        const now = Date.now();
+        const prior = cache.get(url);
+        const expiresAt = prior ? Math.min(prior.expiresAt, now + ttlMs) : now + ttlMs;
+        cache.set(url, { data: res.data, ts: now, expiresAt });
+        pruneCache();
+      }
       return res.data;
     })
     .finally(() => {
-      inflight.delete(url);
+      if (inflight.get(url) === request) {
+        inflight.delete(url);
+      }
     });
 
   inflight.set(url, request);
@@ -60,10 +75,11 @@ export function useCachedApi<T>(
   async function load(): Promise<void> {
     const resolved = toValue(url);
     const requestGen = ++generation;
+    const startCacheGen = cacheGeneration;
 
     const cached = cache.get(resolved);
-    if (cached && Date.now() - cached.ts < ttlMs) {
-      if (requestGen === generation) {
+    if (cached && Date.now() < cached.expiresAt) {
+      if (requestGen === generation && startCacheGen === cacheGeneration) {
         data.value = cached.data as T;
         loading.value = false;
       }
@@ -76,18 +92,18 @@ export function useCachedApi<T>(
     loading.value = true;
     try {
       const payload = await fetchAndCache<T>(resolved, ttlMs);
-      if (requestGen !== generation) {
+      if (requestGen !== generation || startCacheGen !== cacheGeneration) {
         return;
       }
       data.value = payload;
     } catch (err) {
-      if (requestGen !== generation) {
+      if (requestGen !== generation || startCacheGen !== cacheGeneration) {
         return;
       }
       if (import.meta.env.DEV) console.error(`[useCachedApi] ${resolved}`, err);
       throw err;
     } finally {
-      if (requestGen === generation) {
+      if (requestGen === generation && startCacheGen === cacheGeneration) {
         loading.value = false;
       }
     }
@@ -98,6 +114,7 @@ export function useCachedApi<T>(
 
 /** Clear all cached API responses (e.g. on logout or session expiry). */
 export function clearCachedApi(): void {
+  cacheGeneration += 1;
   cache.clear();
   inflight.clear();
 }

@@ -33,6 +33,8 @@ const props = withDefaults(
     description?: string;
     /** @deprecated Prefer bodyWidth="column". Wrap slot in page-tool-body. */
     tool?: boolean;
+    /** Extra classes on the shell root, after page-shell. */
+    shellClass?: string;
   }>(),
   {
     narrow: true,
@@ -45,6 +47,7 @@ const props = withDefaults(
     description: undefined,
     tool: false,
     bodyWidth: undefined,
+    shellClass: "",
   },
 );
 
@@ -56,7 +59,7 @@ const resolvedBodyWidth = computed<PageBodyWidth>(() => {
 });
 
 // Sitewide shell: max-w-5xl fluid width — all in .page-shell (no document min-width).
-const shellClass = computed(() => ["page-shell", props.paddingY].filter(Boolean));
+const shellClass = computed(() => ["page-shell", props.paddingY, props.shellClass].filter(Boolean));
 
 const bodyClass = computed(() => [
   "page-body",

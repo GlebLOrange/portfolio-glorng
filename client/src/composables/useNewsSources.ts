@@ -8,6 +8,7 @@ import { useNotify } from "@/composables/useNotify";
 import { usePermissions } from "@/composables/usePermissions";
 import type { NewsSource, PaginatedList } from "@/types";
 import { formatDate } from "@/utils/format";
+import { createLatestGuard } from "@/utils/latestGuard";
 import { normalizeHttpUrl, sourceFromUrl } from "@/utils/newsForms";
 
 const SOURCES_API = "/tools/news/sources";
@@ -150,7 +151,10 @@ export function useNewsSources() {
     void router.replace({ name: "news-sources" });
   }
 
+  const sourcesGuard = createLatestGuard();
+
   async function loadSources(): Promise<void> {
+    const token = sourcesGuard.next();
     const data = await runLoad(
       async () => {
         const params: Record<string, string | number | boolean> = {
@@ -166,7 +170,7 @@ export function useNewsSources() {
       },
       { errorFallback: "Failed to load news sources", logContext: "news.sources.load" },
     );
-    if (!data) return;
+    if (!data || !sourcesGuard.isCurrent(token)) return;
     sources.value = data.items;
     total.value = data.total;
     totalPages.value = data.pages;
@@ -318,7 +322,12 @@ export function useNewsSources() {
     showDeleteConfirm.value = false;
     pendingDeleteSource.value = null;
     sources.value = sources.value.filter((item) => item.id !== source.id);
+    total.value = Math.max(0, total.value - 1);
     if (editingId.value === source.id) closeDrawer();
+    if (sources.value.length === 0 && page.value > 1) {
+      page.value -= 1;
+    }
+    await loadSources();
   }
 
   watch(

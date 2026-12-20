@@ -4,12 +4,15 @@ import { useRoute, useRouter } from "vue-router";
 
 import SiteLogo from "@/components/brand/SiteLogo.vue";
 import CloseIcon from "@/components/icons/CloseIcon.vue";
+import DownloadIcon from "@/components/icons/DownloadIcon.vue";
 import MenuIcon from "@/components/icons/MenuIcon.vue";
 import MoonIcon from "@/components/icons/MoonIcon.vue";
 import SunIcon from "@/components/icons/SunIcon.vue";
 import NavMobileMenu from "@/components/layout/NavMobileMenu.vue";
 import IconActionButton from "@/components/ui/IconActionButton.vue";
 import { useColorTheme } from "@/composables/useColorTheme";
+import { acquireInert, releaseInert } from "@/composables/useOverlayShell";
+import { useResumeCvActions } from "@/composables/useResumeCvActions";
 import { useScrollDirection } from "@/composables/useScrollDirection";
 import { iconActionClass } from "@/constants/httpStatusColors";
 import { PORTFOLIO_SECTION_LINKS } from "@/constants/portfolioSections";
@@ -26,11 +29,17 @@ let resizeObserver: ResizeObserver | null = null;
 
 const auth = useAuthStore();
 const { preference: colorThemePreference, cyclePreference } = useColorTheme();
+const { downloadCv, isDownloadingCv } = useResumeCvActions();
 const router = useRouter();
 const route = useRoute();
 const mobileOpen = ref(false);
 const navSection = computed(() => resolveNavSection(route.path));
-const isPortfolio = computed(() => navSection.value === "portfolio");
+const isPortfolio = computed(
+  () =>
+    navSection.value === "portfolio" ||
+    route.path === "/profile" ||
+    route.path.startsWith("/profile/"),
+);
 const menuToggleClass = computed(() =>
   ["md:hidden self-center", iconActionClass("1xx", mobileOpen.value, { neutral: true })].join(" "),
 );
@@ -48,26 +57,48 @@ const { isHidden: isHeaderHidden, show: showHeader } = useScrollDirection({
 });
 const isHeaderInert = computed(() => isHeaderHidden.value);
 
-function setPageInert(open: boolean): void {
-  const main = document.getElementById("main-content");
-  const footer = document.querySelector("footer");
+let heldInertRoots: HTMLElement[] = [];
+let closeReason: "dismiss" | "navigate" = "dismiss";
+
+function syncPageInert(open: boolean): void {
   if (open) {
-    main?.setAttribute("inert", "");
-    footer?.setAttribute("inert", "");
-  } else {
-    main?.removeAttribute("inert");
-    footer?.removeAttribute("inert");
+    if (heldInertRoots.length === 0) {
+      heldInertRoots = acquireInert([
+        document.getElementById("main-content"),
+        document.querySelector("footer"),
+      ]);
+    }
+    return;
+  }
+  if (heldInertRoots.length > 0) {
+    releaseInert(heldInertRoots);
+    heldInertRoots = [];
   }
 }
+
+watch(
+  () => route.fullPath,
+  () => {
+    if (mobileOpen.value) {
+      closeReason = "navigate";
+      mobileOpen.value = false;
+    }
+  },
+);
 
 watch(mobileOpen, async (open) => {
   if (open) {
     showHeader();
-  } else {
+    syncPageInert(true);
+    return;
+  }
+  const shouldRestoreFocus = closeReason === "dismiss";
+  closeReason = "dismiss";
+  syncPageInert(false);
+  if (shouldRestoreFocus) {
     await nextTick();
     menuToggleButton.value?.focus();
   }
-  setPageInert(open);
 });
 
 onMounted(() => {
@@ -84,7 +115,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   resizeObserver?.disconnect();
   resizeObserver = null;
-  setPageInert(false);
+  syncPageInert(false);
 });
 
 function handleLogout(): void {
@@ -101,6 +132,7 @@ function closeMobileMenu(): void {
 }
 
 async function handleGoHome(): Promise<void> {
+  closeReason = "navigate";
   closeMobileMenu();
   showHeader();
   await goHome(router);
@@ -114,13 +146,13 @@ async function handleGoHome(): Promise<void> {
     <header
       id="site-header"
       ref="headerEl"
-      class="fixed left-0 right-0 top-0 z-40 border-b border-surface-border bg-surface-card transition-transform duration-200 pt-[env(safe-area-inset-top)]"
+      class="fixed left-0 right-0 top-0 z-40 border-b border-surface-border bg-page/80 backdrop-blur-md transition-transform duration-200 pt-[env(safe-area-inset-top)]"
       :class="isHeaderHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'"
       :inert="isHeaderInert"
     >
       <nav aria-label="main navigation">
         <div
-          class="site-header-shell relative mx-auto flex w-full items-center justify-between gap-4 px-6 py-4"
+          class="site-header-shell relative mx-auto flex w-full items-center justify-between gap-3 px-6 py-3"
         >
           <RouterLink
             to="/"
@@ -128,8 +160,10 @@ async function handleGoHome(): Promise<void> {
             aria-label="Gleb.Y home"
             @click.prevent="handleGoHome"
           >
-            <SiteLogo class-name="h-7 w-7 shrink-0" />
-            <span class="text-base font-bold tracking-tight text-surface-light">Gleb.Y</span>
+            <SiteLogo class-name="h-8 w-8 shrink-0" />
+            <span class="text-base font-semibold tracking-tight text-surface-light"
+              >Gleb<span class="text-surface-muted">.Y</span></span
+            >
           </RouterLink>
 
           <div class="ml-auto hidden shrink-0 items-center gap-3 md:flex">
@@ -143,7 +177,7 @@ async function handleGoHome(): Promise<void> {
                 :aria-current="navSection === 'portfolio' ? 'page' : undefined"
                 @click.prevent="handleGoHome"
               >
-                Portfolio
+                portfolio
               </RouterLink>
 
               <template v-if="!isResumeSurface">
@@ -153,7 +187,7 @@ async function handleGoHome(): Promise<void> {
                   :class="{ 'text-surface-light nav-current': navSection === 'news' }"
                   :aria-current="navSection === 'news' ? 'page' : undefined"
                 >
-                  News
+                  news
                 </RouterLink>
 
                 <RouterLink
@@ -162,7 +196,7 @@ async function handleGoHome(): Promise<void> {
                   :class="{ 'text-surface-light nav-current': navSection === 'tools' }"
                   :aria-current="navSection === 'tools' ? 'page' : undefined"
                 >
-                  Tools
+                  tools
                 </RouterLink>
 
                 <template v-if="auth.isAuthenticated">
@@ -174,7 +208,7 @@ async function handleGoHome(): Promise<void> {
                     :class="{ 'text-surface-light nav-current': navSection === 'admin' }"
                     :aria-current="navSection === 'admin' ? 'page' : undefined"
                   >
-                    Admin
+                    admin
                   </RouterLink>
 
                   <RouterLink
@@ -183,7 +217,7 @@ async function handleGoHome(): Promise<void> {
                     :class="{ 'text-surface-light nav-current': navSection === 'settings' }"
                     :aria-current="navSection === 'settings' ? 'page' : undefined"
                   >
-                    Settings
+                    settings
                   </RouterLink>
                 </template>
               </template>
@@ -197,7 +231,7 @@ async function handleGoHome(): Promise<void> {
                 @click="handleLogout"
               >
                 <CloseIcon class-name="size-4 shrink-0" />
-                Logout
+                logout
               </button>
 
               <IconActionButton
@@ -214,6 +248,16 @@ async function handleGoHome(): Promise<void> {
           </div>
 
           <div class="flex md:hidden items-center gap-2">
+            <button
+              type="button"
+              class="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-on-primary"
+              :disabled="isDownloadingCv"
+              aria-label="download cv"
+              @click="downloadCv"
+            >
+              <DownloadIcon class-name="size-3.5 shrink-0" />
+              CV
+            </button>
             <IconActionButton
               quiet
               :aria-label="themeToggleLabel"
@@ -236,23 +280,25 @@ async function handleGoHome(): Promise<void> {
             </button>
           </div>
         </div>
+      </nav>
 
-        <nav
-          v-if="isPortfolio"
-          aria-label="portfolio sections"
-          class="site-header-shell mx-auto hidden w-full overflow-x-auto px-6 pb-2 md:block print:hidden"
+      <nav
+        v-if="isPortfolio"
+        aria-label="portfolio sections"
+        class="site-header-shell mx-auto hidden w-full justify-center overflow-x-auto px-6 pb-3 md:flex print:hidden"
+      >
+        <ul
+          class="m-0 flex min-w-max list-none items-center gap-1 rounded-full border border-surface-border bg-surface-card p-1"
         >
-          <ul class="m-0 flex min-w-max list-none items-center gap-1 p-0">
-            <li v-for="link in PORTFOLIO_SECTION_LINKS" :key="link.href">
-              <a
-                :href="link.href"
-                class="nav-item text-sm text-surface-muted transition-colors hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
-              >
-                {{ link.label }}
-              </a>
-            </li>
-          </ul>
-        </nav>
+          <li v-for="link in PORTFOLIO_SECTION_LINKS" :key="link.href">
+            <a
+              :href="link.href"
+              class="inline-flex min-h-9 items-center rounded-full px-3.5 py-1.5 text-sm font-medium text-surface-muted transition-colors hover:bg-page hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
+            >
+              {{ link.label }}
+            </a>
+          </li>
+        </ul>
       </nav>
 
       <NavMobileMenu :open="mobileOpen" @close="closeMobileMenu" @go-home="handleGoHome" />

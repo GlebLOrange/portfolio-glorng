@@ -13,6 +13,7 @@ INDEX_SPECS: list[tuple[str, list[tuple[str, int | str]], dict[str, Any] | None]
     ("tasks", [("status", 1), ("created_at", -1)], None),
     ("tasks", [("created_at", -1)], None),
     ("tasks", [("status", 1), ("scheduled_at", 1)], None),
+    ("tasks", [("scheduled_at", 1)], None),
     ("task_status_history", [("id", 1)], {"unique": True}),
     ("task_status_history", [("task_id", 1), ("changed_at", 1)], None),
     ("reminders", [("id", 1)], {"unique": True}),
@@ -22,6 +23,7 @@ INDEX_SPECS: list[tuple[str, list[tuple[str, int | str]], dict[str, Any] | None]
     ("task_intakes", [("inbound_message_id", 1)], None),
     ("task_intakes", [("created_at", -1)], None),
     ("google_sync_queue", [("id", 1)], {"unique": True}),
+    ("google_sync_queue", [("task_id", 1)], None),
     ("google_sync_queue", [("status", 1), ("created_at", 1)], None),
     (
         "google_sync_queue",
@@ -42,7 +44,11 @@ INDEX_SPECS: list[tuple[str, list[tuple[str, int | str]], dict[str, Any] | None]
     ("google_credentials", [("id", 1)], {"unique": True}),
     ("google_credentials", [("telegram_user_id", 1)], {"unique": True}),
     ("telegram_inbound_messages", [("id", 1)], {"unique": True}),
-    ("telegram_inbound_messages", [("telegram_message_id", 1)], {"unique": True}),
+    (
+        "telegram_inbound_messages",
+        [("chat_id", 1), ("telegram_message_id", 1)],
+        {"unique": True},
+    ),
     ("weather_locations", [("id", 1)], {"unique": True}),
     ("weather_locations", [("user_id", 1), ("query", 1)], {"unique": True}),
     ("weather_locations", [("user_id", 1), ("sort_order", 1)], None),
@@ -123,4 +129,5 @@ SUPERSEDED_INDEX_KEYS: list[tuple[str, dict[str, int]]] = [
     ("audit_events", {"category": 1}),
     ("app_logs", {"level": 1}),
     ("news_articles", {"status": 1, "source_published_at": -1}),
+    ("telegram_inbound_messages", {"telegram_message_id": 1}),
 ]

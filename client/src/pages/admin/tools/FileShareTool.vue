@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useTemplateRef } from "vue";
-import axios from "axios";
 
 import AdminDataTable from "@/components/admin/AdminDataTable.vue";
 import AdminListFooter from "@/components/admin/AdminListFooter.vue";
 import AdminListSkeleton from "@/components/admin/AdminListSkeleton.vue";
 import PageShell from "@/components/layout/PageShell.vue";
+import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import FileDropZone from "@/components/ui/FileDropZone.vue";
 import IconCloseButton from "@/components/ui/IconCloseButton.vue";
@@ -26,7 +26,7 @@ import { useApiAction } from "@/composables/useApiAction";
 import { useClipboard } from "@/composables/useClipboard";
 import { useNotify } from "@/composables/useNotify";
 import type { PaginatedList, SharedFile } from "@/types";
-import { getApiErrorMessage } from "@/types/api";
+import { getApiErrorMessage, isHttpStatus } from "@/types/api";
 import { formatBytes, formatTimeRemaining } from "@/utils/format";
 import { publicUrl } from "@/utils/publicLinks";
 
@@ -60,7 +60,7 @@ async function loadFiles(): Promise<void> {
     total.value = data.total;
     totalPages.value = data.pages;
   } catch (err) {
-    if (axios.isAxiosError(err) && err.response?.status === 404) {
+    if (isHttpStatus(err, 404)) {
       toolDisabled.value = true;
       return;
     }
@@ -102,12 +102,21 @@ async function upload(): Promise<void> {
   }
 }
 
-async function deleteFile(id: number): Promise<void> {
-  const result = await runDelete(() => api.delete(`/tools/file-share/${id}`), {
+const deleteTarget = ref<SharedFile | null>(null);
+
+function requestDeleteFile(file: SharedFile): void {
+  deleteTarget.value = file;
+}
+
+async function confirmDeleteFile(): Promise<void> {
+  const target = deleteTarget.value;
+  if (!target) return;
+  const result = await runDelete(() => api.delete(`/tools/file-share/${target.id}`), {
     successMessage: "File deleted",
     errorFallback: "Failed to delete file",
   });
   if (result) {
+    deleteTarget.value = null;
     await loadFiles();
   }
 }
@@ -190,7 +199,7 @@ onMounted(loadFiles);
                   />
                   <IconCloseButton
                     :aria-label="`delete ${f.original_filename}`"
-                    @click="deleteFile(f.id)"
+                    @click="requestDeleteFile(f)"
                   />
                 </div>
               </td>
@@ -204,6 +213,16 @@ onMounted(loadFiles);
           />
         </template>
       </div>
+
+      <ConfirmDialog
+        :open="deleteTarget !== null"
+        title="delete shared file"
+        :message="deleteTarget ? `permanently delete ${deleteTarget.original_filename}?` : ''"
+        confirm-label="delete"
+        danger
+        @confirm="confirmDeleteFile"
+        @cancel="deleteTarget = null"
+      />
     </template>
     <template #footer>
       <AdminListFooter

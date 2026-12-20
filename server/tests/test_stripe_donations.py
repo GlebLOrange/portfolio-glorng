@@ -182,3 +182,59 @@ async def test_stripe_webhook_rejects_oversized_body(client: AsyncClient) -> Non
         headers={"Stripe-Signature": _stripe_signature(body, "whsec_test")},
     )
     assert resp.status_code == 413
+
+
+@pytest.mark.asyncio
+async def test_stripe_webhook_escapes_html_and_handles_null_customer_details(
+    client: AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    notified: list[str] = []
+
+    async def fake_notify(text: str) -> None:
+        notified.append(text)
+
+    monkeypatch.setattr(
+        "app.services.stripe_donations.notify_admin",
+        fake_notify,
+    )
+
+    event_html = {
+        "id": "evt_test_html_1",
+        "type": "checkout.session.completed",
+        "data": {
+            "object": {
+                "amount_total": 500,
+                "currency": "usd",
+                "customer_details": {"email": '<a href="x">bad</a>@example.com'},
+            },
+        },
+    }
+    body_html = json.dumps(event_html).encode()
+    resp_html = await client.post(
+        "/api/donations/webhook",
+        content=body_html,
+        headers={"Stripe-Signature": _stripe_signature(body_html, "whsec_test")},
+    )
+    assert resp_html.status_code == 200
+    assert "&lt;a href=&quot;x&quot;&gt;bad&lt;/a&gt;" in notified[0]
+
+    event_null = {
+        "id": "evt_test_null_1",
+        "type": "checkout.session.completed",
+        "data": {
+            "object": {
+                "amount_total": 500,
+                "currency": "eur",
+                "customer_details": None,
+            },
+        },
+    }
+    body_null = json.dumps(event_null).encode()
+    resp_null = await client.post(
+        "/api/donations/webhook",
+        content=body_null,
+        headers={"Stripe-Signature": _stripe_signature(body_null, "whsec_test")},
+    )
+    assert resp_null.status_code == 200
+    assert "anonymous" in notified[1]

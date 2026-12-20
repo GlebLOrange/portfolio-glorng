@@ -12,6 +12,7 @@ import { RESUME_FALLBACK } from "@/constants/resumeFallback";
 import { captureClientError } from "@/instrument";
 import type { ResumeData, ResumeProfileSelection } from "@/types";
 import { applyPageSeo } from "@/utils/pageSeo";
+import { createLatestGuard } from "@/utils/latestGuard";
 import {
   appliedShareSelection,
   buildShareProfilePath,
@@ -72,7 +73,7 @@ const cutNote = computed(() => {
 });
 
 const downloadLabel = computed(() =>
-  hasRouteFilters.value ? "Download full PDF" : "Download PDF",
+  hasRouteFilters.value ? "download full PDF" : "download PDF",
 );
 
 function sharePathFromRoute(): string {
@@ -97,7 +98,10 @@ function applyProfileSeo(data: ResumeData): void {
   });
 }
 
+const profileGuard = createLatestGuard();
+
 async function loadProfile(): Promise<void> {
+  const token = profileGuard.next();
   loading.value = true;
   apiError.value = false;
   try {
@@ -112,9 +116,11 @@ async function loadProfile(): Promise<void> {
     const { data } = await api.get<ResumeProfileSelection>(
       `/resume/profile${query ? `?${query}` : ""}`,
     );
+    if (!profileGuard.isCurrent(token)) return;
     selection.value = data;
     applyProfileSeo(data.resume);
   } catch (err) {
+    if (!profileGuard.isCurrent(token)) return;
     captureClientError(err, { info: "resume.fetch_profile" });
     apiError.value = true;
     selection.value = {
@@ -125,7 +131,9 @@ async function loadProfile(): Promise<void> {
     };
     applyProfileSeo(RESUME_FALLBACK);
   } finally {
-    loading.value = false;
+    if (profileGuard.isCurrent(token)) {
+      loading.value = false;
+    }
   }
 }
 

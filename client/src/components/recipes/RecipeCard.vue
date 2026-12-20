@@ -47,15 +47,7 @@ const hasMeta = computed(() => Boolean(recipeMetaTitle.value));
 </script>
 
 <template>
-  <tr
-    :class="[ADMIN_TR_CLASS, 'cursor-pointer']"
-    role="button"
-    tabindex="0"
-    :aria-label="`open recipe ${recipe.title}`"
-    @click="emit('select', recipe.id)"
-    @keydown.enter.prevent="emit('select', recipe.id)"
-    @keydown.space.prevent="emit('select', recipe.id)"
-  >
+  <tr :class="[ADMIN_TR_CLASS, 'cursor-pointer']" @click="emit('select', recipe.id)">
     <th :class="ADMIN_TH_ROW_CLASS" scope="row">
       <button
         type="button"
@@ -78,7 +70,7 @@ const hasMeta = computed(() => Boolean(recipeMetaTitle.value));
           :aria-label="prepTitle"
         >
           <ClockIcon class-name="size-4 shrink-0" />
-          <span class="truncate">prep {{ prepLabel }}</span>
+          <span class="truncate">{{ prepLabel }}</span>
         </span>
         <span
           v-if="cookLabel"
@@ -87,7 +79,7 @@ const hasMeta = computed(() => Boolean(recipeMetaTitle.value));
           :aria-label="cookTitle"
         >
           <ClockIcon class-name="size-4 shrink-0" />
-          <span class="truncate">cook {{ cookLabel }}</span>
+          <span class="truncate">{{ cookLabel }}</span>
         </span>
         <span
           v-if="recipe.servings"

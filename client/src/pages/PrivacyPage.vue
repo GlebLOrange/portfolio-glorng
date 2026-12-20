@@ -73,6 +73,7 @@ function openPreferences(): void {
                 <th
                   v-for="(column, index) in PRIVACY_PAGE.browserColumns"
                   :key="column"
+                  scope="col"
                   class="border-b border-surface-border py-2 font-medium"
                   :class="index < PRIVACY_PAGE.browserColumns.length - 1 ? 'pr-3' : ''"
                 >
@@ -123,6 +124,7 @@ function openPreferences(): void {
                 <th
                   v-for="(column, index) in PRIVACY_PAGE.serverColumns"
                   :key="column"
+                  scope="col"
                   class="border-b border-surface-border py-2 font-medium"
                   :class="index < PRIVACY_PAGE.serverColumns.length - 1 ? 'pr-3' : ''"
                 >

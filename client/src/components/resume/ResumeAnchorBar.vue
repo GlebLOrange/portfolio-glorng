@@ -59,7 +59,7 @@ onBeforeUnmount(() => {
 <template>
   <nav
     aria-label="portfolio sections"
-    class="border-y border-surface-border overflow-x-auto print:hidden"
+    class="border-y border-surface-border overflow-x-auto print:hidden md:hidden"
   >
     <ul class="m-0 flex min-w-max list-none items-center gap-1 p-0">
       <li v-for="link in links" :key="link.href">

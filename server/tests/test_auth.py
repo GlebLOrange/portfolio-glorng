@@ -1,5 +1,5 @@
 from datetime import UTC, datetime, timedelta
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock
 
 import jwt
 import pytest
@@ -14,11 +14,8 @@ from app.core.security import (
     decode_token,
     require_matching_session_version,
 )
-from app.db.documents.user import User
 from app.db.registry import DatabaseRegistry
 from app.main import app
-from app.services.audit import AuditService
-from app.services.auth import login_user
 from app.services.user import create_user, get_user_by_email
 from app.settings import get_settings
 from app.workers.job_names import JobName
@@ -428,21 +425,20 @@ def test_legacy_access_token_without_sv_is_rejected_by_matcher() -> None:
         require_matching_session_version(payload, 0)
 
 
-@pytest.mark.asyncio
-async def test_login_user_dual_writes_audit_to_postgres(
-    registry: DatabaseRegistry,
-    admin_user: User,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    await registry.users.update_fields(admin_user.id, is_verified=True)  # type: ignore[union-attr]
+def test_password_policy_rejects_over_72_utf8_bytes() -> None:
+    """Passwords exceeding bcrypt's 72-byte UTF-8 input limit raise ValueError."""
+    from app.core.password_policy import validate_password_strength
 
-    record_postgres = AsyncMock()
-    monkeypatch.setattr(AuditService, "_record_postgres", record_postgres)
-    mock_settings = MagicMock()
-    mock_settings.enable_postgres.return_value = True
-    monkeypatch.setattr("app.services.audit.get_settings", lambda: mock_settings)
+    ok = "Aa1!" + "x" * 68
+    assert len(ok.encode("utf-8")) == 72
+    assert validate_password_strength(ok) == ok
 
-    audit = AuditService(registry, postgres_db=AsyncMock())
-    await login_user(registry, audit, ADMIN_EMAIL, ADMIN_PASSWORD)
+    with pytest.raises(ValueError, match="72 bytes"):
+        validate_password_strength("Aa1!" + "x" * 69)
 
-    record_postgres.assert_called_once()
+    # 30 chars, 120 UTF-8 bytes (4 bytes per emoji).
+    multibyte = "Aa1!" + "😀" * 20
+    assert len(multibyte) < 72
+    assert len(multibyte.encode("utf-8")) > 72
+    with pytest.raises(ValueError, match="72 bytes"):
+        validate_password_strength(multibyte)

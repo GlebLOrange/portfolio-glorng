@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import SiteLogo from "@/components/brand/SiteLogo.vue";
@@ -13,7 +13,6 @@ const DonationsBlock = defineAsyncComponent(
   () => import("@/components/donations/DonationsBlock.vue"),
 );
 
-const year = new Date().getFullYear();
 const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
@@ -34,11 +33,10 @@ async function loadDonations(): Promise<void> {
   donationsError.value = false;
   try {
     await fetchDonations();
+    donationsFetched.value = true;
   } catch (err) {
     if (import.meta.env.DEV) console.error(err);
     donationsError.value = true;
-  } finally {
-    donationsFetched.value = true;
   }
 }
 
@@ -52,16 +50,16 @@ watch(
   { immediate: true },
 );
 
-onMounted(() => {
-  if (String(route.query.donated ?? "") === "1") {
-    showDonationThanks.value = true;
-    void consumeQueryParams(router, route.path, route.query, ["donated"]);
-  }
-});
-
-onUnmounted(() => {
-  showDonationThanks.value = false;
-});
+watch(
+  () => route.query.donated,
+  (donated) => {
+    if (String(donated ?? "") === "1") {
+      showDonationThanks.value = true;
+      void consumeQueryParams(router, route.path, route.query, ["donated"]);
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
@@ -86,39 +84,44 @@ onUnmounted(() => {
         support options unavailable
       </p>
     </div>
+
     <nav
       aria-label="footer"
-      class="mb-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 print:hidden"
+      class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 print:hidden"
     >
       <router-link
         v-if="!isResumeSurface"
         to="/news"
         class="nav-link-quiet inline-flex min-h-11 items-center px-1"
       >
-        News
+        news
       </router-link>
       <router-link
         v-if="!isResumeSurface"
         to="/tools"
         class="nav-link-quiet inline-flex min-h-11 items-center px-1"
       >
-        Tools
+        tools
       </router-link>
       <router-link to="/privacy" class="nav-link-quiet inline-flex min-h-11 items-center px-1">
-        Privacy policy
+        privacy policy
       </router-link>
       <router-link
         v-if="!isResumeSurface && !auth.isAuthenticated"
         to="/login"
         class="nav-link-quiet inline-flex min-h-11 items-center px-1"
       >
-        Owner sign-in
+        login
       </router-link>
     </nav>
-    <p class="flex items-center justify-center gap-2 text-base text-surface-sage text-center">
-      <span>&copy; {{ year }}</span>
-      <SiteLogo class-name="h-7 w-auto" />
-      <span class="sr-only">Gleb.Y</span>
-    </p>
+
+    <div class="site-header-shell mx-auto mt-4 flex w-full items-center justify-center px-6">
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <SiteLogo class-name="h-7 w-7" />
+        <p class="flex flex-wrap items-center justify-center text-sm">
+          <span class="font-semibold text-surface-light">Gleb.Y</span>
+        </p>
+      </div>
+    </div>
   </footer>
 </template>

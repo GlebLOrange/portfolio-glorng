@@ -53,7 +53,8 @@ async function handleLogin(): Promise<void> {
     formError.value = "Enter your password.";
     await nextTick();
     const pwd = formEl.value?.querySelector<HTMLElement>('input[type="password"]');
-    pwd?.focus() ?? focusEditableField(formEl.value);
+    if (pwd) pwd.focus();
+    else focusEditableField(formEl.value);
     return;
   }
 
@@ -73,12 +74,10 @@ async function handleLogin(): Promise<void> {
 </script>
 
 <template>
-  <AuthPageShell title="Sign in" title-to="/login" back-to="/">
+  <AuthPageShell title="sign in" title-to="/login" back-to="/">
     <section
       class="overflow-hidden rounded-lg border border-surface-border bg-surface-card p-6 text-surface-light"
     >
-      <p class="mb-4 text-sm leading-6 text-surface-muted">This sign-in is for the site owner.</p>
-
       <form ref="loginForm" class="space-y-4" @submit.prevent="handleLogin">
         <BaseInput
           v-model="email"
@@ -120,7 +119,7 @@ async function handleLogin(): Promise<void> {
           :disabled="loading"
           :icon="false"
         >
-          {{ loading ? "signing in…" : "Sign in" }}
+          {{ loading ? "signing in…" : "sign in" }}
         </BaseButton>
       </form>
 
@@ -129,15 +128,15 @@ async function handleLogin(): Promise<void> {
       >
         <RouterLink
           to="/forgot-password"
-          class="text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+          class="inline-flex min-h-11 items-center text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
         >
           forgot password?
         </RouterLink>
         <RouterLink
           to="/"
-          class="text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+          class="inline-flex min-h-11 items-center text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
         >
-          Back to the portfolio
+          back to the portfolio
         </RouterLink>
       </div>
     </section>

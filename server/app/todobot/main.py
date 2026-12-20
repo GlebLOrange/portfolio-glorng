@@ -1,7 +1,9 @@
-"""Todobot entrypoint -- Telegram polling with FSM persistence."""
+"""Todobot entrypoint -- Telegram polling with embedded scheduler."""
 
 import asyncio
+from contextlib import suppress
 
+import sentry_sdk
 from aiogram import Bot, Dispatcher
 from aiogram.fsm.storage.redis import DefaultKeyBuilder, RedisStorage
 from aiogram.types import BotCommand
@@ -9,7 +11,6 @@ from aiogram.types import BotCommand
 from app.core.logging import logger
 from app.core.redis import close_redis, init_redis
 from app.db.worker_registry import get_worker_registry
-from app.services.task import get_unsent_reminders
 from app.settings import get_settings
 from app.todobot.handlers import (
     calendar,
@@ -21,8 +22,7 @@ from app.todobot.handlers import (
 )
 from app.todobot.middlewares.auth import AllowedUserMiddleware
 from app.todobot.middlewares.db import MongoRegistryMiddleware
-from app.workers.queue import close_job_queue, init_job_queue
-from app.workers.scheduling import schedule_reminder
+from app.workers.scheduler import run_scheduler
 
 
 def _build_dispatcher(registry) -> Dispatcher:
@@ -37,6 +37,7 @@ def _build_dispatcher(registry) -> Dispatcher:
     dp.callback_query.middleware(MongoRegistryMiddleware(registry))
 
     dp.message.middleware(AllowedUserMiddleware())
+    dp.callback_query.middleware(AllowedUserMiddleware())
 
     dp.include_router(start.router)
     dp.include_router(task_create.router)
@@ -49,38 +50,22 @@ def _build_dispatcher(registry) -> Dispatcher:
     return dp
 
 
-async def _recover_reminders(registry) -> None:
-    """Re-enqueue unsent future reminders after restart (batched)."""
-    try:
-        recovered = 0
-        offset = 0
-        batch_size = 100
-        while True:
-            reminders = await get_unsent_reminders(
-                registry,
-                limit=batch_size,
-                offset=offset,
-            )
-            if not reminders:
-                break
-            for rem in reminders:
-                if rem.job_id:
-                    continue
-                await schedule_reminder(registry, rem)
-                recovered += 1
-            if len(reminders) < batch_size:
-                break
-            offset += batch_size
-        if recovered:
-            logger.info(
-                "Recovered reminders on startup",
-                context={"count": recovered},
-            )
-    except Exception as exc:
-        logger.warning("Skipping reminder recovery", context={"error": str(exc)})
+def _init_todobot_sentry() -> None:
+    """Initialize Sentry for the todobot process when enabled."""
+    settings = get_settings()
+    if not settings.sentry_enabled():
+        return
+    sentry_sdk.init(
+        dsn=settings.SERVER_SENTRY_DSN,
+        environment=settings.APP_ENV,
+        release=settings.SERVER_SENTRY_RELEASE or None,
+        send_default_pii=False,
+    )
+    logger.info("Sentry initialized", context={"env": settings.APP_ENV})
 
 
 async def main() -> None:
+    _init_todobot_sentry()
     settings = get_settings()
 
     if not settings.TELEGRAM_BOT_TO_DO_TOKEN:
@@ -99,8 +84,6 @@ async def main() -> None:
         context={"allowed_user_id": settings.TELEGRAM_ALLOWED_USER_ID},
     )
 
-    init_job_queue()
-    await _recover_reminders(registry)
     await bot.set_my_commands(
         [
             BotCommand(command="new", description="Quick-create a task"),
@@ -111,11 +94,14 @@ async def main() -> None:
         ]
     )
 
+    scheduler_task = asyncio.create_task(run_scheduler(), name="todobot-scheduler")
     try:
         await dp.start_polling(bot)
     finally:
+        scheduler_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await scheduler_task
         await bot.session.close()
-        await close_job_queue()
         await close_redis()
 
 

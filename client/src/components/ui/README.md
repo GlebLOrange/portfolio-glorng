@@ -22,16 +22,16 @@ Import explicitly per file (only `BaseImage` is global).
 
 Product chrome uses **three roles** from the Material sheet: primary wash, surface secondary/ghost, and error. Semantic names live in `constants/actionButtonVariants.ts`. Prefer **named actions** over raw HTTP families.
 
-| User action | `BaseButton` `variant` | `action` on pill / icon / menu | Look |
-|---|---|---|---|
-| Create / Add | `create` / `add` | `create` / `add` | Pale primary wash + Plus icon |
-| Primary (auth / generic) | `primary` | — | Pale primary wash, **no** default icon |
-| Save / submit / confirm | `save` (alias: `success`) | `save` | Same primary wash + Check icon |
-| Edit / update | `edit` | `edit` | Surface secondary + Pencil |
-| Remove / delete | `delete` or `remove` | `delete` / `remove` | Pale error wash + Trash |
-| Cancel / dismiss | `cancel` | `cancel` | Ghost + Close |
-| Neutral (OAuth, unlink, promote) | `secondary` | — (or explicit `family` for HTTP tabs) | Grayscale surface, no default icon |
-| Tertiary / filter clear | `ghost` (+ optional `quiet`) | — | Muted until hover, no default icon |
+| User action                      | `BaseButton` `variant`       | `action` on pill / icon / menu         | Look                                   |
+| -------------------------------- | ---------------------------- | -------------------------------------- | -------------------------------------- |
+| Create / Add                     | `create` / `add`             | `create` / `add`                       | Pale primary wash + Plus icon          |
+| Primary (auth / generic)         | `primary`                    | —                                      | Pale primary wash, **no** default icon |
+| Save / submit / confirm          | `save` (alias: `success`)    | `save`                                 | Same primary wash + Check icon         |
+| Edit / update                    | `edit`                       | `edit`                                 | Surface secondary + Pencil             |
+| Remove / delete                  | `delete` or `remove`         | `delete` / `remove`                    | Pale error wash + Trash                |
+| Cancel / dismiss                 | `cancel`                     | `cancel`                               | Ghost + Close                          |
+| Neutral (OAuth, unlink, promote) | `secondary`                  | — (or explicit `family` for HTTP tabs) | Grayscale surface, no default icon     |
+| Tertiary / filter clear          | `ghost` (+ optional `quiet`) | —                                      | Muted until hover, no default icon     |
 
 **Examples:** `variant="cancel"` + `variant="save"` in form footers; `action="create"` on `+ task` pills; `variant="delete"` on confirm dialogs with `danger`.
 
@@ -51,10 +51,10 @@ HTTP **status badges** and log rows still use 1xx–5xx families (`status-succes
 
 Three intentional systems — pick one per surface, do not mix adjacent CTAs:
 
-| System | Where | Look |
-|---|---|---|
-| `cta-primary` / `cta-secondary` | Portfolio, donations, marketing moments | Pale 1xx wash / grayscale secondary (`main.css`) |
-| `BaseButton` | Auth, forms, product dialogs, list rows | Pale HTTP-family wash; `secondary` grayscale |
+| System                                                        | Where                                   | Look                                                                                                                |
+| ------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `cta-primary` / `cta-secondary`                               | Portfolio, donations, marketing moments | Pale 1xx wash / grayscale secondary (`main.css`)                                                                    |
+| `BaseButton`                                                  | Auth, forms, product dialogs, list rows | Pale HTTP-family wash; `secondary` grayscale                                                                        |
 | `ToolbarPillButton` / `IconActionButton` / `BaseDropdownMenu` | Admin toolbars, icon chrome, edit menus | Prefer `action="create"` / `save` / `edit` / `delete`; raw `family` only for HTTP-literal tabs (e.g. `AdminTabBar`) |
 
 **Do not** use `cta-primary` inside tool screens; **do not** add gradients to `BaseButton`. Prefer `ToolbarPillButton` for admin toolbar primary actions and `BaseButton` for form/dialog actions.
@@ -65,14 +65,14 @@ Product `BaseButton` / `ToolbarPillButton` labels must name the action with a sh
 
 ### Control sizing (do not override)
 
-| Control | Default height | Notes |
-|---|---|---|
-| `BaseButton` `sm` / `md` / `field` | **h-11** (44px) | `sm` only tightens `px`/`text` — it is **not** shorter |
-| `BaseButton` `lg` | **h-12** | Keypad exception (`CalculatorTool`) only |
-| `BaseButton` `icon` | **h-11 w-11** (44px) | Prefer `IconActionButton` in tools |
-| `ToolbarPillButton` | **h-11 px-4** (44px) | No size prop — do not add `min-h-11` |
-| `IconActionButton` (+ wrappers) | **h-11 w-11** (44px) | Icon-only chrome; in-field clear uses `size="field"` (same square) |
-| `BaseSelect` | **h-11** (44px; `compact` → h-9) | Dense toolbars only for compact |
+| Control                            | Default height                   | Notes                                                              |
+| ---------------------------------- | -------------------------------- | ------------------------------------------------------------------ |
+| `BaseButton` `sm` / `md` / `field` | **h-11** (44px)                  | `sm` only tightens `px`/`text` — it is **not** shorter             |
+| `BaseButton` `lg`                  | **h-12**                         | Keypad exception (`CalculatorTool`) only                           |
+| `BaseButton` `icon`                | **h-11 w-11** (44px)             | Prefer `IconActionButton` in tools                                 |
+| `ToolbarPillButton`                | **h-11 px-4** (44px)             | No size prop — do not add `min-h-11`                               |
+| `IconActionButton` (+ wrappers)    | **h-11 w-11** (44px)             | Icon-only chrome; in-field clear uses `size="field"` (same square) |
+| `BaseSelect`                       | **h-11** (44px; `compact` → h-9) | Dense toolbars only for compact                                    |
 
 Wash recipe (idle → hover/selected → active): fill `/10` → `/12` + border `/22` → active `/14`; labels `text-*/88` (`ACTION_BUTTON_PAINT` in `httpStatusColors.ts`). Primary / `cta-primary` use the same pale primary wash. Icon clear/edit/remove/copy use `transparentIdle`. Do **not** re-add `min-h-11` / `h-11` / `!bg-*` / one-off hover colors on these primitives — use `variant`, `action`, `family`, `quiet`, `transparentIdle`, and `selected`. Size tokens live in `constants/formClasses.ts` (`CONTROL_BUTTON_*`).
 
@@ -101,7 +101,7 @@ See `NewsPage.vue` and `ExpenseList.vue` for reference implementations.
 
 ## Status / palette colors
 
-Canonical tokens live in `client/src/styles/main.css` as dual-theme CSS variables (`html[data-theme="dark"|"light"]`). Class names stay the same; values switch with theme. **Preference** is **dark** or **light** only (default dark); toggle: nav chrome flips dark ↔ light (`useColorTheme`, key `glorng-color-theme`). Legacy `system` values migrate once to the current OS theme.
+Canonical tokens live in `client/src/styles/main.css` as dual-theme CSS variables (`html[data-theme="dark"|"light"]`). Class names stay the same; values switch with theme. **Preference** is **dark** or **light** only (default light); toggle: nav chrome flips dark ↔ light (`useColorTheme`, key `glorng-color-theme`). Legacy `system` values migrate once to the current OS theme.
 
 **Surfaces:** `surface-dark` = page, `surface-card` = elevated, `surface-border` = borders, `surface-grid` = container-low, `surface-light` = primary text, `surface-sage` / `surface-mid` / `surface-muted` = body → secondary → muted.
 
@@ -111,25 +111,25 @@ Canonical tokens live in `client/src/styles/main.css` as dual-theme CSS variable
 
 **Surface registers:** `PageShell` / `AuthPageShell` emit `data-surface="workspace"` (compact utility spacing) or `data-surface="editorial"` (public CV, News, Tools headers). Editorial enables `--text-editorial-hero` and `--space-editorial-section` without changing the root `html { font-size: 112.5%; }` scale.
 
-| Role | Token | Dark | Light |
-|---|---|---|---|
-| Page bg | `surface-dark` | `#111318` | `#f7f8fa` |
-| Card | `surface-card` | `#181b22` | `#ffffff` |
-| Chip / inset | `surface-grid` | `#20242d` | `#eef1f5` |
-| Hairline | `surface-border` | `#2c313d` | `#d6dce5` |
-| Primary text | `surface-light` | `#eef1f6` | `#14171f` |
-| Muted text | `surface-muted` | `#9ba3b0` | `#57606e` |
-| Primary CTA fill | `primary` / `accent-coral` | `#f0943d` | `#d97724` |
-| Ink on primary | `on-primary` / `on-accent` | `#141210` | `#141210` |
-| Accent text / link | `tertiary` | `#f5a654` | `#9a3e08` |
-| Success (status only) | `status-success` | `#6ee7b7` | `#147236` |
-| Info / cyan | `status-cyan` | `#7dd3fc` | `#1d4ed8` |
-| Warning (status only) | `status-warning` | `#fbbf24` | `#925306` |
-| Error | `status-error` | `#fca5a5` | `#b91c1c` |
+| Role                  | Token                      | Dark      | Light     |
+| --------------------- | -------------------------- | --------- | --------- |
+| Page bg               | `surface-dark`             | `#09090b` | `#ffffff` |
+| Card                  | `surface-card`             | `#18181b` | `#fafafa` |
+| Chip / inset          | `surface-grid`             | `#27272a` | `#fafafa` |
+| Hairline              | `surface-border`           | `#27272a` | `#e4e4e7` |
+| Primary text          | `surface-light`            | `#fafafa` | `#09090b` |
+| Muted text            | `surface-muted`            | `#a1a1aa` | `#71717a` |
+| Primary CTA fill      | `primary` / `accent-coral` | `#fafafa` | `#09090b` |
+| Ink on primary        | `on-primary` / `on-accent` | `#09090b` | `#ffffff` |
+| Accent text / link    | `tertiary`                 | `#fafafa` | `#09090b` |
+| Success (status only) | `status-success`           | `#34d399` | `#047857` |
+| Info / cyan           | `status-cyan`              | `#7dd3fc` | `#1d4ed8` |
+| Warning (status only) | `status-warning`           | `#fbbf24` | `#925306` |
+| Error                 | `status-error`             | `#fca5a5` | `#b91c1c` |
 
 Use `text-status-*`, `alert-surface-error`, `alert-surface-warning`, etc. — not raw Tailwind `red-400` / `amber-400`. Product button wash: idle `/10`, hover `/12` + border `/22`. Never invent one-off hex in components.
 
-Typography: IBM Plex Sans; use `font-data` for status codes, counts, and money.
+Typography: Inter; use `font-data` for status codes, counts, and money. JetBrains Mono is for labels and technical accents.
 
 ## Overlay max-width naming
 

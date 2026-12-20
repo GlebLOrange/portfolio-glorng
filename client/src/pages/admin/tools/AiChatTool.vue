@@ -329,9 +329,9 @@ function openSettings(): void {
               class="min-w-0 space-y-2 overflow-hidden rounded-lg border border-surface-border bg-surface-dark p-2.5"
             >
               <p class="text-xs font-medium text-surface-light">{{ example.name }}</p>
-              <pre class="max-w-full whitespace-pre-wrap break-all font-data text-xs text-surface-sage">{{
-                example.env
-              }}</pre>
+              <pre
+                class="max-w-full whitespace-pre-wrap break-all font-data text-xs text-surface-sage"
+                >{{ example.env }}</pre>
             </div>
             <p class="break-words text-xs text-surface-mid">
               Get a key from

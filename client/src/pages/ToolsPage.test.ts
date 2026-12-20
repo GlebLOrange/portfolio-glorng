@@ -90,7 +90,7 @@ describe("ToolsPage catalog", () => {
           PageShell: {
             props: ["title", "breadcrumbs", "backTo", "narrow", "bodyWidth"],
             template:
-              '<div><div data-testid="crumbs"><span v-for="(c, i) in breadcrumbs" :key="i">{{ c.label }}</span></div><slot /></div>',
+              '<div><h1>{{ title }}</h1><div data-testid="crumbs"><span v-for="(c, i) in breadcrumbs" :key="i">{{ c.label }}</span></div><slot /></div>',
           },
         },
       },
@@ -108,7 +108,7 @@ describe("ToolsPage catalog", () => {
     const utils = wrapper.get("#utils");
     expect(utils.element.tagName.toLowerCase()).toBe("section");
     expect(utils.find("details").exists()).toBe(false);
-    expect(utils.get("h1").text()).toMatch(/Tools\s*&\s*Services/i);
+    expect(wrapper.get("h1").text()).toMatch(/Tools\s*&\s*Services/i);
     const pills = utils.get('[aria-label="Utility tools"]');
     expect(pills.get("li a").classes()).toContain("min-h-14");
     expect(pills.text()).toContain("weather");
@@ -116,11 +116,11 @@ describe("ToolsPage catalog", () => {
     expect(pills.text()).toContain("password generator");
     expect(pills.text()).toContain("qr generator");
     expect(pills.text()).toContain("url shortener");
-    expect(pills.text()).toContain("unit converter");
-    expect(pills.text()).toContain("Coming soon");
+    expect(pills.text()).not.toContain("unit converter");
+    expect(pills.text()).not.toContain("Coming soon");
     expect(pills.text()).not.toContain("demo");
-    // Guest hub: 5 live tools + unit-converter stub.
-    expect(pills.findAll("li")).toHaveLength(6);
+    // Guest hub: 5 live public tools.
+    expect(pills.findAll("li")).toHaveLength(5);
     expect(tileTitleCount(wrapper, "url shortener")).toBe(0);
     expect(utils.text()).not.toContain("Video Downloader");
     expect(utils.text()).not.toContain("send email");
@@ -138,19 +138,6 @@ describe("ToolsPage catalog", () => {
     expect(wrapper.text()).not.toContain("expenses");
     expect(wrapper.text()).not.toContain("Everyday");
     expect(wrapper.get('[data-testid="crumbs"]').text()).toBe("tools");
-  });
-
-  it("shows video in the hub when authenticated with access", async () => {
-    canAccessMock.mockImplementation((slug: string) => slug === "vid-download");
-
-    const wrapper = mountPage();
-    await flushPromises();
-
-    const pills = wrapper.get("#utils").get('[aria-label="Utility tools"]');
-    expect(pills.text()).toMatch(/video/i);
-    expect(wrapper.find("#content").exists()).toBe(true);
-    expect(wrapper.get("#content").text()).not.toMatch(/video/i);
-    expect(tileTitleCount(wrapper, "video downloader")).toBe(0);
   });
 
   it("shows file share and data extract in the hub and yours on content cards", async () => {
@@ -283,10 +270,9 @@ describe("tools page group order", () => {
     expect(sections[1]?.services.map((tool) => tool.slug)).toEqual(["recipes"]);
   });
 
-  it("excludes health-checker and vid-download from the guest public catalog", () => {
+  it("excludes health-checker and expenses from the guest public catalog", () => {
     const slugs = publicToolsAsServices().map((tool) => tool.slug);
     expect(slugs).not.toContain("health-checker");
-    expect(slugs).not.toContain("vid-download");
     expect(slugs).not.toContain("expenses");
     expect(slugs).toContain("weather");
   });

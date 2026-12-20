@@ -29,8 +29,6 @@ from tests.factories import create_user
 
 _TEST_ENV_FILE = str(BASE_ENV_FILE)
 
-USE_SQLITE_TESTS = get_settings().USE_SQLITE_TESTS
-
 ADMIN_EMAIL = "admin@admin.admin"
 
 TEST_RATES_PAYLOAD = {
@@ -212,22 +210,6 @@ async def _ensure_test_mongo_schema(db: Any) -> None:
 async def _drop_all_collections() -> None:
     for name in await _mongo_db.list_collection_names():
         await _mongo_db[name].delete_many({})
-
-
-if USE_SQLITE_TESTS:
-    from sqlalchemy.ext.asyncio import (
-        AsyncSession,
-        async_sessionmaker,
-        create_async_engine,
-    )
-
-    TEST_DB_URL = "sqlite+aiosqlite:///./test.db"
-    _pg_engine = create_async_engine(TEST_DB_URL, echo=False)
-    _pg_session_factory = async_sessionmaker(
-        _pg_engine,
-        class_=AsyncSession,
-        expire_on_commit=False,
-    )
 
 
 @pytest.fixture(autouse=True)

@@ -39,12 +39,18 @@ async function getFirebaseApp(): Promise<FirebaseApp> {
   return app;
 }
 
+let analyticsEpoch = 0;
+
 export async function initFirebaseAnalytics(router: Router): Promise<void> {
   if (!isFirebaseAnalyticsEnabled) return;
+  const epoch = ++analyticsEpoch;
 
   const { initializeAnalytics, logEvent, setAnalyticsCollectionEnabled } =
     await import("firebase/analytics");
-  analytics ??= initializeAnalytics(await getFirebaseApp(), {
+  if (epoch !== analyticsEpoch) return;
+  const firebaseApp = await getFirebaseApp();
+  if (epoch !== analyticsEpoch) return;
+  analytics ??= initializeAnalytics(firebaseApp, {
     config: { send_page_view: false },
   });
   setAnalyticsCollectionEnabled(analytics, true);
@@ -68,13 +74,13 @@ export async function initFirebaseAnalytics(router: Router): Promise<void> {
 }
 
 export async function disableFirebaseAnalytics(): Promise<void> {
+  analyticsEpoch += 1;
+  removeAnalyticsRouteHook?.();
+  removeAnalyticsRouteHook = null;
   if (!analytics) return;
 
   const { setAnalyticsCollectionEnabled } = await import("firebase/analytics");
   if (analytics) {
     setAnalyticsCollectionEnabled(analytics, false);
   }
-
-  removeAnalyticsRouteHook?.();
-  removeAnalyticsRouteHook = null;
 }

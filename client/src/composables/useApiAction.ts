@@ -22,16 +22,22 @@ export function useApiAction(defaultOptions: ApiActionOptions = {}) {
   const loading = ref(false);
   const lastError = ref<string | null>(null);
   const { toast } = useNotify();
+  let inFlightCount = 0;
+  let latestCallId = 0;
 
   async function run<T>(
     action: () => Promise<T>,
     options: ApiActionOptions = {},
   ): Promise<T | undefined> {
     const merged = { ...defaultOptions, ...options };
+    const callId = ++latestCallId;
+    inFlightCount += 1;
     loading.value = true;
     try {
       const result = await action();
-      lastError.value = null;
+      if (callId === latestCallId) {
+        lastError.value = null;
+      }
       if (merged.successMessage) {
         toast(merged.successMessage, merged.successType ?? "success");
       }
@@ -39,7 +45,9 @@ export function useApiAction(defaultOptions: ApiActionOptions = {}) {
     } catch (err) {
       const fallback = merged.errorMessage ?? merged.errorFallback ?? "Request failed";
       const message = getApiErrorMessage(err, fallback);
-      lastError.value = message;
+      if (callId === latestCallId) {
+        lastError.value = message;
+      }
       if (merged.logErrors !== false && import.meta.env.DEV) {
         const prefix = merged.logContext ? `[${merged.logContext}] ` : "";
         console.error(`${prefix}${message}`, err);
@@ -49,7 +57,8 @@ export function useApiAction(defaultOptions: ApiActionOptions = {}) {
       }
       return undefined;
     } finally {
-      loading.value = false;
+      inFlightCount = Math.max(0, inFlightCount - 1);
+      loading.value = inFlightCount > 0;
     }
   }
 

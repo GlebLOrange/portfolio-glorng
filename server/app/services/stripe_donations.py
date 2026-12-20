@@ -2,6 +2,7 @@
 
 import hashlib
 import hmac
+import html
 import json
 import time
 from typing import Any
@@ -138,14 +139,15 @@ async def handle_stripe_event(event: dict[str, Any]) -> dict[str, str]:
             )
             return {"status": "duplicate", "type": event_type}
 
-    session = event.get("data", {}).get("object", {})
+    session = event.get("data", {}).get("object") or {}
     amount = session.get("amount_total")
-    currency = session.get("currency", "")
-    customer_email = session.get("customer_details", {}).get("email", "anonymous")
+    currency = html.escape(str(session.get("currency") or "").upper())
+    customer_details = session.get("customer_details") or {}
+    customer_email = html.escape(str(customer_details.get("email") or "anonymous"))
 
     text = (
         "<b>Donation received</b>\n"
-        f"Amount: {amount} {str(currency).upper()}\n"
+        f"Amount: {amount} {currency}\n"
         f"Email: {customer_email}"
     )
     try:

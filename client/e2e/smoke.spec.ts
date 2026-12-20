@@ -98,11 +98,6 @@ test.describe("public pages", () => {
     await expect(page.getByRole("button", { name: /shorten/i })).toBeVisible();
   });
 
-  test("guest is redirected from video download to login", async ({ page }) => {
-    await page.goto("/vid-download");
-    await expect(page).toHaveURL(/\/login/);
-  });
-
   test("guest sees no pinned weather tile on calculator page", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto("/calculator");

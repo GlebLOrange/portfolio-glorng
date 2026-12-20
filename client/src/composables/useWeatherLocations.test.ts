@@ -2,7 +2,8 @@ import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api } from "@/composables/useApi";
-import { clearWeatherLocations, useWeatherLocations } from "@/composables/useWeatherLocations";
+import { clearWeatherLocations, syncGuestWeatherLocations, useWeatherLocations } from "@/composables/useWeatherLocations";
+import { SAVED_LOCATIONS_STORAGE_KEY } from "@/constants/weather";
 import { useAuthStore } from "@/stores/auth";
 import type { UserResponse, WeatherLocation } from "@/types";
 
@@ -137,5 +138,34 @@ describe("useWeatherLocations", () => {
       expect(locations.value).toHaveLength(1);
     });
     expect(locations.value[0]?.query).toBe("Wroclaw");
+  });
+
+  it("syncGuestWeatherLocations keeps failed locations and removes only succeeded ones", async () => {
+    localStorage.setItem(
+      SAVED_LOCATIONS_STORAGE_KEY,
+      JSON.stringify([
+        { id: "guest-1", query: "Paris", sort_order: 0 },
+        { id: "guest-2", query: "Tokyo", sort_order: 1 },
+      ]),
+    );
+    vi.mocked(api.post).mockImplementation(async (_url, body) => {
+      const query = (body as { query: string }).query;
+      if (query === "Paris") {
+        return { data: { id: 10, query: "Paris", sort_order: 0 } };
+      }
+      throw new Error("network down");
+    });
+
+    await syncGuestWeatherLocations();
+
+    const remaining = JSON.parse(localStorage.getItem(SAVED_LOCATIONS_STORAGE_KEY) ?? "[]");
+    expect(remaining.map((loc: { query: string }) => loc.query)).toEqual(["Tokyo"]);
+
+    // When the retry succeeds, storage clears cleanly.
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: { id: 11, query: "Tokyo", sort_order: 1 },
+    });
+    await syncGuestWeatherLocations();
+    expect(localStorage.getItem(SAVED_LOCATIONS_STORAGE_KEY)).toBeNull();
   });
 });

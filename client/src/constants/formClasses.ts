@@ -33,24 +33,25 @@ const FIELD_FOCUS =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 focus-visible:border-accent-coral";
 
 export const FIELD_WRAPPER_CLASS = "relative min-w-0";
-/** Field name on notch / inside / trailing — quieter than body text. */
-export const FIELD_LABEL_TEXT_CLASS = "text-label leading-4 text-surface-muted";
-export const FIELD_NOTCH_BG_CLASS = "bg-surface-card";
+/** Stacked label row rendered above form controls in default `labelAlign="start"` mode. */
+export const FIELD_STACK_LABEL_ROW_CLASS = "flex min-w-0 items-center justify-between gap-1.5";
+/** Field name above / inside controls — quieter than body text, AA legible. */
+export const FIELD_LABEL_TEXT_CLASS = "text-xs font-medium leading-4 text-surface-muted";
+/** Persistent helper text rendered below form controls. */
+export const FIELD_HINT_TEXT_CLASS = "text-xs leading-4 text-surface-muted";
+/** Field validation error rendered below form controls (never replaces the label). */
+export const FIELD_ERROR_TEXT_CLASS = "text-xs leading-4 text-status-error";
 /** Field shell fill — sits above page (surface-dark) so the bar reads as a control. */
 export const FIELD_SHELL_BG_CLASS = "bg-surface-grid";
-export const FIELD_NOTCH_ROW_CLASS =
-  "absolute left-3 top-2.5 z-20 flex max-w-[calc(100%-1.5rem)] -translate-y-[calc(100%-3px)] items-center gap-1 px-1.5";
 /**
- * In-control trailing label (same row as the value), left of the select chevron.
+ * In-control trailing help affordance when `labelAlign="end"` hides the visible label.
  * Chevron sits at right 0.75rem; keep this at right-8 so the caret stays clear.
  */
 export const FIELD_INLINE_END_LABEL_CLASS =
   "absolute right-8 top-1/2 z-20 flex max-w-[min(50%,11rem)] -translate-y-1/2 items-center gap-1 bg-transparent";
-/** Extra end padding on native selects when an inline end label is present. */
+/** Extra end padding on native selects when an inline end help affordance is present. */
 export const SELECT_INLINE_END_PAD_CLASS = "!pr-36";
 export const SELECT_INLINE_END_PAD_COMPACT_CLASS = "!pr-32";
-export const FIELD_NOTCH_CLASS =
-  "pointer-events-none absolute left-3 top-2.5 z-20 max-w-[calc(100%-1.5rem)] -translate-y-[calc(100%-3px)] truncate px-1.5 text-xs leading-4";
 
 export const FIELD_INPUT_CLASS =
   `${CONTROL_SIZE} w-full ${FIELD_SHELL_BG_CLASS} border border-surface-border rounded-lg px-4 py-0 text-surface-light text-sm ` +

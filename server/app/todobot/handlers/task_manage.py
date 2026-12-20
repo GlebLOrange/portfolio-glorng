@@ -16,6 +16,7 @@ from app.db.documents.task import Task, TaskStatus
 from app.db.registry import DatabaseRegistry
 from app.services.task import (
     change_status,
+    create_reminder,
     get_closest_pending_tasks,
     get_task,
     reschedule_task,
@@ -35,6 +36,7 @@ from app.todobot.states.task import TaskBrowse
 from app.todobot.utils.action_help import toast_for
 from app.todobot.utils.markdown import escape_md
 from app.todobot.utils.nlp import parse_task_input
+from app.workers.scheduling import schedule_reminder, supersede_unsent_reminders
 
 router = Router()
 
@@ -47,6 +49,13 @@ _REMOVE_STATUS = {
     "cancelled": TaskStatus.CANCELLED,
     "not_completed": TaskStatus.NOT_COMPLETED,
 }
+
+
+def _parse_int(raw: str) -> int | None:
+    try:
+        return int(raw)
+    except ValueError:
+        return None
 
 
 def _task_button_label(task: Task) -> str:
@@ -110,21 +119,26 @@ async def _show_list(
     registry: DatabaseRegistry,
     state: FSMContext,
     edit: bool = False,
+    telegram_user_id: int | None = None,
 ) -> None:
-    if not message.from_user:
+    uid = (
+        telegram_user_id
+        if telegram_user_id is not None
+        else (message.from_user.id if message.from_user else None)
+    )
+    if uid is None:
         return
 
-    telegram_user_id = message.from_user.id
-    connected = await _calendar_connected(registry, telegram_user_id)
+    connected = await _calendar_connected(registry, uid)
     if connected:
         await sync_calendar_for_telegram_user(
             registry,
-            telegram_user_id=telegram_user_id,
+            telegram_user_id=uid,
         )
 
     tasks = await get_closest_pending_tasks(
         registry,
-        telegram_user_id=telegram_user_id,
+        telegram_user_id=uid,
         limit=_CLOSEST_LIMIT,
     )
 
@@ -144,13 +158,13 @@ async def _show_list(
         if overdue:
             lines.append("*Overdue:*")
             for task in overdue:
-                lines.append(f"• {_task_button_label(task)}")
+                lines.append(f"• {escape_md(_task_button_label(task))}")
                 buttons.append((task.id, f"⚠ {_task_button_label(task)}"))
             lines.append("")
         if upcoming:
             lines.append("*Upcoming:*")
             for task in upcoming:
-                lines.append(f"• {_task_button_label(task)}")
+                lines.append(f"• {escape_md(_task_button_label(task))}")
                 buttons.append((task.id, _task_button_label(task)))
         text = "\n".join(lines)
         markup = my_tasks_list(buttons)
@@ -198,6 +212,17 @@ async def _show_detail(
         reply_markup=markup,
     )
     await state.update_data(**{_SCREEN_MSG_KEY: sent.message_id})
+
+
+async def _recreate_reminder(
+    registry: DatabaseRegistry,
+    *,
+    task_id: int,
+    scheduled_at: datetime,
+) -> None:
+    await supersede_unsent_reminders(registry, task_id)
+    reminder = await create_reminder(registry, task_id=task_id, remind_at=scheduled_at)
+    await schedule_reminder(registry, reminder)
 
 
 async def _owned_task(
@@ -251,9 +276,17 @@ async def cmd_tasks(
     message: Message,
     registry: DatabaseRegistry,
     state: FSMContext,
+    *,
+    telegram_user_id: int | None = None,
 ) -> None:
     """Open My tasks: sync this user's calendar queue, then the 7 closest pending."""
-    await _show_list(message=message, registry=registry, state=state, edit=False)
+    await _show_list(
+        message=message,
+        registry=registry,
+        state=state,
+        edit=False,
+        telegram_user_id=telegram_user_id,
+    )
 
 
 @router.callback_query(F.data.startswith("mt:"))
@@ -279,6 +312,7 @@ async def handle_my_tasks_callback(
             registry=registry,
             state=state,
             edit=True,
+            telegram_user_id=telegram_user_id,
         )
         return
 
@@ -292,11 +326,18 @@ async def handle_my_tasks_callback(
         await state.clear()
         from app.todobot.handlers.start import _send_welcome
 
-        await _send_welcome(callback.message, registry, state)
+        await _send_welcome(
+            callback.message,
+            registry,
+            state,
+            telegram_user_id=telegram_user_id,
+        )
         return
 
     if action == "done" and len(parts) >= 3:
-        task_id = int(parts[2])
+        task_id = _parse_int(parts[2])
+        if task_id is None:
+            return
         task = await _owned_task(
             registry,
             task_id=task_id,
@@ -320,11 +361,14 @@ async def handle_my_tasks_callback(
             registry=registry,
             state=state,
             edit=True,
+            telegram_user_id=telegram_user_id,
         )
         return
 
     if action == "o" and len(parts) >= 3:
-        task_id = int(parts[2])
+        task_id = _parse_int(parts[2])
+        if task_id is None:
+            return
         task = await _owned_task(
             registry,
             task_id=task_id,
@@ -338,7 +382,9 @@ async def handle_my_tasks_callback(
         return
 
     if action == "rm" and len(parts) >= 3:
-        task_id = int(parts[2])
+        task_id = _parse_int(parts[2])
+        if task_id is None:
+            return
         task = await _owned_task(
             registry,
             task_id=task_id,
@@ -349,14 +395,16 @@ async def handle_my_tasks_callback(
             return
         await callback.answer(toast_for(callback.data))
         await callback.message.edit_text(
-            f"Remove *{task.title}*?",
+            f"Remove *{escape_md(task.title)}*?",
             parse_mode="Markdown",
             reply_markup=my_task_remove_choices(task.id),
         )
         return
 
     if action == "c" and len(parts) >= 4:
-        task_id = int(parts[2])
+        task_id = _parse_int(parts[2])
+        if task_id is None:
+            return
         status_key = parts[3]
         new_status = _REMOVE_STATUS.get(status_key)
         if not new_status:
@@ -383,11 +431,14 @@ async def handle_my_tasks_callback(
             registry=registry,
             state=state,
             edit=True,
+            telegram_user_id=telegram_user_id,
         )
         return
 
     if action == "e" and len(parts) >= 3:
-        task_id = int(parts[2])
+        task_id = _parse_int(parts[2])
+        if task_id is None:
+            return
         ok = await open_task_field_edit(
             message=callback.message,
             registry=registry,
@@ -402,7 +453,9 @@ async def handle_my_tasks_callback(
         return
 
     if action == "ew" and len(parts) >= 3:
-        task_id = int(parts[2])
+        task_id = _parse_int(parts[2])
+        if task_id is None:
+            return
         task = await _owned_task(
             registry,
             task_id=task_id,
@@ -422,7 +475,9 @@ async def handle_my_tasks_callback(
         return
 
     if action == "ef" and len(parts) >= 4:
-        task_id = int(parts[2])
+        task_id = _parse_int(parts[2])
+        if task_id is None:
+            return
         field = parts[3]
         task = await _owned_task(
             registry,
@@ -446,7 +501,9 @@ async def handle_my_tasks_callback(
         return
 
     if action == "d" and len(parts) >= 4:
-        task_id = int(parts[2])
+        task_id = _parse_int(parts[2])
+        if task_id is None:
+            return
         value = parts[3]
         task = await _owned_task(
             registry,
@@ -469,14 +526,16 @@ async def handle_my_tasks_callback(
             **{_EDIT_TASK_KEY: task.id, _EDIT_DATE_KEY: value},
         )
         await callback.message.edit_text(
-            f"Pick a time for *{task.title}* on {value}:",
+            f"Pick a time for *{escape_md(task.title)}* on {value}:",
             parse_mode="Markdown",
             reply_markup=my_task_time_picker(task.id, selected_date=value),
         )
         return
 
     if action == "t" and len(parts) >= 4:
-        task_id = int(parts[2])
+        task_id = _parse_int(parts[2])
+        if task_id is None:
+            return
         value = parts[3]
         task = await _owned_task(
             registry,
@@ -518,6 +577,11 @@ async def handle_my_tasks_callback(
             actor_type=AuditActorType.TELEGRAM,
             actor_id=telegram_user_id,
             source=AuditSource.TODOBOT,
+        )
+        await _recreate_reminder(
+            registry,
+            task_id=task.id,
+            scheduled_at=task.scheduled_at,
         )
         await state.update_data(**{_EDIT_DATE_KEY: None, _EDIT_TASK_KEY: None})
         await _show_detail(callback=callback, task=task, state=state)
@@ -612,7 +676,7 @@ async def handle_my_tasks_date_text(
     await state.update_data(**{_EDIT_DATE_KEY: date_iso})
     await _delete_screen(bot=message.bot, chat_id=message.chat.id, state=state)
     sent = await message.answer(
-        f"Pick a time for *{task.title}* on {date_iso}:",
+        f"Pick a time for *{escape_md(task.title)}* on {date_iso}:",
         parse_mode="Markdown",
         reply_markup=my_task_time_picker(task.id, selected_date=date_iso),
     )
@@ -666,6 +730,11 @@ async def handle_my_tasks_time_text(
         actor_id=message.from_user.id,
         source=AuditSource.TODOBOT,
     )
+    await _recreate_reminder(
+        registry,
+        task_id=task.id,
+        scheduled_at=task.scheduled_at,
+    )
     await state.update_data(**{_EDIT_DATE_KEY: None, _EDIT_TASK_KEY: None})
     await state.set_state(TaskBrowse.browsing)
     await _delete_screen(bot=message.bot, chat_id=message.chat.id, state=state)
@@ -696,7 +765,9 @@ async def handle_status_update(
     if len(parts) != 3:
         return
 
-    task_id = int(parts[1])
+    task_id = _parse_int(parts[1])
+    if task_id is None:
+        return
     status_key = parts[2]
     new_status = _STATUS_MAP.get(status_key)
     if not new_status:

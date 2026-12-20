@@ -37,22 +37,36 @@ onMounted(async () => {
     status.value = "success";
     message.value = `Connected as ${data.github_username}`;
     toast(data.message, "success");
-    redirectTimer = setTimeout(() => router.push("/settings"), 2000);
+    if (!isUnmounted) {
+      redirectTimer = setTimeout(() => router.push("/settings"), 2000);
+    }
   } catch (err: unknown) {
     status.value = "error";
     message.value = getApiErrorMessage(err, "Failed to link GitHub account.");
   }
 });
 
+let isUnmounted = false;
+
 onUnmounted(() => {
+  isUnmounted = true;
   if (redirectTimer) clearTimeout(redirectTimer);
 });
 </script>
 
 <template>
-  <AuthPageShell title="" :back-to="status === 'error' ? '/settings' : undefined">
-    <div class="text-center" role="status" aria-live="polite" :aria-busy="status === 'loading'">
-      <div v-if="status === 'loading'" class="space-y-4">
+  <AuthPageShell
+    title="github connection"
+    :back-to="status === 'error' ? '/settings' : undefined"
+  >
+    <div class="text-center">
+      <div
+        v-if="status === 'loading'"
+        class="space-y-4"
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+      >
         <div
           class="animate-spin mx-auto h-8 w-8 border-2 border-accent-coral border-t-transparent rounded-full"
           aria-hidden="true"
@@ -60,7 +74,7 @@ onUnmounted(() => {
         <p class="text-surface-mid">Linking GitHub account…</p>
       </div>
 
-      <div v-else-if="status === 'success'" class="space-y-4">
+      <div v-else-if="status === 'success'" class="space-y-4" role="status" aria-live="polite">
         <StatusIcon status="success" class-name="mx-auto size-8" />
         <p class="text-surface-light font-medium">{{ message }}</p>
         <p class="text-xs text-surface-mid">Redirecting to settings…</p>

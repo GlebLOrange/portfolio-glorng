@@ -63,14 +63,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div
-    class="relative min-w-0"
-    :class="compact ? 'inline-flex shrink-0' : 'w-full max-w-full'"
-  >
-    <div
-      v-if="compact"
-      class="inline-flex shrink-0"
-    >
+  <div class="relative min-w-0" :class="compact ? 'inline-flex shrink-0' : 'w-full max-w-full'">
+    <div v-if="compact" class="inline-flex shrink-0">
       <ToolbarPillButton
         action="create"
         :icon="false"
@@ -87,10 +81,7 @@ onBeforeUnmount(() => {
         <QuestionIcon class-name="size-4" />
       </ToolbarPillButton>
     </div>
-    <div
-      v-else
-      class="mb-4 flex w-full min-w-0 flex-wrap items-center justify-between gap-2"
-    >
+    <div v-else class="mb-4 flex w-full min-w-0 flex-wrap items-center justify-between gap-2">
       <div v-if="slots.start" class="min-w-0 flex-1 overflow-hidden">
         <slot name="start" />
       </div>

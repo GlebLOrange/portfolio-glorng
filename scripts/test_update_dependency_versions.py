@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 from update_dependency_versions import (
-    resolve_otel_version,
     rewrite_compatible_release,
     rewrite_npm_range,
     rewrite_python_requirement,
@@ -28,13 +27,7 @@ def test_compatible_release_width() -> None:
 
 def test_exact_pin() -> None:
     """Exact equality pins become =={latest}."""
-    assert (
-        rewrite_python_requirement(
-            "opentelemetry-instrumentation-fastapi==0.64b0",
-            "0.65b0",
-        )
-        == "opentelemetry-instrumentation-fastapi==0.65b0"
-    )
+    assert rewrite_python_requirement("uvicorn==0.52.0", "0.55.1") == "uvicorn==0.55.1"
 
 
 def test_floor_only() -> None:
@@ -64,19 +57,6 @@ def test_npm_operators() -> None:
     assert rewrite_npm_range("1.2.3", "1.2.4") == "1.2.4"
 
 
-def test_otel_alignment() -> None:
-    """OTEL instrumentation pins share the minimum latest."""
-    shared = resolve_otel_version(
-        {
-            "opentelemetry-instrumentation-fastapi": "0.66b0",
-            "opentelemetry-instrumentation-elasticsearch": "0.64b0",
-            "fastapi": "0.141.0",
-        }
-    )
-    assert shared == "0.64b0"
-    assert resolve_otel_version({"fastapi": "0.141.0"}) is None
-
-
 def main() -> None:
     """Run all assert checks."""
     test_compatible_release_width()
@@ -84,7 +64,6 @@ def main() -> None:
     test_floor_only()
     test_bounded_range()
     test_npm_operators()
-    test_otel_alignment()
     print("ok")
 
 

@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 
 import { clearCachedApi } from "@/composables/useCachedApi";
-import { isApiError } from "@/types/api";
+import { isHttpStatus } from "@/types/api";
 import type { UserPreferences, UserResponse } from "@/types";
 import { tryRefreshSession } from "@/utils/authSession";
 
@@ -17,10 +17,6 @@ async function getApi() {
   return api;
 }
 
-function httpStatus(err: unknown): number | undefined {
-  return isApiError(err) ? err.response?.status : undefined;
-}
-
 export const useAuthStore = defineStore("auth", () => {
   const user = ref<UserResponse | null>(null);
   const sessionResolved = ref(false);
@@ -28,18 +24,29 @@ export const useAuthStore = defineStore("auth", () => {
 
   const isAuthenticated = computed(() => !!user.value);
 
+  let authEpoch = 0;
+  let catalogClearEpoch = 0;
+  let resolveInFlight: Promise<void> | null = null;
+
   function clearUser(): void {
+    authEpoch += 1;
+    resolveInFlight = null;
     user.value = null;
+    sessionResolved.value = true;
     clearCachedApi();
+    const myClearEpoch = ++catalogClearEpoch;
     // Platform catalog module imports axios + auth — load it only when clearing.
-    void import("@/composables/usePlatformCatalog").then(({ clearPlatformCatalog }) =>
-      clearPlatformCatalog(),
-    );
+    void import("@/composables/usePlatformCatalog").then(({ clearPlatformCatalog }) => {
+      if (myClearEpoch === catalogClearEpoch) {
+        clearPlatformCatalog();
+      }
+    });
   }
 
   function logout(): void {
     clearUser();
     sessionError.value = null;
+    sessionResolved.value = true;
     void getApi().then((api) => api.post("/auth/logout").catch(() => undefined));
   }
 
@@ -49,15 +56,25 @@ export const useAuthStore = defineStore("auth", () => {
       email,
       password,
     });
-    await fetchUser();
+    authEpoch += 1;
+    catalogClearEpoch += 1;
+    resolveInFlight = null;
+    await fetchUser(authEpoch);
   }
 
-  async function fetchUser(): Promise<void> {
+  async function fetchUser(expectedEpoch?: number): Promise<void> {
     const api = await getApi();
     const { data } = await api.get<UserResponse>("/auth/me");
+    if (expectedEpoch !== undefined && expectedEpoch !== authEpoch) {
+      return;
+    }
     user.value = data;
-    const { syncGuestWeatherLocations } = await import("@/composables/useWeatherLocations");
-    await syncGuestWeatherLocations();
+    try {
+      const { syncGuestWeatherLocations } = await import("@/composables/useWeatherLocations");
+      await syncGuestWeatherLocations();
+    } catch {
+      // Guest weather sync failure must not invalidate an authenticated session.
+    }
   }
 
   async function updateProfile(payload: UpdateProfilePayload): Promise<void> {
@@ -122,32 +139,29 @@ export const useAuthStore = defineStore("auth", () => {
     clearUser();
   }
 
-  function isUnauthorizedError(err: unknown): boolean {
-    return httpStatus(err) === 401;
-  }
-
-  let resolveInFlight: Promise<void> | null = null;
-
-  async function runResolveSession(): Promise<void> {
+  async function runResolveSession(epoch: number): Promise<void> {
     sessionResolved.value = false;
     sessionError.value = null;
     // Keep prior user until auth failure is confirmed (avoids bounce on network/5xx blips).
 
     try {
       try {
-        await fetchUser();
+        await fetchUser(epoch);
       } catch (err) {
-        if (httpStatus(err) !== 401) {
+        if (epoch !== authEpoch) return;
+        if (!isHttpStatus(err, 401)) {
           throw err;
         }
         if (!(await tryRefreshSession())) {
-          clearUser();
+          if (epoch === authEpoch) clearUser();
           return;
         }
-        await fetchUser();
+        if (epoch !== authEpoch) return;
+        await fetchUser(epoch);
       }
     } catch (err) {
-      if (isUnauthorizedError(err)) {
+      if (epoch !== authEpoch) return;
+      if (isHttpStatus(err, 401)) {
         clearUser();
         return;
       }
@@ -155,7 +169,9 @@ export const useAuthStore = defineStore("auth", () => {
         err instanceof Error && err.message ? err.message : "Unable to restore session";
       throw err;
     } finally {
-      sessionResolved.value = true;
+      if (epoch === authEpoch) {
+        sessionResolved.value = true;
+      }
     }
   }
 
@@ -164,10 +180,14 @@ export const useAuthStore = defineStore("auth", () => {
     if (resolveInFlight) {
       return resolveInFlight;
     }
-    resolveInFlight = runResolveSession().finally(() => {
-      resolveInFlight = null;
+    const epoch = authEpoch;
+    const current = runResolveSession(epoch).finally(() => {
+      if (resolveInFlight === current) {
+        resolveInFlight = null;
+      }
     });
-    return resolveInFlight;
+    resolveInFlight = current;
+    return current;
   }
 
   return {
