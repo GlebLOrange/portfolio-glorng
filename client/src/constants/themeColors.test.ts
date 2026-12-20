@@ -9,6 +9,7 @@ const html = readFileSync(resolve(root, "index.html"), "utf8");
 
 function block(selector: string): string {
   const start = css.indexOf(selector);
+  if (start === -1) throw new Error(`missing selector: ${selector}`);
   return css.slice(start, css.indexOf("\n}", start));
 }
 function token(b: string, name: string): string {
@@ -26,19 +27,67 @@ function ratio(a: string, b: string): number {
   const [x, y] = [lum(a), lum(b)];
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
+function mix(fg: string, bg: string, alpha: number): string {
+  const ch = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  const blend = (i: number) =>
+    Math.round(ch(fg, i) * alpha + ch(bg, i) * (1 - alpha))
+      .toString(16)
+      .padStart(2, "0");
+  return `#${blend(1)}${blend(3)}${blend(5)}`;
+}
 
 const themes = { dark: block(":root,"), light: block('html[data-theme="light"] {') };
+const surfaces = ["surface-dark", "surface-card", "surface-grid"] as const;
+const foregrounds = [
+  "surface-light",
+  "surface-muted",
+  "tertiary",
+  "status-success",
+  "status-cyan",
+  "status-warning",
+  "status-error",
+] as const;
 
 describe("theme tokens", () => {
   for (const [name, b] of Object.entries(themes)) {
-    it(`${name}: muted and tertiary text meet AA on page, card, and grid`, () => {
-      const muted = token(b, "surface-muted");
-      const tertiary = token(b, "tertiary");
-      for (const surface of ["surface-dark", "surface-card", "surface-grid"] as const) {
-        expect(ratio(muted, token(b, surface))).toBeGreaterThanOrEqual(4.5);
-        expect(ratio(tertiary, token(b, surface))).toBeGreaterThanOrEqual(4.5);
+    it(`${name}: foreground and status text meet AA on page, card, and grid`, () => {
+      for (const fg of foregrounds) {
+        const fgHex = token(b, fg);
+        for (const surface of surfaces) {
+          expect(
+            ratio(fgHex, token(b, surface)),
+            `${name} ${fg} on ${surface}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
       }
     });
+
+    it(`${name}: on-primary meets AA on primary and tertiary meets AA on 12% primary wash`, () => {
+      const primary = token(b, "primary");
+      const onPrimary = token(b, "on-primary");
+      const tertiary = token(b, "tertiary");
+
+      expect(ratio(onPrimary, primary), `${name} on-primary on primary`).toBeGreaterThanOrEqual(
+        4.5,
+      );
+      for (const surface of surfaces) {
+        const wash = mix(primary, token(b, surface), 0.12);
+        expect(
+          ratio(tertiary, wash),
+          `${name} tertiary on 12% primary over ${surface}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+
+    it(`${name}: field-select-chevron stroke matches surface-muted`, () => {
+      const mutedEncoded = `%23${token(b, "surface-muted").slice(1).toLowerCase()}`;
+      const chevronBlock =
+        name === "dark"
+          ? block("@utility field-select-chevron {")
+          : block('html[data-theme="light"] .field-select-chevron {');
+      expect(chevronBlock).toContain(`stroke='${mutedEncoded}'`);
+    });
+
     it(`${name}: theme-color matches constant and index.html`, () => {
       const c = THEME_COLOR[name as "dark" | "light"];
       expect(token(b, "theme-color")).toBe(c);

@@ -26,16 +26,16 @@ describe("useColorTheme", () => {
   it("applyColorTheme sets data-theme and theme-color meta", () => {
     const meta = document.createElement("meta");
     meta.setAttribute("name", "theme-color");
-    meta.setAttribute("content", "#181c20");
+    meta.setAttribute("content", "#111318");
     document.head.appendChild(meta);
 
     applyColorTheme("light");
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
-    expect(meta.getAttribute("content")).toBe("#f6f8fa");
+    expect(meta.getAttribute("content")).toBe("#f7f8fa");
 
     applyColorTheme("dark");
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    expect(meta.getAttribute("content")).toBe("#181c20");
+    expect(meta.getAttribute("content")).toBe("#111318");
 
     meta.remove();
   });
