@@ -11,7 +11,7 @@ _SCHEMA_VERSION = "v001_initial_indexes"
 _APP_LOGS_VALIDATOR = {
     "$jsonSchema": {
         "bsonType": "object",
-        "required": ["id", "occurred_at", "level", "message", "logger", "service"],
+        "required": ["id", "occurred_at", "level", "message", "logger"],
         "properties": {
             "id": {"bsonType": "int"},
             "occurred_at": {"bsonType": "date"},
@@ -19,13 +19,12 @@ _APP_LOGS_VALIDATOR = {
                 "bsonType": "string",
                 "enum": ["debug", "info", "warning", "error", "critical"],
             },
-            "message": {"bsonType": "string", "maxLength": 4096},
+            "message": {"bsonType": "string"},
             "logger": {"bsonType": "string"},
-            "service": {"bsonType": "string"},
             "context": {"bsonType": ["object", "null"]},
             "error": {"bsonType": ["string", "null"]},
             "error_type": {"bsonType": ["string", "null"]},
-            "traceback": {"bsonType": ["string", "null"], "maxLength": 8192},
+            "traceback": {"bsonType": ["string", "null"]},
             "request_id": {"bsonType": ["string", "null"]},
         },
         "additionalProperties": False,
@@ -157,6 +156,7 @@ async def ensure_mongo_schema(db: AsyncIOMotorDatabase) -> None:
         kwargs = options or {}
         await db[collection].create_index(keys, **kwargs)
     await _drop_superseded_indexes(db)
+    await _ensure_app_logs_validator(db)
 
     settings = get_settings()
     ttl_seconds = settings.APP_LOG_RETENTION_DAYS * 86_400

@@ -68,6 +68,23 @@ export function userStatusClass(status: string): string {
   return lookupClass(USER_STATUS_CLASS, status);
 }
 
+export type UserStatusBadge = { id: string; label: string; className: string };
+
+/** Protected / verified badges shared by the admin users grid and drawer. */
+export function userStatusBadges(user: {
+  is_protected: boolean;
+  is_verified: boolean;
+}): UserStatusBadge[] {
+  return [
+    ...(user.is_protected
+      ? [{ id: "protected", label: "protected", className: userStatusClass("protected") }]
+      : []),
+    user.is_verified
+      ? { id: "verified", label: "verified", className: userStatusClass("verified") }
+      : { id: "unverified", label: "unverified", className: userStatusClass("unverified") },
+  ];
+}
+
 /** Tailwind classes for user role filter chips. */
 export function userRoleClass(role: string): string {
   return lookupClass(USER_ROLE_CLASS, role);

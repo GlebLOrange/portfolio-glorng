@@ -196,12 +196,6 @@ def _parse_stream_line(line: str) -> tuple[str | None, GroqUsage | None]:
     return text, usage
 
 
-def _stream_text_chunk(line: str) -> str | None:
-    """Extract assistant text from one OpenAI-compatible SSE data line."""
-    text, _usage = _parse_stream_line(line)
-    return text
-
-
 def _retry_after_seconds(response: httpx.Response) -> int | None:
     """Parse Retry-After header as seconds."""
     raw = response.headers.get("Retry-After")
