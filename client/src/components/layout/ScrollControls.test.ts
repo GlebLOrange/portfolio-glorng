@@ -22,15 +22,15 @@ afterEach(() => {
 });
 
 describe("ScrollControls", () => {
-  it("renders scroll-to-next on the bottom-[8%] band without Back", () => {
+  it("renders scroll-to-next on the fixed rail without Back", () => {
     showArrowDown.value = true;
     const wrapper = mount(ScrollControls, { global: { stubs } });
     const btn = wrapper.get('[aria-label="Scroll to next section"]');
-    expect(btn.element.closest(".bottom-\\[8\\%\\]")).not.toBeNull();
+    expect(btn.classes()).toContain("scroll-rail-down");
     expect(wrapper.find('[aria-label="back"]').exists()).toBe(false);
   });
 
-  it("renders nothing when there is no next section", () => {
+  it("hides scroll-to-next when there is no next section", () => {
     const wrapper = mount(ScrollControls, { global: { stubs } });
     expect(wrapper.find('[aria-label="Scroll to next section"]').exists()).toBe(false);
   });
