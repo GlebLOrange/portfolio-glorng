@@ -52,12 +52,13 @@ describe("ResumeHero", () => {
     downloadResumeExport.mockResolvedValue(undefined);
   });
 
-  it("renders the resume name and Download PDF action", () => {
+  it("renders the resume title headline, explore action, and Download PDF", () => {
     const wrapper = mount(ResumeHero, {
       props: { resume: RESUME_FALLBACK },
     });
 
-    expect(wrapper.get("h1").text()).toContain("Gleb.Y");
+    expect(wrapper.get("h1").text()).toContain(RESUME_FALLBACK.title);
+    expect(wrapper.text()).toContain("Explore projects");
     expect(wrapper.text()).toContain("Download PDF");
     expect(wrapper.text()).not.toContain("Print page instead");
   });

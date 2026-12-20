@@ -65,7 +65,7 @@ const borderClass = computed(() => {
 });
 
 const rootClass = computed(() => [
-  "border rounded-lg",
+  "border rounded-xl",
   props.as === "a" && "card-as-link",
   surfaceClass.value,
   paddingClass.value,

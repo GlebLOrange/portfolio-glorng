@@ -87,7 +87,7 @@ Shared UI primitives live in `client/src/components/ui/` (`BaseButton`, `BaseInp
 
 **Visual language:** Zinc grayscale, self-hosted Inter, JetBrains Mono accents, and a light default theme (`glorng-color-theme`). Light tokens: page `#ffffff`, ink `#09090b`, muted `#71717a`, surface `#fafafa`, hairline `#e4e4e7`. Dark rebuild: page `#09090b`, card `#18181b`, hairline `#27272a`, text `#fafafa`, muted `#a1a1aa`.
 
-**Homepage hire path:** Public `/` section order is about → stack → projects → experience → contact ([`portfolioSections.ts`](../../client/src/constants/portfolioSections.ts)). In-page jumps use the pill section nav. The header stays visible on `/` only (hide-on-scroll remains elsewhere).
+**Homepage hire path:** Public `/` section order is about → stack → projects → experience → contact ([`portfolioSections.ts`](../../client/src/constants/portfolioSections.ts)). In-page jumps use the pill section nav. Header chrome keeps News / Tools / Login plus Copy email and Download CV. The header stays visible on `/` only (hide-on-scroll remains elsewhere).
 
 ## Local commands
 

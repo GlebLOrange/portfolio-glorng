@@ -83,7 +83,7 @@ function setCategory(category: string): void {
       <button
         type="button"
         role="tab"
-        class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
+        class="min-h-11 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
         :class="
           activeCategory === 'all'
             ? 'bg-primary text-on-primary'
@@ -99,7 +99,7 @@ function setCategory(category: string): void {
         :key="category"
         type="button"
         role="tab"
-        class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
+        class="min-h-11 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
         :class="
           activeCategory === category
             ? 'bg-primary text-on-primary'

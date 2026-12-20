@@ -71,7 +71,7 @@ If visual language and UX priorities conflict on look (decorative gradients, mul
 
 ## Marketing / portfolio exception
 
-Portfolio surfaces follow the zinc bento layout: sticky blurred header, pill section nav, bento cards, and a dark philosophy tile. Product and admin UI stays on the same zinc tokens and a single primary accent — no decorative gradients on buttons or tool screens.
+Portfolio surfaces follow the zinc bento layout: sticky blurred header, pill section nav, Copy email + Download CV, bento cards, and a dark philosophy tile. Product and admin UI stays on the same zinc tokens and a single primary accent — no decorative gradients on buttons or tool screens.
 
 ## Dark mode
 

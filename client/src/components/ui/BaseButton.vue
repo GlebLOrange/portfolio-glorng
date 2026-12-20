@@ -80,7 +80,7 @@ const variantClass = computed(() =>
     :aria-busy="loading ? true : undefined"
     :aria-pressed="selected ? true : undefined"
     :class="[
-      'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border font-medium leading-none transition-colors duration-200',
+      'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border font-medium leading-none transition-colors duration-200',
       'focus-visible:outline-none focus-visible:ring-2',
       'disabled:cursor-not-allowed disabled:opacity-50',
       variantClass,

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
+import CopyIcon from "@/components/icons/CopyIcon.vue";
 import DownloadIcon from "@/components/icons/DownloadIcon.vue";
-import PaperPlaneIcon from "@/components/icons/PaperPlaneIcon.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import { useClipboard } from "@/composables/useClipboard";
 import type { Experience, ResumeData } from "@/types";
@@ -37,7 +37,7 @@ const stackHint = computed(() => {
   const picked = items.filter((item) => /python|fastapi|vue|typescript/i.test(item)).slice(0, 2);
   return picked.length ? picked.join(" / ") : items.slice(0, 2).join(" / ");
 });
-const headline = computed(() => props.resume.tagline?.trim() || props.resume.title);
+const subtitle = computed(() => props.resume.tagline?.trim() || props.resume.bio);
 
 async function copyEmail(): Promise<void> {
   if (!email.value) return;
@@ -48,6 +48,7 @@ async function copyEmail(): Promise<void> {
 <template>
   <header class="resume-hero pb-10 pt-10 sm:pt-16">
     <div class="resume-hero-copy max-w-3xl space-y-6">
+      <p class="sr-only">{{ resume.name }}</p>
       <ul class="m-0 flex list-none flex-wrap items-center gap-2 p-0">
         <li
           v-if="resume.location"
@@ -80,9 +81,6 @@ async function copyEmail(): Promise<void> {
       </ul>
 
       <div class="space-y-3">
-        <p class="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-surface-muted">
-          {{ resume.title }}
-        </p>
         <h1
           class="text-balance font-semibold tracking-tight text-surface-light"
           style="
@@ -91,20 +89,29 @@ async function copyEmail(): Promise<void> {
             letter-spacing: var(--text-editorial-hero-tracking, -0.03em);
           "
         >
-          {{ resume.name }}
+          {{ resume.title }}
         </h1>
-        <p class="max-w-2xl text-lg leading-relaxed text-surface-muted sm:text-xl">
-          {{ headline }}
+        <p v-if="subtitle" class="max-w-2xl text-lg leading-relaxed text-surface-muted sm:text-xl">
+          {{ subtitle }}
         </p>
-        <p v-if="resume.bio" class="max-w-2xl text-base leading-relaxed text-surface-sage">
+        <p
+          v-if="resume.bio && resume.bio !== subtitle"
+          class="max-w-2xl text-base leading-relaxed text-surface-sage"
+        >
           {{ resume.bio }}
         </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-3 print:hidden">
-        <BaseButton variant="hero" :icon="false" @click="emit('inquiry')">
-          <PaperPlaneIcon class-name="size-4 shrink-0" />
-          Send inquiry
+        <a
+          href="#projects"
+          class="inline-flex h-11 min-h-11 items-center justify-center gap-2 rounded-xl border border-primary bg-primary px-5 text-sm font-medium text-on-primary transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
+        >
+          Explore projects
+        </a>
+        <BaseButton v-if="email" variant="outline" :icon="false" @click="copyEmail">
+          {{ email }}
+          <CopyIcon class-name="size-4 shrink-0 text-surface-muted" />
         </BaseButton>
         <BaseButton
           variant="outline"
@@ -115,9 +122,6 @@ async function copyEmail(): Promise<void> {
         >
           <DownloadIcon class-name="size-4 shrink-0" />
           {{ isDownloadingCv ? "Downloading…" : downloadLabel }}
-        </BaseButton>
-        <BaseButton v-if="email" variant="outline" :icon="false" @click="copyEmail">
-          Copy email
         </BaseButton>
       </div>
 

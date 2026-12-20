@@ -3,9 +3,14 @@ import { computed, nextTick, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import CloseIcon from "@/components/icons/CloseIcon.vue";
-import { useAuthStore } from "@/stores/auth";
+import CopyIcon from "@/components/icons/CopyIcon.vue";
+import DownloadIcon from "@/components/icons/DownloadIcon.vue";
+import { useClipboard } from "@/composables/useClipboard";
+import { useResumeCvActions } from "@/composables/useResumeCvActions";
 import { useScrollLock } from "@/composables/useScrollLock";
 import { PORTFOLIO_SECTION_LINKS } from "@/constants/portfolioSections";
+import { RESUME_FALLBACK } from "@/constants/resumeFallback";
+import { useAuthStore } from "@/stores/auth";
 import { resolveNavSection } from "@/utils/navCurrent";
 import { isResumeSurface } from "@/utils/publicSurface";
 
@@ -19,9 +24,17 @@ const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const menuRoot = ref<HTMLElement | null>(null);
+const { copy } = useClipboard();
+const { downloadCv, isDownloadingCv } = useResumeCvActions();
+const contactEmail = RESUME_FALLBACK.links.email?.trim() ?? "";
 
 const navSection = computed(() => resolveNavSection(route.path));
-const isPortfolio = computed(() => navSection.value === "portfolio");
+const isPortfolio = computed(
+  () =>
+    navSection.value === "portfolio" ||
+    route.path === "/profile" ||
+    route.path.startsWith("/profile/"),
+);
 
 useScrollLock(() => props.open);
 
@@ -68,6 +81,17 @@ function handleLogout(): void {
   auth.logout();
   emit("close");
   void router.push("/");
+}
+
+async function copyEmail(): Promise<void> {
+  if (!contactEmail) return;
+  await copy(contactEmail);
+  emit("close");
+}
+
+async function handleDownloadCv(): Promise<void> {
+  await downloadCv();
+  emit("close");
 }
 
 watch(
@@ -156,6 +180,26 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
           {{ link.label }}
         </a>
       </template>
+
+      <div class="border-t border-surface-border my-2" />
+      <button
+        v-if="contactEmail"
+        type="button"
+        class="nav-link-quiet nav-item text-base hover:bg-surface-grid text-left"
+        @click="copyEmail"
+      >
+        <CopyIcon class-name="size-4 shrink-0" />
+        Copy email
+      </button>
+      <button
+        type="button"
+        class="nav-link-quiet nav-item text-base hover:bg-surface-grid text-left"
+        :disabled="isDownloadingCv"
+        @click="handleDownloadCv"
+      >
+        <DownloadIcon class-name="size-4 shrink-0" />
+        {{ isDownloadingCv ? "Downloading…" : "Download CV" }}
+      </button>
 
       <template v-if="!isResumeSurface && auth.isAuthenticated">
         <div class="border-t border-surface-border my-2" />
