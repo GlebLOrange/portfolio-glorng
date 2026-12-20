@@ -150,7 +150,12 @@ client/npm-debug.log*
 .cursor/worktrees.json
 .cursor/setup-worktree-unix.sh
 .cursor/workspace-context/sessions/
+.cursor/workspace-context/index.yaml
+.cursor/workspace-context/workspace_context.md
 latestcommit.mdc
+
+# Local context-mode session store
+.github/context-mode/
 
 # Ephemeral agent review dumps
 .cursor-review-artifacts/
