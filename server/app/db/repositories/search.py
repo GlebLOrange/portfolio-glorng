@@ -56,10 +56,25 @@ class SearchRepository(MongoRepository[SearchDocument]):
         *,
         limit: int = 6,
         visibility: str | None = None,
+        source_types: list[str] | None = None,
     ) -> list[SearchDocument]:
+        """Run a Mongo `$text` query, applying filters before the limit.
+
+        Args:
+            query: Full-text search string.
+            limit: Maximum documents to return.
+            visibility: Optional visibility filter.
+            source_types: Optional source-type allow-list applied in the query
+                so ranking/limit are not computed across excluded types.
+
+        Returns:
+            Matching search documents ordered by text score.
+        """
         mongo_query: dict[str, Any] = {"$text": {"$search": query}}
         if visibility:
             mongo_query["visibility"] = visibility
+        if source_types:
+            mongo_query["source_type"] = {"$in": source_types}
         cursor = (
             self._col()
             .find(mongo_query, {"score": {"$meta": "textScore"}})

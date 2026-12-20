@@ -28,7 +28,7 @@ const stats = computed(() => buildGlanceStats(props.resume));
       hoverable
       :class="['flex h-full min-h-0 w-full max-w-[14rem] min-w-0 flex-col', PORTFOLIO_CV_TILE_CLASS]"
     >
-      <p class="text-label text-accent-coral mb-1">{{ stat.label }}</p>
+      <p class="text-label text-tertiary mb-1">{{ stat.label }}</p>
       <p class="font-data mb-1 text-2xl font-semibold tracking-tight text-surface-light">
         {{ stat.value }}
       </p>

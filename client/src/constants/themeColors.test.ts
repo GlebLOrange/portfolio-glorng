@@ -31,10 +31,13 @@ const themes = { dark: block(":root,"), light: block('html[data-theme="light"] {
 
 describe("theme tokens", () => {
   for (const [name, b] of Object.entries(themes)) {
-    it(`${name}: muted text meets AA on page and card`, () => {
+    it(`${name}: muted and tertiary text meet AA on page, card, and grid`, () => {
       const muted = token(b, "surface-muted");
-      expect(ratio(muted, token(b, "surface-dark"))).toBeGreaterThanOrEqual(4.5);
-      expect(ratio(muted, token(b, "surface-card"))).toBeGreaterThanOrEqual(4.5);
+      const tertiary = token(b, "tertiary");
+      for (const surface of ["surface-dark", "surface-card", "surface-grid"] as const) {
+        expect(ratio(muted, token(b, surface))).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(tertiary, token(b, surface))).toBeGreaterThanOrEqual(4.5);
+      }
     });
     it(`${name}: theme-color matches constant and index.html`, () => {
       const c = THEME_COLOR[name as "dark" | "light"];

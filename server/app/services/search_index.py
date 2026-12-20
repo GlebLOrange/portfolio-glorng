@@ -273,10 +273,9 @@ class SearchIndexService:
                 query,
                 limit=limit,
                 visibility=visibility,
+                source_types=source_types,
             )
             for row in rows:
-                if source_types and row.source_type not in source_types:
-                    continue
                 results.append(_row_to_result(row))
                 if len(results) >= limit:
                     return results

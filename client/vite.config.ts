@@ -84,6 +84,9 @@ export default defineConfig(({ mode }) => {
             if (id.includes("node_modules/vanilla-cookieconsent")) {
               return "cookieconsent";
             }
+            if (id.includes("node_modules/axios")) {
+              return "axios";
+            }
           },
         },
       },

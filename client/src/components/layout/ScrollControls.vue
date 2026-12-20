@@ -17,7 +17,7 @@ const { scrollToNextSection, scrollToTop } = useNextSectionScroll();
         action="create"
         type="button"
         class="scroll-rail-end pointer-events-auto"
-        aria-label="to the top"
+        aria-label="To the top"
         @click="scrollToTop"
       >
         <ScrollArrowIcon direction="up" />
@@ -34,7 +34,7 @@ const { scrollToNextSection, scrollToTop } = useNextSectionScroll();
         action="create"
         type="button"
         class="scroll-rail-end pointer-events-auto"
-        aria-label="scroll to next section"
+        aria-label="Scroll to next section"
         @click="scrollToNextSection"
       >
         <ScrollArrowIcon direction="down" />
