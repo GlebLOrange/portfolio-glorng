@@ -159,7 +159,7 @@ function sectionCount(section: ToolsPageSection): number {
 
 <template>
   <PageShell
-    title="Tools & Services"
+    title="tools & services"
     :breadcrumbs="[{ label: 'tools', to: '/tools' }]"
     back-to="/"
     body-width="column"

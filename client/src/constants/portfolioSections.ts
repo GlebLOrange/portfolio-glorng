@@ -8,9 +8,9 @@ export const PORTFOLIO_CV_CHIP_CLASS = "portfolio-cv-chip";
 
 /** Portfolio CV section anchors — order matches ResumeDocumentView; used by header chrome, profile anchor bar, and mobile nav. */
 export const PORTFOLIO_SECTION_LINKS: PortfolioSectionLink[] = [
-  { href: "#about", label: "About" },
-  { href: "#stack", label: "Stack" },
-  { href: "#projects", label: "Projects" },
-  { href: "#experience", label: "Experience" },
-  { href: "#contact", label: "Contact" },
+  { href: "#about", label: "about" },
+  { href: "#stack", label: "stack" },
+  { href: "#projects", label: "projects" },
+  { href: "#experience", label: "experience" },
+  { href: "#contact", label: "contact" },
 ];

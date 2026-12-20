@@ -129,7 +129,7 @@ describe("ProfilePage", () => {
     expect(wrapper.text()).toContain("Shared cut");
     expect(wrapper.text()).toContain("skills: python, fastapi");
     expect(wrapper.text()).toContain("Copy link");
-    expect(wrapper.text()).toContain("Download full PDF");
+    expect(wrapper.text()).toContain("download full PDF");
   });
 
   it("falls back to the full profile when the query is empty", async () => {

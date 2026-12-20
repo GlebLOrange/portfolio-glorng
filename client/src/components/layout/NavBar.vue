@@ -163,7 +163,7 @@ async function copyEmail(): Promise<void> {
                 :aria-current="navSection === 'portfolio' ? 'page' : undefined"
                 @click.prevent="handleGoHome"
               >
-                Portfolio
+                portfolio
               </RouterLink>
 
               <template v-if="!isResumeSurface">
@@ -173,7 +173,7 @@ async function copyEmail(): Promise<void> {
                   :class="{ 'text-surface-light nav-current': navSection === 'news' }"
                   :aria-current="navSection === 'news' ? 'page' : undefined"
                 >
-                  News
+                  news
                 </RouterLink>
 
                 <RouterLink
@@ -182,7 +182,7 @@ async function copyEmail(): Promise<void> {
                   :class="{ 'text-surface-light nav-current': navSection === 'tools' }"
                   :aria-current="navSection === 'tools' ? 'page' : undefined"
                 >
-                  Tools
+                  tools
                 </RouterLink>
 
                 <RouterLink
@@ -192,7 +192,7 @@ async function copyEmail(): Promise<void> {
                   :class="{ 'text-surface-light nav-current': navSection === 'login' }"
                   :aria-current="navSection === 'login' ? 'page' : undefined"
                 >
-                  Login
+                  login
                 </RouterLink>
 
                 <template v-if="auth.isAuthenticated">
@@ -204,7 +204,7 @@ async function copyEmail(): Promise<void> {
                     :class="{ 'text-surface-light nav-current': navSection === 'admin' }"
                     :aria-current="navSection === 'admin' ? 'page' : undefined"
                   >
-                    Admin
+                    admin
                   </RouterLink>
 
                   <RouterLink
@@ -213,7 +213,7 @@ async function copyEmail(): Promise<void> {
                     :class="{ 'text-surface-light nav-current': navSection === 'settings' }"
                     :aria-current="navSection === 'settings' ? 'page' : undefined"
                   >
-                    Settings
+                    settings
                   </RouterLink>
                 </template>
               </template>
@@ -227,7 +227,7 @@ async function copyEmail(): Promise<void> {
                 @click="copyEmail"
               >
                 <CopyIcon class-name="size-3.5 shrink-0 text-surface-muted" />
-                Copy email
+                copy email
               </button>
               <button
                 type="button"
@@ -236,7 +236,7 @@ async function copyEmail(): Promise<void> {
                 @click="downloadCv"
               >
                 <DownloadIcon class-name="size-3.5 shrink-0" />
-                {{ isDownloadingCv ? "Downloading…" : "Download CV" }}
+                {{ isDownloadingCv ? "downloading…" : "download cv" }}
               </button>
 
               <button
@@ -246,7 +246,7 @@ async function copyEmail(): Promise<void> {
                 @click="handleLogout"
               >
                 <CloseIcon class-name="size-4 shrink-0" />
-                Logout
+                logout
               </button>
 
               <IconActionButton
@@ -267,7 +267,7 @@ async function copyEmail(): Promise<void> {
               type="button"
               class="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-on-primary"
               :disabled="isDownloadingCv"
-              aria-label="Download CV"
+              aria-label="download cv"
               @click="downloadCv"
             >
               <DownloadIcon class-name="size-3.5 shrink-0" />

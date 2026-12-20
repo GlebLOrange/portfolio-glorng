@@ -17,7 +17,7 @@ const props = withDefaults(
   }>(),
   {
     currentRole: null,
-    downloadLabel: "Download PDF",
+    downloadLabel: "download PDF",
     isDownloadingCv: false,
     showPrintFallback: false,
   },
@@ -37,6 +37,18 @@ const stackHint = computed(() => {
   const picked = items.filter((item) => /python|fastapi|vue|typescript/i.test(item)).slice(0, 2);
   return picked.length ? picked.join(" / ") : items.slice(0, 2).join(" / ");
 });
+const locationLabel = computed(() => {
+  const raw = props.resume.location?.trim() ?? "";
+  return raw
+    .split(",")
+    .map((part) => {
+      const value = part.trim();
+      if (!value) return "";
+      return value.charAt(0).toLocaleUpperCase() + value.slice(1);
+    })
+    .filter(Boolean)
+    .join(", ");
+});
 const subtitle = computed(() => props.resume.tagline?.trim() || props.resume.bio);
 
 async function copyEmail(): Promise<void> {
@@ -51,19 +63,19 @@ async function copyEmail(): Promise<void> {
       <p class="sr-only">{{ resume.name }}</p>
       <ul class="m-0 flex list-none flex-wrap items-center gap-2 p-0">
         <li
-          v-if="resume.location"
+          v-if="locationLabel"
           class="inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-surface-card px-3 py-1 text-xs font-medium text-surface-light"
         >
           <span class="size-1.5 rounded-full bg-surface-muted" aria-hidden="true" />
-          Location:
-          <span class="font-normal text-surface-muted">{{ resume.location }}</span>
+          location:
+          <span class="font-normal text-surface-muted">{{ locationLabel }}</span>
         </li>
         <li
           v-if="stackHint"
           class="inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-surface-card px-3 py-1 text-xs font-medium text-surface-light"
         >
           <span class="size-1.5 rounded-full bg-surface-muted" aria-hidden="true" />
-          Stack:
+          stack:
           <span class="font-normal text-surface-muted">{{ stackHint }}</span>
         </li>
         <li
@@ -76,7 +88,7 @@ async function copyEmail(): Promise<void> {
             />
             <span class="relative inline-flex size-2 rounded-full bg-status-success" />
           </span>
-          Status: {{ resume.availability }}
+          status: {{ resume.availability }}
         </li>
       </ul>
 
@@ -107,7 +119,7 @@ async function copyEmail(): Promise<void> {
           href="#projects"
           class="inline-flex h-11 min-h-11 items-center justify-center gap-2 rounded-xl border border-primary bg-primary px-5 text-sm font-medium text-on-primary transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
         >
-          Explore projects
+          explore projects
         </a>
         <BaseButton v-if="email" variant="outline" :icon="false" @click="copyEmail">
           {{ email }}
@@ -121,7 +133,7 @@ async function copyEmail(): Promise<void> {
           @click="emit('download')"
         >
           <DownloadIcon class-name="size-4 shrink-0" />
-          {{ isDownloadingCv ? "Downloading…" : downloadLabel }}
+          {{ isDownloadingCv ? "downloading…" : downloadLabel }}
         </BaseButton>
       </div>
 
