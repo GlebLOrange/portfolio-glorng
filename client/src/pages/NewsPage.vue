@@ -3,9 +3,9 @@ import { onMounted, watch } from "vue";
 import { useRouter } from "vue-router";
 
 import PageShell from "@/components/layout/PageShell.vue";
-import AdminListFooter from "@/components/admin/AdminListFooter.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
+import ListPaginationFooter from "@/components/ui/ListPaginationFooter.vue";
 import ListSkeleton from "@/components/ui/ListSkeleton.vue";
 import { Card } from "@/components/ui/card";
 import { formatNewsDate, newsArticleDisplayDate, useNews } from "@/composables/useNews";
@@ -55,10 +55,13 @@ watch(page, () => {
 
 <template>
   <PageShell
-    title="news"
+    title="News Digest"
     :breadcrumbs="[{ label: 'news', to: '/news' }]"
     back-to="/"
     body-width="full"
+    surface="editorial"
+    visible-heading
+    description="Curated worldwide tech and industry headlines ingested automatically via Celery workers."
   >
     <ListSkeleton
       v-if="listLoading"
@@ -113,11 +116,11 @@ watch(page, () => {
     <EmptyState
       v-else
       title="no news yet"
-      description="the digest has not published anything yet — check back after the next ingestion run"
+      description="No articles match the current filter. Try clearing your filter or check back shortly."
     />
 
     <template #footer>
-      <AdminListFooter
+      <ListPaginationFooter
         v-if="!listLoading && !listError && articles.length > 0"
         :total="total"
         :page="page"

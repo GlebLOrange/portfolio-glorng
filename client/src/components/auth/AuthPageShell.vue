@@ -36,7 +36,7 @@ const titleClass = computed(() => [
 
 <template>
   <!-- Same shell width as PageShell / nav; gap under fixed header via page-shell. -->
-  <div class="page-shell pb-8 md:pb-10">
+  <div class="page-shell pb-8 md:pb-10" data-surface="workspace">
     <div
       class="mx-auto flex min-h-[calc(100dvh-8rem)] w-full items-center justify-center py-8"
       :class="maxWidth === 'md' ? 'max-w-md' : 'max-w-sm'"

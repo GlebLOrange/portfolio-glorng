@@ -65,9 +65,7 @@ const headingClass = computed(() =>
 
 const tileTitleTag = computed(() => (props.categoryHeading === "h3" ? "h4" : "h3"));
 
-const iconChipClass = computed(() =>
-  props.density === "compact" ? "h-9 w-9" : "h-10 w-10",
-);
+const iconChipClass = computed(() => (props.density === "compact" ? "h-9 w-9" : "h-10 w-10"));
 
 const tileTitleClass = computed(() =>
   isPublicPresentation.value
@@ -179,7 +177,7 @@ function showAdminDemoChip(tool: PlatformService): boolean {
               </span>
               <span
                 v-else-if="chipFor(tool)"
-                class="shrink-0 rounded border border-transparent bg-surface-grid px-1.5 py-0.5 text-xs font-medium text-text-muted"
+                class="shrink-0 rounded-lg border border-surface-border bg-surface-grid px-1.5 py-0.5 text-xs font-medium text-surface-light"
               >
                 {{ chipFor(tool) }}
               </span>
