@@ -5,12 +5,11 @@ import { readStorageJson, writeStorageJson } from "@/utils/safeStorage";
 
 import AdminFilterChip from "@/components/admin/AdminFilterChip.vue";
 import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
-import AdminListToolbar from "@/components/admin/AdminListToolbar.vue";
 import CatalogueItemRow from "@/components/catalogue/CatalogueItemRow.vue";
 import AdminPageLayout from "@/components/layout/AdminPageLayout.vue";
 import ToolsCatalogSection from "@/components/tools/ToolsCatalogSection.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
-import SearchInput from "@/components/ui/SearchInput.vue";
+import ListFilterToolbar from "@/components/ui/ListFilterToolbar.vue";
 import { useMediaQuery } from "@/composables/useMediaQuery";
 import {
   AI_CATALOGUE_ITEMS,
@@ -194,39 +193,40 @@ watch(filtering, (active, wasActive) => {
     shell-class="page-shell-minus-20"
     description="skills, personas, mcp servers, plugins, and rules."
   >
-    <div class="mb-3">
-      <SearchInput
-        v-model="query"
-        aria-label="search catalogue"
-        placeholder="name, description, or tag"
-      />
-    </div>
-
-    <AdminListToolbar>
-      <div class="flex min-w-0 flex-wrap items-center gap-2">
-        <AdminFilterDropdown
-          label="status"
-          show-filter-icon
-          show-clear
-          :has-active-filters="hasActiveStatusFilter"
-          :active-label="statusActiveLabel"
-          :option-labels="STATUS_OPTIONS.map((option) => option.label)"
-          @clear="clearStatusFilter"
+    <ListFilterToolbar
+      v-model:search="query"
+      show-search
+      :collapsible-search="false"
+      search-auto-width
+      search-aria-label="search catalogue"
+      search-placeholder="name, description, or tag"
+    >
+      <AdminFilterDropdown
+        label="status"
+        show-filter-icon
+        show-clear
+        :has-active-filters="hasActiveStatusFilter"
+        :active-label="statusActiveLabel"
+        :option-labels="STATUS_OPTIONS.map((option) => option.label)"
+        @clear="clearStatusFilter"
+      >
+        <template #chips>
+          <AdminFilterChip
+            v-for="option in STATUS_OPTIONS"
+            :key="option.value"
+            :label="option.label"
+            :active="statusFilter === option.value"
+            :color-class="option.value === 'any' ? undefined : aiCatalogueStatusClass(option.value)"
+            @click="setStatusFilter(option.value)"
+          />
+        </template>
+      </AdminFilterDropdown>
+      <template #actions>
+        <div
+          class="flex min-w-0 flex-wrap items-center gap-2"
+          role="radiogroup"
+          aria-label="section"
         >
-          <template #chips>
-            <AdminFilterChip
-              v-for="option in STATUS_OPTIONS"
-              :key="option.value"
-              :label="option.label"
-              :active="statusFilter === option.value"
-              :color-class="
-                option.value === 'any' ? undefined : aiCatalogueStatusClass(option.value)
-              "
-              @click="setStatusFilter(option.value)"
-            />
-          </template>
-        </AdminFilterDropdown>
-        <div class="flex min-w-0 flex-wrap items-center gap-2" role="radiogroup" aria-label="section">
           <button
             v-for="(option, index) in SECTION_OPTIONS"
             :id="`catalogue-section-${option.value}`"
@@ -248,8 +248,8 @@ watch(filtering, (active, wasActive) => {
             {{ option.label }}
           </button>
         </div>
-      </div>
-    </AdminListToolbar>
+      </template>
+    </ListFilterToolbar>
 
     <p class="sr-only" role="status" aria-live="polite">{{ settledSummary }}</p>
 

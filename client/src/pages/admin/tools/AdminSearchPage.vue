@@ -7,7 +7,7 @@ import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
 import PageShell from "@/components/layout/PageShell.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
-import SearchInput from "@/components/ui/SearchInput.vue";
+import ListFilterToolbar from "@/components/ui/ListFilterToolbar.vue";
 import { Card } from "@/components/ui/card";
 import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
@@ -120,35 +120,33 @@ onUnmounted(() => {
     back-to="/tools"
     body-width="column"
   >
-    <div class="page-tool-actions">
-      <div class="flex w-full min-w-0 flex-wrap items-center justify-between gap-2">
-        <AdminFilterDropdown
-          ref="filterDropdown"
-          :has-active-filters="hasActiveFilters"
-          :active-label="activeFilterLabel"
-          :option-labels="sourceTypeOptions.map((option) => option.label)"
-          @clear="clearFilters"
-        >
-          <template #chips>
-            <AdminFilterChip
-              v-for="option in sourceTypeOptions"
-              :key="option.value"
-              :label="option.label"
-              :active="sourceType === option.value"
-              @click="setSourceTypeFilter(option.value)"
-            />
-          </template>
-        </AdminFilterDropdown>
-        <SearchInput
-          :model-value="query"
-          placeholder="search (admin content)"
-          aria-label="search admin content"
-          class="min-w-0"
-          auto-width
-          @update:model-value="onQueryChange"
-        />
-      </div>
-    </div>
+    <ListFilterToolbar
+      :search="query"
+      show-search
+      :collapsible-search="false"
+      search-auto-width
+      search-placeholder="search (admin content)"
+      search-aria-label="search admin content"
+      @update:search="onQueryChange"
+    >
+      <AdminFilterDropdown
+        ref="filterDropdown"
+        :has-active-filters="hasActiveFilters"
+        :active-label="activeFilterLabel"
+        :option-labels="sourceTypeOptions.map((option) => option.label)"
+        @clear="clearFilters"
+      >
+        <template #chips>
+          <AdminFilterChip
+            v-for="option in sourceTypeOptions"
+            :key="option.value"
+            :label="option.label"
+            :active="sourceType === option.value"
+            @click="setSourceTypeFilter(option.value)"
+          />
+        </template>
+      </AdminFilterDropdown>
+    </ListFilterToolbar>
 
     <section v-if="loading" class="space-y-3" aria-busy="true" aria-label="searching">
       <Card v-for="i in 4" :key="i" class="h-20 animate-pulse" />
