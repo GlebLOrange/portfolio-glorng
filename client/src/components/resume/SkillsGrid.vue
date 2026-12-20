@@ -71,7 +71,7 @@ function setCategory(category: string): void {
     <div class="mb-6">
       <h3 class="text-lg font-semibold tracking-tight text-surface-light">Core Tech Stack</h3>
       <p class="mt-0.5 text-sm text-surface-muted">
-        Production-tested tools across backend, data, frontend, and infra.
+        production-tested tools across backend, data, frontend, and infra.
       </p>
     </div>
 

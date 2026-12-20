@@ -48,7 +48,7 @@ const PLATFORM_ENTRIES: readonly PlatformEntry[] = [
         to="/tools"
         class="text-link inline-flex min-h-9 shrink-0 items-center gap-1 text-xs font-medium"
       >
-        View all
+        view all
         <ScrollArrowIcon direction="right" class-name="size-3.5" />
       </RouterLink>
     </div>

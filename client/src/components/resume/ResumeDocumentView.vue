@@ -265,7 +265,7 @@ const sectionLinks = computed(() => {
         <div>
           <p class="font-mono text-sm uppercase tracking-wider text-surface-muted">Contact</p>
           <h2 class="mt-1 text-xl font-semibold tracking-tight text-surface-light">
-            Ready to discuss a backend role?
+            ready to discuss a backend role?
           </h2>
         </div>
 
@@ -277,7 +277,7 @@ const sectionLinks = computed(() => {
             @click="emit('open-inquiry')"
           >
             <PaperPlaneIcon class-name="size-4 shrink-0" />
-            Send inquiry
+            send inquiry
           </BaseButton>
           <ContactLinkChip v-if="emailContact" :link="emailContact" />
           <ContactLinkChip v-for="link in otherContactLinks" :key="link.id" :link="link" />
