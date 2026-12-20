@@ -579,30 +579,6 @@
         "title": "CheckoutSessionResponse",
         "type": "object"
       },
-      "CredentialsRequest": {
-        "example": {
-          "email": "admin@admin.admin",
-          "password": "StrongPass123!"
-        },
-        "properties": {
-          "email": {
-            "format": "email",
-            "title": "Email",
-            "type": "string"
-          },
-          "password": {
-            "minLength": 12,
-            "title": "Password",
-            "type": "string"
-          }
-        },
-        "required": [
-          "email",
-          "password"
-        ],
-        "title": "CredentialsRequest",
-        "type": "object"
-      },
       "CurrencyConvertRequest": {
         "properties": {
           "amount": {
@@ -2902,6 +2878,32 @@
         "title": "ImportRowResponse",
         "type": "object"
       },
+      "LoginRequest": {
+        "description": "Sign-in body: non-empty password only (no strength policy on login).",
+        "example": {
+          "email": "admin@admin.admin",
+          "password": "StrongPass123!"
+        },
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest",
+        "type": "object"
+      },
       "LogoutRequest": {
         "properties": {
           "refresh_token": {
@@ -2917,6 +2919,34 @@
           }
         },
         "title": "LogoutRequest",
+        "type": "object"
+      },
+      "MaintenanceJobOutcome": {
+        "description": "Last finished outcome for one maintenance job.",
+        "properties": {
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "report": {
+            "default": "",
+            "title": "Report",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "MaintenanceJobOutcome",
         "type": "object"
       },
       "MaintenanceRunRequest": {
@@ -2959,6 +2989,13 @@
             "default": "",
             "title": "Job",
             "type": "string"
+          },
+          "last_outcomes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MaintenanceJobOutcome"
+            },
+            "title": "Last Outcomes",
+            "type": "object"
           },
           "report": {
             "default": "",
@@ -3004,6 +3041,13 @@
             "default": "",
             "title": "Job",
             "type": "string"
+          },
+          "last_outcomes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MaintenanceJobOutcome"
+            },
+            "title": "Last Outcomes",
+            "type": "object"
           },
           "report": {
             "default": "",
@@ -7569,7 +7613,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CredentialsRequest"
+                "$ref": "#/components/schemas/LoginRequest"
               }
             }
           },

@@ -44,7 +44,7 @@ describe("CaseStudies", () => {
 
     const first = cards[0]!;
     const art = first.get("img");
-    expect(art.attributes("alt")).toBe("cookie auth & CSRF screenshot");
+    expect(art.attributes("alt")).toBe("cookie auth & CSRF architecture diagram");
     expect(art.attributes("src")).toBe("/portfolio/cookie-auth-csrf-dark.svg");
     expect(first.text()).toContain("cookie auth & CSRF");
     expect(first.text()).toContain(projects[0]!.description);
@@ -54,7 +54,7 @@ describe("CaseStudies", () => {
     expect(first.text()).toContain("problem");
     expect(first.text()).toContain(projects[0]!.problem!);
     expect(first.text()).toContain("FastAPI");
-    expect(first.text()).toContain("live site");
+    expect(first.text()).toContain("security docs");
     expect(first.text()).not.toContain(projects[0]!.url);
 
     const second = cards[1]!;
