@@ -27,6 +27,7 @@ export function useScrollProgress(): {
   const progress = ref(0);
   const isScrollable = ref(false);
   let rafId = 0;
+  let resizeObserver: ResizeObserver | null = null;
 
   function update(): void {
     const { scrollY, innerHeight } = window;
@@ -49,10 +50,17 @@ export function useScrollProgress(): {
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
+    // Resume/API content can grow the page after first paint; remeasure so the down arrow appears without a scroll.
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => onScroll());
+      resizeObserver.observe(document.documentElement);
+    }
   });
 
   onUnmounted(() => {
     if (rafId) window.cancelAnimationFrame(rafId);
+    resizeObserver?.disconnect();
+    resizeObserver = null;
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("resize", onScroll);
   });

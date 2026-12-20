@@ -50,7 +50,7 @@ usePageChromeHeight(chromeRoot);
         :elevated="true"
         class="min-w-0 flex-1"
       />
-      <!-- Keep BackLink and help inside max-w-5xl so nothing clips below 1180px. -->
+      <!-- Help stays in the crumb row. Back sits in the same outside gutter as the scroll rail. -->
       <div class="flex shrink-0 items-center gap-2">
         <span
           v-if="description && !visibleHeading"
@@ -59,7 +59,7 @@ usePageChromeHeight(chromeRoot);
         >
           <FieldHelp size="sm" align="end" placement="top" :text="description" />
         </span>
-        <BackLink v-if="backTo" :to="backTo" />
+        <BackLink v-if="backTo" :to="backTo" class="shell-outside-end" />
       </div>
     </div>
 

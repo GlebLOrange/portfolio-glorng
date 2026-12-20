@@ -9,31 +9,26 @@ const { scrollToNextSection, scrollToTop } = useNextSectionScroll();
 </script>
 
 <template>
-  <!-- Rail matches shell; scroll buttons sit in the gutter past the right edge.
+  <!-- Rail matches the content shell; buttons sit in the gutter past the right edge.
        Below 1180px they pin to the viewport edge; page-shell reserves end padding so content is never covered. -->
-  <div v-if="showToTop" class="pointer-events-none fixed inset-x-0 top-[14%] z-30 print:hidden">
-    <div class="relative mx-auto w-full max-w-5xl px-6">
+  <div class="pointer-events-none fixed inset-0 z-30 print:hidden">
+    <div class="relative mx-auto h-full w-full max-w-5xl px-6">
       <IconActionButton
+        v-if="showToTop"
         action="create"
         type="button"
-        class="scroll-rail-end pointer-events-auto"
+        class="scroll-rail-end scroll-rail-up pointer-events-auto"
         aria-label="To the top"
         @click="scrollToTop"
       >
         <ScrollArrowIcon direction="up" />
       </IconActionButton>
-    </div>
-  </div>
 
-  <div
-    v-if="showArrowDown"
-    class="pointer-events-none fixed inset-x-0 bottom-[8%] z-30 print:hidden"
-  >
-    <div class="relative mx-auto w-full max-w-5xl px-6">
       <IconActionButton
+        v-if="showArrowDown"
         action="create"
         type="button"
-        class="scroll-rail-end pointer-events-auto"
+        class="scroll-rail-end scroll-rail-down pointer-events-auto"
         aria-label="Scroll to next section"
         @click="scrollToNextSection"
       >
