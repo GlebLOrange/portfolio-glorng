@@ -18,6 +18,7 @@ import EmptyState from "@/components/ui/EmptyState.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
 import IconCloseButton from "@/components/ui/IconCloseButton.vue";
 import IconEditButton from "@/components/ui/IconEditButton.vue";
+import ListFilterToolbar from "@/components/ui/ListFilterToolbar.vue";
 import StatusBadge from "@/components/ui/StatusBadge.vue";
 import StatusIcon from "@/components/icons/StatusIcon.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
@@ -73,45 +74,43 @@ const {
     back-to="/tools"
     body-width="column"
   >
-    <div class="page-tool-actions">
-      <div class="flex w-full min-w-0 flex-wrap items-center justify-between gap-2">
-        <AdminFilterDropdown
-          ref="filterDropdown"
-          :has-active-filters="hasActiveFilters"
-          :active-label="activeFilterLabel"
-          :option-labels="ENABLED_FILTERS.map((chip) => chip.label)"
-          @clear="clearFilters"
-        >
-          <template #chips>
-            <AdminFilterChip
-              v-for="chip in ENABLED_FILTERS"
-              :key="chip.value"
-              :label="chip.label"
-              :active="enabledFilter === chip.value"
-              :color-class="newsSourceEnabledClass(chip.value === 'enabled')"
-              :disabled="loading"
-              @click="setEnabledFilter(chip.value)"
-            />
-          </template>
-        </AdminFilterDropdown>
-
-        <template v-if="canWrite">
-          <ToolbarPillButton
-            action="create"
-            :icon="false"
-            class="w-auto gap-1.5"
-            :disabled="refreshing || loading"
-            @click="refreshSources"
-          >
-            <RefreshIcon class-name="size-3.5" />
-            {{ refreshButtonText }}
-          </ToolbarPillButton>
-          <ToolbarPillButton action="create" class="w-auto" :disabled="loading" @click="openCreate">
-            source
-          </ToolbarPillButton>
+    <ListFilterToolbar>
+      <AdminFilterDropdown
+        ref="filterDropdown"
+        :has-active-filters="hasActiveFilters"
+        :active-label="activeFilterLabel"
+        :option-labels="ENABLED_FILTERS.map((chip) => chip.label)"
+        @clear="clearFilters"
+      >
+        <template #chips>
+          <AdminFilterChip
+            v-for="chip in ENABLED_FILTERS"
+            :key="chip.value"
+            :label="chip.label"
+            :active="enabledFilter === chip.value"
+            :color-class="newsSourceEnabledClass(chip.value === 'enabled')"
+            :disabled="loading"
+            @click="setEnabledFilter(chip.value)"
+          />
         </template>
-      </div>
-    </div>
+      </AdminFilterDropdown>
+
+      <template v-if="canWrite" #actions>
+        <ToolbarPillButton
+          action="create"
+          :icon="false"
+          class="w-auto gap-1.5"
+          :disabled="refreshing || loading"
+          @click="refreshSources"
+        >
+          <RefreshIcon class-name="size-3.5" />
+          {{ refreshButtonText }}
+        </ToolbarPillButton>
+        <ToolbarPillButton action="create" class="w-auto" :disabled="loading" @click="openCreate">
+          source
+        </ToolbarPillButton>
+      </template>
+    </ListFilterToolbar>
 
     <div class="w-full min-w-0 self-stretch">
       <AdminListSkeleton v-if="loading" label="Loading sources" />

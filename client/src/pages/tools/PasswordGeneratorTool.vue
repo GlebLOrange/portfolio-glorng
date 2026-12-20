@@ -147,15 +147,6 @@ onMounted(() => {
           @submit.prevent="generatePassword"
         >
           <div class="flex w-full min-w-0 flex-wrap items-end justify-center gap-3">
-            <BaseInput
-              v-model.number="length"
-              type="number"
-              :min="PASSWORD_MIN_LENGTH"
-              :max="128"
-              :label="`length (${PASSWORD_MIN_LENGTH}–128)`"
-              class="w-32 shrink-0"
-            />
-
             <fieldset class="min-w-0 border-0 p-0">
               <legend class="mb-1 text-xs font-medium leading-4 text-surface-muted">
                 character sets
@@ -181,6 +172,15 @@ onMounted(() => {
                 </button>
               </div>
             </fieldset>
+
+            <BaseInput
+              v-model.number="length"
+              type="number"
+              :min="PASSWORD_MIN_LENGTH"
+              :max="128"
+              :label="`length (${PASSWORD_MIN_LENGTH}–128)`"
+              class="w-32 shrink-0"
+            />
           </div>
 
           <div v-if="generated" class="w-full max-w-md min-w-0 space-y-1">
@@ -229,7 +229,7 @@ onMounted(() => {
             variant="primary"
             type="submit"
             :icon="false"
-            class="w-auto min-w-36 shrink-0"
+            class="w-full max-w-md"
             :disabled="loading || !hasCharset"
           >
             <span class="inline-grid justify-items-center">

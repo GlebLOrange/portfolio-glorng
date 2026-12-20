@@ -8,13 +8,13 @@ import AdminFilterChip from "@/components/admin/AdminFilterChip.vue";
 import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
 import AdminListSkeleton from "@/components/admin/AdminListSkeleton.vue";
 import AdminListFooter from "@/components/admin/AdminListFooter.vue";
-import AdminListToolbar from "@/components/admin/AdminListToolbar.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
 import PageShell from "@/components/layout/PageShell.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
+import ListFilterToolbar from "@/components/ui/ListFilterToolbar.vue";
 import StatusBadge from "@/components/ui/StatusBadge.vue";
 import {
   ADMIN_TD_CLASS,
@@ -273,73 +273,67 @@ onMounted(load);
     />
 
     <template v-else>
-      <div class="page-tool-actions">
-        <AdminListToolbar>
-          <template #start>
-            <div class="flex min-w-0 flex-wrap items-center gap-2">
-              <BaseInput
-                :model-value="message"
-                compact
-                auto-width
-                label="message"
-                tip="2+ chars"
-                @update:model-value="onMessageChange"
-              />
-              <AdminFilterDropdown
-                ref="filterDropdown"
-                :has-active-filters="hasActiveFilters"
-                :active-label="activeFilterLabel"
-                :option-labels="[
-                  ...LEVEL_FILTERS.map((chip) => chip.label),
-                  ...PERIOD_FILTERS.map((chip) => chip.label),
-                ]"
-                @clear="clearFilters"
-              >
-                <template #chips>
-                  <AdminFilterChip
-                    v-for="chip in LEVEL_FILTERS"
-                    :key="chip.value"
-                    :label="chip.label"
-                    :active="level === chip.value"
-                    :color-class="logLevelClass(chip.value)"
-                    @click="setLevelFilter(chip.value)"
-                  />
-                  <AdminFilterChip
-                    v-for="chip in PERIOD_FILTERS"
-                    :key="chip.value"
-                    :label="chip.label"
-                    :active="period === chip.value"
-                    :color-class="PERIOD_CHIP_CLASS"
-                    @click="setPeriodFilter(chip.value)"
-                  />
-                </template>
-                <BaseInput
-                  :model-value="requestId"
-                  compact
-                  auto-width
-                  label="request id"
-                  tip="full id"
-                  @update:model-value="onRequestIdChange"
-                />
-              </AdminFilterDropdown>
-            </div>
+      <ListFilterToolbar>
+        <AdminFilterDropdown
+          ref="filterDropdown"
+          :has-active-filters="hasActiveFilters"
+          :active-label="activeFilterLabel"
+          :option-labels="[
+            ...LEVEL_FILTERS.map((chip) => chip.label),
+            ...PERIOD_FILTERS.map((chip) => chip.label),
+          ]"
+          @clear="clearFilters"
+        >
+          <template #chips>
+            <AdminFilterChip
+              v-for="chip in LEVEL_FILTERS"
+              :key="chip.value"
+              :label="chip.label"
+              :active="level === chip.value"
+              :color-class="logLevelClass(chip.value)"
+              @click="setLevelFilter(chip.value)"
+            />
+            <AdminFilterChip
+              v-for="chip in PERIOD_FILTERS"
+              :key="chip.value"
+              :label="chip.label"
+              :active="period === chip.value"
+              :color-class="PERIOD_CHIP_CLASS"
+              @click="setPeriodFilter(chip.value)"
+            />
           </template>
-          <template #actions>
-            <BaseButton
-              variant="ghost"
-              size="sm"
-              :icon="false"
-              class="gap-1.5"
-              :disabled="loading"
-              aria-label="refresh"
-              @click="load"
-            >
-              <RefreshIcon class-name="size-3.5" />
-              refresh
-            </BaseButton>
-          </template>
-        </AdminListToolbar>
-      </div>
+          <BaseInput
+            :model-value="requestId"
+            compact
+            auto-width
+            label="request id"
+            tip="full id"
+            @update:model-value="onRequestIdChange"
+          />
+        </AdminFilterDropdown>
+        <BaseInput
+          :model-value="message"
+          compact
+          auto-width
+          label="message"
+          tip="2+ chars"
+          @update:model-value="onMessageChange"
+        />
+        <template #actions>
+          <BaseButton
+            variant="ghost"
+            size="sm"
+            :icon="false"
+            class="gap-1.5"
+            :disabled="loading"
+            aria-label="refresh"
+            @click="load"
+          >
+            <RefreshIcon class-name="size-3.5" />
+            refresh
+          </BaseButton>
+        </template>
+      </ListFilterToolbar>
 
       <ErrorState v-if="listError" class="mt-4" :message="listError" show-retry @retry="load" />
 

@@ -174,9 +174,9 @@ export function setupCookieConsent(app?: App): void {
 
     guiOptions: {
       consentModal: {
-        layout: "bar inline",
-        position: "bottom",
-        equalWeightButtons: true,
+        layout: "box inline",
+        position: "bottom right",
+        equalWeightButtons: false,
       },
       preferencesModal: {
         layout: "box",
@@ -193,7 +193,7 @@ export function setupCookieConsent(app?: App): void {
       translations: {
         en: {
           consentModal: {
-            title: "Cookie preferences",
+            label: "Cookie preferences",
             description:
               isFirebaseAnalyticsEnabled && isSentryEnabled
                 ? "This site uses cookies for analytics and error monitoring to improve your experience. You can choose which categories to allow."

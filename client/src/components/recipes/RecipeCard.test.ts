@@ -55,11 +55,13 @@ describe("RecipeCard", () => {
     expect(wrapper.text()).toContain("Tomato Soup");
 
     const prepChip = wrapper.get('[aria-label="Prep time: 10m"]');
-    expect(prepChip.text()).toContain("prep 10m");
+    expect(prepChip.text()).toContain("10m");
+    expect(prepChip.text()).not.toContain("prep");
     expect(prepChip.attributes("title")).toBe("Prep time: 10m");
 
     const cookChip = wrapper.get('[aria-label="Cook time: 20m"]');
-    expect(cookChip.text()).toContain("cook 20m");
+    expect(cookChip.text()).toContain("20m");
+    expect(cookChip.text()).not.toContain("cook");
     expect(cookChip.attributes("title")).toBe("Cook time: 20m");
 
     const servingsChip = wrapper.get('[aria-label="2 servings"]');
@@ -71,8 +73,10 @@ describe("RecipeCard", () => {
     expect(wrapper.findComponent(TagIcon).exists()).toBe(true);
 
     expect(wrapper.text()).toContain("quick");
-    expect(wrapper.text()).toContain("prep 10m");
-    expect(wrapper.text()).toContain("cook 20m");
+    expect(wrapper.text()).toContain("10m");
+    expect(wrapper.text()).toContain("20m");
+    expect(wrapper.text()).not.toContain("prep");
+    expect(wrapper.text()).not.toContain("cook");
     expect(wrapper.text()).not.toContain("2 servings");
 
     const titleBtn = wrapper.get('button[title="Open Tomato Soup"]');

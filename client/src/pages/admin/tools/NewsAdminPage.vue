@@ -2,12 +2,12 @@
 import AdminFilterChip from "@/components/admin/AdminFilterChip.vue";
 import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
 import AdminListFooter from "@/components/admin/AdminListFooter.vue";
-import AdminListToolbar from "@/components/admin/AdminListToolbar.vue";
 import PageShell from "@/components/layout/PageShell.vue";
 import NewsAdminArticleList from "@/components/news/NewsAdminArticleList.vue";
 import NewsArticleDrawer from "@/components/news/NewsArticleDrawer.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
+import ListFilterToolbar from "@/components/ui/ListFilterToolbar.vue";
 import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
 import { Card } from "@/components/ui/card";
 import { newsStatusClass } from "@/constants/filterColors";
@@ -56,53 +56,45 @@ const {
     back-to="/tools"
     body-width="column"
   >
-    <div v-if="!listLoading && !listError" class="page-tool-actions">
-      <AdminListToolbar>
-        <template #start>
-          <div class="flex min-w-0 flex-wrap items-center gap-1">
-            <AdminFilterDropdown
-              ref="filterDropdown"
-              :has-active-filters="hasActiveFilters"
-              :active-label="activeFilterLabel"
-              :option-labels="STATUS_FILTERS.map((chip) => chip.label)"
-              @clear="clearFilters"
-            >
-              <template #chips>
-                <AdminFilterChip
-                  v-for="chip in STATUS_FILTERS"
-                  :key="chip.value"
-                  :label="chip.label"
-                  :title="newsStatusDescription(chip.value)"
-                  :active="statusFilter === chip.value"
-                  :color-class="newsStatusClass(chip.value)"
-                  @click="setStatusFilter(chip.value)"
-                />
-              </template>
-            </AdminFilterDropdown>
-            <template v-if="canWrite">
-              <ToolbarPillButton
-                action="edit"
-                class="w-auto"
-                :disabled="actionLoading"
-                @click="runIngest"
-              >
-                run ingest
-              </ToolbarPillButton>
-            </template>
-          </div>
+    <ListFilterToolbar v-if="!listLoading && !listError">
+      <AdminFilterDropdown
+        ref="filterDropdown"
+        :has-active-filters="hasActiveFilters"
+        :active-label="activeFilterLabel"
+        :option-labels="STATUS_FILTERS.map((chip) => chip.label)"
+        @clear="clearFilters"
+      >
+        <template #chips>
+          <AdminFilterChip
+            v-for="chip in STATUS_FILTERS"
+            :key="chip.value"
+            :label="chip.label"
+            :title="newsStatusDescription(chip.value)"
+            :active="statusFilter === chip.value"
+            :color-class="newsStatusClass(chip.value)"
+            @click="setStatusFilter(chip.value)"
+          />
         </template>
-        <template v-if="canWrite" #actions>
-          <ToolbarPillButton
-            action="create"
-            class="w-auto"
-            :disabled="actionLoading"
-            @click="openCreate"
-          >
-            article
-          </ToolbarPillButton>
-        </template>
-      </AdminListToolbar>
-    </div>
+      </AdminFilterDropdown>
+      <template v-if="canWrite" #actions>
+        <ToolbarPillButton
+          action="edit"
+          class="w-auto"
+          :disabled="actionLoading"
+          @click="runIngest"
+        >
+          run ingest
+        </ToolbarPillButton>
+        <ToolbarPillButton
+          action="create"
+          class="w-auto"
+          :disabled="actionLoading"
+          @click="openCreate"
+        >
+          article
+        </ToolbarPillButton>
+      </template>
+    </ListFilterToolbar>
 
     <section
       v-if="listLoading"
