@@ -111,15 +111,14 @@ describe("ProfilePage", () => {
             template: "<div class='cases'>{{ projects.map(p => p.name).join(', ') }}</div>",
           },
           FeedbackModal: true,
-          HeroBlock: {
-            template: "<div class='hero'>{{ name }}</div>",
-            props: ["name", "title", "tagline", "location", "availability"],
-          },
         },
       },
     });
 
     await flushPromises();
+    await vi.waitFor(() => {
+      expect(wrapper.text()).toContain("cookie auth & CSRF");
+    });
 
     expect(apiGet).toHaveBeenCalled();
     expect(wrapper.text()).toContain("Gleb.Y");
@@ -129,8 +128,8 @@ describe("ProfilePage", () => {
     expect(wrapper.text()).toContain("unknown skills: nope");
     expect(wrapper.text()).toContain("Shared cut");
     expect(wrapper.text()).toContain("skills: python, fastapi");
-    expect(wrapper.text()).toContain("copy link");
-    expect(wrapper.text()).toContain("download full PDF");
+    expect(wrapper.text()).toContain("Copy link");
+    expect(wrapper.text()).toContain("Download full PDF");
   });
 
   it("falls back to the full profile when the query is empty", async () => {
@@ -159,15 +158,14 @@ describe("ProfilePage", () => {
           },
           CaseStudies: true,
           FeedbackModal: true,
-          HeroBlock: {
-            template: "<div class='hero'>{{ name }}</div>",
-            props: ["name", "title", "tagline", "location", "availability"],
-          },
         },
       },
     });
 
     await flushPromises();
+    await vi.waitFor(() => {
+      expect(wrapper.text()).toContain(`${RESUME_FALLBACK.experience.length} roles`);
+    });
 
     expect(wrapper.text()).toContain(`${RESUME_FALLBACK.experience.length} roles`);
     expect(wrapper.text()).toContain("Backend");

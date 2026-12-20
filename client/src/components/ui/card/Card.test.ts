@@ -33,6 +33,28 @@ describe("Card", () => {
     );
   });
 
+  it("applies explicit surface, padding, and bordered props", () => {
+    const subtle = mount(Card, {
+      props: { surface: "subtle", padding: "none", bordered: true },
+    });
+    expect(subtle.classes()).toEqual(
+      expect.arrayContaining(["bg-surface-grid", "p-0", "border-surface-border"]),
+    );
+
+    const flat = mount(Card, {
+      props: { surface: "flat", padding: "dense" },
+    });
+    expect(flat.classes()).toEqual(expect.arrayContaining(["bg-transparent", "px-3", "py-2"]));
+    expect(flat.classes()).toContain("border-transparent");
+
+    const card = mount(Card, {
+      props: { surface: "card", padding: "compact", bordered: true },
+    });
+    expect(card.classes()).toEqual(
+      expect.arrayContaining(["bg-surface-card", "p-4", "border-surface-border"]),
+    );
+  });
+
   it("renders hoverable interactive button", () => {
     const wrapper = mount(Card, {
       props: {

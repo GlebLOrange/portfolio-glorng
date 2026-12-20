@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineProps<{
-  direction: "up" | "down" | "left";
+  direction: "up" | "down" | "left" | "right";
 }>();
 </script>
 
@@ -18,6 +18,7 @@ defineProps<{
   >
     <path v-if="direction === 'down'" d="M12 5v14M5 12l7 7 7-7" />
     <path v-else-if="direction === 'left'" d="M19 12H5M12 5l-7 7 7 7" />
+    <path v-else-if="direction === 'right'" d="M5 12h14M12 5l7 7-7 7" />
     <path v-else d="M12 19V5M5 12l7-7 7 7" />
   </svg>
 </template>

@@ -1,12 +1,8 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import CaseStudies from "@/components/resume/CaseStudies.vue";
 import type { Project } from "@/types";
-
-vi.mock("@/composables/useColorTheme", () => ({
-  colorThemeResolved: { value: "dark" },
-}));
 
 const projects: Project[] = [
   {
@@ -32,7 +28,7 @@ const projects: Project[] = [
 ];
 
 describe("CaseStudies", () => {
-  it("renders scan-first tiles with art, outcome, case fields, stack, and labelled links", () => {
+  it("renders scan-first tiles with architecture diagrams, outcome, case fields, stack, and labelled links", () => {
     const wrapper = mount(CaseStudies, {
       props: { projects },
       global: { stubs: { RouterLink: { template: "<a><slot /></a>" } } },
@@ -43,27 +39,27 @@ describe("CaseStudies", () => {
     expect(cards).toHaveLength(projects.length);
 
     const first = cards[0]!;
-    const art = first.get("img");
-    expect(art.attributes("alt")).toBe("cookie auth & CSRF architecture diagram");
-    expect(art.attributes("src")).toBe("/portfolio/cookie-auth-csrf-dark.svg");
+    const firstDiagram = first.get('svg[data-arch-diagram="cookie-auth-csrf"]');
+    expect(firstDiagram.get("title").text()).toBe("cookie auth & CSRF");
     expect(first.text()).toContain("cookie auth & CSRF");
     expect(first.text()).toContain(projects[0]!.description);
-    expect(first.text()).toContain("result");
+    expect(first.text()).toContain("Result");
     expect(first.text()).toContain(projects[0]!.result!);
-    expect(first.get("summary").text()).toContain("approach");
-    expect(first.text()).toContain("problem");
+    expect(first.get("summary").text()).toContain("Problem & approach");
+    expect(first.text()).toContain("Problem");
     expect(first.text()).toContain(projects[0]!.problem!);
     expect(first.text()).toContain("FastAPI");
-    expect(first.text()).toContain("security docs");
+    expect(first.text()).toContain("Security docs");
     expect(first.text()).not.toContain(projects[0]!.url);
 
     const second = cards[1]!;
-    expect(second.get("img").attributes("src")).toBe("/portfolio/ssrf-safe-fetch-dark.svg");
-    expect(second.text()).toContain("repository");
+    const secondDiagram = second.get('svg[data-arch-diagram="ssrf-safe-fetch"]');
+    expect(secondDiagram.get("title").text()).toBe("SSRF-safe outbound fetch");
+    expect(second.text()).toContain("Repository");
     expect(second.text()).not.toContain(projects[1]!.url);
   });
 
-  it("uses fallback art for unknown project slugs", () => {
+  it("uses the fallback schematic for unknown project slugs", () => {
     const wrapper = mount(CaseStudies, {
       props: {
         projects: [
@@ -86,7 +82,8 @@ describe("CaseStudies", () => {
       },
     });
 
-    expect(wrapper.get("img").attributes("src")).toBe("/portfolio/fallback-dark.svg");
-    expect(wrapper.text()).toContain("open");
+    const diagram = wrapper.get('svg[data-arch-diagram="unknown-system"]');
+    expect(diagram.get("title").text()).toBe("Unknown architecture schematic");
+    expect(wrapper.text()).toContain("Open");
   });
 });

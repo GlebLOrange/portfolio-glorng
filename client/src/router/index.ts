@@ -9,6 +9,13 @@ import { applyRouteSeo } from "@/composables/useRouteSeo";
 import { safeRedirectPath } from "@/utils/safeUrl";
 import { scrubSensitivePath } from "@/utils/sensitiveUrl";
 
+declare module "vue-router" {
+  interface RouteMeta {
+    hideHeaderOnScroll?: boolean;
+    showDonations?: boolean;
+  }
+}
+
 const routes: RouteRecordRaw[] = [
   {
     path: "/",
@@ -18,6 +25,8 @@ const routes: RouteRecordRaw[] = [
       title: "Python Backend / FastAPI Engineer",
       description:
         "Gleb.Y — Python Backend / FastAPI Engineer. I build production APIs, auth, workers, and deploys — this site is a live example.",
+      hideHeaderOnScroll: false,
+      showDonations: false,
     },
   },
   {
@@ -27,6 +36,8 @@ const routes: RouteRecordRaw[] = [
     meta: {
       title: "Shared profile",
       description: "Filtered portfolio profile — skills, projects, and experience.",
+      hideHeaderOnScroll: false,
+      showDonations: false,
     },
   },
   {
@@ -188,6 +199,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       title: "Tools",
       description: "Public utilities — calculator, password generator, recipes, weather, and more.",
+      showDonations: true,
     },
   },
   {
@@ -199,6 +211,7 @@ const routes: RouteRecordRaw[] = [
       scrollRestore: "volatile",
       title: "News",
       description: "Curated worldwide news digest with source attribution.",
+      showDonations: true,
     },
   },
   {
@@ -221,6 +234,7 @@ const routes: RouteRecordRaw[] = [
       scrollRestore: "volatile",
       title: "Article",
       description: "Curated news summary with source attribution.",
+      showDonations: true,
     },
   },
   // Utils tools — standalone PageShell pages (not the old compact /_small-tools window).
@@ -228,7 +242,12 @@ const routes: RouteRecordRaw[] = [
     path: "/calculator",
     name: "calculator",
     component: () => import("@/pages/tools/CalculatorTool.vue"),
-    meta: { title: "Calculator", description: "Quick math calculations.", noindex: true },
+    meta: {
+      title: "Calculator",
+      description: "Quick math calculations.",
+      noindex: true,
+      showDonations: true,
+    },
   },
   {
     path: "/password-generator",
@@ -238,6 +257,7 @@ const routes: RouteRecordRaw[] = [
       title: "Password generator",
       description: "Generate strong random passwords.",
       noindex: true,
+      showDonations: true,
     },
   },
   {
@@ -248,6 +268,7 @@ const routes: RouteRecordRaw[] = [
       title: "QR generator",
       description: "Generate QR codes as downloadable SVG.",
       noindex: true,
+      showDonations: true,
     },
   },
   {
@@ -259,13 +280,19 @@ const routes: RouteRecordRaw[] = [
       title: "Weather",
       description: "Weather lookup, saved locations, and local time.",
       noindex: true,
+      showDonations: true,
     },
   },
   {
     path: "/shortener",
     name: "shortener",
     component: () => import("@/pages/tools/UrlShortenerTool.vue"),
-    meta: { title: "URL shortener", description: "Create and manage short URLs.", noindex: true },
+    meta: {
+      title: "URL shortener",
+      description: "Create and manage short URLs.",
+      noindex: true,
+      showDonations: true,
+    },
   },
   {
     path: "/file-share",
@@ -320,6 +347,7 @@ const routes: RouteRecordRaw[] = [
       title: "Recipes",
       description: "Personal recipe book and food notes.",
       noindex: true,
+      showDonations: true,
     },
   },
   {
@@ -367,7 +395,7 @@ const routes: RouteRecordRaw[] = [
     path: "/:pathMatch(.*)*",
     name: "not-found",
     component: () => import("@/pages/NotFoundPage.vue"),
-    meta: { title: "Not found", noindex: true },
+    meta: { title: "Not found", noindex: true, hideHeaderOnScroll: false },
   },
 ];
 

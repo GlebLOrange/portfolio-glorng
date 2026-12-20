@@ -1,4 +1,7 @@
 import { CONTROL_SIZE, CONTROL_SIZE_ICON, CONTROL_SIZE_ICON_FIELD } from "@/constants/formClasses";
+import { FOCUS_RING_DEFAULT } from "@/constants/uiTokens";
+
+export { FOCUS_RING_DEFAULT };
 
 /** HTTP status family keys used for badges and action pills. */
 export type HttpStatusFamily = "1xx" | "2xx" | "3xx" | "4xx" | "5xx";
@@ -21,7 +24,7 @@ type FamilyTone = {
 };
 
 const FAMILY_BADGE: Record<HttpStatusFamily, string> = {
-  "1xx": "text-accent-coral bg-accent-coral/15 border-accent-coral/30",
+  "1xx": "text-tertiary bg-accent-coral/15 border-accent-coral/30",
   "2xx": "text-status-success bg-status-success/15 border-status-success/30",
   "3xx": "text-status-warning bg-status-warning/15 border-status-warning/30",
   "4xx": "text-status-error bg-status-error/15 border-status-error/30",
@@ -40,20 +43,20 @@ export const ACTION_BUTTON_PAINT = {
 
 const FAMILY_TONE: Record<HttpStatusFamily, FamilyTone> = {
   "1xx": {
-    text: "text-accent-coral",
+    text: "text-tertiary",
     wash: "bg-accent-coral/10",
     tint: "bg-accent-coral/12",
     border: "border-accent-coral/40",
     hoverEnabledTint: "hover:enabled:bg-accent-coral/12",
     hoverEnabledBorder: "hover:enabled:border-accent-coral/22",
-    hoverEnabledText: "hover:enabled:text-accent-coral/88",
+    hoverEnabledText: "hover:enabled:text-tertiary/88",
     hoverTint: "hover:bg-accent-coral/12",
     hoverBorder: "hover:border-accent-coral/22",
-    hoverText: "hover:text-accent-coral/88",
+    hoverText: "hover:text-tertiary/88",
     activeEnabledTint: "active:enabled:bg-accent-coral/14",
     focusBorder: "focus-visible:border-accent-coral/22",
     focusTint: "focus-visible:bg-accent-coral/12",
-    focusText: "focus-visible:text-accent-coral/88",
+    focusText: "focus-visible:text-tertiary/88",
   },
   "2xx": {
     text: "text-status-success/88",
@@ -213,9 +216,6 @@ export function familyToneClass(
 /** Shared shape for toolbar/tab action pills. */
 /** Pill geometry/typography without a focus ring colour (callers add one). */
 export const ACTION_PILL_SHAPE = `inline-flex ${CONTROL_SIZE} shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-4 text-sm font-medium leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:opacity-50`;
-
-/** Shared default focus ring for controls. */
-export const FOCUS_RING_DEFAULT = "focus-visible:ring-accent-coral/50";
 
 export const ACTION_PILL_BASE = `${ACTION_PILL_SHAPE} ${FOCUS_RING_DEFAULT}`;
 

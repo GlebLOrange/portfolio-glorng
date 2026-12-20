@@ -28,7 +28,7 @@ export function formatPermissionLabel(
   if (serviceNameBySlug instanceof Map) {
     serviceName = serviceNameBySlug.get(slug);
   } else if (serviceNameBySlug) {
-    serviceName = serviceNameBySlug[slug];
+    serviceName = (serviceNameBySlug as Record<string, string>)[slug];
   }
   const name = serviceName ?? slug.replace(/-/g, " ");
   const cap = CAPABILITY_LABELS[capability] ?? capability;
