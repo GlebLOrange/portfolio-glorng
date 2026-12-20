@@ -83,7 +83,7 @@ def _session_start_inject_chars() -> int:
     script = _read(ROOT / ".cursor" / "hooks" / "session-start.sh")
     m = re.search(r'context = f?"""(.*?)"""', script, re.DOTALL)
     if m:
-        return len(m.group(1).replace("{branch}", "cursor/example-branch"))
+        return len(m.group(1).replace("{branch}", "ai/example-branch"))
     # context = ( f"..." "..." ) form
     m = re.search(
         r"context\s*=\s*\(\s*(.*?)\s*\)\s*\n\s*env\s*=",
@@ -93,7 +93,7 @@ def _session_start_inject_chars() -> int:
     if not m:
         return 0
     parts = re.findall(r'f?"((?:\\.|[^"\\])*)"', m.group(1))
-    joined = "".join(parts).replace("{branch}", "cursor/example-branch")
+    joined = "".join(parts).replace("{branch}", "ai/example-branch")
     return len(joined)
 
 

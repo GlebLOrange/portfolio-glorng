@@ -11,4 +11,4 @@ For prompt-caching or AI-usage tasks, also read `.cursor/skills/task-loop/refere
 
 Run the Manager and Developer stages sequentially using the personas in `.cursor/agents/manager.md` and `.cursor/agents/developer.md`. Require one valid TASK YAML that meets `.cursor/agents/README.md` before starting Developer. Use the available sub-agent tool; if it is unavailable, stop and report that limitation.
 
-The workflow requires an already active `cursor/<slug>` branch. Do not create or switch branches. Run only TASK `checks:` and stop after Developer evidence. Do not spawn QA or code review, commit, push, open a PR, or merge.
+The workflow requires an already active `ai/<slug>` branch. Do not create or switch branches. Run only TASK `checks:` and stop after Developer evidence. Do not spawn QA or code review, commit, push, open a PR, or merge.
