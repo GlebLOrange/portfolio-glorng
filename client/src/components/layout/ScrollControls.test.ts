@@ -25,13 +25,13 @@ describe("ScrollControls", () => {
   it("renders scroll-to-next on the bottom-[8%] band without Back", () => {
     showArrowDown.value = true;
     const wrapper = mount(ScrollControls, { global: { stubs } });
-    const btn = wrapper.get('[aria-label="scroll to next section"]');
+    const btn = wrapper.get('[aria-label="Scroll to next section"]');
     expect(btn.element.closest(".bottom-\\[8\\%\\]")).not.toBeNull();
     expect(wrapper.find('[aria-label="back"]').exists()).toBe(false);
   });
 
   it("renders nothing when there is no next section", () => {
     const wrapper = mount(ScrollControls, { global: { stubs } });
-    expect(wrapper.find('[aria-label="scroll to next section"]').exists()).toBe(false);
+    expect(wrapper.find('[aria-label="Scroll to next section"]').exists()).toBe(false);
   });
 });

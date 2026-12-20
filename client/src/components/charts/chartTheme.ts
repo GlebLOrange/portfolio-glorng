@@ -7,13 +7,13 @@ const CHART_COLOR_VARS = [
   ["--color-status-warning", "#e8c468"],
   ["--color-status-error", "#ffb4ab"],
   ["--color-status-critical", "#ffdad7"],
-  ["--color-surface-mid", "#8b949e"],
-  ["--color-surface-muted", "#8b949e"],
+  ["--color-surface-mid", "#96a0a9"],
+  ["--color-surface-muted", "#96a0a9"],
   ["--color-surface-border", "#373e47"],
 ] as const;
 
 const CHART_GRID_FALLBACK = "#2b313a";
-const CHART_TEXT_FALLBACK = "#8b949e";
+const CHART_TEXT_FALLBACK = "#96a0a9";
 const FONT_FAMILY = "IBM Plex Sans, Segoe UI, system-ui, sans-serif";
 
 function cssVar(name: string, fallback: string): string {

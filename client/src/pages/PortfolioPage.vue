@@ -41,6 +41,8 @@ let cancelGithubIdle: (() => void) | null = null;
 
 const resume = computed(() => resumeApi.value ?? RESUME_FALLBACK);
 const contactLinks = computed(() => buildContactLinks(resume.value.links));
+const emailContact = computed(() => contactLinks.value.find((link) => link.id === "email"));
+const otherContactLinks = computed(() => contactLinks.value.filter((link) => link.id !== "email"));
 const education = computed(() => resume.value.education ?? []);
 const currentRole = computed(() => resume.value.experience[0] ?? null);
 const githubProfileUrl = computed(() => resume.value.links.github);
@@ -144,22 +146,6 @@ onUnmounted(() => {
       <header
         class="mb-10 overflow-hidden rounded-lg border border-surface-border bg-surface-card"
       >
-        <div
-          class="flex flex-col gap-5 border-b border-surface-border px-6 py-5 lg:flex-row lg:items-center lg:justify-between lg:px-8"
-        >
-          <p class="text-sm text-surface-sage">public CV + working sample platform</p>
-          <nav class="flex flex-wrap gap-2" aria-label="portfolio sections">
-            <a
-              v-for="link in sectionLinks"
-              :key="link.href"
-              :href="link.href"
-              class="rounded-lg border border-transparent bg-surface-grid px-3 py-2 text-sm font-medium text-surface-sage transition-colors hover:border-surface-border hover:text-surface-light outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
-            >
-              {{ link.label }}
-            </a>
-          </nav>
-        </div>
-
         <div class="grid gap-8 px-6 py-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:px-8 lg:py-12">
           <div class="space-y-6">
             <div class="space-y-3">
@@ -173,6 +159,17 @@ onUnmounted(() => {
                 {{ resume.tagline }}
               </p>
             </div>
+
+            <nav class="flex flex-wrap gap-2" aria-label="portfolio sections">
+              <a
+                v-for="link in sectionLinks"
+                :key="link.href"
+                :href="link.href"
+                class="rounded-lg border border-transparent bg-surface-grid px-3 py-2 text-sm font-medium text-surface-sage transition-colors hover:border-surface-border hover:text-surface-light outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+              >
+                {{ link.label }}
+              </a>
+            </nav>
 
             <div class="flex flex-wrap gap-3 print:hidden">
               <button type="button" class="cta-hero gap-2" @click="inquiryOpen = true">
@@ -217,7 +214,7 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <aside class="rounded-lg border border-surface-border bg-surface-card p-6">
+          <aside class="rounded-lg border border-surface-border bg-surface-grid p-6">
             <p class="text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">
               availability
             </p>
@@ -293,6 +290,7 @@ onUnmounted(() => {
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
           <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">experience</h2>
         </div>
+        <p class="mb-5 text-sm leading-6 text-surface-sage">Independent work started in 2017.</p>
         <Suspense>
           <ExperienceList :experience="resume.experience" />
           <template #fallback>
@@ -337,11 +335,12 @@ onUnmounted(() => {
           </h2>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-          <ContactLinkChip v-for="link in contactLinks" :key="link.id" :link="link" />
+          <ContactLinkChip v-if="emailContact" :link="emailContact" />
           <button type="button" class="cta-secondary gap-2 print:hidden" @click="inquiryOpen = true">
             <PaperPlaneIcon class-name="size-3.5 shrink-0" />
             send inquiry
           </button>
+          <ContactLinkChip v-for="link in otherContactLinks" :key="link.id" :link="link" />
         </div>
       </section>
     </div>

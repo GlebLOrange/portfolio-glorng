@@ -17,7 +17,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       title: "Python Backend / FastAPI Engineer",
       description:
-        "Gleb.Y — Python/FastAPI backend engineer. Production platforms: APIs, auth, workers, data stores, and CI/CD. Full-stack capable.",
+        "Gleb.Y — Python Backend / FastAPI Engineer. I build production APIs, auth, workers, and deploys — this site is a live example.",
     },
   },
   {

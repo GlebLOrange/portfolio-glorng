@@ -35,9 +35,9 @@ const menuToggleClass = computed(() =>
 
 const themeToggleLabel = computed(() => {
   if (colorThemePreference.value === "light") {
-    return "color theme: light. click for dark.";
+    return "Color theme: light. Click for dark.";
   }
-  return "color theme: dark. click for light.";
+  return "Color theme: dark. Click for light.";
 });
 
 // Hide on scroll everywhere except while the mobile menu is open so fixed chrome

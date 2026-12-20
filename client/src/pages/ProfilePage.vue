@@ -43,6 +43,8 @@ const { copy, copied } = useClipboard();
 
 const resume = computed<ResumeData>(() => selection.value?.resume ?? RESUME_FALLBACK);
 const contactLinks = computed(() => buildContactLinks(resume.value.links));
+const emailContact = computed(() => contactLinks.value.find((link) => link.id === "email"));
+const otherContactLinks = computed(() => contactLinks.value.filter((link) => link.id !== "email"));
 const education = computed(() => resume.value.education ?? []);
 const certifications = computed(() => resume.value.certifications ?? []);
 const languages = computed(() => resume.value.languages ?? []);
@@ -272,7 +274,7 @@ watch(
             </p>
           </div>
 
-          <aside class="rounded-lg border border-surface-border bg-surface-card p-6">
+          <aside class="rounded-lg border border-surface-border bg-surface-grid p-6">
             <p class="text-xs font-semibold uppercase tracking-[0.24em] text-tertiary">
               availability
             </p>
@@ -344,6 +346,7 @@ watch(
           <span class="h-4 w-1 shrink-0 rounded-[1px] bg-tertiary" aria-hidden="true" />
           <h2 class="text-sm font-semibold tracking-[0.24em] text-tertiary">experience</h2>
         </div>
+        <p class="mb-5 text-sm leading-6 text-surface-sage">Independent work started in 2017.</p>
         <Suspense>
           <ExperienceList :experience="resume.experience" />
           <template #fallback>
@@ -425,11 +428,12 @@ watch(
           </h2>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-          <ContactLinkChip v-for="link in contactLinks" :key="link.id" :link="link" />
+          <ContactLinkChip v-if="emailContact" :link="emailContact" />
           <button type="button" class="cta-secondary gap-2 print:hidden" @click="inquiryOpen = true">
             <PaperPlaneIcon class-name="size-3.5 shrink-0" />
             send inquiry
           </button>
+          <ContactLinkChip v-for="link in otherContactLinks" :key="link.id" :link="link" />
         </div>
       </section>
     </div>
