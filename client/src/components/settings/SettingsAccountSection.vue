@@ -57,7 +57,6 @@ function permissionDisplay(permission: string): string {
             name="email"
             autocomplete="email"
             label="new email"
-            label-align="start"
             tip="email@example.com"
             required
           />
@@ -67,7 +66,6 @@ function permissionDisplay(permission: string): string {
             name="current-password-for-email"
             autocomplete="current-password"
             label="current password"
-            label-align="start"
             tip="confirm with your password"
             required
           />
@@ -94,7 +92,6 @@ function permissionDisplay(permission: string): string {
             name="current-password"
             autocomplete="current-password"
             label="current password"
-            label-align="start"
             tip="your current password"
             required
           />
@@ -104,7 +101,6 @@ function permissionDisplay(permission: string): string {
             name="new-password"
             autocomplete="new-password"
             label="new password"
-            label-align="start"
             tip="at least 8 characters"
             :error="newPasswordError"
             required
@@ -115,7 +111,6 @@ function permissionDisplay(permission: string): string {
             name="confirm-new-password"
             autocomplete="new-password"
             label="confirm new password"
-            label-align="start"
             tip="retype new password"
             :error="confirmPasswordError"
             required

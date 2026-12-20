@@ -146,43 +146,41 @@ onMounted(() => {
           class="mx-auto flex w-full max-w-lg min-w-0 flex-col items-center gap-4"
           @submit.prevent="generatePassword"
         >
-          <div class="flex w-full min-w-0 flex-wrap items-center justify-center gap-2">
+          <div class="flex w-full min-w-0 flex-wrap items-end justify-center gap-3">
             <BaseInput
               v-model.number="length"
               type="number"
               :min="PASSWORD_MIN_LENGTH"
               :max="128"
-              label="length"
-              prefix="length"
-              :placeholder="`${PASSWORD_MIN_LENGTH}–128`"
-              auto-width
-              class="w-28 shrink-0"
+              :label="`length (${PASSWORD_MIN_LENGTH}–128)`"
+              class="w-32 shrink-0"
             />
 
-            <div
-              class="flex min-w-0 flex-wrap items-center justify-center gap-1.5"
-              role="group"
-              aria-label="character sets"
-            >
-              <button
-                v-for="chip in charsetChips"
-                :key="chip.key"
-                type="button"
-                :title="chip.title"
-                :aria-pressed="chip.active"
-                :aria-label="chip.title"
-                :class="[
-                  'inline-flex h-11 shrink-0 items-center rounded-lg border px-2 font-data text-xs leading-none transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50',
-                  chip.active
-                    ? [familyBadgeClass(chip.tone ?? '1xx'), 'ring-1 ring-inset ring-current/35']
-                    : 'border-transparent bg-transparent text-surface-mid hover:border-surface-border/50',
-                ]"
-                @click="chip.toggle()"
-              >
-                {{ chip.label }}
-              </button>
-            </div>
+            <fieldset class="min-w-0 border-0 p-0">
+              <legend class="mb-1 text-xs font-medium leading-4 text-surface-muted">
+                character sets
+              </legend>
+              <div class="flex min-w-0 flex-wrap items-center justify-center gap-1.5">
+                <button
+                  v-for="chip in charsetChips"
+                  :key="chip.key"
+                  type="button"
+                  :title="chip.title"
+                  :aria-pressed="chip.active"
+                  :aria-label="chip.title"
+                  :class="[
+                    'inline-flex h-11 shrink-0 items-center rounded-lg border px-2 font-data text-xs leading-none transition-colors',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50',
+                    chip.active
+                      ? [familyBadgeClass(chip.tone ?? '1xx'), 'ring-1 ring-inset ring-current/35']
+                      : 'border-transparent bg-transparent text-surface-mid hover:border-surface-border/50',
+                  ]"
+                  @click="chip.toggle()"
+                >
+                  {{ chip.label }}
+                </button>
+              </div>
+            </fieldset>
           </div>
 
           <div v-if="generated" class="w-full max-w-md min-w-0 space-y-1">
@@ -190,7 +188,7 @@ onMounted(() => {
               :model-value="displayPassword"
               readonly
               compact
-              label="password"
+              label="generated password"
               placeholder="generated password"
               class="w-full font-data"
               @update:model-value="onPasswordModelUpdate"

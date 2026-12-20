@@ -57,7 +57,7 @@ const {
 const updatedAriaSort = computed(() => (sort.value === "updated_asc" ? "ascending" : "descending"));
 
 const { loading: creating, run: runCreate } = useApiAction();
-const { loading: savingLibrary, run: runSaveLibrary } = useApiAction();
+const { loading: savingLibrary, lastError: saveLibraryError, run: runSaveLibrary } = useApiAction();
 const { copy } = useClipboard();
 const saveError = ref("");
 
@@ -150,7 +150,6 @@ async function loadSavedFromQuery(): Promise<void> {
 
 async function createQr(): Promise<void> {
   if (!content.value.trim()) return;
-  editingId.value = null;
   const result = await runCreate(
     () => api.post<QrGenerateResponse>("/tools/qr-generator", payloadBody()),
     { successMessage: "QR code generated", errorFallback: "Failed to generate QR code" },
@@ -179,10 +178,8 @@ async function saveToLibrary(): Promise<void> {
   saveError.value = "";
   const trimmed = content.value.trim();
   const duplicateId = findDuplicateLibraryId(trimmed, errorLevel.value);
-  if (editingId.value == null && duplicateId != null) {
-    editingId.value = duplicateId;
-  }
-  const isUpdate = editingId.value != null;
+  const targetId = editingId.value ?? duplicateId;
+  const isUpdate = targetId != null;
 
   if (isLocalMode.value) {
     const svg = await ensureGeneratedSvg();
@@ -193,7 +190,7 @@ async function saveToLibrary(): Promise<void> {
     const result = await runSaveLibrary(
       async () => {
         const local = saveLocal({
-          id: editingId.value,
+          id: targetId,
           content: trimmed,
           label: label.value.trim() || null,
           error_level: errorLevel.value,
@@ -212,7 +209,7 @@ async function saveToLibrary(): Promise<void> {
     if (result) {
       applyStored(result.data, result.data.svg);
     } else {
-      saveError.value = "Failed to save QR code";
+      saveError.value = saveLibraryError.value ?? "Failed to save QR code";
     }
     return;
   }
@@ -220,7 +217,7 @@ async function saveToLibrary(): Promise<void> {
   const result = await runSaveLibrary(
     () =>
       isUpdate
-        ? api.patch<QrStoredItem>(`/tools/qr-generator/library/${editingId.value}`, payloadBody())
+        ? api.patch<QrStoredItem>(`/tools/qr-generator/library/${targetId}`, payloadBody())
         : api.post<QrStoredItem>("/tools/qr-generator/library", payloadBody()),
     {
       successMessage: isUpdate ? "Saved QR updated" : "QR saved to library",
@@ -239,7 +236,9 @@ async function selectSaved(item: QrListItem): Promise<void> {
 }
 
 async function copySaved(item: QrListItem): Promise<void> {
-  await copy(item.content_preview);
+  const stored = await loadOne(item.id);
+  if (!stored) return;
+  await copy(stored.content);
 }
 
 async function deleteSaved(id: number): Promise<void> {
@@ -270,13 +269,13 @@ const previewAlt = computed(
   () => generated.value?.label || generated.value?.content_preview || "QR code preview",
 );
 
-onMounted(() => {
-  if (!content.value.trim()) {
+onMounted(async () => {
+  if (canReadLibrary.value) void loadList();
+  await loadSavedFromQuery();
+  if (editingId.value == null && !content.value.trim()) {
     applyThisSitePreset();
     void createQr();
   }
-  void loadSavedFromQuery();
-  if (canReadLibrary.value) void loadList();
 });
 </script>
 
@@ -305,7 +304,6 @@ onMounted(() => {
                 <BaseInput
                   v-model="content"
                   label="payload"
-                  label-align="start"
                   tip="URL, text, Wi‑Fi string, etc."
                   maxlength="2000"
                   compact
@@ -317,7 +315,6 @@ onMounted(() => {
                   <BaseInput
                     v-model="label"
                     label="label (optional)"
-                    label-align="start"
                     tip="My link"
                     class="min-w-0 flex-1 basis-40"
                     maxlength="120"
@@ -326,7 +323,6 @@ onMounted(() => {
                   <BaseSelect
                     v-model="errorLevel"
                     label="error correction"
-                    label-align="start"
                     class="min-w-[10rem] w-auto shrink-0"
                     compact
                   >

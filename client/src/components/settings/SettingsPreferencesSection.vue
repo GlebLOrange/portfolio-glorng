@@ -63,7 +63,6 @@ const timezoneOptions = computed((): TimezoneOption[] => {
             name="display-name"
             autocomplete="name"
             label="display name"
-            label-align="start"
             tip="how your name appears"
             compact
             class="min-w-0 flex-1 basis-40"
@@ -72,20 +71,13 @@ const timezoneOptions = computed((): TimezoneOption[] => {
             v-model="timezone"
             compact
             label="timezone"
-            label-align="start"
             class="min-w-[7.5rem] w-auto shrink-0"
           >
             <option v-for="zone in timezoneOptions" :key="zone.value" :value="zone.value">
               {{ zone.label }}
             </option>
           </BaseSelect>
-          <BaseSelect
-            v-model="displayCurrency"
-            compact
-            label="currency"
-            label-align="start"
-            class="w-auto shrink-0"
-          >
+          <BaseSelect v-model="displayCurrency" compact label="currency" class="w-auto shrink-0">
             <option v-for="code in EXPENSE_CURRENCIES" :key="code" :value="code">
               {{ code }}
             </option>
