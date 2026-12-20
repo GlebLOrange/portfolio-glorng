@@ -3,6 +3,7 @@ import { computed } from "vue";
 
 import ChevronIcon from "@/components/icons/ChevronIcon.vue";
 import ClockIcon from "@/components/icons/ClockIcon.vue";
+import UsersIcon from "@/components/icons/UsersIcon.vue";
 import BaseDrawer from "@/components/ui/BaseDrawer.vue";
 import BaseImage from "@/components/ui/BaseImage.vue";
 import DrawerFooterActions from "@/components/ui/DrawerFooterActions.vue";
@@ -59,22 +60,29 @@ const emit = defineEmits<{
         <span
           v-if="recipe.prep_time"
           class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-accent-coral/30 bg-accent-coral/15 px-2.5 text-accent-coral"
+          :title="`prep time: ${formatRecipeTime(recipe.prep_time)}`"
+          :aria-label="`prep time: ${formatRecipeTime(recipe.prep_time)}`"
         >
           <ClockIcon class-name="size-3.5 shrink-0" />
-          {{ formatRecipeTime(recipe.prep_time) }} prep
+          {{ formatRecipeTime(recipe.prep_time) }}
         </span>
         <span
           v-if="recipe.cook_time"
           class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-status-warning/30 bg-status-warning/15 px-2.5 text-status-warning"
+          :title="`cook time: ${formatRecipeTime(recipe.cook_time)}`"
+          :aria-label="`cook time: ${formatRecipeTime(recipe.cook_time)}`"
         >
           <ClockIcon class-name="size-3.5 shrink-0" />
-          {{ formatRecipeTime(recipe.cook_time) }} cook
+          {{ formatRecipeTime(recipe.cook_time) }}
         </span>
         <span
           v-if="recipe.servings"
           class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-status-success/30 bg-status-success/15 px-2.5 text-status-success"
+          :title="`${recipe.servings} servings`"
+          :aria-label="`${recipe.servings} servings`"
         >
-          {{ recipe.servings }} servings
+          <UsersIcon class-name="size-3.5 shrink-0" />
+          {{ recipe.servings }}
         </span>
       </div>
 

@@ -36,7 +36,7 @@ const props = withDefaults(
     loading: false,
     isDownloadingCv: false,
     showPrintFallback: false,
-    downloadLabel: "download PDF",
+    downloadLabel: "download CV",
     showLivePlatform: true,
     highlightedRepos: () => [],
     githubProfileUrl: undefined,
@@ -133,20 +133,20 @@ const sectionLinks = computed(() => {
                 hiring.note
                 <span class="size-1.5 rounded-full bg-status-success" aria-hidden="true" />
               </p>
-              <h3 class="mb-3 text-xl font-semibold tracking-tight">For recruiters</h3>
+              <h3 class="mb-3 text-xl font-semibold tracking-tight">for recruiters</h3>
               <p class="text-sm leading-relaxed text-white/80">{{ resume.hiring_note }}</p>
             </div>
             <div class="mt-8 grid grid-cols-3 gap-2 border-t border-white/20 pt-5 text-sm">
               <div>
-                <div class="text-xs text-white/60">Focus</div>
+                <div class="text-xs text-white/60">focus</div>
                 <div class="mt-0.5 font-medium">APIs & ops</div>
               </div>
               <div>
-                <div class="text-xs text-white/60">Base</div>
+                <div class="text-xs text-white/60">base</div>
                 <div class="mt-0.5 font-medium">{{ resume.location || "Remote" }}</div>
               </div>
               <div>
-                <div class="text-xs text-white/60">Status</div>
+                <div class="text-xs text-white/60">status</div>
                 <div class="mt-0.5 font-medium">{{ resume.availability || "Open" }}</div>
               </div>
             </div>
@@ -161,7 +161,7 @@ const sectionLinks = computed(() => {
             Featured projects
           </h2>
           <span class="hidden text-xs text-surface-muted sm:inline">
-            Open a project to inspect architecture
+            open a project to inspect architecture
           </span>
         </div>
 

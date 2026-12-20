@@ -218,15 +218,15 @@ onMounted(() => {
   >
     <div class="page-tool-actions">
       <form
-        class="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"
+        class="mx-auto flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-end sm:justify-center"
         @submit.prevent="createUrl"
       >
         <BaseInput
           v-model="newUrl"
-          class="min-w-0 flex-1"
+          class="w-full min-w-0 sm:w-64"
           compact
           label="link to shorten"
-          tip="paste a link, e.g. https://example.com/page"
+          tip="https://example.com"
           :tone="urlTone"
           :error="urlError"
           @update:model-value="formError = ''"

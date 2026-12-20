@@ -45,17 +45,17 @@ describe("CaseStudies", () => {
     expect(first.text()).toContain(projects[0]!.description);
     expect(first.text()).toContain("Result");
     expect(first.text()).toContain(projects[0]!.result!);
-    expect(first.get("summary").text()).toContain("Problem & approach");
-    expect(first.text()).toContain("Problem");
+    expect(first.get("summary").text()).toContain("problem & approach");
+    expect(first.text()).toContain("problem");
     expect(first.text()).toContain(projects[0]!.problem!);
     expect(first.text()).toContain("FastAPI");
-    expect(first.text()).toContain("Security docs");
+    expect(first.text()).toContain("security docs");
     expect(first.text()).not.toContain(projects[0]!.url);
 
     const second = cards[1]!;
     const secondDiagram = second.get('svg[data-arch-diagram="ssrf-safe-fetch"]');
     expect(secondDiagram.get("title").text()).toBe("SSRF-safe outbound fetch");
-    expect(second.text()).toContain("Repository");
+    expect(second.text()).toContain("repository");
     expect(second.text()).not.toContain(projects[1]!.url);
   });
 

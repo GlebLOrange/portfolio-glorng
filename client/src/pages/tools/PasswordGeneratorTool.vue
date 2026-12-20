@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 
 import PageShell from "@/components/layout/PageShell.vue";
+import ToolCard from "@/components/layout/ToolCard.vue";
 import ToolLayout from "@/components/layout/ToolLayout.vue";
 import EyeIcon from "@/components/icons/EyeIcon.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
@@ -9,7 +10,6 @@ import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import IconActionButton from "@/components/ui/IconActionButton.vue";
 import IconCopyButton from "@/components/ui/IconCopyButton.vue";
-import { Card } from "@/components/ui/card";
 import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
 import { useClipboard } from "@/composables/useClipboard";
@@ -141,12 +141,12 @@ onMounted(() => {
     body-width="column"
   >
     <ToolLayout>
-      <Card class="mx-auto !w-max max-w-full">
+      <ToolCard>
         <form
-          class="flex w-max max-w-full min-w-0 flex-col gap-3"
+          class="mx-auto flex w-full max-w-lg min-w-0 flex-col items-center gap-4"
           @submit.prevent="generatePassword"
         >
-          <div class="flex min-w-0 flex-wrap items-end gap-2">
+          <div class="flex w-full min-w-0 flex-wrap items-center justify-center gap-2">
             <BaseInput
               v-model.number="length"
               type="number"
@@ -160,7 +160,7 @@ onMounted(() => {
             />
 
             <div
-              class="flex min-w-0 flex-wrap items-center gap-1.5"
+              class="flex min-w-0 flex-wrap items-center justify-center gap-1.5"
               role="group"
               aria-label="character sets"
             >
@@ -183,28 +183,10 @@ onMounted(() => {
                 {{ chip.label }}
               </button>
             </div>
-
-            <BaseButton
-              variant="primary"
-              type="submit"
-              :icon="false"
-              class="shrink-0"
-              :disabled="loading || !hasCharset"
-            >
-              <span class="inline-grid justify-items-center">
-                <span class="invisible col-start-1 row-start-1" aria-hidden="true"
-                  >generating…</span
-                >
-                <span class="col-start-1 row-start-1">
-                  {{ loading ? "generating…" : "generate" }}
-                </span>
-              </span>
-            </BaseButton>
           </div>
 
-          <div class="w-full min-w-0 space-y-1">
+          <div v-if="generated" class="w-full max-w-md min-w-0 space-y-1">
             <BaseInput
-              v-if="generated"
               :model-value="displayPassword"
               readonly
               compact
@@ -244,8 +226,23 @@ onMounted(() => {
               </template>
             </BaseInput>
           </div>
+
+          <BaseButton
+            variant="primary"
+            type="submit"
+            :icon="false"
+            class="w-auto min-w-36 shrink-0"
+            :disabled="loading || !hasCharset"
+          >
+            <span class="inline-grid justify-items-center">
+              <span class="invisible col-start-1 row-start-1" aria-hidden="true">generating…</span>
+              <span class="col-start-1 row-start-1">
+                {{ loading ? "generating…" : "generate" }}
+              </span>
+            </span>
+          </BaseButton>
         </form>
-      </Card>
+      </ToolCard>
     </ToolLayout>
   </PageShell>
 </template>

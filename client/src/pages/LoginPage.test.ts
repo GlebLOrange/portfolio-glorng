@@ -50,8 +50,9 @@ describe("LoginPage", () => {
     expect(wrapper.get('input[type="email"]').attributes("aria-label")).toBe("email");
     expect(wrapper.get('input[type="password"]').attributes("aria-label")).toBe("password");
     expect(wrapper.text()).toContain("password");
-    expect(wrapper.text()).toContain("Sign in");
-    expect(wrapper.text()).toContain("This sign-in is for the site owner.");
+    expect(wrapper.text()).toContain("sign in");
+    expect(wrapper.text()).not.toContain("This sign-in is for the site owner.");
+    expect(wrapper.text()).toContain("back to the portfolio");
     expect(wrapper.text()).not.toContain("continue with Google");
     expect(wrapper.text()).not.toContain("create account");
     expect(wrapper.text()).toContain("forgot password?");

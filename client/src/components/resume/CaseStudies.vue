@@ -37,11 +37,11 @@ function linkLabel(url: string): string {
   try {
     const parsed = new URL(url, "https://example.invalid");
     if (isRepoHost(parsed.hostname)) {
-      return "Repository";
+      return "repository";
     }
     const path = parsed.pathname.toLowerCase();
     if (path.includes("/reference/security") || path.endsWith("security.html")) {
-      return "Security docs";
+      return "security docs";
     }
   } catch {
     // relative or non-URL path — fall through
@@ -92,14 +92,14 @@ function closeProject(): void {
           <p class="mt-0.5 text-sm leading-relaxed text-surface-light">{{ proj.result }}</p>
         </div>
 
-        <Spoiler v-if="proj.problem || proj.approach" label="Problem & approach" @click.stop>
+        <Spoiler v-if="proj.problem || proj.approach" label="problem & approach" @click.stop>
           <dl class="mt-3 space-y-2 border-t border-surface-border pt-3">
             <div v-if="proj.problem">
-              <dt class="text-label text-surface-muted">Problem</dt>
+              <dt class="text-label text-surface-muted">problem</dt>
               <dd class="text-body mt-0.5">{{ proj.problem }}</dd>
             </div>
             <div v-if="proj.approach">
-              <dt class="text-label text-surface-muted">Approach</dt>
+              <dt class="text-label text-surface-muted">approach</dt>
               <dd class="text-body mt-0.5">{{ proj.approach }}</dd>
             </div>
           </dl>

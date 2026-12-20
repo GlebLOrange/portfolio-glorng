@@ -5,13 +5,13 @@ import AdminFilterChip from "@/components/admin/AdminFilterChip.vue";
 import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
 import DownloadIcon from "@/components/icons/DownloadIcon.vue";
 import PageShell from "@/components/layout/PageShell.vue";
+import ToolCard from "@/components/layout/ToolCard.vue";
 import ToolLayout from "@/components/layout/ToolLayout.vue";
 import CollapsibleUsageGuide from "@/components/ui/CollapsibleUsageGuide.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseSelect from "@/components/ui/BaseSelect.vue";
 import IconActionButton from "@/components/ui/IconActionButton.vue";
-import { Card } from "@/components/ui/card";
 import { familyBadgeClass } from "@/constants/httpStatusColors";
 import { api } from "@/composables/useApi";
 import { useNotify } from "@/composables/useNotify";
@@ -153,9 +153,36 @@ async function download(): Promise<void> {
       This tool is turned off on this server.
     </p>
     <ToolLayout v-else>
-      <Card variant="compact" class="mx-auto !w-max max-w-full">
-        <form class="flex w-max max-w-full min-w-0 flex-col gap-3" @submit.prevent="download">
-          <div class="flex min-w-0 flex-wrap items-center gap-2">
+      <ToolCard>
+        <form
+          class="mx-auto flex w-full max-w-lg min-w-0 flex-col items-center gap-4"
+          @submit.prevent="download"
+        >
+          <BaseInput
+            v-model="url"
+            label="url"
+            label-align="start"
+            tip="https://youtube.com/… or vimeo.com/…"
+            :error="url.trim() ? urlError : undefined"
+            class="w-full min-w-0"
+            spellcheck="false"
+            autocomplete="url"
+          >
+            <template #suffix>
+              <IconActionButton
+                action="create"
+                size="field"
+                transparent-idle
+                aria-label="paste URL from clipboard"
+                title="paste"
+                @click="pasteUrl"
+              >
+                <span class="px-0.5 text-xs font-medium">paste</span>
+              </IconActionButton>
+            </template>
+          </BaseInput>
+
+          <div class="flex w-full min-w-0 flex-wrap items-center justify-center gap-2">
             <AdminFilterDropdown
               label="options"
               :show-clear="false"
@@ -225,32 +252,8 @@ async function download(): Promise<void> {
               {{ loading ? "downloading…" : "download" }}
             </BaseButton>
           </div>
-
-          <BaseInput
-            v-model="url"
-            label="url"
-            label-align="start"
-            tip="https://youtube.com/… or vimeo.com/…"
-            :error="url.trim() ? urlError : undefined"
-            class="w-full min-w-0"
-            spellcheck="false"
-            autocomplete="url"
-          >
-            <template #suffix>
-              <IconActionButton
-                action="create"
-                size="field"
-                transparent-idle
-                aria-label="paste URL from clipboard"
-                title="paste"
-                @click="pasteUrl"
-              >
-                <span class="px-0.5 text-xs font-medium">paste</span>
-              </IconActionButton>
-            </template>
-          </BaseInput>
         </form>
-      </Card>
+      </ToolCard>
     </ToolLayout>
   </PageShell>
 </template>

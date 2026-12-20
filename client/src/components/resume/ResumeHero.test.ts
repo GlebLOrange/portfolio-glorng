@@ -52,23 +52,24 @@ describe("ResumeHero", () => {
     downloadResumeExport.mockResolvedValue(undefined);
   });
 
-  it("renders the resume title headline, explore action, and download PDF", () => {
+  it("renders the resume title headline, explore action, copy email, and download CV", () => {
     const wrapper = mount(ResumeHero, {
       props: { resume: RESUME_FALLBACK },
     });
 
     expect(wrapper.get("h1").text()).toContain(RESUME_FALLBACK.title);
     expect(wrapper.text()).toContain("explore projects");
-    expect(wrapper.text()).toContain("download PDF");
+    expect(wrapper.text()).toContain("copy email");
+    expect(wrapper.text()).toContain("download CV");
     expect(wrapper.text()).not.toContain("Print page instead");
   });
 
-  it("calls downloadResumeExport when download PDF is clicked", async () => {
+  it("calls downloadResumeExport when download CV is clicked", async () => {
     const wrapper = mount(ResumeHeroHarness);
 
     const pdfBtn = wrapper
       .findAll("button")
-      .find((button) => button.text().includes("download PDF"));
+      .find((button) => button.text().includes("download CV"));
     expect(pdfBtn).toBeTruthy();
     await pdfBtn!.trigger("click");
     await flushPromises();
@@ -86,7 +87,7 @@ describe("ResumeHero", () => {
 
     const pdfBtn = wrapper
       .findAll("button")
-      .find((button) => button.text().includes("download PDF"));
+      .find((button) => button.text().includes("download CV"));
     expect(pdfBtn).toBeTruthy();
     await pdfBtn!.trigger("click");
     await flushPromises();

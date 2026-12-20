@@ -8,6 +8,7 @@ import AdminListSkeleton from "@/components/admin/AdminListSkeleton.vue";
 import AdminSortableTh from "@/components/admin/AdminSortableTh.vue";
 import QrLibraryListItem from "@/components/admin/QrLibraryListItem.vue";
 import PageShell from "@/components/layout/PageShell.vue";
+import ToolCard from "@/components/layout/ToolCard.vue";
 import ToolLayout from "@/components/layout/ToolLayout.vue";
 import DownloadIcon from "@/components/icons/DownloadIcon.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
@@ -15,7 +16,6 @@ import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseSelect from "@/components/ui/BaseSelect.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
-import { Card } from "@/components/ui/card";
 import { ADMIN_TH_CLASS } from "@/constants/adminDataTable";
 import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
@@ -76,12 +76,6 @@ const pageDescription = computed(() => {
   return canWriteLibrary.value
     ? `${base} Save to your library to reuse codes (your list only).`
     : base;
-});
-
-const previewCaption = computed(() => {
-  const preview = generated.value?.content_preview || contentPreview(content.value.trim()) || "—";
-  const level = generated.value?.error_level ?? errorLevel.value;
-  return `${preview} · level ${level}`;
 });
 
 const downloadName = computed(() => {
@@ -295,15 +289,30 @@ onMounted(() => {
   >
     <ToolLayout>
       <div class="flex w-full min-w-0 flex-col gap-6 self-stretch">
-        <p class="text-xs text-surface-mid">{{ pageDescription }}</p>
-        <div class="grid min-w-0 w-full gap-4 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-stretch">
-          <div class="flex min-h-0 w-full min-w-0 flex-col">
-            <Card variant="ghost" class="flex min-h-0 w-full max-w-full min-w-0 flex-1 flex-col">
+        <ToolCard align="stretch">
+          <div class="flex w-full min-w-0 flex-col gap-5">
+            <p class="mx-auto max-w-xl text-center text-xs text-surface-mid">
+              {{ pageDescription }}
+            </p>
+            <div
+              class="grid w-full min-w-0 gap-6 md:grid-cols-[minmax(0,1fr)_14rem] md:items-start"
+            >
               <form
                 id="qr-generator-form"
                 class="flex h-full min-h-0 flex-col gap-3"
                 @submit.prevent="createQr"
               >
+                <BaseInput
+                  v-model="content"
+                  label="payload"
+                  label-align="start"
+                  tip="URL, text, Wi‑Fi string, etc."
+                  maxlength="2000"
+                  compact
+                  class="w-full"
+                  required
+                />
+
                 <div class="flex flex-wrap gap-2">
                   <BaseInput
                     v-model="label"
@@ -327,17 +336,6 @@ onMounted(() => {
                     <option value="H">H (~30%)</option>
                   </BaseSelect>
                 </div>
-
-                <BaseInput
-                  v-model="content"
-                  label="payload"
-                  label-align="start"
-                  tip="URL, text, Wi‑Fi string, etc."
-                  maxlength="2000"
-                  compact
-                  class="w-full"
-                  required
-                />
 
                 <div class="flex flex-wrap items-center gap-2">
                   <BaseButton
@@ -394,45 +392,38 @@ onMounted(() => {
                   {{ saveError }}
                 </p>
               </form>
-            </Card>
-          </div>
 
-          <Card
-            variant="ghost"
-            class="flex h-full w-full max-w-full shrink-0 flex-col gap-3 p-0 lg:justify-self-end"
-          >
-            <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">preview</h2>
-            <div
-              class="flex aspect-square w-full items-center justify-center rounded-lg border border-surface-border bg-white p-4"
-            >
-              <p v-if="!previewUrl" class="px-3 text-center text-sm text-surface-mid">
-                Generate a code to preview it here.
-              </p>
-              <img
-                v-else
-                :src="previewUrl"
-                :alt="previewAlt"
-                width="256"
-                height="256"
-                class="h-full w-full object-contain"
-              />
+              <div class="mx-auto flex w-full max-w-[14rem] shrink-0 flex-col gap-3 md:mx-0">
+                <div
+                  class="flex aspect-square w-full items-center justify-center rounded-lg border border-surface-border bg-white p-4"
+                >
+                  <p v-if="!previewUrl" class="px-3 text-center text-sm text-surface-mid">
+                    Generate a code to preview it here.
+                  </p>
+                  <img
+                    v-else
+                    :src="previewUrl"
+                    :alt="previewAlt"
+                    width="256"
+                    height="256"
+                    class="h-full w-full object-contain"
+                  />
+                </div>
+                <BaseButton
+                  v-if="previewUrl"
+                  variant="secondary"
+                  type="button"
+                  class="w-full gap-1.5"
+                  :icon="false"
+                  @click="downloadSvg"
+                >
+                  <DownloadIcon class-name="size-4 shrink-0" />
+                  download SVG
+                </BaseButton>
+              </div>
             </div>
-            <p class="truncate text-xs text-surface-mid" :title="previewCaption">
-              {{ previewCaption }}
-            </p>
-            <BaseButton
-              v-if="previewUrl"
-              variant="secondary"
-              type="button"
-              class="w-full gap-1.5"
-              :icon="false"
-              @click="downloadSvg"
-            >
-              <DownloadIcon class-name="size-4 shrink-0" />
-              download svg
-            </BaseButton>
-          </Card>
-        </div>
+          </div>
+        </ToolCard>
 
         <section
           v-if="canReadLibrary"

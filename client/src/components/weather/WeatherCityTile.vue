@@ -32,8 +32,8 @@ const emit = defineEmits<{
 
 const cardClass = computed(() =>
   props.active
-    ? "page-weather-tile-card h-full !pt-9 border-accent-coral bg-accent-coral/10"
-    : "page-weather-tile-card h-full !pt-9",
+    ? "page-weather-tile-card h-full !pt-9 !text-left border-accent-coral bg-accent-coral/10"
+    : "page-weather-tile-card h-full !pt-9 !text-left",
 );
 
 const pinLabel = computed(() =>
@@ -74,7 +74,7 @@ function handlePin(event: MouseEvent): void {
       @click="emit('select')"
     >
       <Card variant="compact" :hoverable="!props.active" :class="cardClass">
-        <WeatherSummaryContent :query="query" align="center" dense :interactive="!props.active" />
+        <WeatherSummaryContent :query="query" align="left" dense :interactive="!props.active" />
       </Card>
     </button>
     <div class="absolute right-1 top-1 z-10 flex items-center gap-2">

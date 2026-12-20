@@ -15,26 +15,26 @@ type PlatformEntry = {
 const PLATFORM_ENTRIES: readonly PlatformEntry[] = [
   {
     slug: "news",
-    title: "News Digest",
-    subtitle: "Celery + RSS ingestion pipeline",
+    title: "news digest",
+    subtitle: "celery + rss ingestion pipeline",
     to: "/news",
   },
   {
     slug: "url-shortener",
-    title: "URL Shortener",
-    subtitle: "FastAPI + MongoDB CRUD & redirects",
+    title: "url shortener",
+    subtitle: "fastapi + mongodb crud & redirects",
     to: "/shortener",
   },
   {
     slug: "weather",
-    title: "Weather & Local Time",
-    subtitle: "Cached upstream API proxy",
+    title: "weather & local time",
+    subtitle: "cached upstream api proxy",
     to: "/weather",
   },
   {
     slug: "recipes",
-    title: "Recipes Showcase",
-    subtitle: "Structured catalog & search UI",
+    title: "recipes showcase",
+    subtitle: "structured catalog & search ui",
     to: "/recipes",
   },
 ];
@@ -43,7 +43,7 @@ const PLATFORM_ENTRIES: readonly PlatformEntry[] = [
 <template>
   <Card as="aside" surface="card" padding="compact" bordered class="flex h-full flex-col">
     <div class="mb-3 flex items-baseline justify-between gap-2">
-      <h3 class="text-base font-semibold text-surface-light">Live on this site</h3>
+      <h3 class="text-base font-semibold text-surface-light">live on this site</h3>
       <RouterLink
         to="/tools"
         class="text-link inline-flex min-h-9 shrink-0 items-center gap-1 text-xs font-medium"

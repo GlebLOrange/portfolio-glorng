@@ -43,27 +43,29 @@ function clearDraft(): void {
 </script>
 
 <template>
-  <form class="w-full min-w-0" @submit.prevent="submit">
-    <div class="flex w-full min-w-0 items-center gap-2">
-      <BaseInput
-        id="weather-city"
-        v-model="city"
-        label="location"
-        tip="3+ chars"
-        class="min-w-0 flex-1"
-        :minlength="SEARCH_MIN_QUERY_LENGTH"
-        :error="error ?? undefined"
-        @keydown.esc.prevent="clearDraft"
-      />
-      <ToolbarPillButton
-        type="submit"
-        action="create"
-        class="shrink-0"
-        aria-label="add location"
-        :disabled="!canSubmit"
-      >
-        {{ saving ? "adding…" : "location" }}
-      </ToolbarPillButton>
-    </div>
+  <form
+    class="mx-auto flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-end sm:justify-center"
+    @submit.prevent="submit"
+  >
+    <BaseInput
+      id="weather-city"
+      v-model="city"
+      compact
+      label="location"
+      tip="3+ chars"
+      class="w-full min-w-0 sm:w-64"
+      :minlength="SEARCH_MIN_QUERY_LENGTH"
+      :error="error ?? undefined"
+      @keydown.esc.prevent="clearDraft"
+    />
+    <ToolbarPillButton
+      type="submit"
+      action="create"
+      class="w-full shrink-0 sm:w-auto"
+      aria-label="add location"
+      :disabled="!canSubmit"
+    >
+      {{ saving ? "adding…" : "location" }}
+    </ToolbarPillButton>
   </form>
 </template>

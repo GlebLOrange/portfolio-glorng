@@ -239,6 +239,11 @@ html[data-theme="dark"] {
   --page-chrome-h-fallback: calc(3rem + 1rem + 0.75rem);
 }
 
+/* Catalogue page: 20px narrower than the sitewide shell. */
+.page-shell.page-shell-minus-20 {
+  max-width: calc(64rem - 20px);
+}
+
 /** Icon chrome parked in the gutter just past the content shell’s right edge.
     Below 1180px it pins to the viewport edge, same as the scroll rail. */
 @utility shell-outside-end {
@@ -788,13 +793,19 @@ html[data-theme="dark"] {
 
 /* Native <select> caret — same path as ChevronIcon; paint follows surface-muted per theme. */
 @utility field-select-chevron {
+  -webkit-appearance: none;
   appearance: none;
+  align-items: center;
   background-color: var(--color-surface-dark);
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 0.875rem 0.875rem;
   /* light theme (default): surface-muted #71717a */
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.field-select-chevron::picker-icon {
+  display: none;
 }
 
 html[data-theme="dark"] .field-select-chevron {

@@ -30,6 +30,8 @@ export const RESUME_FALLBACK: ResumeData = {
         "Celery",
         "Redis",
         "RabbitMQ",
+        "httpx",
+        "OpenAPI",
       ],
     },
     {
@@ -66,6 +68,8 @@ export const RESUME_FALLBACK: ResumeData = {
         "search indexing",
         "caching",
         "automation tooling",
+        "Sentry",
+        "OpenTelemetry",
       ],
     },
     {

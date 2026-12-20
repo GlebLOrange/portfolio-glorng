@@ -26,7 +26,6 @@ const canWrite = computed(() => can("recipes", "write"));
 
 const {
   recipes,
-  recipeTags,
   search,
   tag,
   sort,
@@ -50,7 +49,6 @@ const {
   formTitle,
   deleteConfirmMessage,
   loadRecipes,
-  loadRecipeTags,
   openDetail,
   closeDetail,
   openCookMode,
@@ -70,7 +68,7 @@ useScrollListFingerprint(
 );
 
 onMounted(async () => {
-  await Promise.all([loadRecipes(), loadRecipeTags()]);
+  await loadRecipes();
   await tryOpenFromQuery();
 });
 
@@ -110,12 +108,7 @@ const emptyDescription = computed(() => {
     back-to="/tools"
     body-width="column"
   >
-    <RecipeFilters
-      v-model:search="search"
-      v-model:sort="sort"
-      v-model:tag="tag"
-      :tag-options="recipeTags"
-    >
+    <RecipeFilters v-model:search="search" v-model:sort="sort">
       <template v-if="canWrite" #actions>
         <ToolbarPillButton
           action="create"
