@@ -3,8 +3,8 @@ name = "glorng-server"
 version = "0.1.0"
 requires-python = ">=3.15,<3.16"
 dependencies = [
-    "uvicorn[standard]==0.55.*",
-    "fastapi==0.165.*",
+    "uvicorn[standard]==0.56.*",
+    "fastapi==0.168.*",
     "pydantic[email]==2.*",
     "sqlalchemy[asyncio]==2.1.*",
     "asyncpg==0.32.*",
@@ -22,9 +22,9 @@ dependencies = [
     "aiogram==3.34.*",
     "dateparser==1.5.*",
     "google-auth==2.63.*",
-    "google-auth-oauthlib==1.5.*",
-    "google-api-python-client==2.203.*",
-    "yt-dlp>=2026.12.6",
+    "google-auth-oauthlib==1.6.*",
+    "google-api-python-client==2.204.*",
+    "yt-dlp>=2026.12.12",
     "elasticsearch[async]==9.5.*",
     "motor==3.7.*",
     "weasyprint==70.*",
@@ -50,7 +50,7 @@ dev = [
     "pytest-asyncio==1.5.*",
     "aiosqlite==0.22.*",
     "mongomock-motor==0.0.*",
-    "mypy>=2.4.1",
+    "mypy>=2.5.0",
     "pytest-cov==7.1.*",
 ]
 
