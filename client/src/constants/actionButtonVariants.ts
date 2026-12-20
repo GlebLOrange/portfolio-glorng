@@ -1,4 +1,5 @@
 import { familyToneClass, type HttpStatusFamily } from "@/constants/httpStatusColors";
+import { FOCUS_RING_DEFAULT } from "@/constants/uiTokens";
 
 /**
  * Semantic product actions mapped to HTTP status color families (1xx–5xx).
@@ -22,9 +23,15 @@ export const SEMANTIC_ACTION_HTTP_FAMILY: Record<SemanticButtonAction, HttpStatu
   cancel: "5xx",
 };
 
-/** BaseButton variants — semantic actions plus layout/neutral chrome. */
+/** BaseButton variants — semantic actions plus layout/neutral/public CTA chrome. */
 export type BaseButtonVariant =
-  "primary" | "secondary" | "ghost" | "success" | SemanticButtonAction;
+  | "primary"
+  | "secondary"
+  | "ghost"
+  | "success"
+  | "hero"
+  | "outline"
+  | SemanticButtonAction;
 
 const FOCUS_RING: Record<HttpStatusFamily, string> = {
   "1xx": "focus-visible:ring-accent-coral/50",
@@ -45,7 +52,13 @@ const WASHED_VARIANT_FAMILY: Partial<Record<BaseButtonVariant, HttpStatusFamily>
   delete: "4xx",
 };
 
-const NEUTRAL_FOCUS = "focus-visible:ring-accent-coral/50";
+const NEUTRAL_FOCUS = FOCUS_RING_DEFAULT;
+
+const HERO_PRIMARY =
+  "border-primary bg-primary font-semibold text-on-primary hover:enabled:brightness-95 active:enabled:brightness-95";
+
+const OUTLINE_IDLE =
+  "border-surface-border bg-surface-card text-surface-light hover:enabled:border-tertiary hover:enabled:text-tertiary active:enabled:bg-surface-grid";
 
 const NEUTRAL_GHOST_IDLE =
   "border-transparent bg-transparent text-surface-light/80 hover:enabled:border-surface-light/40 hover:enabled:bg-surface-light/10 hover:enabled:text-surface-light active:enabled:bg-surface-light/15";
@@ -93,6 +106,17 @@ export function classesForActionButton(input: ActionButtonClassInput): string {
   const family = WASHED_VARIANT_FAMILY[variant];
   if (family) {
     return washedFamilyClasses(family, selected);
+  }
+
+  if (variant === "hero") {
+    return `${HERO_PRIMARY} ${NEUTRAL_FOCUS}`;
+  }
+
+  if (variant === "outline") {
+    if (selected) {
+      return `${NEUTRAL_SELECTED} ${NEUTRAL_FOCUS}`;
+    }
+    return `${OUTLINE_IDLE} ${NEUTRAL_FOCUS}`;
   }
 
   // cancel + ghost — muted until hover (sheet has no 5xx cancel hue)

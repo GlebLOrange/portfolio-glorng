@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import Spoiler from "@/components/ui/Spoiler.vue";
-import { Card } from "@/components/ui/card";
-import { PORTFOLIO_CV_TILE_CLASS } from "@/constants/portfolioSections";
 import type { Experience } from "@/types";
 
 defineProps<{
@@ -12,55 +10,57 @@ const PROOF_COUNT = 3;
 </script>
 
 <template>
-  <div class="space-y-4">
-    <Card
+  <ol class="m-0 list-none divide-y divide-surface-border p-0">
+    <li
       v-for="exp in experience"
       :key="`${exp.role}-${exp.company}-${exp.period}`"
-      variant="compact"
-      :class="['min-w-0', PORTFOLIO_CV_TILE_CLASS]"
+      class="cv-print-entry min-w-0 py-6 first:pt-0 last:pb-0"
     >
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div class="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <div class="min-w-0">
           <h3 class="card-title">{{ exp.role }}</h3>
-          <p class="text-meta mt-1">{{ exp.company }}</p>
+          <p class="mt-0.5 text-sm text-surface-muted">{{ exp.company }}</p>
         </div>
-        <span class="text-meta shrink-0">
+        <span class="shrink-0 font-mono text-xs text-surface-muted">
           {{ exp.period }}
         </span>
       </div>
+
       <p v-if="exp.description" class="text-body mt-3">{{ exp.description }}</p>
-      <ul v-if="exp.highlights?.length" class="mt-3 space-y-1">
+
+      <ul v-if="exp.highlights?.length" class="m-0 mt-3 list-none space-y-1.5 p-0">
         <li
           v-for="(highlight, j) in exp.highlights.slice(0, PROOF_COUNT)"
           :key="j"
-          class="text-body flex gap-3"
+          class="flex gap-3 text-sm leading-relaxed text-surface-sage"
         >
           <span
-            class="mt-1.5 size-1.5 shrink-0 rounded-[1px] bg-accent-golden"
+            class="mt-2 size-1.5 shrink-0 rounded-full bg-tertiary"
             aria-hidden="true"
           />
           <span>{{ highlight }}</span>
         </li>
       </ul>
+
       <Spoiler
         v-if="exp.highlights && exp.highlights.length > PROOF_COUNT"
         class="experience-tech-details mt-3"
-        label="technical details"
+        :label="`${exp.highlights.length - PROOF_COUNT} more technical details`"
       >
-        <ul class="mt-3 space-y-1">
+        <ul class="m-0 mt-3 list-none space-y-1.5 p-0">
           <li
             v-for="(highlight, j) in exp.highlights.slice(PROOF_COUNT)"
             :key="j"
-            class="text-body flex gap-3"
+            class="flex gap-3 text-sm leading-relaxed text-surface-sage"
           >
             <span
-              class="mt-1.5 size-1.5 shrink-0 rounded-[1px] bg-accent-golden"
+              class="mt-2 size-1.5 shrink-0 rounded-full bg-tertiary"
               aria-hidden="true"
             />
             <span>{{ highlight }}</span>
           </li>
         </ul>
       </Spoiler>
-    </Card>
-  </div>
+    </li>
+  </ol>
 </template>

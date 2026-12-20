@@ -4,6 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 
 import SiteLogo from "@/components/brand/SiteLogo.vue";
 import { useCachedApi } from "@/composables/useCachedApi";
+import { useAuthStore } from "@/stores/auth";
 import type { DonationsConfig } from "@/types";
 import { consumeQueryParams } from "@/utils/consumeQueryParams";
 import { isResumeSurface } from "@/utils/publicSurface";
@@ -13,15 +14,13 @@ const DonationsBlock = defineAsyncComponent(
 );
 
 const year = new Date().getFullYear();
+const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const showDonationThanks = ref(false);
 
-/** Hire surfaces — keep donations off the CV and shared profile. */
-const showDonations = computed(() => {
-  const name = route.name;
-  return name !== "portfolio" && name !== "profile" && name !== "home";
-});
+/** Only show support strip on public utility/content pages opting in via route meta. */
+const showDonations = computed(() => route.meta.showDonations === true);
 
 const {
   data: donations,
@@ -96,17 +95,24 @@ onUnmounted(() => {
         to="/news"
         class="nav-link-quiet inline-flex min-h-11 items-center px-1"
       >
-        news
+        News
       </router-link>
       <router-link
         v-if="!isResumeSurface"
         to="/tools"
         class="nav-link-quiet inline-flex min-h-11 items-center px-1"
       >
-        tools
+        Tools
       </router-link>
       <router-link to="/privacy" class="nav-link-quiet inline-flex min-h-11 items-center px-1">
-        privacy policy
+        Privacy policy
+      </router-link>
+      <router-link
+        v-if="!isResumeSurface && !auth.isAuthenticated"
+        to="/login"
+        class="nav-link-quiet inline-flex min-h-11 items-center px-1"
+      >
+        Owner sign-in
       </router-link>
     </nav>
     <p class="flex items-center justify-center gap-2 text-base text-surface-sage text-center">

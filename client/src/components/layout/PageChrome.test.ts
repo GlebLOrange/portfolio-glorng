@@ -23,7 +23,7 @@ const stubs = {
 };
 
 describe("PageChrome", () => {
-  it("renders Back in the shell gutter aligned with to-top / to-bottom", () => {
+  it("renders Back in the crumb row beside breadcrumbs", () => {
     const wrapper = mount(PageChrome, {
       props: {
         title: "users",
@@ -34,10 +34,9 @@ describe("PageChrome", () => {
     });
     const back = wrapper.get("[data-testid=back]");
     expect(back.attributes("href")).toBe("/admin");
-    expect(back.classes()).toEqual(
-      expect.arrayContaining(["shell-outside-end", "top-1/2", "-translate-y-1/2"]),
+    expect(wrapper.get("[data-testid=crumbs]").element.parentElement).toBe(
+      back.element.parentElement?.parentElement,
     );
-    expect(back.element.parentElement?.querySelector("[data-testid=crumbs]")).not.toBeNull();
   });
 
   it("shows parent + current crumbs elevated when last matches title (admin child)", () => {

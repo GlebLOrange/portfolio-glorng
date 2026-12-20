@@ -24,7 +24,7 @@ describe("httpStatusColors", () => {
     expect(familyBadgeClass("1xx")).toContain("accent-coral");
   });
 
-  it("uses pale idle wash (/10), /88 label, and /12 hover (ACTION_BUTTON_PAINT)", () => {
+  it("uses pale idle wash (/10), family label text, and /12 hover (ACTION_BUTTON_PAINT)", () => {
     const idle = actionFamilyClass("2xx", false);
     expect(idle).toContain("font-medium");
     expect(idle).toContain("leading-none");
@@ -37,7 +37,7 @@ describe("httpStatusColors", () => {
     const preview = actionFamilyClass("1xx", false);
     expect(preview).toContain("border-transparent");
     expect(preview).toContain("bg-accent-coral/10");
-    expect(preview).toContain("text-accent-coral/88");
+    expect(preview).toContain("text-tertiary");
     expect(preview).toContain("hover:enabled:bg-accent-coral/12");
     expect(preview).toContain("hover:enabled:border-accent-coral/22");
 

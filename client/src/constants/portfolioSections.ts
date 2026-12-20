@@ -3,18 +3,15 @@ export type PortfolioSectionLink = {
   label: string;
 };
 
-/** Flat wash for portfolio CV Card tiles (overrides default Card fill/blur). */
-export const PORTFOLIO_CV_TILE_CLASS = "portfolio-cv-tile-wash !backdrop-blur-none";
-
-/** Coral accent fill (66%) + text for portfolio CV tech/skill chips. */
+/** Neutral monochrome tech/skill chip class. */
 export const PORTFOLIO_CV_CHIP_CLASS = "portfolio-cv-chip";
 
-/** Portfolio CV section anchors — order matches PortfolioPage; used by mobile nav. */
+/** Portfolio CV section anchors — order matches ResumeDocumentView; used by anchor bar and mobile nav. */
 export const PORTFOLIO_SECTION_LINKS: PortfolioSectionLink[] = [
-  { href: "#about", label: "about" },
-  { href: "#case-studies", label: "case studies" },
-  { href: "#experience", label: "experience" },
-  { href: "#skills", label: "skills" },
-  { href: "#education", label: "education" },
-  { href: "#contacts", label: "contacts" },
+  { href: "#about", label: "Overview" },
+  { href: "#case-studies", label: "Case studies" },
+  { href: "#experience", label: "Experience" },
+  { href: "#skills", label: "Skills" },
+  { href: "#education", label: "Education" },
+  { href: "#contacts", label: "Contacts" },
 ];

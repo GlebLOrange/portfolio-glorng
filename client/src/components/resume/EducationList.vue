@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Card } from "@/components/ui/card";
 import type { Education } from "@/types";
 
 defineProps<{
@@ -8,20 +7,20 @@ defineProps<{
 </script>
 
 <template>
-  <div class="space-y-4">
-    <Card
+  <ol class="m-0 list-none divide-y divide-surface-border p-0">
+    <li
       v-for="entry in education"
       :key="`${entry.degree}-${entry.institution}-${entry.period}`"
-      variant="ghost"
+      class="cv-print-entry py-4 first:pt-0 last:pb-0"
     >
-      <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between mb-2">
+      <div class="mb-1.5 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
         <div class="min-w-0">
           <h3 class="card-title">{{ entry.degree }}</h3>
-          <p class="text-base text-accent-coral">{{ entry.institution }}</p>
+          <p class="text-sm font-medium text-tertiary">{{ entry.institution }}</p>
         </div>
-        <span class="text-meta shrink-0">{{ entry.period }}</span>
+        <span class="shrink-0 font-mono text-xs text-surface-muted">{{ entry.period }}</span>
       </div>
       <p v-if="entry.description" class="text-body">{{ entry.description }}</p>
-    </Card>
-  </div>
+    </li>
+  </ol>
 </template>

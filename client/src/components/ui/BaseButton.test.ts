@@ -81,7 +81,7 @@ describe("BaseButton", () => {
     }).get("button");
 
     expect(button.classes()).toContain("bg-accent-coral/10");
-    expect(button.classes()).toContain("text-accent-coral/88");
+    expect(button.classes()).toContain("text-tertiary");
     expect(button.classes()).toContain("hover:enabled:bg-accent-coral/12");
     expect(button.classes()).toContain("active:enabled:bg-accent-coral/14");
     expect(button.classes()).toContain("focus-visible:ring-accent-coral/50");
@@ -93,7 +93,7 @@ describe("BaseButton", () => {
     }).get("button");
 
     expect(button.classes()).toContain("bg-accent-coral/10");
-    expect(button.classes()).toContain("text-accent-coral/88");
+    expect(button.classes()).toContain("text-tertiary");
     expect(button.classes()).toContain("hover:enabled:bg-accent-coral/12");
     expect(button.classes()).toContain("active:enabled:bg-accent-coral/14");
   });
@@ -104,7 +104,7 @@ describe("BaseButton", () => {
     }).get("button");
 
     expect(button.classes()).toContain("bg-accent-coral/10");
-    expect(button.classes()).toContain("text-accent-coral/88");
+    expect(button.classes()).toContain("text-tertiary");
   });
 
   it("paints cancel as neutral ghost", () => {
@@ -124,7 +124,7 @@ describe("BaseButton", () => {
     }).get("button");
 
     expect(button.classes()).toContain("bg-surface-card");
-    expect(button.classes()).toContain("border-surface-border");
+    expect(button.classes()).toContain("border-surface-light/25");
     expect(button.classes()).not.toContain("bg-status-warning/10");
   });
 
@@ -135,8 +135,8 @@ describe("BaseButton", () => {
 
     // Resting grayscale fill (NEUTRAL_SECONDARY_IDLE) — distinct from transparent ghost.
     expect(button.classes()).toContain("bg-surface-card");
-    expect(button.classes()).toContain("border-surface-border");
-    expect(button.classes()).toContain("text-surface-light/80");
+    expect(button.classes()).toContain("border-surface-light/25");
+    expect(button.classes()).toContain("text-surface-mid");
     expect(button.classes()).toContain("hover:enabled:bg-surface-light/10");
     expect(button.classes()).not.toContain("bg-accent-coral/10");
     expect(button.classes()).not.toContain("text-accent-coral/88");
@@ -149,7 +149,7 @@ describe("BaseButton", () => {
 
     expect(button.attributes("aria-pressed")).toBe("true");
     expect(button.classes()).toContain("bg-accent-coral/12");
-    expect(button.classes()).toContain("text-accent-coral/88");
-    expect(button.classes()).toContain("border-accent-coral/22");
+    expect(button.classes()).toContain("text-tertiary");
+    expect(button.classes()).toContain("border-accent-coral/40");
   });
 });

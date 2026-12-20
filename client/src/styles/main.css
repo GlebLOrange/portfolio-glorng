@@ -652,7 +652,7 @@ html[data-theme="light"] {
 
 @utility cta-primary {
   /* Pale wash — matches BaseButton primary / ACTION_BUTTON_PAINT */
-  @apply min-h-11 h-11 px-4 rounded-lg border border-transparent bg-accent-coral/10 text-accent-coral text-sm font-medium transition-colors inline-flex items-center justify-center;
+  @apply min-h-11 h-11 px-4 rounded-lg border border-transparent bg-accent-coral/10 text-tertiary text-sm font-medium transition-colors inline-flex items-center justify-center;
   &:hover:not(:disabled) {
     @apply border-accent-coral/22 bg-accent-coral/12;
   }
@@ -897,11 +897,6 @@ label {
   }
 }
 
-/** Soft tile wash — surface-grid over card so nested CV tiles lift. */
-@utility portfolio-cv-tile-wash {
-  background-color: var(--color-surface-grid) !important;
-}
-
 /** Neutral monochrome tech/skill chips — hairline border on surface-grid. */
 @utility portfolio-cv-chip {
   @apply inline-flex items-center rounded-lg px-2.5 py-1;
@@ -1120,14 +1115,4 @@ h6,
   }
 }
 
-@layer components {
-  /* Subtle hover lift on portfolio case/repo cards (global reduced-motion guard applies). */
-  .portfolio-cv-tile-wash {
-    transition:
-      transform 200ms ease-out,
-      box-shadow 200ms ease-out;
-  }
-  .portfolio-cv-tile-wash:hover {
-    transform: translateY(-2px);
-  }
-}
+

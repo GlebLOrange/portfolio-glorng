@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import ExternalLinkIcon from "@/components/icons/ExternalLinkIcon.vue";
 import { Card } from "@/components/ui/card";
-import { PORTFOLIO_CV_TILE_CLASS } from "@/constants/portfolioSections";
 import type { PublicGitHubRepo } from "@/types";
 
 defineProps<{
@@ -10,21 +10,24 @@ defineProps<{
 </script>
 
 <template>
-  <div v-if="repos.length" class="space-y-4">
+  <div v-if="repos.length" class="space-y-3">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
-      <p class="text-meta">engineering highlights from github</p>
+      <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-surface-muted">
+        Engineering highlights from GitHub
+      </p>
       <a
         v-if="profileUrl"
         :href="profileUrl"
         target="_blank"
         rel="noopener noreferrer"
-        class="text-link inline-flex min-h-11 items-center text-sm"
+        class="text-link inline-flex min-h-11 items-center gap-1 text-sm font-medium"
       >
-        view profile
+        View profile
+        <ExternalLinkIcon class-name="size-3.5 shrink-0" />
         <span class="sr-only">(opens in new tab)</span>
       </a>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <Card
         v-for="repo in repos"
         :key="repo.full_name"
@@ -32,17 +35,19 @@ defineProps<{
         :href="repo.html_url"
         target="_blank"
         rel="noopener noreferrer"
+        surface="card"
+        padding="compact"
+        bordered
         hoverable
-        :class="PORTFOLIO_CV_TILE_CLASS"
       >
-        <h3 class="card-title">
+        <h3 class="card-title text-base">
           {{ repo.name }}
           <span class="sr-only">(opens in new tab)</span>
         </h3>
-        <p class="text-body mt-2">
-          {{ repo.description || "no description" }}
+        <p class="mt-1.5 text-sm leading-relaxed text-surface-sage">
+          {{ repo.description || "No description provided." }}
         </p>
-        <p class="text-meta mt-3">
+        <p class="mt-3 font-mono text-xs text-surface-muted">
           <span v-if="repo.language">{{ repo.language }} · </span>
           {{ repo.stargazers_count }} stars
         </p>

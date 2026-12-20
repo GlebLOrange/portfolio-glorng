@@ -23,13 +23,25 @@ describe("actionButtonVariants", () => {
     for (const variant of ["create", "add", "primary"] as const) {
       const classes = classesForActionButton({ variant });
       expect(classes).toContain("bg-accent-coral/10");
-      expect(classes).toContain("text-accent-coral/88");
+      expect(classes).toContain("text-tertiary");
     }
   });
 
   it("paints save and success as primary wash", () => {
-    expect(classesForActionButton({ variant: "save" })).toContain("text-accent-coral/88");
-    expect(classesForActionButton({ variant: "success" })).toContain("text-accent-coral/88");
+    expect(classesForActionButton({ variant: "save" })).toContain("text-tertiary");
+    expect(classesForActionButton({ variant: "success" })).toContain("text-tertiary");
+  });
+
+  it("paints hero as a solid primary CTA and outline as a bordered surface control", () => {
+    const hero = classesForActionButton({ variant: "hero" });
+    expect(hero).toContain("bg-primary");
+    expect(hero).toContain("text-on-primary");
+    expect(hero).toContain("border-primary");
+
+    const outline = classesForActionButton({ variant: "outline" });
+    expect(outline).toContain("border-surface-border");
+    expect(outline).toContain("bg-surface-card");
+    expect(outline).toContain("text-surface-light");
   });
 
   it("paints cancel as ghost, edit as secondary, delete as 4xx", () => {
@@ -42,7 +54,7 @@ describe("actionButtonVariants", () => {
     const secondary = classesForActionButton({ variant: "secondary" });
     const ghost = classesForActionButton({ variant: "ghost" });
     expect(secondary).toContain("bg-surface-card");
-    expect(secondary).toContain("border-surface-border");
+    expect(secondary).toContain("border-surface-light/25");
     expect(ghost).toContain("bg-transparent");
     expect(ghost).not.toContain("bg-surface-card");
   });
