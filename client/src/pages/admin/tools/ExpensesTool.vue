@@ -93,6 +93,7 @@ const {
   goToExpensePage,
   handleExpenseSort,
   openEdit,
+  closeForm,
   openSmartText,
   duplicateExpense,
   exportCsv,
@@ -325,7 +326,7 @@ function focusAddFromInsights(): void {
         :title="formTitle"
         :category-options="categoryOptions"
         @submit="saveExpense"
-        @close="showForm = false"
+        @close="closeForm"
       />
 
       <ConfirmDialog

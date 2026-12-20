@@ -46,7 +46,7 @@ const PLATFORM_ENTRIES: readonly PlatformEntry[] = [
       <h3 class="text-base font-semibold text-surface-light">live on this site</h3>
       <RouterLink
         to="/tools"
-        class="text-link inline-flex min-h-9 shrink-0 items-center gap-1 text-xs font-medium"
+        class="text-link inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-medium"
       >
         view all
         <ScrollArrowIcon direction="right" class-name="size-3.5" />

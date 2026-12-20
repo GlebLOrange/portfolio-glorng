@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 
+import { colorThemeResolved } from "@/composables/useColorTheme";
+
 const props = defineProps<{
   siteKey: string;
 }>();
@@ -12,6 +14,7 @@ const emit = defineEmits<{
 
 const host = ref<HTMLElement | null>(null);
 let widgetId: string | undefined;
+let isUnmounted = false;
 
 type TurnstileApi = {
   render: (
@@ -39,11 +42,22 @@ function loadScript(): Promise<TurnstileApi> {
   return new Promise((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>('script[data-turnstile="1"]');
     if (existing) {
-      existing.addEventListener("load", () => {
-        if (window.turnstile) resolve(window.turnstile);
-        else reject(new Error("Turnstile failed to load"));
-      });
-      existing.addEventListener("error", () => reject(new Error("Turnstile failed to load")));
+      existing.addEventListener(
+        "load",
+        () => {
+          if (window.turnstile) resolve(window.turnstile);
+          else reject(new Error("Turnstile failed to load"));
+        },
+        { once: true },
+      );
+      existing.addEventListener(
+        "error",
+        () => {
+          existing.remove();
+          reject(new Error("Turnstile failed to load"));
+        },
+        { once: true },
+      );
       return;
     }
     const el = document.createElement("script");
@@ -54,7 +68,10 @@ function loadScript(): Promise<TurnstileApi> {
       if (window.turnstile) resolve(window.turnstile);
       else reject(new Error("Turnstile failed to load"));
     };
-    el.onerror = () => reject(new Error("Turnstile failed to load"));
+    el.onerror = () => {
+      el.remove();
+      reject(new Error("Turnstile failed to load"));
+    };
     document.head.appendChild(el);
   });
 }
@@ -63,13 +80,14 @@ async function mountWidget(): Promise<void> {
   if (!props.siteKey || !host.value) return;
   try {
     const api = await loadScript();
+    if (isUnmounted || !host.value) return;
     if (widgetId !== undefined) {
       api.remove(widgetId);
       widgetId = undefined;
     }
     widgetId = api.render(host.value, {
       sitekey: props.siteKey,
-      theme: "auto",
+      theme: colorThemeResolved.value,
       callback: (token: string) => emit("update:token", token),
       "error-callback": () => {
         emit("update:token", "");
@@ -103,6 +121,7 @@ watch(
 );
 
 onBeforeUnmount(() => {
+  isUnmounted = true;
   if (widgetId !== undefined && window.turnstile) {
     window.turnstile.remove(widgetId);
     widgetId = undefined;

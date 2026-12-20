@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from "vue";
+
+import { readStorageJson, writeStorageJson } from "@/utils/safeStorage";
 
 import AdminFilterChip from "@/components/admin/AdminFilterChip.vue";
 import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
@@ -76,27 +78,18 @@ function openStorageKey(): string {
 }
 
 function readStoredOpen(): Record<string, boolean> {
-  try {
-    const raw = sessionStorage.getItem(openStorageKey());
-    const parsed: unknown = raw ? JSON.parse(raw) : null;
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-    return Object.fromEntries(
-      Object.entries(parsed as Record<string, unknown>).filter(
-        (entry): entry is [string, boolean] =>
-          /^[a-z0-9-]{1,32}$/.test(entry[0]) && typeof entry[1] === "boolean",
-      ),
-    );
-  } catch {
-    return {};
-  }
+  const parsed = readStorageJson("session", openStorageKey());
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+  return Object.fromEntries(
+    Object.entries(parsed as Record<string, unknown>).filter(
+      (entry): entry is [string, boolean] =>
+        /^[a-z0-9-]{1,32}$/.test(entry[0]) && typeof entry[1] === "boolean",
+    ),
+  );
 }
 
 function persistOpen(): void {
-  try {
-    sessionStorage.setItem(openStorageKey(), JSON.stringify({ ...sectionOpenOverrides }));
-  } catch {
-    /* storage full / disabled — memory is best-effort */
-  }
+  writeStorageJson("session", openStorageKey(), { ...sectionOpenOverrides });
 }
 
 function resetOverrides(): void {
@@ -170,6 +163,10 @@ function onSectionRadioKeydown(event: KeyboardEvent, index: number): void {
 
 let announceTimer: ReturnType<typeof setTimeout> | undefined;
 
+onBeforeUnmount(() => {
+  if (announceTimer) clearTimeout(announceTimer);
+});
+
 watch(
   visibleSections,
   (sections) => {
@@ -236,6 +233,7 @@ watch(filtering, (active, wasActive) => {
             :key="option.value"
             type="button"
             role="radio"
+            :tabindex="sectionFilter === option.value ? 0 : -1"
             :aria-checked="sectionFilter === option.value"
             class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm outline-none focus-visible:ring-2"
             :class="[

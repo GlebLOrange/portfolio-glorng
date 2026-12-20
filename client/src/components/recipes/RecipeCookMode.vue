@@ -42,23 +42,33 @@ useOverlayShell({
   },
 });
 
+let wakeLockGeneration = 0;
+
 async function requestWakeLock(): Promise<void> {
   if (!("wakeLock" in navigator)) return;
+  const gen = ++wakeLockGeneration;
   try {
-    wakeLock = await navigator.wakeLock.request("screen");
+    const sentinel = await navigator.wakeLock.request("screen");
+    if (gen !== wakeLockGeneration || !props.open) {
+      await sentinel.release().catch(() => undefined);
+      return;
+    }
+    wakeLock = sentinel;
   } catch {
     /* unsupported or denied */
   }
 }
 
 async function releaseWakeLock(): Promise<void> {
+  wakeLockGeneration += 1;
   if (!wakeLock) return;
+  const sentinel = wakeLock;
+  wakeLock = null;
   try {
-    await wakeLock.release();
+    await sentinel.release();
   } catch {
     /* ignore */
   }
-  wakeLock = null;
 }
 
 function goPrev(): void {
@@ -166,10 +176,13 @@ onUnmounted(() => {
           role="region"
           aria-label="cook mode step"
         >
-          <div class="mb-6 font-data text-5xl text-accent-coral">{{ stepIndex + 1 }}</div>
-          <p class="max-w-2xl text-xl leading-relaxed text-surface-light sm:text-2xl">
-            {{ currentStep }}
-          </p>
+          <template v-if="totalSteps > 0">
+            <div class="mb-6 font-data text-5xl text-accent-coral">{{ stepIndex + 1 }}</div>
+            <p class="max-w-2xl text-xl leading-relaxed text-surface-light sm:text-2xl">
+              {{ currentStep }}
+            </p>
+          </template>
+          <p v-else class="text-base text-surface-mid">no steps listed for this recipe.</p>
         </div>
 
         <footer
@@ -177,7 +190,7 @@ onUnmounted(() => {
         >
           <IconActionButton
             action="create"
-            :disabled="stepIndex === 0"
+            :disabled="stepIndex === 0 || totalSteps === 0"
             aria-label="previous step"
             title="previous step"
             @click="goPrev"
@@ -185,7 +198,7 @@ onUnmounted(() => {
             <ChevronIcon direction="left" class-name="size-4" />
           </IconActionButton>
           <p class="min-w-0 text-center text-sm text-accent-coral" aria-live="polite">
-            step {{ stepIndex + 1 }} of {{ totalSteps }}
+            {{ totalSteps > 0 ? `step ${stepIndex + 1} of ${totalSteps}` : "0 steps" }}
           </p>
           <IconActionButton
             v-if="stepIndex < totalSteps - 1"

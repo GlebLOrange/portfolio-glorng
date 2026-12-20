@@ -134,10 +134,10 @@ onMounted(async () => {
       v-else-if="weather"
       class="flex w-full max-w-full min-w-0 flex-col"
       :class="[stackClass, dense ? 'h-full min-h-0 justify-between gap-1' : 'gap-1']"
-      :aria-label="conditionsAriaLabel"
     >
+      <span class="sr-only">{{ conditionsAriaLabel }}</span>
       <div class="flex min-w-0 flex-col gap-0.5" :class="stackClass">
-        <time v-if="liveTime" :datetime="liveDateTime ?? undefined" :class="timeClass" role="timer">
+        <time v-if="liveTime" :datetime="liveDateTime ?? undefined" :class="timeClass">
           {{ liveTime }}
         </time>
         <time v-if="liveDate" :datetime="liveDateIso ?? undefined" :class="dateClass">

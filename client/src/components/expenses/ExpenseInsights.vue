@@ -95,8 +95,8 @@ const currency = computed(() => props.summary?.currency ?? "PLN");
             </caption>
             <thead>
               <tr class="text-surface-mid">
-                <th class="py-1 font-medium">period</th>
-                <th class="py-1 font-medium text-right">total</th>
+                <th scope="col" class="py-1 font-medium">period</th>
+                <th scope="col" class="py-1 font-medium text-right">total</th>
               </tr>
             </thead>
             <tbody>
@@ -134,9 +134,9 @@ const currency = computed(() => props.summary?.currency ?? "PLN");
             </caption>
             <thead>
               <tr class="text-surface-mid">
-                <th class="py-1 font-medium">category</th>
-                <th class="py-1 font-medium text-right">total</th>
-                <th class="py-1 font-medium text-right">%</th>
+                <th scope="col" class="py-1 font-medium">category</th>
+                <th scope="col" class="py-1 font-medium text-right">total</th>
+                <th scope="col" class="py-1 font-medium text-right">%</th>
               </tr>
             </thead>
             <tbody>
@@ -179,9 +179,9 @@ const currency = computed(() => props.summary?.currency ?? "PLN");
           </caption>
           <thead>
             <tr class="text-surface-mid">
-              <th class="py-1 font-medium">product</th>
-              <th class="py-1 font-medium text-right">total</th>
-              <th class="py-1 font-medium text-right">%</th>
+              <th scope="col" class="py-1 font-medium">product</th>
+              <th scope="col" class="py-1 font-medium text-right">total</th>
+              <th scope="col" class="py-1 font-medium text-right">%</th>
             </tr>
           </thead>
           <tbody>

@@ -47,15 +47,7 @@ const hasMeta = computed(() => Boolean(recipeMetaTitle.value));
 </script>
 
 <template>
-  <tr
-    :class="[ADMIN_TR_CLASS, 'cursor-pointer']"
-    role="button"
-    tabindex="0"
-    :aria-label="`open recipe ${recipe.title}`"
-    @click="emit('select', recipe.id)"
-    @keydown.enter.prevent="emit('select', recipe.id)"
-    @keydown.space.prevent="emit('select', recipe.id)"
-  >
+  <tr :class="[ADMIN_TR_CLASS, 'cursor-pointer']" @click="emit('select', recipe.id)">
     <th :class="ADMIN_TH_ROW_CLASS" scope="row">
       <button
         type="button"

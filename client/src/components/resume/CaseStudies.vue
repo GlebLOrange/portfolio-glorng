@@ -9,6 +9,7 @@ import BaseModal from "@/components/ui/BaseModal.vue";
 import Spoiler from "@/components/ui/Spoiler.vue";
 import { PORTFOLIO_CV_CHIP_CLASS } from "@/constants/portfolioSections";
 import type { Project } from "@/types";
+import { isExternalHref, safeNavigationHref } from "@/utils/safeUrl";
 
 withDefaults(
   defineProps<{
@@ -22,8 +23,13 @@ withDefaults(
 
 const selected = ref<Project | null>(null);
 
+function safeProjectHref(url: string): string | null {
+  return safeNavigationHref(url);
+}
+
 function isExternal(url: string): boolean {
-  return /^https?:\/\//i.test(url);
+  const safe = safeProjectHref(url);
+  return Boolean(safe && isExternalHref(safe));
 }
 
 const REPO_HOST_SUFFIXES = ["github.com", "gitlab.com", "codeberg.org"] as const;
@@ -76,7 +82,7 @@ function closeProject(): void {
           <h3 class="card-title text-balance font-mono">{{ proj.name }}</h3>
           <button
             type="button"
-            class="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-surface-border text-surface-muted transition-colors hover:border-surface-light hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral print:hidden"
+            class="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-transparent text-surface-muted transition-colors hover:border-surface-light hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral print:hidden"
             :aria-label="`Inspect ${proj.name}`"
             @click.stop="openProject(proj)"
           >
@@ -111,10 +117,10 @@ function closeProject(): void {
           </span>
         </div>
 
-        <p v-if="proj.url" class="mt-1" @click.stop>
+        <p v-if="proj.url && safeProjectHref(proj.url)" class="mt-1" @click.stop>
           <a
             v-if="isExternal(proj.url)"
-            :href="proj.url"
+            :href="safeProjectHref(proj.url) ?? undefined"
             target="_blank"
             rel="noopener noreferrer"
             class="text-link inline-flex items-center gap-1 text-sm font-medium"
@@ -125,7 +131,7 @@ function closeProject(): void {
           </a>
           <RouterLink
             v-else
-            :to="proj.url"
+            :to="safeProjectHref(proj.url)!"
             class="text-link inline-flex items-center gap-1 text-sm font-medium"
           >
             {{ linkLabel(proj.url) }}
@@ -174,8 +180,8 @@ function closeProject(): void {
       <div class="flex flex-wrap items-center justify-end gap-2">
         <BaseButton variant="outline" :icon="false" @click="closeProject">Close</BaseButton>
         <a
-          v-if="selected?.url && isExternal(selected.url)"
-          :href="selected.url"
+          v-if="selected?.url && safeProjectHref(selected.url) && isExternal(selected.url)"
+          :href="safeProjectHref(selected.url) ?? undefined"
           target="_blank"
           rel="noopener noreferrer"
           class="inline-flex h-11 min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-medium text-on-primary"
@@ -184,8 +190,8 @@ function closeProject(): void {
           <span class="sr-only">(opens in new tab)</span>
         </a>
         <RouterLink
-          v-else-if="selected?.url"
-          :to="selected.url"
+          v-else-if="selected?.url && safeProjectHref(selected.url)"
+          :to="safeProjectHref(selected.url)!"
           class="inline-flex h-11 min-h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-on-primary"
           @click="closeProject"
         >

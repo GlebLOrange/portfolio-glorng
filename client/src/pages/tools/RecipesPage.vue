@@ -141,8 +141,8 @@ const emptyDescription = computed(() => {
 
       <ErrorState v-else-if="listError" :message="listError" show-retry @retry="loadRecipes" />
 
-      <template v-else-if="recipes.length || page > 1">
-        <div v-if="recipes.length" class="w-full min-w-0 self-stretch">
+      <template v-else-if="recipes.length">
+        <div class="w-full min-w-0 self-stretch">
           <AdminDataTable table-label="recipes">
             <template #header>
               <th :class="ADMIN_TH_CLASS" scope="col">title</th>
@@ -202,6 +202,7 @@ const emptyDescription = computed(() => {
         :total-pages="totalPages"
         :has-next-page="hasNextPage"
         :has-previous-page="page > 1"
+        :loading="listLoading"
         aria-label="recipes pagination"
         @first="goToPage(1)"
         @prev="goToPage(page - 1)"

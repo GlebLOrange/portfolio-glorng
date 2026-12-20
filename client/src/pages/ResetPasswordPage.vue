@@ -17,6 +17,7 @@ const router = useRouter();
 const { toast } = useNotify();
 
 const token = ref("");
+const tokenChecked = ref(false);
 const password = ref("");
 const passwordConfirm = ref("");
 const loading = ref(false);
@@ -35,6 +36,7 @@ const canSubmit = computed(
 onMounted(async () => {
   const { token: raw } = await consumeQueryParams(router, route.path, route.query, ["token"]);
   token.value = typeof raw === "string" ? raw : "";
+  tokenChecked.value = true;
 });
 
 async function handleSubmit(): Promise<void> {
@@ -70,7 +72,11 @@ async function handleSubmit(): Promise<void> {
 <template>
   <AuthPageShell title="new password" title-to="/reset-password" back-to="/login">
     <section class="overflow-hidden rounded-lg border border-surface-border bg-surface-card p-6">
-      <form v-if="token" ref="resetForm" class="space-y-4" @submit.prevent="handleSubmit">
+      <div v-if="!tokenChecked" class="py-4 text-center text-sm text-surface-mid" role="status">
+        Checking reset link…
+      </div>
+
+      <form v-else-if="token" ref="resetForm" class="space-y-4" @submit.prevent="handleSubmit">
         <PasswordFields
           v-model:password="password"
           v-model:password-confirm="passwordConfirm"

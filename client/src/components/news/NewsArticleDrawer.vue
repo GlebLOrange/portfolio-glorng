@@ -178,7 +178,7 @@ function onTagsToggle(event: Event): void {
         />
         <details class="rounded border border-surface-border px-3 py-2" @toggle="onTagsToggle">
           <summary
-            class="flex cursor-pointer list-none items-center gap-1.5 text-sm text-surface-mid [&::-webkit-details-marker]:hidden"
+            class="flex cursor-pointer list-none items-center gap-1.5 rounded text-sm text-surface-mid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 [&::-webkit-details-marker]:hidden"
           >
             <ChevronIcon :open="tagsOpen" />
             tags ({{ selectedTags.length }}/{{ NEWS_TAG_LIMIT }})
@@ -189,7 +189,7 @@ function onTagsToggle(event: Event): void {
               v-for="tag in NEWS_TAGS"
               :key="tag"
               :for="`news-drawer-tag-${tag}`"
-              class="inline-flex cursor-pointer items-center rounded px-2.5 py-1 text-xs lowercase transition-colors"
+              class="inline-flex cursor-pointer items-center rounded px-2.5 py-1 text-xs lowercase transition-colors focus-within:ring-2 focus-within:ring-accent-coral/50"
               :class="{
                 'bg-accent-coral/10 text-accent-coral': tagIsSelected(tag),
                 'text-surface-mid hover:bg-surface-mid/10': !tagIsSelected(tag),
