@@ -10,7 +10,9 @@ const props = defineProps<{
 const titleId = useId();
 const descId = useId();
 
-const stackLabel = computed(() => props.project.tech.slice(0, 4).join(" · ") || "production system");
+const stackLabel = computed(
+  () => props.project.tech.slice(0, 4).join(" · ") || "production system",
+);
 </script>
 
 <template>

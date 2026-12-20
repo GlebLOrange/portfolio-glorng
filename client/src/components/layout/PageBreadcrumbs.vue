@@ -35,7 +35,7 @@ function crumbIconSlug(label: string): string | null {
 function currentClass(linked = false): string {
   const hover = linked ? " transition-colors hover:text-accent-coral" : "";
   if (props.elevated) {
-    return `page-breadcrumb nav-current inline-flex h-8 max-w-full items-center gap-1.5 truncate text-sm font-bold leading-none text-surface-light${hover}`;
+    return `page-breadcrumb nav-current inline-flex h-8 max-w-full items-center gap-1.5 truncate text-xl font-bold leading-none text-surface-light${hover}`;
   }
   return `page-breadcrumb nav-current inline-flex items-center gap-1.5 font-medium text-surface-light${hover}`;
 }
@@ -69,12 +69,7 @@ const ancestorClass =
             {{ crumbLabel(seg.label) }}
           </span>
         </RouterLink>
-        <span
-          v-else
-          :class="currentClass()"
-          aria-current="page"
-          :title="crumbLabel(seg.label)"
-        >
+        <span v-else :class="currentClass()" aria-current="page" :title="crumbLabel(seg.label)">
           <ToolIcon
             v-if="crumbIconSlug(seg.label)"
             :slug="crumbIconSlug(seg.label)!"

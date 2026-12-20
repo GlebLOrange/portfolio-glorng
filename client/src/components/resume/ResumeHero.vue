@@ -3,9 +3,8 @@ import { computed } from "vue";
 
 import DownloadIcon from "@/components/icons/DownloadIcon.vue";
 import PaperPlaneIcon from "@/components/icons/PaperPlaneIcon.vue";
-import ResumeArchPreview from "@/components/resume/ResumeArchPreview.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
-import { PORTFOLIO_CV_CHIP_CLASS } from "@/constants/portfolioSections";
+import { useClipboard } from "@/composables/useClipboard";
 import type { Experience, ResumeData } from "@/types";
 
 const props = withDefaults(
@@ -30,52 +29,79 @@ const emit = defineEmits<{
   print: [];
 }>();
 
-const coreStackChips = computed(() => {
-  const flat = props.resume.skills.flatMap((group) => group.items);
-  const seen = new Set<string>();
-  const picked: string[] = [];
-  for (const item of flat) {
-    const key = item.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    picked.push(item);
-    if (picked.length >= 5) break;
-  }
-  return picked;
+const { copy } = useClipboard();
+
+const email = computed(() => props.resume.links.email?.trim() ?? "");
+const stackHint = computed(() => {
+  const items = props.resume.skills.flatMap((group) => group.items);
+  const picked = items.filter((item) => /python|fastapi|vue|typescript/i.test(item)).slice(0, 2);
+  return picked.length ? picked.join(" / ") : items.slice(0, 2).join(" / ");
 });
+const headline = computed(() => props.resume.tagline?.trim() || props.resume.title);
+
+async function copyEmail(): Promise<void> {
+  if (!email.value) return;
+  await copy(email.value);
+}
 </script>
 
 <template>
-  <header
-    class="resume-hero grid items-stretch gap-8 pb-8 pt-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:pt-10"
-  >
-    <div class="resume-hero-copy flex flex-col justify-center space-y-5">
+  <header class="resume-hero pb-10 pt-10 sm:pt-16">
+    <div class="resume-hero-copy max-w-3xl space-y-6">
+      <ul class="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+        <li
+          v-if="resume.location"
+          class="inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-surface-card px-3 py-1 text-xs font-medium text-surface-light"
+        >
+          <span class="size-1.5 rounded-full bg-surface-muted" aria-hidden="true" />
+          Location:
+          <span class="font-normal text-surface-muted">{{ resume.location }}</span>
+        </li>
+        <li
+          v-if="stackHint"
+          class="inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-surface-card px-3 py-1 text-xs font-medium text-surface-light"
+        >
+          <span class="size-1.5 rounded-full bg-surface-muted" aria-hidden="true" />
+          Stack:
+          <span class="font-normal text-surface-muted">{{ stackHint }}</span>
+        </li>
+        <li
+          v-if="resume.availability"
+          class="inline-flex items-center gap-1.5 rounded-full border border-status-success/30 bg-status-success/10 px-3 py-1 text-xs font-medium text-status-success"
+        >
+          <span class="relative flex size-2" aria-hidden="true">
+            <span
+              class="absolute inline-flex size-full animate-ping rounded-full bg-status-success opacity-75 motion-reduce:animate-none"
+            />
+            <span class="relative inline-flex size-2 rounded-full bg-status-success" />
+          </span>
+          Status: {{ resume.availability }}
+        </li>
+      </ul>
+
       <div class="space-y-3">
-        <p class="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-tertiary">
+        <p class="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-surface-muted">
           {{ resume.title }}
         </p>
         <h1
-          class="text-balance font-bold tracking-tight text-surface-light"
+          class="text-balance font-semibold tracking-tight text-surface-light"
           style="
-            font-size: var(--text-editorial-hero, clamp(2.1rem, 4vw, 3rem));
-            line-height: var(--text-editorial-hero-leading, 1.12);
+            font-size: var(--text-editorial-hero, clamp(2.25rem, 5vw, 3.75rem));
+            line-height: var(--text-editorial-hero-leading, 1.08);
             letter-spacing: var(--text-editorial-hero-tracking, -0.03em);
           "
         >
           {{ resume.name }}
         </h1>
-        <p v-if="resume.tagline" class="max-w-2xl text-lg leading-relaxed text-surface-sage">
-          {{ resume.tagline }}
+        <p class="max-w-2xl text-lg leading-relaxed text-surface-muted sm:text-xl">
+          {{ headline }}
+        </p>
+        <p v-if="resume.bio" class="max-w-2xl text-base leading-relaxed text-surface-sage">
+          {{ resume.bio }}
         </p>
       </div>
 
-      <ul v-if="coreStackChips.length" class="m-0 flex list-none flex-wrap gap-2 p-0">
-        <li v-for="tech in coreStackChips" :key="tech" :class="[PORTFOLIO_CV_CHIP_CLASS, 'text-xs']">
-          {{ tech }}
-        </li>
-      </ul>
-
-      <div class="flex flex-wrap items-center gap-3 pt-1 print:hidden">
+      <div class="flex flex-wrap items-center gap-3 print:hidden">
         <BaseButton variant="hero" :icon="false" @click="emit('inquiry')">
           <PaperPlaneIcon class-name="size-4 shrink-0" />
           Send inquiry
@@ -90,23 +116,22 @@ const coreStackChips = computed(() => {
           <DownloadIcon class-name="size-4 shrink-0" />
           {{ isDownloadingCv ? "Downloading…" : downloadLabel }}
         </BaseButton>
+        <BaseButton v-if="email" variant="outline" :icon="false" @click="copyEmail">
+          Copy email
+        </BaseButton>
       </div>
 
       <p v-if="showPrintFallback" class="text-meta print:hidden" role="status">
         PDF unavailable.
         <button
           type="button"
-          class="ml-1 inline-flex items-center gap-1 rounded text-tertiary underline underline-offset-4 hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
+          class="ml-1 inline-flex items-center gap-1 rounded text-surface-light underline underline-offset-4 hover:text-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
           @click="emit('print')"
         >
           <DownloadIcon class-name="size-3.5 shrink-0" />
           Print page instead
         </button>
       </p>
-    </div>
-
-    <div class="resume-hero-aside min-w-0">
-      <ResumeArchPreview :resume="resume" :current-role="currentRole" />
     </div>
   </header>
 </template>

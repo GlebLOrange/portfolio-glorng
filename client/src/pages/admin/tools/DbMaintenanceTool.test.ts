@@ -112,9 +112,7 @@ describe("DbMaintenanceTool", () => {
     await syncRunButton(wrapper).trigger("click");
     await flushPromises();
 
-    expect(wrapper.get('[data-testid="confirm-dialog"]').text()).toContain(
-      "run calendar sync",
-    );
+    expect(wrapper.get('[data-testid="confirm-dialog"]').text()).toContain("run calendar sync");
     expect(postMock).not.toHaveBeenCalled();
 
     await wrapper.get('[data-testid="confirm-run"]').trigger("click");

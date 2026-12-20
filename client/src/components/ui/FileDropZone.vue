@@ -54,15 +54,12 @@ defineExpose({ clear });
 <template>
   <div
     :class="[
-      'rounded-lg border-2 border-dashed p-8 text-center transition-colors',
+      'rounded-lg border-2 border-dashed text-center transition-colors',
       dragOver
         ? 'border-accent-coral bg-accent-coral/10'
         : 'border-surface-border hover:border-accent-coral',
       props.class,
     ]"
-    @dragover.prevent="dragOver = true"
-    @dragleave="dragOver = false"
-    @drop.prevent="onDrop"
   >
     <input
       ref="fileInput"
@@ -78,10 +75,13 @@ defineExpose({ clear });
       tabindex="0"
       :aria-label="ariaLabel"
       :aria-describedby="describedBy"
-      class="cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+      class="cursor-pointer rounded-lg p-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
       @click="openPicker"
       @keydown.enter.prevent="openPicker"
       @keydown.space.prevent="openPicker"
+      @dragover.prevent="dragOver = true"
+      @dragleave="dragOver = false"
+      @drop.prevent="onDrop"
     >
       <p v-if="selectedName" class="text-sm text-surface-light">{{ selectedName }}</p>
       <template v-else>
@@ -91,7 +91,7 @@ defineExpose({ clear });
     </div>
 
     <!-- Nested actions (e.g. load sample) live inside the dashed box, outside the browse control. -->
-    <div v-if="$slots.default" class="mt-3 flex flex-wrap items-center justify-center gap-2">
+    <div v-if="$slots.default" class="flex flex-wrap items-center justify-center gap-2 px-8 pb-8">
       <slot />
     </div>
   </div>

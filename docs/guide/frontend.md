@@ -85,7 +85,9 @@ Shared UI primitives live in `client/src/components/ui/` (`BaseButton`, `BaseInp
 
 **Tools hub:** Category buckets (utils / content / server) on `/tools`. Utils open as standalone public `PageShell` pages (tools breadcrumb, back to `/tools`, `max-w-5xl`). Content and server stay card spoilers (`<details>`); admin/edit tiles only for a superuser. Route `meta.requiresAuth` for `/vid-download` and `/tools/send-email` is unchanged.
 
-**Homepage hire path:** Public `/` section order is about → experience → projects → skills → contacts ([`portfolioSections.ts`](../../client/src/constants/portfolioSections.ts)). In-page jumps sit under the hero, not in the site header. The header stays visible on `/` only (hide-on-scroll remains elsewhere).
+**Visual language:** Zinc grayscale, self-hosted Inter, JetBrains Mono accents, and a light default theme (`glorng-color-theme`). Light tokens: page `#ffffff`, ink `#09090b`, muted `#71717a`, surface `#fafafa`, hairline `#e4e4e7`. Dark rebuild: page `#09090b`, card `#18181b`, hairline `#27272a`, text `#fafafa`, muted `#a1a1aa`.
+
+**Homepage hire path:** Public `/` section order is about → stack → projects → experience → contact ([`portfolioSections.ts`](../../client/src/constants/portfolioSections.ts)). In-page jumps use the pill section nav. The header stays visible on `/` only (hide-on-scroll remains elsewhere).
 
 ## Local commands
 

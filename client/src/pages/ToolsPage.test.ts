@@ -90,7 +90,7 @@ describe("ToolsPage catalog", () => {
           PageShell: {
             props: ["title", "breadcrumbs", "backTo", "narrow", "bodyWidth"],
             template:
-              '<div><div data-testid="crumbs"><span v-for="(c, i) in breadcrumbs" :key="i">{{ c.label }}</span></div><slot /></div>',
+              '<div><h1>{{ title }}</h1><div data-testid="crumbs"><span v-for="(c, i) in breadcrumbs" :key="i">{{ c.label }}</span></div><slot /></div>',
           },
         },
       },
@@ -108,7 +108,7 @@ describe("ToolsPage catalog", () => {
     const utils = wrapper.get("#utils");
     expect(utils.element.tagName.toLowerCase()).toBe("section");
     expect(utils.find("details").exists()).toBe(false);
-    expect(utils.get("h1").text()).toMatch(/Tools\s*&\s*Services/i);
+    expect(wrapper.get("h1").text()).toMatch(/Tools\s*&\s*Services/i);
     const pills = utils.get('[aria-label="Utility tools"]');
     expect(pills.get("li a").classes()).toContain("min-h-14");
     expect(pills.text()).toContain("weather");
@@ -116,11 +116,11 @@ describe("ToolsPage catalog", () => {
     expect(pills.text()).toContain("password generator");
     expect(pills.text()).toContain("qr generator");
     expect(pills.text()).toContain("url shortener");
-    expect(pills.text()).toContain("unit converter");
-    expect(pills.text()).toContain("Coming soon");
+    expect(pills.text()).not.toContain("unit converter");
+    expect(pills.text()).not.toContain("Coming soon");
     expect(pills.text()).not.toContain("demo");
-    // Guest hub: 5 live tools + unit-converter stub.
-    expect(pills.findAll("li")).toHaveLength(6);
+    // Guest hub: 5 live public tools.
+    expect(pills.findAll("li")).toHaveLength(5);
     expect(tileTitleCount(wrapper, "url shortener")).toBe(0);
     expect(utils.text()).not.toContain("Video Downloader");
     expect(utils.text()).not.toContain("send email");

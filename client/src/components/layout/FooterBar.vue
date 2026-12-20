@@ -112,7 +112,7 @@ onUnmounted(() => {
         to="/login"
         class="nav-link-quiet inline-flex min-h-11 items-center px-1"
       >
-        Owner sign-in
+        Login
       </router-link>
     </nav>
     <p class="flex items-center justify-center gap-2 text-base text-surface-sage text-center">

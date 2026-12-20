@@ -114,7 +114,7 @@ async function handleGoHome(): Promise<void> {
     <header
       id="site-header"
       ref="headerEl"
-      class="fixed left-0 right-0 top-0 z-40 border-b border-surface-border bg-surface-card transition-transform duration-200 pt-[env(safe-area-inset-top)]"
+      class="fixed left-0 right-0 top-0 z-40 border-b border-surface-border bg-page/80 backdrop-blur-md transition-transform duration-200 pt-[env(safe-area-inset-top)]"
       :class="isHeaderHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'"
       :inert="isHeaderInert"
     >
@@ -129,7 +129,9 @@ async function handleGoHome(): Promise<void> {
             @click.prevent="handleGoHome"
           >
             <SiteLogo class-name="h-7 w-7 shrink-0" />
-            <span class="text-base font-bold tracking-tight text-surface-light">Gleb.Y</span>
+            <span class="text-base font-semibold tracking-tight text-surface-light"
+              >Gleb<span class="text-surface-muted">.Y</span></span
+            >
           </RouterLink>
 
           <div class="ml-auto hidden shrink-0 items-center gap-3 md:flex">
@@ -163,6 +165,16 @@ async function handleGoHome(): Promise<void> {
                   :aria-current="navSection === 'tools' ? 'page' : undefined"
                 >
                   Tools
+                </RouterLink>
+
+                <RouterLink
+                  v-if="!auth.isAuthenticated"
+                  to="/login"
+                  class="nav-link-quiet nav-item"
+                  :class="{ 'text-surface-light nav-current': navSection === 'login' }"
+                  :aria-current="navSection === 'login' ? 'page' : undefined"
+                >
+                  Login
                 </RouterLink>
 
                 <template v-if="auth.isAuthenticated">
@@ -242,7 +254,9 @@ async function handleGoHome(): Promise<void> {
           aria-label="portfolio sections"
           class="site-header-shell mx-auto hidden w-full overflow-x-auto px-6 pb-2 md:block print:hidden"
         >
-          <ul class="m-0 flex min-w-max list-none items-center gap-1 p-0">
+          <ul
+            class="m-0 flex min-w-max list-none items-center gap-1 rounded-full border border-surface-border bg-surface-card p-1"
+          >
             <li v-for="link in PORTFOLIO_SECTION_LINKS" :key="link.href">
               <a
                 :href="link.href"

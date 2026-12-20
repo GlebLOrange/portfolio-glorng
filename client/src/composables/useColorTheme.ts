@@ -9,8 +9,8 @@ export type ColorThemeResolved = ColorThemePreference;
 
 export const COLOR_THEME_STORAGE_KEY = "glorng-color-theme";
 
-/** Unset / invalid localStorage → dark (FOUC script must match). */
-export const DEFAULT_COLOR_THEME_PREFERENCE: ColorThemePreference = "dark";
+/** Unset / invalid localStorage → light (FOUC script must match). */
+export const DEFAULT_COLOR_THEME_PREFERENCE: ColorThemePreference = "light";
 
 function themeColorFor(theme: ColorThemeResolved): string {
   return THEME_COLOR[theme];
@@ -23,7 +23,7 @@ const resolved = colorThemeResolved;
 
 function systemPrefersDark(): boolean {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return true;
+    return false;
   }
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }

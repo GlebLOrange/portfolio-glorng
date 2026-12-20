@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { ref } from "vue";
 import { RouterLink } from "vue-router";
 
 import ExternalLinkIcon from "@/components/icons/ExternalLinkIcon.vue";
 import CaseStudyDiagram from "@/components/resume/diagrams/CaseStudyDiagram.vue";
+import BaseButton from "@/components/ui/BaseButton.vue";
+import BaseModal from "@/components/ui/BaseModal.vue";
 import Spoiler from "@/components/ui/Spoiler.vue";
-import { Card } from "@/components/ui/card";
 import { PORTFOLIO_CV_CHIP_CLASS } from "@/constants/portfolioSections";
 import type { Project } from "@/types";
 
@@ -18,11 +20,12 @@ withDefaults(
   },
 );
 
+const selected = ref<Project | null>(null);
+
 function isExternal(url: string): boolean {
   return /^https?:\/\//i.test(url);
 }
 
-/** Hostnames that count as a source repository (not docs or pages sites). */
 const REPO_HOST_SUFFIXES = ["github.com", "gitlab.com", "codeberg.org"] as const;
 
 function isRepoHost(hostname: string): boolean {
@@ -30,7 +33,6 @@ function isRepoHost(hostname: string): boolean {
   return REPO_HOST_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
 }
 
-/** Short label for recruiters — avoid dumping the raw URL. */
 function linkLabel(url: string): string {
   try {
     const parsed = new URL(url, "https://example.invalid");
@@ -46,6 +48,14 @@ function linkLabel(url: string): string {
   }
   return isExternal(url) ? "Live site" : "Open";
 }
+
+function openProject(project: Project): void {
+  selected.value = project;
+}
+
+function closeProject(): void {
+  selected.value = null;
+}
 </script>
 
 <template>
@@ -53,23 +63,29 @@ function linkLabel(url: string): string {
     class="case-study-list grid grid-cols-1 gap-4"
     :class="layout === 'grid' ? 'md:grid-cols-2' : ''"
   >
-    <Card
+    <article
       v-for="proj in projects"
       :key="proj.slug"
-      as="article"
-      surface="card"
-      padding="none"
-      bordered
-      class="cv-print-entry min-w-0 overflow-hidden transition-colors hover:border-surface-mid/60"
+      class="bento-card cv-print-entry min-w-0 overflow-hidden"
     >
       <CaseStudyDiagram :project="proj" />
 
       <div class="flex flex-col gap-3 p-4 sm:p-5">
-        <h3 class="card-title text-balance">{{ proj.name }}</h3>
+        <div class="flex items-start justify-between gap-3">
+          <h3 class="card-title text-balance font-mono">{{ proj.name }}</h3>
+          <button
+            type="button"
+            class="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-surface-border text-surface-muted transition-colors hover:border-surface-light hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral print:hidden"
+            :aria-label="`Inspect ${proj.name}`"
+            @click="openProject(proj)"
+          >
+            <span aria-hidden="true">↗</span>
+          </button>
+        </div>
         <p class="text-body text-pretty">{{ proj.description }}</p>
 
         <div v-if="proj.result" class="text-sm">
-          <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-tertiary">
+          <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-surface-muted">
             Result
           </p>
           <p class="mt-0.5 text-sm leading-relaxed text-surface-light">{{ proj.result }}</p>
@@ -78,11 +94,11 @@ function linkLabel(url: string): string {
         <Spoiler v-if="proj.problem || proj.approach" label="Problem & approach">
           <dl class="mt-3 space-y-2 border-t border-surface-border pt-3">
             <div v-if="proj.problem">
-              <dt class="text-label text-tertiary">Problem</dt>
+              <dt class="text-label text-surface-muted">Problem</dt>
               <dd class="text-body mt-0.5">{{ proj.problem }}</dd>
             </div>
             <div v-if="proj.approach">
-              <dt class="text-label text-tertiary">Approach</dt>
+              <dt class="text-label text-surface-muted">Approach</dt>
               <dd class="text-body mt-0.5">{{ proj.approach }}</dd>
             </div>
           </dl>
@@ -106,11 +122,57 @@ function linkLabel(url: string): string {
             <ExternalLinkIcon class-name="size-3.5 shrink-0" />
             <span class="sr-only">(opens in new tab)</span>
           </a>
-          <RouterLink v-else :to="proj.url" class="text-link inline-flex items-center gap-1 text-sm font-medium">
+          <RouterLink
+            v-else
+            :to="proj.url"
+            class="text-link inline-flex items-center gap-1 text-sm font-medium"
+          >
             {{ linkLabel(proj.url) }}
           </RouterLink>
         </p>
       </div>
-    </Card>
+    </article>
   </div>
+
+  <BaseModal
+    :open="selected !== null"
+    :title="selected?.name ?? 'Project'"
+    max-width="lg"
+    @close="closeProject"
+  >
+    <div v-if="selected" class="space-y-5">
+      <CaseStudyDiagram :project="selected" />
+      <p class="text-sm leading-relaxed text-surface-muted">{{ selected.description }}</p>
+      <dl class="space-y-3">
+        <div v-if="selected.problem">
+          <dt class="font-mono text-xs font-semibold uppercase tracking-wider text-surface-light">
+            Problem
+          </dt>
+          <dd class="mt-1 text-sm text-surface-sage">{{ selected.problem }}</dd>
+        </div>
+        <div v-if="selected.approach">
+          <dt class="font-mono text-xs font-semibold uppercase tracking-wider text-surface-light">
+            Approach
+          </dt>
+          <dd class="mt-1 text-sm text-surface-sage">{{ selected.approach }}</dd>
+        </div>
+        <div v-if="selected.result">
+          <dt class="font-mono text-xs font-semibold uppercase tracking-wider text-surface-light">
+            Result
+          </dt>
+          <dd class="mt-1 text-sm text-surface-sage">{{ selected.result }}</dd>
+        </div>
+      </dl>
+      <div class="flex flex-wrap gap-1.5">
+        <span v-for="t in selected.tech" :key="t" :class="[PORTFOLIO_CV_CHIP_CLASS, 'text-xs']">
+          {{ t }}
+        </span>
+      </div>
+    </div>
+    <template #footer>
+      <div class="flex justify-end">
+        <BaseButton variant="outline" :icon="false" @click="closeProject">Close</BaseButton>
+      </div>
+    </template>
+  </BaseModal>
 </template>

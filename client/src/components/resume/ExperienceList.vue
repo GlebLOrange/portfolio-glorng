@@ -10,23 +10,32 @@ const PROOF_COUNT = 3;
 </script>
 
 <template>
-  <ol class="m-0 list-none divide-y divide-surface-border p-0">
+  <ol class="m-0 list-none space-y-6 p-0">
     <li
-      v-for="exp in experience"
+      v-for="(exp, index) in experience"
       :key="`${exp.role}-${exp.company}-${exp.period}`"
-      class="cv-print-entry min-w-0 py-6 first:pt-0 last:pb-0"
+      class="cv-print-entry relative min-w-0 border-l border-surface-border pl-6"
     >
+      <span
+        class="absolute -left-[5px] top-1.5 size-2.5 rounded-full border-2 border-page"
+        :class="index === 0 ? 'bg-surface-light' : 'bg-surface-muted'"
+        aria-hidden="true"
+      />
       <div class="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <div class="min-w-0">
-          <h3 class="card-title">{{ exp.role }}</h3>
-          <p class="mt-0.5 text-sm text-surface-muted">{{ exp.company }}</p>
+          <h3 class="text-base font-semibold text-surface-light">
+            {{ exp.role }}
+            <span class="font-normal text-surface-muted"> · {{ exp.company }}</span>
+          </h3>
         </div>
         <span class="experience-period shrink-0 font-mono text-xs text-surface-muted">
           {{ exp.period }}
         </span>
       </div>
 
-      <p v-if="exp.description" class="text-body mt-3">{{ exp.description }}</p>
+      <p v-if="exp.description" class="mt-2 text-sm leading-relaxed text-surface-muted">
+        {{ exp.description }}
+      </p>
 
       <ul v-if="exp.highlights?.length" class="m-0 mt-3 list-none space-y-1.5 p-0">
         <li
@@ -34,10 +43,7 @@ const PROOF_COUNT = 3;
           :key="j"
           class="flex gap-3 text-sm leading-relaxed text-surface-sage"
         >
-          <span
-            class="mt-2 size-1.5 shrink-0 rounded-full bg-tertiary"
-            aria-hidden="true"
-          />
+          <span class="mt-2 size-1.5 shrink-0 rounded-full bg-surface-light" aria-hidden="true" />
           <span>{{ highlight }}</span>
         </li>
       </ul>
@@ -53,10 +59,7 @@ const PROOF_COUNT = 3;
             :key="j"
             class="flex gap-3 text-sm leading-relaxed text-surface-sage"
           >
-            <span
-              class="mt-2 size-1.5 shrink-0 rounded-full bg-tertiary"
-              aria-hidden="true"
-            />
+            <span class="mt-2 size-1.5 shrink-0 rounded-full bg-surface-light" aria-hidden="true" />
             <span>{{ highlight }}</span>
           </li>
         </ul>

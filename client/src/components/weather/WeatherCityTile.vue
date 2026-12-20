@@ -37,13 +37,13 @@ const cardClass = computed(() =>
 );
 
 const pinLabel = computed(() =>
-  props.isDefault ? `${props.query} is the default location` : `set ${props.query} as default location`,
+  props.isDefault
+    ? `${props.query} is the default location`
+    : `set ${props.query} as default location`,
 );
 
 const removeLabel = computed(() =>
-  props.removable
-    ? `remove ${props.query}`
-    : `default location ${props.query} cannot be removed`,
+  props.removable ? `remove ${props.query}` : `default location ${props.query} cannot be removed`,
 );
 
 function handleRemove(event: MouseEvent): void {

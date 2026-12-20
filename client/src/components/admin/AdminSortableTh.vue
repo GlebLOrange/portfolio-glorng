@@ -48,15 +48,8 @@ const nextLabel = computed(() =>
           active ? 'text-accent-coral' : 'text-surface-muted',
         ]"
       >
-        <ChevronIcon
-          v-if="direction === 'ascending'"
-          :open="true"
-          class-name="size-3"
-        />
-        <ChevronIcon
-          v-else-if="direction === 'descending'"
-          class-name="size-3"
-        />
+        <ChevronIcon v-if="direction === 'ascending'" :open="true" class-name="size-3" />
+        <ChevronIcon v-else-if="direction === 'descending'" class-name="size-3" />
         <svg
           v-else
           xmlns="http://www.w3.org/2000/svg"

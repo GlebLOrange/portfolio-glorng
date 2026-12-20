@@ -298,7 +298,7 @@ onUnmounted(() => {
         @error="onCaptchaError"
       />
 
-      <ul class="divide-y divide-surface-border/60" role="list">
+      <ul class="divide-y divide-surface-border/60">
         <li
           v-for="job in JOBS"
           :key="job.id"
@@ -308,10 +308,7 @@ onUnmounted(() => {
             <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <span class="text-sm font-semibold text-surface-light">{{ job.label }}</span>
               <span class="text-xs lowercase text-surface-sage">{{ job.where }}</span>
-              <span
-                v-if="jobBlocked(job)"
-                class="text-xs lowercase text-surface-sage"
-              >
+              <span v-if="jobBlocked(job)" class="text-xs lowercase text-surface-sage">
                 (host script not ready)
               </span>
             </div>
@@ -361,8 +358,12 @@ onUnmounted(() => {
       v-if="info?.report && info.status !== 'running'"
       class="max-h-48 overflow-auto rounded-lg bg-surface-card px-3 py-2 text-xs text-surface-mid whitespace-pre-wrap"
       role="status"
-    >{{ info.report }}</pre>
-    <p v-else-if="statusMessage && info?.status === 'running'" class="text-sm lowercase text-surface-sage" role="status">
+      >{{ info.report }}</pre>
+    <p
+      v-else-if="statusMessage && info?.status === 'running'"
+      class="text-sm lowercase text-surface-sage"
+      role="status"
+    >
       {{ statusMessage }}
     </p>
     <p v-if="actionError" class="text-sm lowercase text-status-error" role="alert">

@@ -83,8 +83,7 @@ const PERIOD_FILTERS: { label: string; value: PeriodFilter }[] = [
 /** Don't hit the API until message is useful. */
 const MIN_MESSAGE_LENGTH = 2;
 /** API matches the full server-generated request UUID. */
-const REQUEST_ID_UUID =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const REQUEST_ID_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const PERIOD_CHIP_CLASS = "bg-surface-mid/15 text-surface-mid border-surface-border";
 

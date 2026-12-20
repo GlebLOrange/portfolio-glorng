@@ -38,7 +38,7 @@ const theme = computed(() => {
 });
 
 const chartData = computed(() => {
-  const color = theme.value.colors[0] ?? "#f0943d";
+  const color = theme.value.colors[0] ?? "#fafafa";
   return {
     labels: props.labels,
     datasets: [

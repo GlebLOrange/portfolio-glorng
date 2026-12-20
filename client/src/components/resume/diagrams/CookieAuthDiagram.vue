@@ -20,9 +20,9 @@ const descId = useId();
   >
     <title :id="titleId">{{ title || "Cookie auth and CSRF middleware architecture" }}</title>
     <desc :id="descId">
-      Request flow from Vue SPA through Origin and CSRF middleware, branching to 403 for bad
-      origins and Bearer bypass for API clients, into HttpOnly cookie and capability RBAC, and
-      finally Redis fail-closed rate limiting.
+      Request flow from Vue SPA through Origin and CSRF middleware, branching to 403 for bad origins
+      and Bearer bypass for API clients, into HttpOnly cookie and capability RBAC, and finally Redis
+      fail-closed rate limiting.
     </desc>
 
     <rect width="560" height="190" fill="var(--diagram-bg)" />

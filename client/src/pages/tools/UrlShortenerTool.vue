@@ -250,11 +250,7 @@ onMounted(() => {
           <AdminDataTable table-label="shortened URLs">
             <template #header>
               <th :class="ADMIN_TH_CLASS" scope="col">short link</th>
-              <th
-                v-if="!isLocalMode"
-                :class="[ADMIN_TH_CLASS, 'w-px text-right']"
-                scope="col"
-              >
+              <th v-if="!isLocalMode" :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">
                 clicks
               </th>
               <th :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">actions</th>

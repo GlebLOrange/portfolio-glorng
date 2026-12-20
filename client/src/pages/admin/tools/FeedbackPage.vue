@@ -82,9 +82,7 @@ const activeFilterLabel = computed(
   () => STATUS_FILTERS.find((chip) => chip.value === filter.value)?.label,
 );
 const emptyDescription = computed(() =>
-  filter.value
-    ? `no feedback messages with status '${filter.value}'`
-    : "no feedback messages",
+  filter.value ? `no feedback messages with status '${filter.value}'` : "no feedback messages",
 );
 
 function reply(item: FeedbackItem): void {
@@ -248,11 +246,7 @@ onMounted(load);
         </AdminListToolbar>
       </div>
 
-      <EmptyState
-        v-if="items.length === 0"
-        class="mt-4"
-        :description="emptyDescription"
-      />
+      <EmptyState v-if="items.length === 0" class="mt-4" :description="emptyDescription" />
 
       <div v-else class="mt-1 w-full min-w-0 self-stretch">
         <AdminDataTable table-label="feedback messages">
