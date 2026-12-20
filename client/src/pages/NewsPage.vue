@@ -55,7 +55,7 @@ watch(page, () => {
 
 <template>
   <PageShell
-    title="News Digest"
+    title="news digest"
     :breadcrumbs="[{ label: 'news', to: '/news' }]"
     back-to="/"
     body-width="full"

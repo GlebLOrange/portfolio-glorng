@@ -142,7 +142,7 @@ onUnmounted(() => {
           @click="copyEmail"
         >
           <CopyIcon class-name="size-3.5 shrink-0 text-surface-muted" />
-          Copy email
+          copy email
         </button>
       </div>
     </div>
@@ -156,24 +156,24 @@ onUnmounted(() => {
         to="/news"
         class="nav-link-quiet inline-flex min-h-11 items-center px-1"
       >
-        News
+        news
       </router-link>
       <router-link
         v-if="!isResumeSurface"
         to="/tools"
         class="nav-link-quiet inline-flex min-h-11 items-center px-1"
       >
-        Tools
+        tools
       </router-link>
       <router-link to="/privacy" class="nav-link-quiet inline-flex min-h-11 items-center px-1">
-        Privacy policy
+        privacy policy
       </router-link>
       <router-link
         v-if="!isResumeSurface && !auth.isAuthenticated"
         to="/login"
         class="nav-link-quiet inline-flex min-h-11 items-center px-1"
       >
-        Login
+        login
       </router-link>
     </nav>
     <p class="mt-4 text-center text-sm text-surface-muted">&copy; {{ year }} Gleb.Y</p>

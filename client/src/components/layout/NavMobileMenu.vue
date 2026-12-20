@@ -131,7 +131,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         :aria-current="navSection === 'portfolio' ? 'page' : undefined"
         @click.prevent="emit('go-home')"
       >
-        Portfolio
+        portfolio
       </RouterLink>
 
       <template v-if="!isResumeSurface">
@@ -142,7 +142,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
           :aria-current="navSection === 'news' ? 'page' : undefined"
           @click="emit('close')"
         >
-          News
+          news
         </RouterLink>
 
         <RouterLink
@@ -152,7 +152,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
           :aria-current="navSection === 'tools' ? 'page' : undefined"
           @click="emit('close')"
         >
-          Tools
+          tools
         </RouterLink>
 
         <RouterLink
@@ -163,7 +163,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
           :aria-current="navSection === 'login' ? 'page' : undefined"
           @click="emit('close')"
         >
-          Login
+          login
         </RouterLink>
       </template>
 
@@ -189,7 +189,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         @click="copyEmail"
       >
         <CopyIcon class-name="size-4 shrink-0" />
-        Copy email
+        copy email
       </button>
       <button
         type="button"
@@ -198,7 +198,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         @click="handleDownloadCv"
       >
         <DownloadIcon class-name="size-4 shrink-0" />
-        {{ isDownloadingCv ? "Downloading…" : "Download CV" }}
+        {{ isDownloadingCv ? "downloading…" : "download cv" }}
       </button>
 
       <template v-if="!isResumeSurface && auth.isAuthenticated">
@@ -211,7 +211,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
           :aria-current="navSection === 'admin' ? 'page' : undefined"
           @click="emit('close')"
         >
-          Admin
+          admin
         </RouterLink>
 
         <RouterLink
@@ -221,7 +221,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
           :aria-current="navSection === 'settings' ? 'page' : undefined"
           @click="emit('close')"
         >
-          Settings
+          settings
         </RouterLink>
 
         <button
@@ -230,7 +230,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
           @click="handleLogout"
         >
           <CloseIcon class-name="size-4 shrink-0" />
-          Logout
+          logout
         </button>
       </template>
     </div>

@@ -72,7 +72,7 @@ describe("NavBar", () => {
     expect(home.text()).toContain("Gleb.Y");
   });
 
-  it("shows signed-out Portfolio, Tools, and News links and no admin link", async () => {
+  it("shows signed-out portfolio, tools, and news links and no admin link", async () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
@@ -97,11 +97,11 @@ describe("NavBar", () => {
     });
 
     const links = wrapper.findAll("a").map((link) => link.text());
-    expect(links).toEqual(expect.arrayContaining(["Portfolio", "Tools", "News", "Login"]));
-    expect(wrapper.get('a[href="/tools"]').text()).toContain("Tools");
-    expect(wrapper.get('a[href="/news"]').text()).toContain("News");
-    expect(wrapper.get('a[href="/login"]').text()).toContain("Login");
+    expect(links).toEqual(expect.arrayContaining(["portfolio", "tools", "news", "login"]));
+    expect(wrapper.get('a[href="/tools"]').text()).toContain("tools");
+    expect(wrapper.get('a[href="/news"]').text()).toContain("news");
+    expect(wrapper.get('a[href="/login"]').text()).toContain("login");
     expect(wrapper.find('a[href="/admin"]').exists()).toBe(false);
-    expect(wrapper.text()).not.toContain("Admin");
+    expect(wrapper.text()).not.toContain("admin");
   });
 });
