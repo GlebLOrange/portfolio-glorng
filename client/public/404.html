@@ -8,6 +8,25 @@
     <style>
       :root {
         color-scheme: dark;
+        --bg: #111318;
+        --ink: #eef1f6;
+        --muted: #9ba3b0;
+        --accent: #f0943d;
+        --on-accent: #141210;
+        --badge-bg: color-mix(in srgb, #f0943d 16%, transparent);
+        --badge-ink: #f5a654;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          color-scheme: light;
+          --bg: #f7f8fa;
+          --ink: #14171f;
+          --muted: #57606e;
+          --accent: #9a3e08;
+          --on-accent: #ffffff;
+          --badge-bg: color-mix(in srgb, #9a3e08 12%, transparent);
+          --badge-ink: #9a3e08;
+        }
       }
       body {
         margin: 0;
@@ -16,8 +35,8 @@
         align-items: center;
         justify-content: center;
         font-family: system-ui, -apple-system, sans-serif;
-        background: #0f1419;
-        color: #e8ecef;
+        background: var(--bg);
+        color: var(--ink);
         padding: 1.5rem;
       }
       main {
@@ -31,8 +50,8 @@
         font-size: 0.75rem;
         font-weight: 600;
         letter-spacing: 0.04em;
-        background: #3a1f24;
-        color: #f07178;
+        background: var(--badge-bg);
+        color: var(--badge-ink);
       }
       h1 {
         margin: 1rem 0 0.5rem;
@@ -41,11 +60,11 @@
       }
       p {
         margin: 0 0 1.25rem;
-        color: #9aa4af;
+        color: var(--muted);
         font-size: 0.9rem;
       }
       a {
-        color: #e8ecef;
+        color: var(--ink);
         text-decoration: none;
         margin: 0 0.75rem;
         min-height: 2.75rem;
@@ -56,8 +75,8 @@
         display: inline-flex;
         padding: 0.65rem 1.1rem;
         border-radius: 0.5rem;
-        background: #e07a5f;
-        color: #0f1419;
+        background: var(--accent);
+        color: var(--on-accent);
         font-weight: 600;
         margin: 0 0 1rem;
       }

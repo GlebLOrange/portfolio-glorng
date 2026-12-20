@@ -1,19 +1,19 @@
 /** Chart palette — resolves CSS theme tokens at runtime (canvas needs concrete colors). */
 
-/** Dark-theme M3 fallbacks (match main.css :root / data-theme=dark). */
+/** Dark-theme fallbacks (match main.css :root / data-theme=dark). */
 const CHART_COLOR_VARS = [
-  ["--color-accent-coral", "#d97724"],
-  ["--color-status-success", "#86efac"],
-  ["--color-status-warning", "#e8c468"],
-  ["--color-status-error", "#ffb4ab"],
-  ["--color-status-critical", "#ffdad7"],
-  ["--color-surface-mid", "#96a0a9"],
-  ["--color-surface-muted", "#96a0a9"],
-  ["--color-surface-border", "#373e47"],
+  ["--color-accent-coral", "#f0943d"],
+  ["--color-status-success", "#6ee7b7"],
+  ["--color-status-warning", "#fbbf24"],
+  ["--color-status-error", "#fca5a5"],
+  ["--color-status-cyan", "#7dd3fc"],
+  ["--color-surface-mid", "#9ba3b0"],
+  ["--color-surface-muted", "#9ba3b0"],
+  ["--color-surface-border", "#2c313d"],
 ] as const;
 
-const CHART_GRID_FALLBACK = "#2b313a";
-const CHART_TEXT_FALLBACK = "#96a0a9";
+const CHART_GRID_FALLBACK = "#20242d";
+const CHART_TEXT_FALLBACK = "#9ba3b0";
 const FONT_FAMILY = "IBM Plex Sans, Segoe UI, system-ui, sans-serif";
 
 function cssVar(name: string, fallback: string): string {
