@@ -3,9 +3,9 @@ import { computed, ref } from "vue";
 
 import KeyGlyphIcon from "@/components/icons/KeyGlyphIcon.vue";
 import PageShell from "@/components/layout/PageShell.vue";
+import ToolCard from "@/components/layout/ToolCard.vue";
 import ToolLayout from "@/components/layout/ToolLayout.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
-import { Card } from "@/components/ui/card";
 import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
 import { useNotify } from "@/composables/useNotify";
@@ -301,145 +301,147 @@ function onKeypadKeydown(event: KeyboardEvent): void {
     body-width="column"
   >
     <ToolLayout>
-      <Card variant="compact" class="mx-auto w-full !max-w-xs">
-        <div
-          class="mb-3 rounded-lg bg-surface-dark px-3 py-2.5 text-right"
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          <div class="h-5 text-xs text-surface-mid tabular-nums" aria-hidden="true">
-            {{ tapeLine }}
+      <ToolCard>
+        <div class="mx-auto w-full max-w-sm">
+          <div
+            class="mb-3 rounded-lg bg-surface-dark px-3 py-2.5 text-right"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <div class="h-5 text-xs text-surface-mid tabular-nums" aria-hidden="true">
+              {{ tapeLine }}
+            </div>
+            <div class="text-2xl font-bold text-surface-light font-data tabular-nums">
+              <span class="sr-only">Result: </span>
+              {{ entry }}
+            </div>
           </div>
-          <div class="text-2xl font-bold text-surface-light font-data tabular-nums">
-            <span class="sr-only">Result: </span>
-            {{ entry }}
-          </div>
-        </div>
 
-        <!-- Keypad shell owns digit/operator shortcuts; inner keys stay real buttons. -->
-        <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
-        <div
-          class="tool-grid rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
-          tabindex="0"
-          role="group"
-          aria-label="calculator keypad"
-          @keydown="onKeypadKeydown"
-        >
-          <BaseButton
-            variant="ghost"
-            size="lg"
-            type="button"
-            class="font-data"
-            aria-label="all clear"
-            :icon="false"
-            @click="clear"
+          <!-- Keypad shell owns digit/operator shortcuts; inner keys stay real buttons. -->
+          <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
+          <div
+            class="tool-grid rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+            tabindex="0"
+            role="group"
+            aria-label="calculator keypad"
+            @keydown="onKeypadKeydown"
           >
-            AC
-          </BaseButton>
-          <BaseButton
-            variant="ghost"
-            size="lg"
-            type="button"
-            class="font-data"
-            aria-label="toggle sign"
-            :icon="false"
-            @click="toggleSign"
-          >
-            <KeyGlyphIcon glyph="±" class-name="size-5" />
-            <span class="sr-only">toggle sign</span>
-          </BaseButton>
-          <BaseButton
-            variant="ghost"
-            size="lg"
-            type="button"
-            class="col-span-2 font-data"
-            aria-label="delete"
-            :icon="false"
-            @click="backspace"
-          >
-            delete
-          </BaseButton>
-
-          <template v-for="row in NUMBER_ROWS" :key="row.op">
             <BaseButton
-              v-for="digit in row.digits"
-              :key="digit"
+              variant="ghost"
+              size="lg"
+              type="button"
+              class="font-data"
+              aria-label="all clear"
+              :icon="false"
+              @click="clear"
+            >
+              AC
+            </BaseButton>
+            <BaseButton
+              variant="ghost"
+              size="lg"
+              type="button"
+              class="font-data"
+              aria-label="toggle sign"
+              :icon="false"
+              @click="toggleSign"
+            >
+              <KeyGlyphIcon glyph="±" class-name="size-5" />
+              <span class="sr-only">toggle sign</span>
+            </BaseButton>
+            <BaseButton
+              variant="ghost"
+              size="lg"
+              type="button"
+              class="col-span-2 font-data"
+              aria-label="delete"
+              :icon="false"
+              @click="backspace"
+            >
+              delete
+            </BaseButton>
+
+            <template v-for="row in NUMBER_ROWS" :key="row.op">
+              <BaseButton
+                v-for="digit in row.digits"
+                :key="digit"
+                variant="secondary"
+                size="lg"
+                type="button"
+                :aria-label="digit"
+                :icon="false"
+                @click="handleInput(digit)"
+              >
+                <KeyGlyphIcon :glyph="digit" class-name="size-5" />
+                <span class="sr-only">{{ digit }}</span>
+              </BaseButton>
+              <BaseButton
+                variant="secondary"
+                size="lg"
+                type="button"
+                :disabled="loading"
+                :aria-label="buttonAriaLabel(row.op)"
+                :icon="false"
+                @click="handleInput(row.op)"
+              >
+                <KeyGlyphIcon :glyph="row.op" class-name="size-5" />
+                <span class="sr-only">{{ buttonAriaLabel(row.op) }}</span>
+              </BaseButton>
+            </template>
+
+            <BaseButton
               variant="secondary"
               size="lg"
               type="button"
-              :aria-label="digit"
+              class="col-span-2"
+              aria-label="0"
               :icon="false"
-              @click="handleInput(digit)"
+              @click="handleInput('0')"
             >
-              <KeyGlyphIcon :glyph="digit" class-name="size-5" />
-              <span class="sr-only">{{ digit }}</span>
+              <KeyGlyphIcon glyph="0" class-name="size-5" />
+              <span class="sr-only">0</span>
+            </BaseButton>
+            <BaseButton
+              variant="secondary"
+              size="lg"
+              type="button"
+              :aria-label="buttonAriaLabel('.')"
+              :icon="false"
+              @click="handleInput('.')"
+            >
+              <KeyGlyphIcon glyph="." class-name="size-5" />
+              <span class="sr-only">decimal point</span>
             </BaseButton>
             <BaseButton
               variant="secondary"
               size="lg"
               type="button"
               :disabled="loading"
-              :aria-label="buttonAriaLabel(row.op)"
+              :aria-label="buttonAriaLabel('+')"
               :icon="false"
-              @click="handleInput(row.op)"
+              @click="handleInput('+')"
             >
-              <KeyGlyphIcon :glyph="row.op" class-name="size-5" />
-              <span class="sr-only">{{ buttonAriaLabel(row.op) }}</span>
+              <KeyGlyphIcon glyph="+" class-name="size-5" />
+              <span class="sr-only">add</span>
             </BaseButton>
-          </template>
 
-          <BaseButton
-            variant="secondary"
-            size="lg"
-            type="button"
-            class="col-span-2"
-            aria-label="0"
-            :icon="false"
-            @click="handleInput('0')"
-          >
-            <KeyGlyphIcon glyph="0" class-name="size-5" />
-            <span class="sr-only">0</span>
-          </BaseButton>
-          <BaseButton
-            variant="secondary"
-            size="lg"
-            type="button"
-            :aria-label="buttonAriaLabel('.')"
-            :icon="false"
-            @click="handleInput('.')"
-          >
-            <KeyGlyphIcon glyph="." class-name="size-5" />
-            <span class="sr-only">decimal point</span>
-          </BaseButton>
-          <BaseButton
-            variant="secondary"
-            size="lg"
-            type="button"
-            :disabled="loading"
-            :aria-label="buttonAriaLabel('+')"
-            :icon="false"
-            @click="handleInput('+')"
-          >
-            <KeyGlyphIcon glyph="+" class-name="size-5" />
-            <span class="sr-only">add</span>
-          </BaseButton>
-
-          <BaseButton
-            variant="primary"
-            size="lg"
-            type="button"
-            class="col-span-4"
-            :disabled="loading"
-            :aria-label="buttonAriaLabel('=')"
-            :icon="false"
-            @click="handleInput('=')"
-          >
-            <KeyGlyphIcon glyph="=" class-name="size-5" />
-            <span class="sr-only">equals</span>
-          </BaseButton>
+            <BaseButton
+              variant="primary"
+              size="lg"
+              type="button"
+              class="col-span-4"
+              :disabled="loading"
+              :aria-label="buttonAriaLabel('=')"
+              :icon="false"
+              @click="handleInput('=')"
+            >
+              <KeyGlyphIcon glyph="=" class-name="size-5" />
+              <span class="sr-only">equals</span>
+            </BaseButton>
+          </div>
         </div>
-      </Card>
+      </ToolCard>
     </ToolLayout>
   </PageShell>
 </template>

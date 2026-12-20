@@ -30,16 +30,21 @@ function isActive(query: string): boolean {
 </script>
 
 <template>
-  <section class="mx-auto w-full min-w-0 max-w-3xl">
-    <div v-if="isBusy" class="page-tool-grid min-w-0" aria-busy="true" aria-label="loading cities">
+  <section class="w-full min-w-0">
+    <div
+      v-if="isBusy"
+      class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3"
+      aria-busy="true"
+      aria-label="loading cities"
+    >
       <Card
         v-for="n in 3"
         :key="n"
         variant="compact"
-        class="page-tile page-weather-tile-card animate-pulse"
+        class="page-tile page-weather-tile-card !text-left animate-pulse"
       >
-        <div class="mx-auto h-8 w-24 rounded bg-surface-border/60" />
-        <div class="mx-auto mt-2 h-4 w-28 rounded bg-surface-border/40" />
+        <div class="h-8 w-24 rounded bg-surface-border/60" />
+        <div class="mt-2 h-4 w-28 rounded bg-surface-border/40" />
       </Card>
     </div>
 
@@ -48,7 +53,7 @@ function isActive(query: string): boolean {
       description="No cities yet. Search above to add your first location."
     />
 
-    <div v-else class="page-tool-grid min-w-0">
+    <div v-else class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
       <WeatherCityTile
         v-for="loc in locations"
         :key="loc.id"
