@@ -50,7 +50,7 @@ When coding in portfolio-glorng, follow AGENTS.md and CODING_STANDARDS.md, and t
 
 Inspect architecture first. Prefer the smallest fix. No new dependencies or large architecture shifts without my approval.
 
-Before editing tracked files on main, ask once to create a `cursor/<short-kebab>` branch and switch before edits. Never commit, push, force-push, or amend unless I explicitly ask. Never commit `.env` or secrets.
+Before editing tracked files on main, ask once to create an `ai/<short-kebab>` branch and switch before edits. Never commit, push, force-push, or amend unless I explicitly ask. Never commit `.env` or secrets.
 
 Before adding an import or dependency, check server/pyproject.toml or client/package.json (and uv pip show / npm list if unsure).
 
