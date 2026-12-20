@@ -57,7 +57,7 @@ The script brings up `mongodb` and `redis` before dumping. With Postgres enabled
 3. Set `BACKUP_OFFSITE_CMD` (no `--delete`) and `BACKUP_REQUIRE_OFFSITE=true` for prod.
 4. `make backup-install` (backup 04:20 + stale check 12:00 Europe/Warsaw). Confirm `crontab -l` and that cron’s `PATH` can see `docker`.
 5. Confirm Telegram “DB maintenance OK/FAILED” (and a stale alert if you delete `LAST_SUCCESS` and run `--check-stale`).
-6. Run a restore drill on a **throwaway** volume (below). Record the date.
+6. Run `make restore-drill` on the throwaway **`glorng-drill`** Compose project (below). Record the date.
 
 RPO for this site: last good daily Mongo + media. Redis is optional.
 
@@ -96,31 +96,24 @@ gunzip -c backups/mongodb/proj_portfolio_mongo_latest.archive.gz \
 
 Then restart app services and confirm `/api/health`.
 
-### Restore drill (throwaway — copy-paste)
+### Restore drill (throwaway)
 
-Use a separate Compose project so volumes do not collide with prod:
+Run [`scripts/restore_drill.sh`](../../scripts/restore_drill.sh) with `make restore-drill`. The script restores Mongo only into Compose project **`glorng-drill`** (`docker compose -f docker-compose.prod.yml -p glorng-drill`) and extracts the media archive into a spare directory. It never writes into live `MEDIA_DIR` or the default Compose project volumes. `mongorestore --drop` runs only against `glorng-drill`.
+
+Dumps come from an explicit path (`RESTORE_DRILL_MONGO_PATH` / `RESTORE_DRILL_MEDIA_PATH`), otherwise an operator-supplied offsite fetch command (`RESTORE_DRILL_FETCH_CMD`), otherwise `BACKUP_DIR` latest archives. Explicit paths win even when fetch is set. The fetch command is a host shell string only — no new package dependency. The script fails closed when Mongo or media archives are missing or empty, when `gzip -t` fails, or when the spare media dir is a live host media path.
 
 ```bash
-# 1) Fresh dump (or copy *_latest.archive.gz onto the drill host)
-make backup
+# Isolation / archive guards without starting containers:
+bash scripts/restore_drill.sh --self-check
 
-# 2) Throwaway Mongo (project name prefixes volumes: glorng-drill_*)
-docker compose -f docker-compose.prod.yml -p glorng-drill up -d mongodb
-# Wait until healthy, then restore into the drill instance:
-gunzip -c backups/mongodb/proj_portfolio_mongo_latest.archive.gz \
-  | docker compose -f docker-compose.prod.yml -p glorng-drill exec -T mongodb mongorestore \
-      --username "$MONGODB_USER" \
-      --password "$MONGODB_PASSWORD" \
-      --authenticationDatabase admin \
-      --archive \
-      --drop
+# Local dumps (or set RESTORE_DRILL_MONGO_PATH / RESTORE_DRILL_MEDIA_PATH)
+make restore-drill
 
-# 3) Optional media into a spare volume (not live MEDIA_DIR)
-mkdir -p /tmp/glorng-media-drill
-tar xzf backups/media/proj_portfolio_media_latest.tar.gz -C /tmp/glorng-media-drill
+# Offsite fetch into the spare fetch dir, then drill:
+# RESTORE_DRILL_FETCH_CMD='rsync -az user@offsite:/var/backups/glorng/ /tmp/glorng-restore-drill-fetch/'
+# make restore-drill
 
-# 4) Point a throwaway API at the drill Mongo (or mongosh spot-check login/tasks/recipes)
-# 5) Tear down when done:
+# Spot-check glorng-drill Mongo (mongosh) and /tmp/glorng-media-drill, then tear down:
 docker compose -f docker-compose.prod.yml -p glorng-drill down -v
 ```
 
@@ -128,9 +121,9 @@ Skip Redis restore unless you need blacklist/rate-limit replay from that point i
 
 ### Restore drill checklist
 
-1. Take a fresh `make backup` (or copy `*_latest.archive.gz`).
-2. Restore into a non-production Mongo (`-p glorng-drill` or empty volume).
-3. Confirm login + one domain read (e.g. recipes or tasks), or `mongosh` spot-check.
+1. Take a fresh `make backup`, copy `*_latest` archives, or set `RESTORE_DRILL_FETCH_CMD` to pull the offsite copy.
+2. Run `make restore-drill` so Mongo restore stays inside **`glorng-drill`**.
+3. Confirm login + one domain read (e.g. recipes or tasks), or `mongosh` spot-check, and inspect the spare media extract.
 4. Record date and outcome below (and in the deploy notes / PR that changes backup tooling).
 
 **Last restore drill:** _yyyy-mm-dd — operator fills after drill_

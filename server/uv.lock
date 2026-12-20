@@ -683,21 +683,21 @@ wheels = [
 
 [[package]]
 name = "elastic-transport"
-version = "9.4.2"
+version = "9.6.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
     { name = "sniffio" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/52/be/a719a217ed7f179c9e41821dff9dfd28415b21bc94da9d35fff84f7951b2/elastic_transport-9.4.2.tar.gz", hash = "sha256:366f4614f4544c5fb5d780c82f57af8f30492b44a68ed20750390aa81e20c2ea", size = 79310, upload-time = "2026-06-16T15:27:17.182Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/79/6d/27099537bc999afce52e05cc1a6e3bd72e1542c6a5db0895ec16bef96437/elastic_transport-9.6.1.tar.gz", hash = "sha256:85be894d7f4edfe8c2459b4d164a846deedd753efa9933b182233a24391d1409", size = 87053, upload-time = "2026-12-15T18:11:38.824Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0b/e4/9b7ef7a8e0bb416e0fe1879c92295041cf81e5a47e3c3110744e89b6eb35/elastic_transport-9.4.2-py3-none-any.whl", hash = "sha256:33dc89bb1855faa8b98ae8b036405a39c562778dbcdbe4a00a2eaf753148556c", size = 66314, upload-time = "2026-06-16T15:27:15.875Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/92/104c608753508422ffa26aa8e54c182162cbf457b1a25011f24679570429/elastic_transport-9.6.1-py3-none-any.whl", hash = "sha256:c8963943d3307d5ccd35d0c911dfffe709c2ff4f369570a238a59ba3392381f1", size = 69160, upload-time = "2026-12-15T18:11:37.386Z" },
 ]
 
 [[package]]
 name = "elasticsearch"
-version = "9.5.1"
+version = "9.6.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -706,9 +706,9 @@ dependencies = [
     { name = "sniffio" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/aa/b7/87bce7be89c822a63608e3c946a80d99fce1066ce9e9691bcb6b8ef57631/elasticsearch-9.5.1.tar.gz", hash = "sha256:98210cd96c256dd9936f58e1c762aba94da7db7d38d058bb0fbaf7e4b9567146", size = 930439, upload-time = "2026-09-09T20:17:03.842Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cf/90/43060abc3398aff96d4a855ef103cc70f65a3cde8210262615953c58e853/elasticsearch-9.6.1.tar.gz", hash = "sha256:9a202de46ec0319f9531fa307c1c5c8585a1848fb2b6d2b8b0d2b15826ff1319", size = 970751, upload-time = "2026-12-10T16:07:34.11Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/78/6e/047d517a64249abd0a1b5b8c9f8244e3bf48c6916d5a68e9c76c52fc266d/elasticsearch-9.5.1-py3-none-any.whl", hash = "sha256:a980d8888ae70c03f0a1db6b2c5e3e39bf4e235abea737f522d2fd1d2d20bb99", size = 1018374, upload-time = "2026-09-09T20:17:00.18Z" },
+    { url = "https://files.pythonhosted.org/packages/bd/71/d09956a058ea7f83162d29868b12dfe5ba702fee6420bd9daadf4c9f129f/elasticsearch-9.6.1-py3-none-any.whl", hash = "sha256:4f28dade6bd13320f064e0e02164be97f4db4d5cce032b7bb72178e4bf627f0a", size = 1051617, upload-time = "2026-12-10T16:07:30.749Z" },
 ]
 
 [package.optional-dependencies]
@@ -854,7 +854,7 @@ requires-dist = [
     { name = "dateparser", specifier = "==1.5.*" },
     { name = "defusedxml", specifier = "==0.7.*" },
     { name = "elastic-opentelemetry", specifier = "==1.18.*" },
-    { name = "elasticsearch", extras = ["async"], specifier = "==9.5.*" },
+    { name = "elasticsearch", extras = ["async"], specifier = "==9.6.*" },
     { name = "fastapi", specifier = "==0.168.*" },
     { name = "google-api-python-client", specifier = "==2.204.*" },
     { name = "google-auth", specifier = "==2.63.*" },
@@ -879,7 +879,7 @@ requires-dist = [
     { name = "python-multipart", specifier = "==0.0.*" },
     { name = "redis", extras = ["hiredis"], specifier = "==8.2.*" },
     { name = "segno", specifier = ">=1.6.6,<2" },
-    { name = "sentry-sdk", extras = ["fastapi"], specifier = "==3.0.*" },
+    { name = "sentry-sdk", extras = ["fastapi"], specifier = "==3.1.*" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = "==2.1.*" },
     { name = "uvicorn", extras = ["standard"], specifier = "==0.56.*" },
     { name = "weasyprint", specifier = "==70.*" },
@@ -2243,15 +2243,15 @@ wheels = [
 
 [[package]]
 name = "sentry-sdk"
-version = "3.0.1"
+version = "3.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5a/25/705f7ede684ad1221c46b82f4dc41946cd3ad674b129fe43e8bbf09dfedb/sentry_sdk-3.0.1.tar.gz", hash = "sha256:f70e3b7e789e2bfbb8d5614615037ab73303647aa7f782cc442452c6289696d7", size = 894494, upload-time = "2026-11-25T13:07:08.45Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0c/35/9e197be685a532adcb86a4cf7f791b2a590e072b9b65389429e5fdec9c47/sentry_sdk-3.1.0.tar.gz", hash = "sha256:f1c58b825e0399a75b79b624011ad68df74569c4da6b7095d938d5b04639668b", size = 901765, upload-time = "2026-12-10T09:07:44.605Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a3/42/71f6dc2a1179b54526ca93b429e7311953c944eafb5424ce4ed065a32a25/sentry_sdk-3.0.1-py3-none-any.whl", hash = "sha256:feb0c131d2e497842e968f13363ef5f065f61d2517be005328766bc00e28e4b8", size = 477923, upload-time = "2026-11-25T13:07:06.904Z" },
+    { url = "https://files.pythonhosted.org/packages/73/e0/613112f430dbb739b3e467ce4211092402f7dcd46f2c656ef2bbcdf136cb/sentry_sdk-3.1.0-py3-none-any.whl", hash = "sha256:9fb72ef170a4f59c82e7f4ff01232beefc0160c1cd0eca713c4dac4e0d2a0687", size = 482897, upload-time = "2026-12-10T09:07:43.418Z" },
 ]
 
 [[package]]

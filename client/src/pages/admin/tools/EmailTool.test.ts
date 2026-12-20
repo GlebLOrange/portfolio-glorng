@@ -8,13 +8,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import EmailTool from "@/pages/admin/tools/EmailTool.vue";
 import { EMAIL_DRAFT_STORAGE_KEY, writeEmailDraft } from "@/utils/emailDraft";
 
-const { postMock, toastMock } = vi.hoisted(() => ({
+const { postMock, getMock, toastMock } = vi.hoisted(() => ({
   postMock: vi.fn(),
+  getMock: vi.fn(),
   toastMock: vi.fn(),
 }));
 
 vi.mock("@/composables/useApi", () => ({
-  api: { post: postMock },
+  api: { post: postMock, get: getMock },
 }));
 
 vi.mock("@/composables/useNotify", () => ({
@@ -27,19 +28,38 @@ vi.mock("@/components/layout/PageShell.vue", () => ({
 
 beforeEach(() => {
   setActivePinia(createPinia());
+  getMock.mockResolvedValue({
+    data: {
+      from_address: "noreply@glorng.dev",
+      reply_to: "operator@glorng.dev",
+    },
+  });
 });
 
 afterEach(() => {
   sessionStorage.clear();
   postMock.mockReset();
+  getMock.mockReset();
   toastMock.mockReset();
 });
 
 describe("EmailTool", () => {
-  it("sanitizes preview HTML before rendering", async () => {
+  it("loads envelope and shows From / Reply-To", async () => {
+    const wrapper = mount(EmailTool);
+    await vi.waitFor(() => {
+      expect(wrapper.text()).toContain("from noreply@glorng.dev");
+    });
+    expect(wrapper.text()).toContain("reply-to operator@glorng.dev");
+    expect(getMock).toHaveBeenCalledWith("/tools/email/envelope");
+  });
+
+  it("sanitizes preview HTML before rendering and shows envelope", async () => {
     postMock.mockResolvedValue({
       data: {
         html: '<p>Safe</p><script>alert("x")</script>',
+        from_address: "noreply@glorng.dev",
+        reply_to: "operator@glorng.dev",
+        to: "preview@example.com",
       },
     });
 
@@ -59,6 +79,7 @@ describe("EmailTool", () => {
     );
     await vi.waitFor(() => expect(wrapper.html()).toContain("Safe"));
     expect(wrapper.html()).not.toContain("<script");
+    expect(wrapper.text()).toContain("preview@example.com");
   });
 
   it("consumes a sessionStorage draft on mount and clears it", async () => {

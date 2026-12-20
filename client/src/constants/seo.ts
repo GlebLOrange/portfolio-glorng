@@ -2,7 +2,7 @@
 export const SITE_NAME = "Gleb.Y";
 export const DEFAULT_DOCUMENT_TITLE = `${SITE_NAME} — Python Backend / FastAPI Engineer`;
 export const DEFAULT_DESCRIPTION =
-  "Gleb.Y — Python Backend / FastAPI Engineer. Production APIs, auth, workers, data stores, and CI/CD. Full-stack capable.";
+  "Gleb.Y — Python Backend / FastAPI Engineer. I build production APIs, auth, workers, and deploys — this site is a live example.";
 
 export function formatDocumentTitle(pageTitle?: string | null): string {
   const trimmed = pageTitle?.trim();
