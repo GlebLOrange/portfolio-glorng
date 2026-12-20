@@ -24,8 +24,8 @@ const chartData = computed(() => {
     typeof document !== "undefined"
       ? getComputedStyle(document.documentElement)
           .getPropertyValue("--color-surface-dark")
-          .trim() || "#111318"
-      : "#111318";
+          .trim() || "#09090b"
+      : "#09090b";
   return {
     labels: props.labels,
     datasets: [
@@ -49,7 +49,7 @@ const chartOptions = computed(() => {
         position: "right" as const,
         labels: {
           color: text,
-          font: { family: "IBM Plex Sans, Segoe UI, system-ui, sans-serif", size: 10 },
+          font: { family: "Inter, Segoe UI, system-ui, sans-serif", size: 10 },
         },
       },
     },

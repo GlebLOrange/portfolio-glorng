@@ -65,7 +65,9 @@ describe("ResumeHero", () => {
   it("calls downloadResumeExport when Download PDF is clicked", async () => {
     const wrapper = mount(ResumeHeroHarness);
 
-    const pdfBtn = wrapper.findAll("button").find((button) => button.text().includes("Download PDF"));
+    const pdfBtn = wrapper
+      .findAll("button")
+      .find((button) => button.text().includes("Download PDF"));
     expect(pdfBtn).toBeTruthy();
     await pdfBtn!.trigger("click");
     await flushPromises();
@@ -81,7 +83,9 @@ describe("ResumeHero", () => {
 
     const wrapper = mount(ResumeHeroHarness);
 
-    const pdfBtn = wrapper.findAll("button").find((button) => button.text().includes("Download PDF"));
+    const pdfBtn = wrapper
+      .findAll("button")
+      .find((button) => button.text().includes("Download PDF"));
     expect(pdfBtn).toBeTruthy();
     await pdfBtn!.trigger("click");
     await flushPromises();

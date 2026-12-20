@@ -1,27 +1,6 @@
 @import "tailwindcss";
 /* Critical faces preloaded from /fonts/ (see index.html). */
 @font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url("/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url("/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  src: url("/fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2");
-}
-@font-face {
   font-family: "Inter";
   font-style: normal;
   font-display: swap;
@@ -58,128 +37,93 @@
 }
 
 /*
-  Obsidian-charcoal + amber dual-theme palette. Token *names* stay stable for Tailwind;
+  Zinc dual-theme palette. Token *names* stay stable for Tailwind;
   values switch on html[data-theme]. surface-dark = page bg, surface-light = primary text.
-  Roles: primary = CTA fill (with on-primary dark ink), tertiary = AA accent text/link/eyebrow,
+  Roles: primary = CTA fill, tertiary = AA accent text/link/eyebrow,
   status-cyan = info/secondary blue. accent-coral aliases primary so existing utilities follow.
 */
 :root,
 html[data-theme="dark"] {
   color-scheme: dark;
-  /* Obsidian charcoal + single warm amber accent. */
-  --palette-primary: #f0943d;
-  --palette-on-primary: #141210;
-  --palette-primary-container: #7c2d12;
-  --palette-on-primary-container: #ffedd5;
-  /* Legacy alias → primary */
+  --palette-primary: #fafafa;
+  --palette-on-primary: #09090b;
+  --palette-primary-container: #27272a;
+  --palette-on-primary-container: #fafafa;
   --palette-accent-coral: var(--palette-primary);
-  --palette-status-success: #6ee7b7;
+  --palette-status-success: #34d399;
   --palette-status-cyan: #7dd3fc;
   --palette-status-error: #fca5a5;
   --palette-error-container: #7f1d1d;
   --palette-on-error: #ffffff;
   --palette-status-critical: #fecaca;
   --palette-status-warning: #fbbf24;
-  --palette-surface-light: #eef1f6;
-  --palette-surface-sage: #9ba3b0;
-  --palette-surface-mid: #9ba3b0;
-  /* Same as sage — ≥4.5:1 on page, card, and grid */
-  --palette-surface-muted: #9ba3b0;
-  --palette-surface-dark: #111318;
-  --palette-surface-card: #181b22;
-  --palette-surface-border: #2c313d;
-  --palette-surface-grid: #20242d;
-  --palette-tertiary: #f5a654;
-  --palette-on-tertiary: #141210;
-  --palette-tertiary-container: #7c2d12;
-  --palette-on-tertiary-container: #ffedd5;
+  --palette-surface-light: #fafafa;
+  --palette-surface-sage: #a1a1aa;
+  --palette-surface-mid: #a1a1aa;
+  --palette-surface-muted: #a1a1aa;
+  --palette-surface-dark: #09090b;
+  --palette-surface-card: #18181b;
+  --palette-surface-border: #27272a;
+  --palette-surface-grid: #27272a;
+  --palette-tertiary: #fafafa;
+  --palette-on-tertiary: #09090b;
+  --palette-tertiary-container: #27272a;
+  --palette-on-tertiary-container: #fafafa;
   --palette-accent-violet: var(--palette-tertiary);
-  --palette-accent-golden: #9ba3b0;
+  --palette-accent-golden: #a1a1aa;
   --palette-custom: var(--palette-status-cyan);
-  --palette-on-custom: #141210;
-  /* Section bar+label ink */
-  --palette-label-ink: #f5a654;
+  --palette-on-custom: #09090b;
+  --palette-label-ink: #fafafa;
   --palette-on-accent: var(--palette-on-primary);
-  --palette-theme-color: #111318;
-  --diagram-bg: #14171e;
-  --diagram-node: #1e232e;
-  --diagram-stroke: #323949;
-  --diagram-ink: #eef1f6;
-  --diagram-accent: #f5a654;
+  --palette-theme-color: #09090b;
+  --diagram-bg: #18181b;
+  --diagram-node: #27272a;
+  --diagram-stroke: #3f3f46;
+  --diagram-ink: #fafafa;
+  --diagram-accent: #fafafa;
   --site-bg-image: none;
-  --site-bg-scrim: linear-gradient(
-    145deg,
-    #111318 0%,
-    color-mix(in srgb, #111318 88%, transparent) 55%,
-    #181b22 100%
-  );
-}
-
-/* M3 Tonal Dark applies on the Portfolio route only. */
-html[data-theme="dark"]:has(.portfolio-cv--m3) {
-  --palette-primary: #f59e0b;
-  --palette-surface-light: #f3f4f6;
-  --palette-surface-sage: #9ca3af;
-  --palette-surface-mid: #9ca3af;
-  --palette-surface-muted: #9ca3af;
-  --palette-surface-dark: #0f1115;
-  --palette-surface-card: #16191f;
-  --palette-surface-border: #2a303a;
-  --palette-surface-grid: #1e222a;
-  --palette-tertiary: #f59e0b;
-  --palette-accent-golden: #9ca3af;
-  --palette-label-ink: #f59e0b;
-  --palette-theme-color: #0f1115;
-  --diagram-bg: #1e222a;
-  --diagram-node: #252a33;
-  --diagram-stroke: #3a414d;
-  --diagram-ink: #f3f4f6;
-  --diagram-accent: #f59e0b;
   --site-bg-scrim: none;
 }
 
 html[data-theme="light"] {
   color-scheme: light;
-  /* Cool light companion; amber CTAs use dark ink, text accents use tertiary (≥4.5:1). */
-  --palette-primary: #d97724;
-  --palette-on-primary: #141210;
-  --palette-primary-container: #fff7ed;
-  --palette-on-primary-container: #9a3e08;
-  /* Legacy alias → primary */
+  --palette-primary: #09090b;
+  --palette-on-primary: #ffffff;
+  --palette-primary-container: #f4f4f5;
+  --palette-on-primary-container: #09090b;
   --palette-accent-coral: var(--palette-primary);
-  --palette-status-success: #147236;
+  --palette-status-success: #047857;
   --palette-status-cyan: #1d4ed8;
   --palette-status-error: #b91c1c;
   --palette-error-container: #fee2e2;
   --palette-on-error: #ffffff;
   --palette-status-critical: #991b1b;
   --palette-status-warning: #925306;
-  --palette-surface-light: #14171f;
-  --palette-surface-sage: #57606e;
-  --palette-surface-mid: #57606e;
-  --palette-surface-muted: #57606e; /* ≥4.5:1 on page, card, grid */
-  --palette-surface-dark: #f7f8fa;
-  --palette-surface-card: #ffffff;
-  --palette-surface-border: #d6dce5;
-  --palette-surface-grid: #eef1f5;
-  --palette-tertiary: #9a3e08;
+  --palette-surface-light: #09090b;
+  --palette-surface-sage: #71717a;
+  --palette-surface-mid: #71717a;
+  --palette-surface-muted: #71717a;
+  --palette-surface-dark: #ffffff;
+  --palette-surface-card: #fafafa;
+  --palette-surface-border: #e4e4e7;
+  --palette-surface-grid: #fafafa;
+  --palette-tertiary: #09090b;
   --palette-on-tertiary: #ffffff;
-  --palette-tertiary-container: #fff7ed;
-  --palette-on-tertiary-container: #7c2d12;
+  --palette-tertiary-container: #f4f4f5;
+  --palette-on-tertiary-container: #09090b;
   --palette-accent-violet: var(--palette-tertiary);
-  --palette-accent-golden: #57606e;
+  --palette-accent-golden: #71717a;
   --palette-custom: var(--palette-status-cyan);
   --palette-on-custom: #ffffff;
-  /* Section bar+label ink */
-  --palette-label-ink: #9a3e08;
+  --palette-label-ink: #09090b;
   --palette-on-accent: var(--palette-on-primary);
-  --palette-theme-color: #f7f8fa;
-  --diagram-bg: #f4f6f9;
+  --palette-theme-color: #ffffff;
+  --diagram-bg: #fafafa;
   --diagram-node: #ffffff;
-  --diagram-stroke: #cbd5e1;
-  --diagram-ink: #14171f;
-  --diagram-accent: #9a3e08;
-  --site-bg-scrim: linear-gradient(145deg, #f7f8fa 0%, #eef1f5 42%, #e6eaf0 100%);
+  --diagram-stroke: #e4e4e7;
+  --diagram-ink: #09090b;
+  --diagram-accent: #09090b;
+  --site-bg-scrim: none;
   --site-bg-image: none;
 }
 
@@ -193,7 +137,7 @@ html[data-theme="light"] {
 }
 
 @theme {
-  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
   /* Self-hosted JetBrains Mono for public portfolio signature. */
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   /* Map medium → 600 (loaded face). */
@@ -739,7 +683,7 @@ html[data-theme="light"] {
 }
 
 @utility cta-hero {
-  /* Solid burnt-tangerine hire CTA — Figma primary; 44px min height */
+  /* Solid zinc hire CTA; 44px min height */
   @apply min-h-11 h-11 px-4 rounded-lg border border-accent-coral bg-accent-coral text-on-accent text-sm font-semibold transition-colors inline-flex items-center justify-center;
   &:hover:not(:disabled) {
     @apply brightness-95;
@@ -849,13 +793,13 @@ html[data-theme="light"] {
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 0.875rem 0.875rem;
-  /* dark theme (default): surface-muted #9ba3b0 */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%239ba3b0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* dark theme (default): surface-muted #a1a1aa */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 html[data-theme="light"] .field-select-chevron {
-  /* light theme: surface-muted #57606e */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%2357606e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* light theme: surface-muted #71717a */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 @utility alert-surface-warning {
@@ -968,11 +912,12 @@ label {
   }
 }
 
-/* M3 Tonal Portfolio surface + shared public header chrome. */
+/* Zinc bento portfolio surface + sticky blurred header. */
 #site-header,
 #nav-mobile-menu {
-  font-family: Inter, "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  background-color: var(--color-surface-card);
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  background-color: color-mix(in srgb, var(--color-surface-dark) 80%, transparent);
+  backdrop-filter: blur(12px);
   box-shadow: none;
 }
 
@@ -980,184 +925,53 @@ label {
   max-width: 1120px;
 }
 
-.portfolio-cv--m3 {
-  font-family: Inter, "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.6;
+.portfolio-cv--bento {
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
   letter-spacing: 0;
-  --text-editorial-hero: 36px;
-  --text-editorial-hero-leading: 1.15;
-  --text-editorial-hero-tracking: -0.02em;
+  --text-editorial-hero: clamp(2.25rem, 5vw, 3.75rem);
+  --text-editorial-hero-leading: 1.08;
+  --text-editorial-hero-tracking: -0.03em;
 }
 
-.portfolio-m3-shell {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 8px;
-  row-gap: 48px;
+.portfolio-bento-shell {
   width: 100%;
-  max-width: 960px;
+  max-width: 72rem;
   margin-inline: auto;
-  padding: 24px 24px 64px;
+  padding: 1.5rem 1.5rem 4rem;
 }
 
-.portfolio-m3-shell > * {
-  grid-column: 1 / -1;
-  min-width: 0;
+.bento-card {
+  border: 1px solid var(--color-surface-border);
+  border-radius: 1rem;
+  background: var(--color-surface-card);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.25s ease;
 }
 
-.portfolio-cv--m3 h2 {
-  font-size: 22px;
-  line-height: 1.3;
-  font-weight: 600;
+.bento-card:hover {
+  border-color: color-mix(in srgb, var(--color-surface-muted) 70%, var(--color-surface-border));
+  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.07);
 }
 
-.portfolio-cv--m3 h3,
-.portfolio-cv--m3 .card-title {
-  font-size: 18px;
-  line-height: 1.35;
-  font-weight: 600;
-}
-
-.portfolio-cv--m3 .text-body,
-.portfolio-cv--m3 p {
-  font-size: 15px;
-  line-height: 1.6;
-}
-
-.portfolio-cv--m3 .portfolio-cv-chip,
-.portfolio-cv--m3 .experience-period,
-.portfolio-cv--m3 .education-period {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.portfolio-cv--m3 [id] {
-  scroll-margin-top: 8.5rem;
+.bg-dot-grid {
+  background-image: radial-gradient(var(--color-surface-border) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 #site-header .nav-current {
   box-shadow: inset 0 -2px 0 var(--color-surface-light);
 }
 
-.portfolio-cv--m3 .bg-tertiary {
-  background-color: var(--color-surface-muted);
+.portfolio-cv--bento [id] {
+  scroll-margin-top: 6.5rem;
 }
 
-.portfolio-cv--m3 .rounded-lg,
-.portfolio-cv--m3 .rounded-xl,
-.portfolio-cv--m3 article,
-.portfolio-cv--m3 aside {
-  border-radius: 8px;
-  box-shadow: none;
-}
-
-.portfolio-cv--m3 .text-tertiary,
-.portfolio-cv--m3 .text-label-ink,
-.portfolio-cv--m3 .text-link {
-  color: var(--color-surface-sage);
-}
-
-.portfolio-cv--m3 .cta-hero,
-.portfolio-cv--m3 .bg-accent-coral {
-  color: var(--color-on-accent);
-}
-
-.portfolio-cv--m3 .resume-hero {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 8px;
-  align-items: stretch;
-}
-
-.portfolio-cv--m3 .resume-hero-copy {
-  grid-column: span 7;
-}
-
-.portfolio-cv--m3 .resume-hero-aside {
-  grid-column: span 5;
-}
-
-.portfolio-m3-overview {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.portfolio-m3-overview .portfolio-m3-about {
-  grid-column: span 7;
-  order: 1;
-}
-
-.portfolio-m3-overview .portfolio-m3-glance {
-  grid-column: span 5;
-  order: 2;
-}
-
-.portfolio-m3-overview .portfolio-m3-skills {
-  grid-column: 1 / -1;
-  order: 3;
-}
-
-.portfolio-cv--m3 .skills-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.portfolio-cv--m3 .skills-grid-card {
-  border-radius: 8px;
-  background: var(--color-surface-card);
-  padding: 16px;
-  box-shadow: none;
-}
-
-.portfolio-cv--m3 .portfolio-cv-chip {
-  border-radius: 9999px;
-  background-color: var(--color-surface-grid);
-  border-color: transparent;
-  color: var(--color-surface-light);
-}
-
-.portfolio-cv--m3 .portfolio-cv-chip:hover {
-  border-color: var(--color-accent-coral);
-}
-
-.portfolio-cv--m3 .case-study-diagram {
+.portfolio-cv--bento .case-study-diagram {
   background-color: var(--diagram-bg);
   border: 1px solid var(--color-surface-border);
-  border-radius: 8px;
-  box-shadow: none;
-}
-
-.portfolio-cv--m3 .experience-period,
-.portfolio-cv--m3 .education-period {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 9999px;
-  background: var(--color-surface-grid);
-  padding: 4px 10px;
-  color: var(--color-surface-sage);
-}
-
-@media (width < 768px) {
-  .portfolio-m3-shell,
-  .portfolio-cv--m3 .resume-hero,
-  .portfolio-m3-overview {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .portfolio-cv--m3 .resume-hero-copy,
-  .portfolio-cv--m3 .resume-hero-aside,
-  .portfolio-m3-overview .portfolio-m3-about,
-  .portfolio-m3-overview .portfolio-m3-glance {
-    grid-column: 1 / -1;
-  }
-
-  .portfolio-cv--m3 .skills-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  border-radius: 0.75rem;
 }
 
 /** Neutral monochrome tech/skill chips — hairline border on surface-grid. */
@@ -1279,26 +1093,26 @@ h6,
     color-scheme: light;
     --palette-surface-dark: #ffffff;
     --palette-surface-card: #ffffff;
-    --palette-surface-grid: #f3f4f6;
-    --palette-surface-border: #d1d5db;
-    --palette-surface-light: #111827;
-    --palette-surface-sage: #4b5563;
-    --palette-surface-mid: #4b5563;
-    --palette-surface-muted: #4b5563;
-    --palette-primary: #9a3e08;
+    --palette-surface-grid: #fafafa;
+    --palette-surface-border: #e4e4e7;
+    --palette-surface-light: #09090b;
+    --palette-surface-sage: #3f3f46;
+    --palette-surface-mid: #3f3f46;
+    --palette-surface-muted: #3f3f46;
+    --palette-primary: #09090b;
     --palette-on-primary: #ffffff;
-    --palette-tertiary: #9a3e08;
-    --palette-status-success: #147236;
+    --palette-tertiary: #09090b;
+    --palette-status-success: #047857;
     --palette-status-cyan: #1d4ed8;
     --palette-status-warning: #925306;
     --palette-status-error: #b91c1c;
-    --palette-label-ink: #9a3e08;
-    --palette-accent-golden: #4b5563;
+    --palette-label-ink: #09090b;
+    --palette-accent-golden: #3f3f46;
     --diagram-bg: #ffffff;
-    --diagram-node: #f9fafb;
-    --diagram-stroke: #9ca3af;
-    --diagram-ink: #111827;
-    --diagram-accent: #9a3e08;
+    --diagram-node: #fafafa;
+    --diagram-stroke: #e4e4e7;
+    --diagram-ink: #09090b;
+    --diagram-accent: #09090b;
     --site-bg-scrim: none;
     --site-bg-image: none;
   }
@@ -1377,4 +1191,3 @@ h6,
     scroll-behavior: auto !important;
   }
 }
-

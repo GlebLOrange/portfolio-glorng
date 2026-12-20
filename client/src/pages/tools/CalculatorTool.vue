@@ -259,7 +259,10 @@ function onKeypadKeydown(event: KeyboardEvent): void {
     clear();
     return;
   }
-  if (loading.value && (event.key === "Enter" || event.key === "=" || ["+", "-", "*", "/"].includes(event.key))) {
+  if (
+    loading.value &&
+    (event.key === "Enter" || event.key === "=" || ["+", "-", "*", "/"].includes(event.key))
+  ) {
     event.preventDefault();
     return;
   }
@@ -314,6 +317,8 @@ function onKeypadKeydown(event: KeyboardEvent): void {
           </div>
         </div>
 
+        <!-- Keypad shell owns digit/operator shortcuts; inner keys stay real buttons. -->
+        <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
         <div
           class="tool-grid rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
           tabindex="0"

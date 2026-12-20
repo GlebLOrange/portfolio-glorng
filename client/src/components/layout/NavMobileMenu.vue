@@ -130,6 +130,17 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         >
           Tools
         </RouterLink>
+
+        <RouterLink
+          v-if="!auth.isAuthenticated"
+          to="/login"
+          class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
+          :class="{ 'text-surface-light nav-current': navSection === 'login' }"
+          :aria-current="navSection === 'login' ? 'page' : undefined"
+          @click="emit('close')"
+        >
+          Login
+        </RouterLink>
       </template>
 
       <template v-if="isPortfolio">

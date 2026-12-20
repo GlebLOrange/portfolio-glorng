@@ -65,7 +65,9 @@ const {
   tryOpenFromQuery,
 } = useRecipes();
 
-useScrollListFingerprint(() => `${search.value}:${tag.value}:${sort.value}:${recipes.value.length}`);
+useScrollListFingerprint(
+  () => `${search.value}:${tag.value}:${sort.value}:${recipes.value.length}`,
+);
 
 onMounted(async () => {
   await Promise.all([loadRecipes(), loadRecipeTags()]);
@@ -91,8 +93,7 @@ function editRecipeFromCard(recipe: Recipe): void {
 }
 
 const showRecipesPager = computed(
-  () =>
-    !listLoading.value && !listError.value && (recipes.value.length > 0 || page.value > 1),
+  () => !listLoading.value && !listError.value && (recipes.value.length > 0 || page.value > 1),
 );
 
 const emptyDescription = computed(() => {

@@ -2,19 +2,19 @@
 
 /** Dark-theme fallbacks (match main.css :root / data-theme=dark). */
 const CHART_COLOR_VARS = [
-  ["--color-accent-coral", "#f0943d"],
-  ["--color-status-success", "#6ee7b7"],
+  ["--color-accent-coral", "#fafafa"],
+  ["--color-status-success", "#34d399"],
   ["--color-status-warning", "#fbbf24"],
   ["--color-status-error", "#fca5a5"],
   ["--color-status-cyan", "#7dd3fc"],
-  ["--color-surface-mid", "#9ba3b0"],
-  ["--color-surface-muted", "#9ba3b0"],
-  ["--color-surface-border", "#2c313d"],
+  ["--color-surface-mid", "#a1a1aa"],
+  ["--color-surface-muted", "#a1a1aa"],
+  ["--color-surface-border", "#27272a"],
 ] as const;
 
-const CHART_GRID_FALLBACK = "#20242d";
-const CHART_TEXT_FALLBACK = "#9ba3b0";
-const FONT_FAMILY = "IBM Plex Sans, Segoe UI, system-ui, sans-serif";
+const CHART_GRID_FALLBACK = "#27272a";
+const CHART_TEXT_FALLBACK = "#a1a1aa";
+const FONT_FAMILY = "Inter, Segoe UI, system-ui, sans-serif";
 
 function cssVar(name: string, fallback: string): string {
   if (typeof document === "undefined") return fallback;

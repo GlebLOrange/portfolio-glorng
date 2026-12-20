@@ -134,9 +134,7 @@ watch(
   <Card class="w-full">
     <div class="flex min-w-0 flex-col gap-3">
       <div class="flex w-full items-center gap-1">
-        <p class="text-xs text-surface-mid">
-          Live EUR, USD, PLN, and BYN rates.
-        </p>
+        <p class="text-xs text-surface-mid">Live EUR, USD, PLN, and BYN rates.</p>
         <FieldHelp v-if="ratesHelpText" class="ml-auto" :text="ratesHelpText" />
       </div>
 

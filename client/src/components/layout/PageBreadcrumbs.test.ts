@@ -32,7 +32,7 @@ describe("PageBreadcrumbs", () => {
     expect(current.classes()).toContain("text-xl");
     expect(current.classes()).not.toContain("accent-gradient");
     expect(current.find("svg").exists()).toBe(false);
-    expect(wrapper.text()).toMatch(/admin\s*\/\s*app logs/);
+    expect(wrapper.text()).toMatch(/admin\s*·\s*app logs/);
   });
 
   it("keeps elevated current crumb as a link when to is set", () => {

@@ -23,7 +23,9 @@ const role = computed(() => props.currentRole ?? props.resume.experience[0] ?? n
         Live system architecture
       </p>
 
-      <div class="case-study-diagram mt-3 overflow-hidden rounded-lg border border-surface-border bg-surface-grid">
+      <div
+        class="case-study-diagram mt-3 overflow-hidden rounded-lg border border-surface-border bg-surface-grid"
+      >
         <svg
           data-arch-diagram="live-system-flow"
           viewBox="0 0 320 132"

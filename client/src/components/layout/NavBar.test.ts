@@ -97,10 +97,10 @@ describe("NavBar", () => {
     });
 
     const links = wrapper.findAll("a").map((link) => link.text());
-    expect(links).toEqual(expect.arrayContaining(["Portfolio", "Tools", "News"]));
+    expect(links).toEqual(expect.arrayContaining(["Portfolio", "Tools", "News", "Login"]));
     expect(wrapper.get('a[href="/tools"]').text()).toContain("Tools");
     expect(wrapper.get('a[href="/news"]').text()).toContain("News");
-    expect(wrapper.find('a[href="/login"]').exists()).toBe(false);
+    expect(wrapper.get('a[href="/login"]').text()).toContain("Login");
     expect(wrapper.find('a[href="/admin"]').exists()).toBe(false);
     expect(wrapper.text()).not.toContain("Admin");
   });

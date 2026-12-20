@@ -35,8 +35,7 @@ describe("PasswordGeneratorTool", () => {
     vi.mocked(api.post).mockClear();
   });
 
-  it("renders length input with visible label, charset chips, and generate button",
- () => {
+  it("renders length input with visible label, charset chips, and generate button", () => {
     const wrapper = mount(PasswordGeneratorTool, mountOptions);
 
     const form = wrapper.find("form");

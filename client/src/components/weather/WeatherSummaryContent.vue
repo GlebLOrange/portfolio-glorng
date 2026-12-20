@@ -141,8 +141,10 @@ onMounted(async () => {
         </time>
       </div>
       <p :class="temperatureClass" aria-hidden="true">
-        <span>{{ temperature }}</span
-        ><span class="ml-0.5 text-sm font-semibold text-accent-coral/80">°C</span>
+        <span>{{ temperature }}</span><span
+          class="ml-0.5 text-sm font-semibold text-accent-coral/80"
+          >°C</span
+        >
       </p>
       <template v-if="dense">
         <div class="flex w-full min-w-0 flex-col gap-0.5" :class="stackClass">

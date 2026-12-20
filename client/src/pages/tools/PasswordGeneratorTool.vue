@@ -142,7 +142,10 @@ onMounted(() => {
   >
     <ToolLayout>
       <Card class="mx-auto !w-max max-w-full">
-        <form class="flex w-max max-w-full min-w-0 flex-col gap-3" @submit.prevent="generatePassword">
+        <form
+          class="flex w-max max-w-full min-w-0 flex-col gap-3"
+          @submit.prevent="generatePassword"
+        >
           <div class="flex min-w-0 flex-wrap items-end gap-2">
             <BaseInput
               v-model.number="length"
@@ -172,10 +175,7 @@ onMounted(() => {
                   'inline-flex h-11 shrink-0 items-center rounded-lg border px-2 font-data text-xs leading-none transition-colors',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50',
                   chip.active
-                    ? [
-                        familyBadgeClass(chip.tone ?? '1xx'),
-                        'ring-1 ring-inset ring-current/35',
-                      ]
+                    ? [familyBadgeClass(chip.tone ?? '1xx'), 'ring-1 ring-inset ring-current/35']
                     : 'border-transparent bg-transparent text-surface-mid hover:border-surface-border/50',
                 ]"
                 @click="chip.toggle()"
@@ -192,7 +192,9 @@ onMounted(() => {
               :disabled="loading || !hasCharset"
             >
               <span class="inline-grid justify-items-center">
-                <span class="invisible col-start-1 row-start-1" aria-hidden="true">generating…</span>
+                <span class="invisible col-start-1 row-start-1" aria-hidden="true"
+                  >generating…</span
+                >
                 <span class="col-start-1 row-start-1">
                   {{ loading ? "generating…" : "generate" }}
                 </span>
@@ -233,7 +235,12 @@ onMounted(() => {
                 >
                   <RefreshIcon class-name="size-4" />
                 </IconActionButton>
-                <IconCopyButton size="field" quiet :disabled="!generated" @click="copy(generated)" />
+                <IconCopyButton
+                  size="field"
+                  quiet
+                  :disabled="!generated"
+                  @click="copy(generated)"
+                />
               </template>
             </BaseInput>
           </div>

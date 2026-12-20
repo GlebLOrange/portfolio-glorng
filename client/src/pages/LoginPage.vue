@@ -53,7 +53,8 @@ async function handleLogin(): Promise<void> {
     formError.value = "Enter your password.";
     await nextTick();
     const pwd = formEl.value?.querySelector<HTMLElement>('input[type="password"]');
-    pwd?.focus() ?? focusEditableField(formEl.value);
+    if (pwd) pwd.focus();
+    else focusEditableField(formEl.value);
     return;
   }
 
