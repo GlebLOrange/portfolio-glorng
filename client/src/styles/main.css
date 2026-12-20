@@ -239,9 +239,13 @@ html[data-theme="light"] {
   --page-chrome-h-fallback: calc(3rem + 1rem + 0.75rem);
 }
 
-/** Icon chrome parked in the gutter just past the content shell’s right edge. */
+/** Icon chrome parked in the gutter just past the content shell’s right edge.
+    Below 1180px it pins to the viewport edge, same as the scroll rail. */
 @utility shell-outside-end {
-  @apply absolute right-0 z-10 translate-x-[calc(100%+15px)] mr-[env(safe-area-inset-right)];
+  @apply fixed right-[calc(0.5rem+env(safe-area-inset-right))] z-10;
+  @media (width >= 1180px) {
+    @apply absolute right-0 translate-x-[calc(100%+15px)] mr-[env(safe-area-inset-right)];
+  }
 }
 
 /** Scroll controls: outside gutter at ≥1180px; pinned to the viewport edge below (page-shell pads for them). */
@@ -250,6 +254,15 @@ html[data-theme="light"] {
   @media (width >= 1180px) {
     @apply absolute right-0 translate-x-[calc(100%+15px)] mr-[env(safe-area-inset-right)];
   }
+}
+
+.scroll-rail-up {
+  top: 14%;
+}
+
+.scroll-rail-down {
+  top: auto;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
 }
 
 @utility page-body {
