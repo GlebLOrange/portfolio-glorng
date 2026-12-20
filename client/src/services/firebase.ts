@@ -1,6 +1,6 @@
 import type { FirebaseApp } from "firebase/app";
 import type { Analytics } from "firebase/analytics";
-import type { Router } from "vue-router";
+import type { RouteLocationNormalized, Router } from "vue-router";
 
 import { isFirebaseAnalyticsEnabled, isFirebaseEnabled } from "@/constants/firebase";
 import { scrubSensitivePath } from "@/utils/sensitiveUrl";
@@ -8,6 +8,17 @@ import { scrubSensitivePath } from "@/utils/sensitiveUrl";
 let app: FirebaseApp | null = null;
 let analytics: Analytics | null = null;
 let removeAnalyticsRouteHook: (() => void) | null = null;
+
+/** Analytics page_path: scrubbed path without the hash fragment. */
+function analyticsPagePath(fullPath: string): string {
+  return scrubSensitivePath(fullPath).split("#", 1)[0] ?? "";
+}
+
+function analyticsPageTitle(route: RouteLocationNormalized): string | undefined {
+  if (typeof route.meta.title === "string") return route.meta.title;
+  if (document.title) return document.title;
+  return route.name?.toString();
+}
 
 function firebaseConfig() {
   return {
@@ -31,27 +42,28 @@ async function getFirebaseApp(): Promise<FirebaseApp> {
 export async function initFirebaseAnalytics(router: Router): Promise<void> {
   if (!isFirebaseAnalyticsEnabled) return;
 
-  const { getAnalytics, logEvent, setAnalyticsCollectionEnabled } =
+  const { initializeAnalytics, logEvent, setAnalyticsCollectionEnabled } =
     await import("firebase/analytics");
-  analytics ??= getAnalytics(await getFirebaseApp());
+  analytics ??= initializeAnalytics(await getFirebaseApp(), {
+    config: { send_page_view: false },
+  });
   setAnalyticsCollectionEnabled(analytics, true);
 
   if (removeAnalyticsRouteHook) return;
 
   const debugMode = import.meta.env.MODE === "development";
-  const emitPageView = (fullPath: string, title?: string): void => {
+  const emitPageView = (route: RouteLocationNormalized): void => {
     if (!analytics) return;
     logEvent(analytics, "page_view", {
-      page_path: scrubSensitivePath(fullPath),
-      page_title: title,
+      page_path: analyticsPagePath(route.fullPath),
+      page_title: analyticsPageTitle(route),
       ...(debugMode ? { debug_mode: true } : {}),
     });
   };
 
-  const current = router.currentRoute.value;
-  emitPageView(current.fullPath, current.name?.toString());
+  emitPageView(router.currentRoute.value);
   removeAnalyticsRouteHook = router.afterEach((to) => {
-    emitPageView(to.fullPath, to.name?.toString());
+    emitPageView(to);
   });
 }
 

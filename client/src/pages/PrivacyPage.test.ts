@@ -2,18 +2,28 @@
  * @vitest-environment jsdom
  */
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import PrivacyPage from "@/pages/PrivacyPage.vue";
 
-const showPreferences = vi.fn();
+const openCookiePreferences = vi.fn();
 
-vi.mock("vanilla-cookieconsent", () => ({
-  showPreferences: (...args: unknown[]) => showPreferences(...args),
+vi.mock("@/composables/useCookieConsentState", async (importActual) => {
+  const actual = await importActual<typeof import("@/composables/useCookieConsentState")>();
+  return {
+    ...actual,
+    openCookiePreferences: (...args: unknown[]) => openCookiePreferences(...args),
+  };
+});
+
+const firebaseFlags = vi.hoisted(() => ({
+  analyticsEnabled: false,
 }));
 
 vi.mock("@/constants/firebase", () => ({
-  isFirebaseAnalyticsEnabled: false,
+  get isFirebaseAnalyticsEnabled() {
+    return firebaseFlags.analyticsEnabled;
+  },
 }));
 
 vi.mock("@/constants/sentry", () => ({
@@ -26,8 +36,12 @@ const pageShellStub = {
 };
 
 describe("PrivacyPage", () => {
+  beforeEach(() => {
+    firebaseFlags.analyticsEnabled = false;
+  });
+
   it("shows the three-group register, monitoring label, and JWT site defaults", async () => {
-    showPreferences.mockClear();
+    openCookiePreferences.mockClear();
     const wrapper = mount(PrivacyPage, {
       global: {
         stubs: {
@@ -45,7 +59,7 @@ describe("PrivacyPage", () => {
     });
 
     expect(wrapper.get("h1").text()).toBe("privacy policy");
-    expect(wrapper.text()).toContain("updated 08.12.2026");
+    expect(wrapper.text()).toContain("updated 20.12.2026");
     expect(wrapper.text()).toContain("this browser");
     expect(wrapper.text()).toContain("this server");
     expect(wrapper.text()).toContain("other services");
@@ -68,8 +82,10 @@ describe("PrivacyPage", () => {
     expect(wrapper.text()).toContain("PayPal");
     expect(wrapper.text()).toContain("Patreon");
 
-    expect(wrapper.text()).toContain("sentry-*");
+    expect(wrapper.text()).toContain("sentry-* / sentryReplaySession");
     expect(wrapper.text()).toContain("monitoring");
+    expect(wrapper.text()).toContain("essential: active");
+    expect(wrapper.text()).toContain("monitoring: off");
     expect(wrapper.text()).not.toMatch(/sentry-\*[\s\S]*Analytics/i);
     expect(wrapper.text()).not.toContain("Firebase Analytics");
 
@@ -80,6 +96,30 @@ describe("PrivacyPage", () => {
     expect(wrapper.findAll('[data-testid="contact-chip"]').length).toBeGreaterThan(0);
 
     await wrapper.get('button[type="button"]').trigger("click");
-    expect(showPreferences).toHaveBeenCalledTimes(1);
+    expect(openCookiePreferences).toHaveBeenCalledTimes(1);
+  });
+
+  it("lists _ga / _ga_* for 2 years and omits _gid", () => {
+    firebaseFlags.analyticsEnabled = true;
+    const wrapper = mount(PrivacyPage, {
+      global: {
+        stubs: {
+          PageShell: pageShellStub,
+          ContactLinkChip: {
+            props: ["link"],
+            template: '<a data-testid="contact-chip">{{ link.label }}</a>',
+          },
+          ToolbarPillButton: {
+            template: '<button type="button"><slot /></button>',
+          },
+        },
+      },
+    });
+
+    expect(wrapper.text()).toContain("updated 20.12.2026");
+    expect(wrapper.text()).toContain("_ga / _ga_*");
+    expect(wrapper.text()).toContain("2 years");
+    expect(wrapper.text()).not.toContain("_gid");
+    expect(wrapper.text()).not.toContain("24 hours");
   });
 });
