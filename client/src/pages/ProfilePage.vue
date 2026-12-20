@@ -72,7 +72,7 @@ const cutNote = computed(() => {
 });
 
 const downloadLabel = computed(() =>
-  hasRouteFilters.value ? "Download full PDF" : "Download PDF",
+  hasRouteFilters.value ? "download full PDF" : "download PDF",
 );
 
 function sharePathFromRoute(): string {

@@ -17,7 +17,7 @@ const props = withDefaults(
   }>(),
   {
     currentRole: null,
-    downloadLabel: "Download PDF",
+    downloadLabel: "download PDF",
     isDownloadingCv: false,
     showPrintFallback: false,
   },
@@ -119,7 +119,7 @@ async function copyEmail(): Promise<void> {
           href="#projects"
           class="inline-flex h-11 min-h-11 items-center justify-center gap-2 rounded-xl border border-primary bg-primary px-5 text-sm font-medium text-on-primary transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
         >
-          Explore projects
+          explore projects
         </a>
         <BaseButton v-if="email" variant="outline" :icon="false" @click="copyEmail">
           {{ email }}
@@ -133,7 +133,7 @@ async function copyEmail(): Promise<void> {
           @click="emit('download')"
         >
           <DownloadIcon class-name="size-4 shrink-0" />
-          {{ isDownloadingCv ? "Downloading…" : downloadLabel }}
+          {{ isDownloadingCv ? "downloading…" : downloadLabel }}
         </BaseButton>
       </div>
 

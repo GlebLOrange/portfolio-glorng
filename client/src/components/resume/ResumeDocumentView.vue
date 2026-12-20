@@ -36,7 +36,7 @@ const props = withDefaults(
     loading: false,
     isDownloadingCv: false,
     showPrintFallback: false,
-    downloadLabel: "Download PDF",
+    downloadLabel: "download PDF",
     showLivePlatform: true,
     highlightedRepos: () => [],
     githubProfileUrl: undefined,
