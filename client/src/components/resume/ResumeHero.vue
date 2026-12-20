@@ -145,7 +145,7 @@ async function copyEmail(): Promise<void> {
         PDF unavailable.
         <button
           type="button"
-          class="ml-1 inline-flex items-center gap-1 rounded text-surface-light underline underline-offset-4 hover:text-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
+          class="ml-1 inline-flex min-h-11 items-center gap-1 rounded px-1 text-surface-light underline underline-offset-4 hover:text-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
           @click="emit('print')"
         >
           <DownloadIcon class-name="size-3.5 shrink-0" />

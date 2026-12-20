@@ -11,11 +11,11 @@ import {
 } from "@/components/ui/fieldA11y";
 import {
   FIELD_CLEAR_HIDDEN_CLASS,
+  FIELD_ERROR_TEXT_CLASS,
+  FIELD_HINT_TEXT_CLASS,
   FIELD_LABEL_TEXT_CLASS,
-  FIELD_NOTCH_BG_CLASS,
-  FIELD_NOTCH_CLASS,
-  FIELD_NOTCH_ROW_CLASS,
   FIELD_SHELL_BG_CLASS,
+  FIELD_STACK_LABEL_ROW_CLASS,
   FIELD_WRAPPER_CLASS,
   TEXTAREA_CLASS,
   TEXTAREA_CLASS_COMPACT,
@@ -36,14 +36,16 @@ const props = withDefaults(
     prefix?: string;
     label?: string;
     hint?: string;
+    /** Persistent helper copy rendered below the control (linked via aria-describedby). */
+    helper?: string;
     error?: string;
     rows?: number;
     compact?: boolean;
-    /** Render the label inside the control instead of the trailing / notch title. */
+    /** Render the label inside the control instead of stacked above it. */
     labelInside?: boolean;
     /**
-     * When not labelInside: `end` = no visible name (sr-only / aria; default);
-     * `start` = border notch (opt-in).
+     * `start` = stacked visible label above the control (default);
+     * `end` = opt-out sr-only label for dense repeating rows.
      */
     labelAlign?: "start" | "end";
     /** Shrink shell/textarea to content (tool action panels) instead of w-full. */
@@ -51,7 +53,7 @@ const props = withDefaults(
   }>(),
   {
     labelInside: false,
-    labelAlign: "end",
+    labelAlign: "start",
     autoWidth: false,
   },
 );
@@ -60,6 +62,7 @@ const attrs = useAttrs();
 const fallbackId = useId();
 const textareaId = computed(() => props.id ?? `base-textarea-${fallbackId}`);
 const hintId = computed(() => `${textareaId.value}-hint`);
+const helperId = computed(() => `${textareaId.value}-helper`);
 const errorId = computed(() => `${textareaId.value}-error`);
 const tipId = computed(() => `${textareaId.value}-tip`);
 const fieldCopy = computed(() => resolveFieldCopy(props.label, props.placeholder, props.tip));
@@ -90,27 +93,32 @@ const tipInsetClass = computed(() => [
   "left-3",
   reserveClear.value || isInlineEnd.value ? "right-10" : "right-3",
 ]);
-const showLabelNotch = computed(() => Boolean(props.label) && !props.error && !props.labelInside);
-/** Border-notch / labelInside / end-mode sr-only — all count as a named control. */
+const isRequired = computed(() => attrs.required === "" || attrs.required === true);
+const showStackedLabel = computed(
+  () => Boolean(props.label) && !isInlineEnd.value && !props.labelInside,
+);
+/** Stacked / labelInside / end-mode sr-only — all count as a named control. */
 const hasVisibleLabel = computed(
   () =>
-    showLabelNotch.value ||
+    showStackedLabel.value ||
     Boolean(props.label && props.labelInside) ||
-    (isInlineEnd.value && Boolean(props.label) && !props.error),
+    (isInlineEnd.value && Boolean(props.label)),
 );
-const showLabelRow = computed(() => showLabelNotch.value || Boolean(props.hint && !props.error));
+const showStackedLabelRow = computed(
+  () => showStackedLabel.value || (!isInlineEnd.value && !props.labelInside && Boolean(props.hint)),
+);
 /** End alignment: only reserve trailing chrome for FieldHelp (no visible field name). */
-const showInlineEndLabel = computed(() => isInlineEnd.value && Boolean(props.hint && !props.error));
-const showNotchRow = computed(() => !isInlineEnd.value && showLabelRow.value);
+const showInlineEndLabel = computed(() => isInlineEnd.value && Boolean(props.hint));
 const showSrOnlyLabel = computed(
-  () => Boolean(props.label) && (props.labelInside || (isInlineEnd.value && !props.error)),
+  () => Boolean(props.label) && (props.labelInside || isInlineEnd.value),
 );
-const hasBorderNotch = computed(() => showNotchRow.value || Boolean(props.error));
 const describedBy = computed(() =>
   buildFieldDescribedBy({
     ariaDescribedBy: attrs["aria-describedby"],
     hint: props.hint,
     hintId: hintId.value,
+    helper: props.helper,
+    helperId: helperId.value,
     error: props.error,
     errorId: errorId.value,
   }),
@@ -152,8 +160,6 @@ const accessibleName = computed(() =>
     placeholder: props.placeholder,
   }),
 );
-const notchBgClass = FIELD_NOTCH_BG_CLASS;
-const notchClass = FIELD_NOTCH_CLASS;
 const helpAlign = computed(() => (isInlineEnd.value ? "end" : "start"));
 const helpPlacement = computed<"bottom" | "top">(() => (isInlineEnd.value ? "top" : "bottom"));
 
@@ -163,10 +169,26 @@ function clear(): void {
 </script>
 
 <template>
-  <div
-    :class="[FIELD_WRAPPER_CLASS, hasBorderNotch ? 'pt-2.5' : undefined, $attrs.class]"
-    :style="$attrs.style"
-  >
+  <div :class="[FIELD_WRAPPER_CLASS, 'flex flex-col gap-1', $attrs.class]" :style="$attrs.style">
+    <div v-if="showStackedLabelRow" :class="FIELD_STACK_LABEL_ROW_CLASS">
+      <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
+      <label
+        v-if="showStackedLabel"
+        :for="textareaId"
+        :class="['min-w-0 truncate', FIELD_LABEL_TEXT_CLASS]"
+      >
+        {{ label
+        }}<span v-if="isRequired" class="ml-0.5 text-status-error" aria-hidden="true">*</span>
+      </label>
+      <FieldHelp
+        v-if="hint"
+        size="sm"
+        align="end"
+        placement="top"
+        :text="hint"
+        :content-id="hintId"
+      />
+    </div>
     <div v-if="useShell" :class="shellClass">
       <span
         v-if="prefix"
@@ -247,25 +269,10 @@ function clear(): void {
       />
     </div>
 
-    <div v-if="showNotchRow" :class="[FIELD_NOTCH_ROW_CLASS, notchBgClass]">
-      <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
-      <label
-        v-if="showLabelNotch"
-        :for="textareaId"
-        :class="['pointer-events-auto truncate', FIELD_LABEL_TEXT_CLASS]"
-      >
-        {{ label }}
-      </label>
-      <span class="pointer-events-auto">
-        <FieldHelp v-if="hint" size="sm" :align="helpAlign" :text="hint" :content-id="hintId" />
-      </span>
-    </div>
-    <p
-      v-if="error"
-      :id="errorId"
-      role="alert"
-      :class="[notchClass, notchBgClass, 'text-status-error']"
-    >
+    <p v-if="helper" :id="helperId" :class="FIELD_HINT_TEXT_CLASS">
+      {{ helper }}
+    </p>
+    <p v-if="error" :id="errorId" role="alert" :class="FIELD_ERROR_TEXT_CLASS">
       {{ error }}
     </p>
   </div>

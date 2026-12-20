@@ -100,6 +100,12 @@ function onIngredientPaste(event: ClipboardEvent, index: number): void {
           :key="`ingredient-${idx}`"
           class="flex min-w-0 items-center gap-1"
         >
+          <span
+            class="inline-flex h-8 w-5 shrink-0 items-center justify-center text-xs text-surface-mid"
+            aria-hidden="true"
+          >
+            {{ idx + 1 }}
+          </span>
           <IconActionButton
             v-if="idx === ingredients.length - 1"
             type="button"
@@ -115,6 +121,7 @@ function onIngredientPaste(event: ClipboardEvent, index: number): void {
             :model-value="ingredients[idx]"
             class="min-w-0 w-full flex-1"
             :label="`ingredient ${idx + 1}`"
+            label-align="end"
             tip="200g flour"
             data-recipe-ingredient
             @update:model-value="updateIngredient(idx, toStringValue($event))"

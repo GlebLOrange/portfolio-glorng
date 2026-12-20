@@ -218,14 +218,20 @@ onMounted(() => {
   >
     <div class="page-tool-actions">
       <form
-        class="mx-auto flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-end sm:justify-center"
+        class="mx-auto flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-center"
         @submit.prevent="createUrl"
       >
         <BaseInput
           v-model="newUrl"
-          class="w-full min-w-0 sm:w-64"
+          type="url"
+          inputmode="url"
+          autocomplete="url"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          class="w-full min-w-0 sm:w-80"
           compact
-          label="link to shorten"
+          label="url"
           tip="https://example.com"
           :tone="urlTone"
           :error="urlError"
@@ -234,7 +240,7 @@ onMounted(() => {
         <ToolbarPillButton
           action="create"
           type="submit"
-          class="w-full shrink-0 sm:w-auto"
+          class="w-full shrink-0 sm:mt-5 sm:w-auto"
           :disabled="!canShorten"
         >
           {{ loading ? "creating…" : "shorten" }}

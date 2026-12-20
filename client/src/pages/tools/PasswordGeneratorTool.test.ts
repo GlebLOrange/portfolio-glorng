@@ -43,11 +43,12 @@ describe("PasswordGeneratorTool", () => {
 
     const lengthInput = wrapper.findAllComponents({ name: "BaseInput" })[0];
     expect(lengthInput?.exists()).toBe(true);
-    expect(lengthInput?.props("label")).toBe("length");
-    expect(lengthInput?.props("prefix")).toBe("length");
+    expect(lengthInput?.props("label")).toBe("length (12–128)");
+    expect(lengthInput?.props("prefix")).toBeUndefined();
 
-    const charsetGroup = wrapper.get('[aria-label="character sets"]');
-    expect(charsetGroup.findAll("button[aria-pressed]").length).toBeGreaterThanOrEqual(4);
+    const charsetFieldset = wrapper.get("fieldset");
+    expect(charsetFieldset.get("legend").text()).toBe("character sets");
+    expect(charsetFieldset.findAll("button[aria-pressed]").length).toBeGreaterThanOrEqual(4);
 
     const generateBtn = form.find('button[type="submit"]');
     expect(generateBtn.exists()).toBe(true);
@@ -63,7 +64,7 @@ describe("PasswordGeneratorTool", () => {
     );
 
     const passwordInput = wrapper.findAllComponents({ name: "BaseInput" })[1];
-    expect(passwordInput?.props("label")).toBe("password");
+    expect(passwordInput?.props("label")).toBe("generated password");
     expect(String(passwordInput?.props("modelValue") ?? "")).toBe("generated_test_pass_123!");
     expect(wrapper.find('[role="status"]').exists()).toBe(false);
   });

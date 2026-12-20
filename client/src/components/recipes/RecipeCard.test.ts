@@ -47,8 +47,8 @@ describe("RecipeCard", () => {
     });
 
     expect(wrapper.element.tagName).toBe("TR");
-    const row = wrapper.get('[aria-label="open recipe Tomato Soup"]');
-    await row.trigger("click");
+    expect(wrapper.attributes("role")).toBeUndefined();
+    await wrapper.trigger("click");
     expect(wrapper.emitted("select")).toEqual([[42]]);
 
     expect(wrapper.findAll("td").length + wrapper.findAll("th").length).toBe(3);

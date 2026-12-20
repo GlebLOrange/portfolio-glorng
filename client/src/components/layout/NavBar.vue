@@ -11,6 +11,7 @@ import SunIcon from "@/components/icons/SunIcon.vue";
 import NavMobileMenu from "@/components/layout/NavMobileMenu.vue";
 import IconActionButton from "@/components/ui/IconActionButton.vue";
 import { useColorTheme } from "@/composables/useColorTheme";
+import { acquireInert, releaseInert } from "@/composables/useOverlayShell";
 import { useResumeCvActions } from "@/composables/useResumeCvActions";
 import { useScrollDirection } from "@/composables/useScrollDirection";
 import { iconActionClass } from "@/constants/httpStatusColors";
@@ -56,26 +57,48 @@ const { isHidden: isHeaderHidden, show: showHeader } = useScrollDirection({
 });
 const isHeaderInert = computed(() => isHeaderHidden.value);
 
-function setPageInert(open: boolean): void {
-  const main = document.getElementById("main-content");
-  const footer = document.querySelector("footer");
+let heldInertRoots: HTMLElement[] = [];
+let closeReason: "dismiss" | "navigate" = "dismiss";
+
+function syncPageInert(open: boolean): void {
   if (open) {
-    main?.setAttribute("inert", "");
-    footer?.setAttribute("inert", "");
-  } else {
-    main?.removeAttribute("inert");
-    footer?.removeAttribute("inert");
+    if (heldInertRoots.length === 0) {
+      heldInertRoots = acquireInert([
+        document.getElementById("main-content"),
+        document.querySelector("footer"),
+      ]);
+    }
+    return;
+  }
+  if (heldInertRoots.length > 0) {
+    releaseInert(heldInertRoots);
+    heldInertRoots = [];
   }
 }
+
+watch(
+  () => route.fullPath,
+  () => {
+    if (mobileOpen.value) {
+      closeReason = "navigate";
+      mobileOpen.value = false;
+    }
+  },
+);
 
 watch(mobileOpen, async (open) => {
   if (open) {
     showHeader();
-  } else {
+    syncPageInert(true);
+    return;
+  }
+  const shouldRestoreFocus = closeReason === "dismiss";
+  closeReason = "dismiss";
+  syncPageInert(false);
+  if (shouldRestoreFocus) {
     await nextTick();
     menuToggleButton.value?.focus();
   }
-  setPageInert(open);
 });
 
 onMounted(() => {
@@ -92,7 +115,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   resizeObserver?.disconnect();
   resizeObserver = null;
-  setPageInert(false);
+  syncPageInert(false);
 });
 
 function handleLogout(): void {
@@ -109,6 +132,7 @@ function closeMobileMenu(): void {
 }
 
 async function handleGoHome(): Promise<void> {
+  closeReason = "navigate";
   closeMobileMenu();
   showHeader();
   await goHome(router);
@@ -256,25 +280,25 @@ async function handleGoHome(): Promise<void> {
             </button>
           </div>
         </div>
+      </nav>
 
-        <nav
-          v-if="isPortfolio"
-          aria-label="portfolio sections"
-          class="site-header-shell mx-auto hidden w-full justify-center overflow-x-auto px-6 pb-3 md:flex print:hidden"
+      <nav
+        v-if="isPortfolio"
+        aria-label="portfolio sections"
+        class="site-header-shell mx-auto hidden w-full justify-center overflow-x-auto px-6 pb-3 md:flex print:hidden"
+      >
+        <ul
+          class="m-0 flex min-w-max list-none items-center gap-1 rounded-full border border-surface-border bg-surface-card p-1"
         >
-          <ul
-            class="m-0 flex min-w-max list-none items-center gap-1 rounded-full border border-surface-border bg-surface-card p-1"
-          >
-            <li v-for="link in PORTFOLIO_SECTION_LINKS" :key="link.href">
-              <a
-                :href="link.href"
-                class="inline-flex min-h-9 items-center rounded-full px-3.5 py-1.5 text-sm font-medium text-surface-muted transition-colors hover:bg-page hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
-              >
-                {{ link.label }}
-              </a>
-            </li>
-          </ul>
-        </nav>
+          <li v-for="link in PORTFOLIO_SECTION_LINKS" :key="link.href">
+            <a
+              :href="link.href"
+              class="inline-flex min-h-9 items-center rounded-full px-3.5 py-1.5 text-sm font-medium text-surface-muted transition-colors hover:bg-page hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
+            >
+              {{ link.label }}
+            </a>
+          </li>
+        </ul>
       </nav>
 
       <NavMobileMenu :open="mobileOpen" @close="closeMobileMenu" @go-home="handleGoHome" />

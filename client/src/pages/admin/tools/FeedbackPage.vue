@@ -218,37 +218,36 @@ onMounted(load);
     back-to="/tools"
     body-width="column"
   >
-    <AdminListSkeleton v-if="loading" label="Loading feedback" />
+    <div class="page-tool-actions">
+      <AdminListToolbar>
+        <template #start>
+          <AdminFilterDropdown
+            ref="filterDropdown"
+            :has-active-filters="hasActiveFilters"
+            :active-label="activeFilterLabel"
+            :option-labels="STATUS_FILTERS.map((chip) => chip.label)"
+            @clear="clearFilters"
+          >
+            <template #chips>
+              <AdminFilterChip
+                v-for="chip in STATUS_FILTERS"
+                :key="chip.value"
+                :label="chip.label"
+                :active="filter === chip.value"
+                :color-class="feedbackStatusClass(chip.value)"
+                @click="setFilter(chip.value)"
+              />
+            </template>
+          </AdminFilterDropdown>
+        </template>
+      </AdminListToolbar>
+    </div>
 
-    <template v-else>
-      <div class="page-tool-actions">
-        <AdminListToolbar>
-          <template #start>
-            <AdminFilterDropdown
-              ref="filterDropdown"
-              :has-active-filters="hasActiveFilters"
-              :active-label="activeFilterLabel"
-              :option-labels="STATUS_FILTERS.map((chip) => chip.label)"
-              @clear="clearFilters"
-            >
-              <template #chips>
-                <AdminFilterChip
-                  v-for="chip in STATUS_FILTERS"
-                  :key="chip.value"
-                  :label="chip.label"
-                  :active="filter === chip.value"
-                  :color-class="feedbackStatusClass(chip.value)"
-                  @click="setFilter(chip.value)"
-                />
-              </template>
-            </AdminFilterDropdown>
-          </template>
-        </AdminListToolbar>
-      </div>
+    <AdminListSkeleton v-if="loading && items.length === 0" label="Loading feedback" />
 
-      <EmptyState v-if="items.length === 0" class="mt-4" :description="emptyDescription" />
+    <EmptyState v-else-if="items.length === 0" class="mt-4" :description="emptyDescription" />
 
-      <div v-else class="mt-1 w-full min-w-0 self-stretch">
+    <div v-else class="mt-1 w-full min-w-0 self-stretch">
         <AdminDataTable table-label="feedback messages">
           <template #header>
             <AdminSortableTh label="date" :direction="sortAriaSort()" @sort="toggleCreatedSort" />
@@ -295,7 +294,7 @@ onMounted(load);
                 v-if="item.status === 'archived'"
                 quiet
                 action="create"
-                aria-label="unarchive"
+                :aria-label="`unarchive ${item.theme}`"
                 title="unarchive"
                 @click="unarchiveItem(item)"
               >
@@ -305,7 +304,7 @@ onMounted(load);
                 v-else
                 quiet
                 action="create"
-                aria-label="archive"
+                :aria-label="`archive ${item.theme}`"
                 title="archive"
                 @click="archiveItem(item)"
               >
@@ -315,7 +314,6 @@ onMounted(load);
           </AdminDataRow>
         </AdminDataTable>
       </div>
-    </template>
 
     <FeedbackDetailDrawer
       :open="drawerOpen"

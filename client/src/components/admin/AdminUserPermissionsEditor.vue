@@ -136,7 +136,7 @@ function servicePermissionSummary(service: PlatformService): string {
             <label
               v-for="capability in service.capabilities"
               :key="permissionKey(service.slug, capability)"
-              class="inline-flex items-center gap-2 rounded border border-surface-border bg-surface-card px-2.5 py-1.5 text-xs text-surface-light cursor-pointer transition-colors hover:border-accent-coral"
+              class="inline-flex items-center gap-2 rounded border border-transparent bg-surface-card px-2.5 py-1.5 text-xs text-surface-light cursor-pointer transition-colors hover:border-accent-coral"
               :class="{ 'opacity-50 cursor-not-allowed': disabled || isSuperuser }"
             >
               <input

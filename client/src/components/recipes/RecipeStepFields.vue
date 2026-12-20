@@ -113,6 +113,7 @@ function onStepPaste(event: ClipboardEvent, index: number): void {
             class="min-w-0 w-full flex-1"
             :rows="2"
             :label="`step ${idx + 1}`"
+            label-align="end"
             tip="Preheat oven to 200°C"
             data-recipe-step
             @update:model-value="updateStep(idx, String($event ?? ''))"

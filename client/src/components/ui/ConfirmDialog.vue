@@ -42,7 +42,7 @@ const emit = defineEmits<{
         <BaseButton
           size="sm"
           :variant="danger ? 'delete' : 'save'"
-          :disabled="loading"
+          :loading="loading"
           @click="emit('confirm')"
         >
           {{ loading ? loadingLabel : (confirmLabel ?? "confirm") }}

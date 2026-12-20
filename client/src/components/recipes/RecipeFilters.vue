@@ -21,6 +21,7 @@ const currentSortLabel = computed(
       <div class="mb-4 flex w-full min-w-0 flex-wrap items-center gap-2">
         <BaseDropdownMenu aria-label="sort recipes" class="shrink-0">
           <template #trigger>
+            <span class="text-surface-muted">sort:</span>
             <span>{{ currentSortLabel }}</span>
           </template>
           <template #default="{ close }">
@@ -40,8 +41,9 @@ const currentSortLabel = computed(
         <SearchInput
           v-model="search"
           collapsible
+          inline-label="search"
           class="min-w-0"
-          placeholder="search recipes by title, tag…"
+          placeholder="title, tag…"
           aria-label="search recipes"
         />
         <div v-if="$slots.actions" class="ml-auto w-auto shrink-0">

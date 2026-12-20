@@ -3,6 +3,7 @@ import { computed, useAttrs } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 
 import ScrollArrowIcon from "@/components/icons/ScrollArrowIcon.vue";
+import { pickNativeAttrs } from "@/components/ui/fieldA11y";
 import { iconActionClass } from "@/constants/httpStatusColors";
 
 defineOptions({ inheritAttrs: false });
@@ -13,19 +14,11 @@ defineProps<{
 
 const attrs = useAttrs();
 
-function linkClass(isActive: boolean): string {
-  return [iconActionClass("1xx", isActive, { anchor: true }), attrs.class]
-    .filter(Boolean)
-    .join(" ");
+function linkClass(isActive: boolean): unknown[] {
+  return [iconActionClass("1xx", isActive, { anchor: true }), attrs.class];
 }
 
-const nativeAttrs = computed(() => {
-  const next: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(attrs)) {
-    if (key !== "class" && key !== "style") next[key] = value;
-  }
-  return next;
-});
+const nativeAttrs = computed(() => pickNativeAttrs(attrs));
 </script>
 
 <template>

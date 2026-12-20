@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onUnmounted, ref } from "vue";
 
 import AdminFilterChip from "@/components/admin/AdminFilterChip.vue";
 import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
@@ -11,12 +11,10 @@ import CollapsibleUsageGuide from "@/components/ui/CollapsibleUsageGuide.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseSelect from "@/components/ui/BaseSelect.vue";
-import IconActionButton from "@/components/ui/IconActionButton.vue";
 import { familyBadgeClass } from "@/constants/httpStatusColors";
 import { api } from "@/composables/useApi";
 import { useNotify } from "@/composables/useNotify";
-import { getApiErrorMessageFromBlob } from "@/types/api";
-import axios from "axios";
+import { getApiErrorMessageFromBlob, isHttpStatus, isRequestCanceled } from "@/types/api";
 
 const ALLOWED_HOST_ROOTS = ["youtube.com", "youtu.be", "vimeo.com"] as const;
 
@@ -93,12 +91,35 @@ async function pasteUrl(): Promise<void> {
   }
 }
 
+let downloadController: AbortController | null = null;
+
+function parseDispositionFilename(disposition: string): string {
+  const utf8Match = disposition.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
+  if (utf8Match?.[1]) {
+    try {
+      return decodeURIComponent(utf8Match[1].trim());
+    } catch {
+      return utf8Match[1].trim();
+    }
+  }
+  const plainMatch = disposition.match(/filename\s*=\s*(?:"([^"]+)"|([^;]+))/i);
+  return (plainMatch?.[1] ?? plainMatch?.[2] ?? "").trim() || "download";
+}
+
+onUnmounted(() => {
+  downloadController?.abort();
+  downloadController = null;
+});
+
 async function download(): Promise<void> {
   if (!canDownload.value) return;
   const normalized = normalizeUrlCandidate(url.value);
   url.value = normalized;
   if (urlError.value) return;
 
+  downloadController?.abort();
+  const controller = new AbortController();
+  downloadController = controller;
   loading.value = true;
 
   try {
@@ -109,23 +130,28 @@ async function download(): Promise<void> {
         format: format.value,
         audio_only: audioOnly.value,
       },
-      { responseType: "blob" },
+      { responseType: "blob", signal: controller.signal },
     );
 
-    const disposition = resp.headers["content-disposition"] ?? "";
-    const match = disposition.match(/filename="?(.+?)"?$/);
-    const filename = match?.[1] ?? "download";
+    const disposition = String(resp.headers["content-disposition"] ?? "");
+    const filename = parseDispositionFilename(disposition);
 
     const blob = new Blob([resp.data]);
+    const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
+    link.href = objectUrl;
     link.download = filename;
     link.click();
-    URL.revokeObjectURL(link.href);
+    setTimeout(() => {
+      URL.revokeObjectURL(objectUrl);
+    }, 1000);
 
     toast("Download complete", "success");
   } catch (err) {
-    if (axios.isAxiosError(err) && err.response?.status === 404) {
+    if (controller.signal.aborted || isRequestCanceled(err)) {
+      return;
+    }
+    if (isHttpStatus(err, 404)) {
       toolDisabled.value = true;
       toast("This tool is turned off on this server.", "error");
       return;
@@ -133,7 +159,10 @@ async function download(): Promise<void> {
     const msg = await getApiErrorMessageFromBlob(err, "Download failed");
     toast(msg, "error");
   } finally {
-    loading.value = false;
+    if (downloadController === controller) {
+      downloadController = null;
+      loading.value = false;
+    }
   }
 }
 </script>
@@ -160,25 +189,28 @@ async function download(): Promise<void> {
         >
           <BaseInput
             v-model="url"
+            type="url"
+            inputmode="url"
             label="url"
-            label-align="start"
             tip="https://youtube.com/… or vimeo.com/…"
             :error="url.trim() ? urlError : undefined"
             class="w-full min-w-0"
+            autocapitalize="none"
+            autocorrect="off"
             spellcheck="false"
             autocomplete="url"
           >
             <template #suffix>
-              <IconActionButton
-                action="create"
-                size="field"
-                transparent-idle
+              <BaseButton
+                variant="ghost"
+                size="sm"
+                type="button"
+                :icon="false"
                 aria-label="paste URL from clipboard"
-                title="paste"
                 @click="pasteUrl"
               >
-                <span class="px-0.5 text-xs font-medium">paste</span>
-              </IconActionButton>
+                paste
+              </BaseButton>
             </template>
           </BaseInput>
 

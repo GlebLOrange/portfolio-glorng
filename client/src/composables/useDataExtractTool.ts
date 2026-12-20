@@ -5,6 +5,7 @@ import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
 import { useClipboard } from "@/composables/useClipboard";
 import { usePermissions } from "@/composables/usePermissions";
+import { createLatestGuard } from "@/utils/latestGuard";
 import type {
   DataExtractFormat,
   DelimitedProfile,
@@ -209,13 +210,19 @@ export function useDataExtractTool() {
     promoteResult.value = null;
   }
 
+  const batchDetailGuard = createLatestGuard();
+  const batchHistoryGuard = createLatestGuard();
+
   async function loadBatchHistory(): Promise<void> {
-    const response = await api.get<PaginatedList<ImportBatchSummary>>(
-      "/tools/data-extract/batches",
-      {
-        params: { page: batchPage.value, per_page: LIST_PAGE_SIZE },
-      },
+    const token = batchHistoryGuard.next();
+    const response = await run(
+      () =>
+        api.get<PaginatedList<ImportBatchSummary>>("/tools/data-extract/batches", {
+          params: { page: batchPage.value, per_page: LIST_PAGE_SIZE },
+        }),
+      { errorFallback: "Failed to load import history", logContext: "dataExtract.history" },
     );
+    if (!response || !batchHistoryGuard.isCurrent(token)) return;
     batchHistory.value = response.data.items;
     batchTotal.value = response.data.total;
     batchTotalPages.value = response.data.pages;
@@ -229,48 +236,46 @@ export function useDataExtractTool() {
   }
 
   async function loadBatchDetail(batchId: number): Promise<void> {
+    const token = batchDetailGuard.next();
     selectedBatchId.value = batchId;
     promoteResult.value = null;
     const response = await run(
       () => api.get<ImportBatchDetail>(`/tools/data-extract/batches/${batchId}`),
       { errorFallback: "Failed to load import batch" },
     );
-    if (response) {
-      batchDetail.value = response.data;
-      result.value = {
-        format: response.data.batch.format as DataExtractFormat,
-        records: response.data.preview_rows.filter((row) => !row.error).map((row) => row.fields),
-        meta: {
-          row_count: response.data.batch.row_count,
-          error_count: response.data.batch.error_count,
-          profile: response.data.batch.profile,
-        },
-      };
-      importResult.value = {
-        batch_id: response.data.batch.id,
-        format: response.data.batch.format,
-        profile: response.data.batch.profile,
+    if (!response || !batchDetailGuard.isCurrent(token)) return;
+    batchDetail.value = response.data;
+    result.value = {
+      format: response.data.batch.format as DataExtractFormat,
+      records: response.data.preview_rows.filter((row) => !row.error).map((row) => row.fields),
+      meta: {
         row_count: response.data.batch.row_count,
         error_count: response.data.batch.error_count,
-        preview: response.data.preview_rows.filter((row) => !row.error).map((row) => row.fields),
-        errors: [],
-      };
-      showRawJson.value = false;
-    }
+        profile: response.data.batch.profile,
+      },
+    };
+    importResult.value = {
+      batch_id: response.data.batch.id,
+      format: response.data.batch.format,
+      profile: response.data.batch.profile,
+      row_count: response.data.batch.row_count,
+      error_count: response.data.batch.error_count,
+      preview: response.data.preview_rows.filter((row) => !row.error).map((row) => row.fields),
+      errors: [],
+    };
+    showRawJson.value = false;
   }
 
   async function promoteSelectedBatch(): Promise<void> {
-    if (!selectedBatchId.value || !canPromoteSelected.value) return;
+    const batchId = selectedBatchId.value;
+    if (!batchId || !canPromoteSelected.value) return;
     const response = await run(
-      () =>
-        api.post<PromoteBatchResult>(
-          `/tools/data-extract/batches/${selectedBatchId.value}/promote`,
-        ),
+      () => api.post<PromoteBatchResult>(`/tools/data-extract/batches/${batchId}/promote`),
       { errorFallback: "Promotion failed" },
     );
     if (response) {
       promoteResult.value = response.data;
-      await Promise.all([loadBatchHistory(), loadBatchDetail(selectedBatchId.value)]);
+      await Promise.all([loadBatchHistory(), loadBatchDetail(batchId)]);
     }
   }
 
@@ -367,7 +372,9 @@ export function useDataExtractTool() {
     anchor.href = url;
     anchor.download = `extract-${result.value.format}.json`;
     anchor.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 1000);
   }
 
   watch(canWrite, (allowed) => {

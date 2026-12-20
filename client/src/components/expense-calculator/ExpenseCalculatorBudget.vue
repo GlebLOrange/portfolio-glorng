@@ -35,6 +35,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   add: [];
   remove: [id: string];
+  "update-row": [payload: { id: string; field: "name" | "budget" | "spent"; value: string }];
 }>();
 
 const summaryById = computed(() => {
@@ -96,22 +97,30 @@ function onAddBudgetLine(): void {
           class="space-y-2 border-b border-surface-border pb-4 last:border-0 last:pb-0"
         >
           <div class="grid grid-cols-1 md:grid-cols-[1fr_120px_120px_auto] gap-3 items-end">
-            <BaseInput v-model="row.name" data-budget-name label="name" tip="food, transport…" />
             <BaseInput
-              v-model="row.budget"
+              :model-value="row.name"
+              data-budget-name
+              label="name"
+              tip="food, transport…"
+              @update:model-value="emit('update-row', { id: row.id, field: 'name', value: String($event ?? '') })"
+            />
+            <BaseInput
+              :model-value="row.budget"
               type="number"
               step="0.01"
               min="0"
               label="budget"
               tip="0.00"
+              @update:model-value="emit('update-row', { id: row.id, field: 'budget', value: String($event ?? '') })"
             />
             <BaseInput
-              v-model="row.spent"
+              :model-value="row.spent"
               type="number"
               step="0.01"
               min="0"
               label="spent"
               tip="0.00"
+              @update:model-value="emit('update-row', { id: row.id, field: 'spent', value: String($event ?? '') })"
             />
             <IconCloseButton
               :aria-label="`remove ${row.name || 'budget line'}`"

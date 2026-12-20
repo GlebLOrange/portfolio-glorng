@@ -78,4 +78,22 @@ describe("SearchInput", () => {
     });
     expect(wrapper.find("svg").exists()).toBe(true);
   });
+
+  it("shows inlineLabel when expanded and hides it while collapsed", async () => {
+    const wrapper = mount(SearchInput, {
+      props: {
+        id: "recipe-search",
+        modelValue: "",
+        collapsible: true,
+        inlineLabel: "search",
+        placeholder: "title, tag…",
+      },
+    });
+
+    expect(wrapper.find("label").exists()).toBe(false);
+    await wrapper.get('button[aria-expanded="false"]').trigger("click");
+    const label = wrapper.get('label[for="recipe-search"]');
+    expect(label.text()).toBe("search:");
+    expect(wrapper.get("input").attributes("aria-label")).toBeUndefined();
+  });
 });

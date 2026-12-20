@@ -3,6 +3,7 @@ import {
   EXPENSE_DEFAULT_CURRENCY,
   type CurrencyCode,
 } from "@/composables/useExpenseFilters";
+import { readStorageJson, writeStorageJson } from "@/utils/safeStorage";
 
 export const EXPENSE_CONVERTER_STORAGE_KEY = "expense_converter_last";
 
@@ -45,22 +46,11 @@ export function sanitizeConverterSnapshot(raw: unknown): ExpenseConverterSnapsho
 }
 
 export function readConverterSnapshot(): ExpenseConverterSnapshot {
-  if (typeof localStorage === "undefined") return { ...DEFAULT_SNAPSHOT };
-  try {
-    const raw = localStorage.getItem(EXPENSE_CONVERTER_STORAGE_KEY);
-    if (raw === null) return { ...DEFAULT_SNAPSHOT };
-    return sanitizeConverterSnapshot(JSON.parse(raw));
-  } catch {
-    return { ...DEFAULT_SNAPSHOT };
-  }
+  const parsed = readStorageJson("local", EXPENSE_CONVERTER_STORAGE_KEY);
+  if (parsed === undefined) return { ...DEFAULT_SNAPSHOT };
+  return sanitizeConverterSnapshot(parsed);
 }
 
 export function writeConverterSnapshot(snapshot: ExpenseConverterSnapshot): void {
-  if (typeof localStorage === "undefined") return;
-  try {
-    const normalized = sanitizeConverterSnapshot(snapshot);
-    localStorage.setItem(EXPENSE_CONVERTER_STORAGE_KEY, JSON.stringify(normalized));
-  } catch {
-    // ignore quota / private mode
-  }
+  writeStorageJson("local", EXPENSE_CONVERTER_STORAGE_KEY, sanitizeConverterSnapshot(snapshot));
 }

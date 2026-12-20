@@ -12,6 +12,7 @@ import { computed } from "vue";
 import { Bar } from "vue-chartjs";
 
 import { resolveChartTheme } from "@/components/charts/chartTheme";
+import { colorThemeResolved } from "@/composables/useColorTheme";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
@@ -24,7 +25,14 @@ const props = withDefaults(
   { horizontal: false },
 );
 
-const theme = computed(() => resolveChartTheme());
+const theme = computed(() => {
+  void colorThemeResolved.value;
+  return resolveChartTheme();
+});
+
+const chartLabel = computed(() =>
+  props.labels.length ? `Bar chart across ${props.labels.length} categories` : "Bar chart",
+);
 
 const chartData = computed(() => {
   const { colors } = theme.value;
@@ -54,7 +62,7 @@ const chartOptions = computed(() => {
 </script>
 
 <template>
-  <div class="h-56">
+  <div class="h-56" role="img" :aria-label="chartLabel">
     <Bar :data="chartData" :options="chartOptions" />
   </div>
 </template>

@@ -63,35 +63,40 @@ export type OverlayShellOptions = {
   initialFocusFallback?: Ref<HTMLElement | null> | (() => HTMLElement | null);
 };
 
-// ponytail: refcount for nested overlays; upgrade to per-root inert map if needed
-let backgroundInertCount = 0;
+const inertRefCounts = new Map<HTMLElement, number>();
 
-function backgroundInertTargets(): Array<HTMLElement | null> {
+function backgroundInertTargets(): HTMLElement[] {
   return [
     document.getElementById("site-header"),
     document.getElementById("main-content"),
     document.querySelector("footer"),
-  ];
+  ].filter((el): el is HTMLElement => el instanceof HTMLElement);
 }
 
-function setBackgroundInert(active: boolean): void {
-  for (const el of backgroundInertTargets()) {
-    if (active) el?.setAttribute("inert", "");
-    else el?.removeAttribute("inert");
+/** Increment per-element inert refcounts; sets `inert` on 0 → 1. Returns acquired roots. */
+export function acquireInert(targets: Array<HTMLElement | null | undefined>): HTMLElement[] {
+  const acquired: HTMLElement[] = [];
+  for (const el of targets) {
+    if (!(el instanceof HTMLElement)) continue;
+    const next = (inertRefCounts.get(el) ?? 0) + 1;
+    inertRefCounts.set(el, next);
+    if (next === 1) el.setAttribute("inert", "");
+    acquired.push(el);
   }
+  return acquired;
 }
 
-function acquireBackgroundInert(): void {
-  backgroundInertCount += 1;
-  if (backgroundInertCount === 1) {
-    setBackgroundInert(true);
-  }
-}
-
-function releaseBackgroundInert(): void {
-  backgroundInertCount = Math.max(0, backgroundInertCount - 1);
-  if (backgroundInertCount === 0) {
-    setBackgroundInert(false);
+/** Decrement per-element inert refcounts; removes `inert` only on 1 → 0. */
+export function releaseInert(targets: HTMLElement[]): void {
+  for (const el of targets) {
+    const prior = inertRefCounts.get(el);
+    if (!prior) continue;
+    if (prior <= 1) {
+      inertRefCounts.delete(el);
+      el.removeAttribute("inert");
+    } else {
+      inertRefCounts.set(el, prior - 1);
+    }
   }
 }
 
@@ -101,7 +106,7 @@ function releaseBackgroundInert(): void {
 export function useOverlayShell(options: OverlayShellOptions): void {
   let returnFocusTarget: HTMLElement | null = null;
   let focusRafId = 0;
-  let holdingInert = false;
+  let heldInertRoots: HTMLElement[] = [];
 
   useScrollLock(options.open);
 
@@ -126,9 +131,9 @@ export function useOverlayShell(options: OverlayShellOptions): void {
 
       if (!open) {
         document.removeEventListener("keydown", onKeydown);
-        if (holdingInert) {
-          releaseBackgroundInert();
-          holdingInert = false;
+        if (heldInertRoots.length > 0) {
+          releaseInert(heldInertRoots);
+          heldInertRoots = [];
         }
         await nextTick();
         returnFocusTarget?.focus();
@@ -138,9 +143,8 @@ export function useOverlayShell(options: OverlayShellOptions): void {
       returnFocusTarget =
         document.activeElement instanceof HTMLElement ? document.activeElement : null;
       document.addEventListener("keydown", onKeydown);
-      if (!holdingInert) {
-        acquireBackgroundInert();
-        holdingInert = true;
+      if (heldInertRoots.length === 0) {
+        heldInertRoots = acquireInert(backgroundInertTargets());
       }
       await nextTick();
 
@@ -154,9 +158,9 @@ export function useOverlayShell(options: OverlayShellOptions): void {
   onUnmounted(() => {
     cancelAnimationFrame(focusRafId);
     document.removeEventListener("keydown", onKeydown);
-    if (holdingInert) {
-      releaseBackgroundInert();
-      holdingInert = false;
+    if (heldInertRoots.length > 0) {
+      releaseInert(heldInertRoots);
+      heldInertRoots = [];
     }
   });
 }

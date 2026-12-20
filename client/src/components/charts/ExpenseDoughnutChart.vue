@@ -3,7 +3,7 @@ import { ArcElement, Chart as ChartJS, Legend, Tooltip } from "chart.js";
 import { computed } from "vue";
 import { Doughnut } from "vue-chartjs";
 
-import { resolveChartTheme } from "@/components/charts/chartTheme";
+import { CHART_FONT_FAMILY, resolveChartTheme } from "@/components/charts/chartTheme";
 import { colorThemeResolved } from "@/composables/useColorTheme";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
@@ -19,25 +19,25 @@ const theme = computed(() => {
 });
 
 const chartData = computed(() => {
-  const { colors } = theme.value;
-  const border =
-    typeof document !== "undefined"
-      ? getComputedStyle(document.documentElement)
-          .getPropertyValue("--color-surface-dark")
-          .trim() || "#09090b"
-      : "#09090b";
+  const { colors, background } = theme.value;
   return {
     labels: props.labels,
     datasets: [
       {
         data: props.values,
         backgroundColor: props.labels.map((_, i) => colors[i % colors.length]),
-        borderColor: border,
+        borderColor: background,
         borderWidth: 2,
       },
     ],
   };
 });
+
+const chartLabel = computed(() =>
+  props.labels.length
+    ? `Doughnut chart across ${props.labels.length} categories`
+    : "Doughnut chart",
+);
 
 const chartOptions = computed(() => {
   const { text } = theme.value;
@@ -49,7 +49,7 @@ const chartOptions = computed(() => {
         position: "right" as const,
         labels: {
           color: text,
-          font: { family: "Inter, Segoe UI, system-ui, sans-serif", size: 10 },
+          font: { family: CHART_FONT_FAMILY, size: 10 },
         },
       },
     },
@@ -58,7 +58,7 @@ const chartOptions = computed(() => {
 </script>
 
 <template>
-  <div class="h-56">
+  <div class="h-56" role="img" :aria-label="chartLabel">
     <Doughnut :data="chartData" :options="chartOptions" />
   </div>
 </template>

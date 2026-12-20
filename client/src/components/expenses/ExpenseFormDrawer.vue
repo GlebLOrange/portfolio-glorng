@@ -38,7 +38,7 @@ const selectCategoryOptions = computed(() => {
 <template>
   <BaseDrawer :open="open" :title="title" max-width="md" @close="emit('close')">
     <form id="expense-form-drawer" class="space-y-4" @submit.prevent="emit('submit')">
-      <BaseSelect v-model="category" label="category" label-align="start">
+      <BaseSelect v-model="category" label="category">
         <option value="">—</option>
         <option v-for="cat in selectCategoryOptions" :key="cat" :value="cat">{{ cat }}</option>
       </BaseSelect>

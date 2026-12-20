@@ -51,4 +51,51 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    files: ["src/**/*.{ts,vue}"],
+    ignores: ["src/**/*.test.ts", "src/utils/safeStorage.ts"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        {
+          name: "localStorage",
+          message: "Use @/utils/safeStorage or @/composables/useLocalStorage instead of raw localStorage.",
+        },
+        {
+          name: "sessionStorage",
+          message: "Use @/utils/safeStorage instead of raw sessionStorage.",
+        },
+      ],
+      "no-restricted-properties": [
+        "error",
+        {
+          object: "window",
+          property: "localStorage",
+          message: "Use @/utils/safeStorage or @/composables/useLocalStorage instead of raw window.localStorage.",
+        },
+        {
+          object: "window",
+          property: "sessionStorage",
+          message: "Use @/utils/safeStorage instead of raw window.sessionStorage.",
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,vue}"],
+    ignores: ["src/**/*.test.ts", "src/composables/useApi.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "axios",
+              message: "Use @/composables/useApi and @/types/api (isHttpStatus/isRequestCanceled) instead of importing axios directly.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

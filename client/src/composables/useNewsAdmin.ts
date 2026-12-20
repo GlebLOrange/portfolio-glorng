@@ -115,18 +115,23 @@ export function useNewsAdmin() {
     () => STATUS_FILTERS.find((chip) => chip.value === statusFilter.value)?.label,
   );
 
+  function resetToFirstPageAndLoad(): void {
+    filterDropdownRef.value?.close();
+    if (page.value !== 1) {
+      page.value = 1;
+      return;
+    }
+    void loadAdminNews();
+  }
+
   function setStatusFilter(next: StatusFilter): void {
     statusFilter.value = next;
-    page.value = 1;
-    filterDropdownRef.value?.close();
-    void loadAdminNews();
+    resetToFirstPageAndLoad();
   }
 
   function clearFilters(): void {
     statusFilter.value = DEFAULT_STATUS_FILTER;
-    page.value = 1;
-    filterDropdownRef.value?.close();
-    void loadAdminNews();
+    resetToFirstPageAndLoad();
   }
 
   const emptyFilterDescription = computed(() => {
@@ -204,6 +209,7 @@ export function useNewsAdmin() {
     const metadata = await loadArticleMetadata(sourceUrl);
     if (!metadata || requestId !== metadataRequestId.value) return;
     await loadSources();
+    if (requestId !== metadataRequestId.value) return;
     const nextValues: Partial<NewsArticleFormData> = {
       source_url: metadata.source_url,
       source_id: metadata.source_id,
@@ -237,18 +243,18 @@ export function useNewsAdmin() {
   }
 
   async function updateForm(nextForm: NewsArticleFormData): Promise<void> {
-    if (nextForm.source_id !== form.value.source_id) {
+    const sourceIdChanged = nextForm.source_id !== form.value.source_id;
+    const sourceUrlChanged = nextForm.source_url !== form.value.source_url;
+    form.value = nextForm;
+    if (sourceIdChanged) {
       applySource(nextForm.source_id);
-      return;
     }
-    if (nextForm.source_url !== form.value.source_url) {
-      const nextWithDefaults = withSourceUrlDefaults(nextForm);
+    if (sourceUrlChanged) {
+      const nextWithDefaults = withSourceUrlDefaults(form.value);
       form.value = nextWithDefaults;
       const sourceUrl = normalizeHttpUrl(nextWithDefaults.source_url);
       if (sourceUrl) await hydrateFromSourceUrl(sourceUrl);
-      return;
     }
-    form.value = nextForm;
   }
 
   function validateForm(): boolean {

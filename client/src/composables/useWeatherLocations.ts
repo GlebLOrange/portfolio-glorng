@@ -16,22 +16,22 @@ import {
   type GuestWeatherLocation,
 } from "@/utils/guestWeatherLocations";
 import { isValidWeatherLocationQuery } from "@/utils/weather";
+import {
+  readStorageJson,
+  readStorageString,
+  removeStorageItem,
+  writeStorageJson,
+  writeStorageString,
+} from "@/utils/safeStorage";
 
 export type { GuestWeatherLocation };
 
 function readGuestLocations(key: string): GuestWeatherLocation[] {
-  if (typeof localStorage === "undefined") {
+  const parsed = readStorageJson("local", key);
+  if (parsed === undefined) {
     return [];
   }
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw === null) {
-      return [];
-    }
-    return sanitizeGuestWeatherLocations(JSON.parse(raw));
-  } catch {
-    return [];
-  }
+  return sanitizeGuestWeatherLocations(parsed);
 }
 
 function guestId(): string {
@@ -39,18 +39,15 @@ function guestId(): string {
 }
 
 function migrateLegacyGuestLocations(): void {
-  if (typeof localStorage === "undefined") {
+  if (readStorageString("local", SAVED_LOCATIONS_STORAGE_KEY)) {
     return;
   }
-  if (localStorage.getItem(SAVED_LOCATIONS_STORAGE_KEY)) {
-    return;
-  }
-  const legacy = localStorage.getItem(LEGACY_SAVED_LOCATIONS_STORAGE_KEY);
+  const legacy = readStorageString("local", LEGACY_SAVED_LOCATIONS_STORAGE_KEY);
   if (!legacy) {
     return;
   }
-  localStorage.setItem(SAVED_LOCATIONS_STORAGE_KEY, legacy);
-  localStorage.removeItem(LEGACY_SAVED_LOCATIONS_STORAGE_KEY);
+  writeStorageString("local", SAVED_LOCATIONS_STORAGE_KEY, legacy);
+  removeStorageItem("local", LEGACY_SAVED_LOCATIONS_STORAGE_KEY);
 }
 
 migrateLegacyGuestLocations();
@@ -68,14 +65,7 @@ let stopAuthWatch: WatchStopHandle | null = null;
 let stopGuestSanitizeWatch: WatchStopHandle | null = null;
 
 function writeGuestStorage(locations: GuestWeatherLocation[]): void {
-  if (typeof localStorage === "undefined") {
-    return;
-  }
-  try {
-    localStorage.setItem(SAVED_LOCATIONS_STORAGE_KEY, JSON.stringify(locations));
-  } catch {
-    // ignore quota / private mode
-  }
+  writeStorageJson("local", SAVED_LOCATIONS_STORAGE_KEY, locations);
 }
 
 function persistGuestLocations(next: GuestWeatherLocation[]): void {
@@ -97,9 +87,7 @@ export function clearWeatherLocations(): void {
   error.value = null;
   defaultSeeded.value = false;
   refreshPromise = null;
-  if (typeof localStorage !== "undefined") {
-    localStorage.removeItem(SAVED_LOCATIONS_STORAGE_KEY);
-  }
+  removeStorageItem("local", SAVED_LOCATIONS_STORAGE_KEY);
 }
 
 function ensureGuestSanitizeWatch(): void {
@@ -350,27 +338,17 @@ export function useWeatherLocations(): {
 
 /** Merge guest localStorage locations into the server after login. */
 export async function syncGuestWeatherLocations(): Promise<void> {
-  if (typeof localStorage === "undefined") {
-    return;
-  }
-
-  let stored: GuestWeatherLocation[] = [];
-  try {
-    const raw =
-      localStorage.getItem(SAVED_LOCATIONS_STORAGE_KEY) ??
-      localStorage.getItem(LEGACY_SAVED_LOCATIONS_STORAGE_KEY);
-    if (raw) {
-      stored = sanitizeGuestWeatherLocations(JSON.parse(raw));
-    }
-  } catch {
-    return;
-  }
+  const parsed =
+    readStorageJson("local", SAVED_LOCATIONS_STORAGE_KEY) ??
+    readStorageJson("local", LEGACY_SAVED_LOCATIONS_STORAGE_KEY);
+  const stored: GuestWeatherLocation[] =
+    parsed === undefined ? [] : sanitizeGuestWeatherLocations(parsed);
 
   if (stored.length === 0) {
     return;
   }
 
-  await Promise.allSettled(
+  const results = await Promise.allSettled(
     stored.map((loc) =>
       api.post(`${WEATHER_API_PREFIX}/locations`, {
         query: loc.query,
@@ -378,7 +356,12 @@ export async function syncGuestWeatherLocations(): Promise<void> {
     ),
   );
 
-  localStorage.removeItem(SAVED_LOCATIONS_STORAGE_KEY);
-  localStorage.removeItem(LEGACY_SAVED_LOCATIONS_STORAGE_KEY);
-  guestLocations.value = [];
+  const failed = stored.filter((_, idx) => results[idx]?.status === "rejected");
+  removeStorageItem("local", LEGACY_SAVED_LOCATIONS_STORAGE_KEY);
+  if (failed.length === 0) {
+    removeStorageItem("local", SAVED_LOCATIONS_STORAGE_KEY);
+    guestLocations.value = [];
+  } else {
+    persistGuestLocations(failed);
+  }
 }

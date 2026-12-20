@@ -173,7 +173,6 @@ defineExpose({ focusEntry, focusSmartText, clearSmartText });
         step="any"
         min="0.01"
         label="amount"
-        label-align="start"
         :prefix="currency"
         tip="0.00"
         inputmode="decimal"
@@ -185,7 +184,6 @@ defineExpose({ focusEntry, focusSmartText, clearSmartText });
           id="expense-quick-name"
           v-model="product"
           label="description"
-          label-align="start"
           tip="e.g. groceries"
           autocomplete="off"
           class="min-w-0"
@@ -217,7 +215,7 @@ defineExpose({ focusEntry, focusSmartText, clearSmartText });
           </li>
         </ul>
       </div>
-      <BaseSelect v-model="category" class="min-w-0 w-full" label="category" label-align="start">
+      <BaseSelect v-model="category" class="min-w-0 w-full" label="category">
         <option value="">—</option>
         <option v-for="cat in categoryOptions" :key="cat" :value="cat">{{ cat }}</option>
       </BaseSelect>
@@ -225,7 +223,6 @@ defineExpose({ focusEntry, focusSmartText, clearSmartText });
         v-model="expenseDate"
         type="date"
         label="date"
-        label-align="start"
         :clearable="false"
         class="min-w-0 w-full"
       />

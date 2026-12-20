@@ -26,8 +26,6 @@ const NUMBER_ROWS: { digits: string[]; op: string }[] = [
   { digits: ["1", "2", "3"], op: "-" },
 ];
 
-const EXPR_RE = /^(-?\d+\.?\d*)\s*([+\-*/])\s*(-?\d+\.?\d*)$/;
-
 function isOperator(val: string): boolean {
   return ["+", "-", "*", "/"].includes(val);
 }
@@ -43,18 +41,16 @@ function formatDisplay(value: number): string {
 const tapeLine = computed(() => tape.value || "\u00a0");
 
 async function evaluatePair(a: string, op: string, b: string): Promise<number | null> {
-  const expr = `${a} ${op} ${b}`;
-  const match = expr.match(EXPR_RE);
-  if (!match) {
-    const num = Number(expr);
-    return Number.isFinite(num) ? num : null;
-  }
+  if (!isOperator(op)) return null;
+  const leftTrimmed = a.trim();
+  const rightTrimmed = b.trim();
+  if (!leftTrimmed || !rightTrimmed) return null;
 
-  const leftNum = Number(match[1]);
-  const rightNum = Number(match[3]);
+  const leftNum = Number(leftTrimmed);
+  const rightNum = Number(rightTrimmed);
   if (!Number.isFinite(leftNum) || !Number.isFinite(rightNum)) return null;
 
-  const { data } = await api.post("/tools/calculator", { a: leftNum, b: rightNum, op: match[2] });
+  const { data } = await api.post("/tools/calculator", { a: leftNum, b: rightNum, op });
   return data.result;
 }
 

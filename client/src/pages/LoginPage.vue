@@ -128,13 +128,13 @@ async function handleLogin(): Promise<void> {
       >
         <RouterLink
           to="/forgot-password"
-          class="text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+          class="inline-flex min-h-11 items-center text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
         >
           forgot password?
         </RouterLink>
         <RouterLink
           to="/"
-          class="text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+          class="inline-flex min-h-11 items-center text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
         >
           back to the portfolio
         </RouterLink>

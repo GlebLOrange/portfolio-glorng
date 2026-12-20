@@ -44,7 +44,7 @@ function clearDraft(): void {
 
 <template>
   <form
-    class="mx-auto flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-end sm:justify-center"
+    class="mx-auto flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-center"
     @submit.prevent="submit"
   >
     <BaseInput
@@ -52,7 +52,7 @@ function clearDraft(): void {
       v-model="city"
       compact
       label="location"
-      tip="3+ chars"
+      helper="3+ chars"
       class="w-full min-w-0 sm:w-64"
       :minlength="SEARCH_MIN_QUERY_LENGTH"
       :error="error ?? undefined"
@@ -61,11 +61,11 @@ function clearDraft(): void {
     <ToolbarPillButton
       type="submit"
       action="create"
-      class="w-full shrink-0 sm:w-auto"
+      class="w-full shrink-0 sm:mt-5 sm:w-auto"
       aria-label="add location"
       :disabled="!canSubmit"
     >
-      {{ saving ? "adding…" : "location" }}
+      {{ saving ? "adding…" : "add" }}
     </ToolbarPillButton>
   </form>
 </template>

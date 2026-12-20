@@ -2,6 +2,7 @@
 import { computed, useAttrs } from "vue";
 
 import ChevronIcon from "@/components/icons/ChevronIcon.vue";
+import { pickNativeAttrs } from "@/components/ui/fieldA11y";
 
 defineOptions({ inheritAttrs: false });
 
@@ -19,15 +20,11 @@ const attrs = useAttrs();
 
 const rootClass = computed(() => ["spoiler", attrs.class]);
 
-const rootAttrs = computed(() => {
-  const { class: _class, ...rest } = attrs as Record<string, unknown>;
-  void _class;
-  return rest;
-});
+const rootAttrs = computed(() => pickNativeAttrs(attrs));
 </script>
 
 <template>
-  <details v-bind="rootAttrs" :class="rootClass" :open="open || undefined">
+  <details v-bind="rootAttrs" :class="rootClass" :style="attrs.style" :open="open || undefined">
     <summary class="spoiler__summary">
       <ChevronIcon class-name="spoiler__chevron size-3.5" />
       <span class="spoiler__label">{{ label }}</span>
@@ -53,9 +50,8 @@ const rootAttrs = computed(() => {
   align-items: center;
   gap: 0.375rem;
   box-sizing: border-box;
-  height: 2rem;
-  min-height: 2rem;
-  max-height: 2rem;
+  height: auto;
+  min-height: 2.75rem;
   margin: 0;
   padding: 0;
   list-style: none;

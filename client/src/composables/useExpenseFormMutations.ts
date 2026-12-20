@@ -127,16 +127,19 @@ export function useExpenseFormMutations(options: UseExpenseFormMutationsOptions)
     quickAddAmountError.value = null;
   }
 
-  async function postExpense(payload: {
-    tool_name: string;
-    amount: string;
-    currency: CurrencyCode;
-    expense_date: string;
-    category: string | null;
-    notes: string | null;
-  }): Promise<void> {
-    if (editingId.value) {
-      await api.put(`/tools/expenses/${editingId.value}`, payload);
+  async function postExpense(
+    payload: {
+      tool_name: string;
+      amount: string;
+      currency: CurrencyCode;
+      expense_date: string;
+      category: string | null;
+      notes: string | null;
+    },
+    targetId: number | null,
+  ): Promise<void> {
+    if (targetId !== null) {
+      await api.put(`/tools/expenses/${targetId}`, payload);
       toast("Expense updated", "success");
     } else {
       await api.post("/tools/expenses", payload);
@@ -157,8 +160,9 @@ export function useExpenseFormMutations(options: UseExpenseFormMutationsOptions)
       toast("Amount and date are required", "error");
       return;
     }
-    const amount = parseFloat(form.value.amount);
-    if (Number.isNaN(amount) || amount <= 0) {
+    const rawAmount = form.value.amount.trim();
+    const amount = /^\d+(?:\.\d+)?$/.test(rawAmount) ? Number(rawAmount) : Number.NaN;
+    if (!Number.isFinite(amount) || amount <= 0) {
       toast("Amount must be greater than zero", "error");
       return;
     }
@@ -172,9 +176,10 @@ export function useExpenseFormMutations(options: UseExpenseFormMutationsOptions)
       notes: form.value.notes.trim() || null,
     };
 
+    const targetId = editingId.value;
     const ok = await runSaveExpense(
       async () => {
-        await postExpense(payload);
+        await postExpense(payload, targetId);
         return true;
       },
       { errorMessage: "Failed to save expense" },
@@ -187,7 +192,8 @@ export function useExpenseFormMutations(options: UseExpenseFormMutationsOptions)
 
   async function quickSaveExpense(): Promise<void> {
     const product = quickAdd.value.product.trim();
-    const amount = parseFloat(quickAdd.value.price);
+    const rawPrice = quickAdd.value.price.trim();
+    const amount = /^\d+(?:\.\d+)?$/.test(rawPrice) ? Number(rawPrice) : Number.NaN;
     let hasError = false;
 
     if (!product) {
@@ -197,7 +203,7 @@ export function useExpenseFormMutations(options: UseExpenseFormMutationsOptions)
       quickAddNameError.value = null;
     }
 
-    if (Number.isNaN(amount) || amount <= 0) {
+    if (!Number.isFinite(amount) || amount <= 0) {
       quickAddAmountError.value = "Enter a valid amount";
       hasError = true;
     } else {
@@ -220,14 +226,17 @@ export function useExpenseFormMutations(options: UseExpenseFormMutationsOptions)
 
     const ok = await runSaveExpense(
       async () => {
-        await postExpense({
-          tool_name: product,
-          amount: amount.toFixed(2),
-          currency: defaultCurrency(),
-          expense_date: quickAdd.value.expense_date,
-          category,
-          notes: null,
-        });
+        await postExpense(
+          {
+            tool_name: product,
+            amount: amount.toFixed(2),
+            currency: defaultCurrency(),
+            expense_date: quickAdd.value.expense_date,
+            category,
+            notes: null,
+          },
+          null,
+        );
         return true;
       },
       { errorMessage: "Failed to save expense" },
@@ -247,11 +256,14 @@ export function useExpenseFormMutations(options: UseExpenseFormMutationsOptions)
   }): Promise<void> {
     const ok = await runSaveExpense(
       async () => {
-        await postExpense({
-          ...payload,
-          category: payload.category ? resolvedCategory(payload.category) : null,
-          notes: null,
-        });
+        await postExpense(
+          {
+            ...payload,
+            category: payload.category ? resolvedCategory(payload.category) : null,
+            notes: null,
+          },
+          null,
+        );
         return true;
       },
       { errorMessage: "Failed to save expense" },
@@ -278,6 +290,11 @@ export function useExpenseFormMutations(options: UseExpenseFormMutationsOptions)
   function openCreate(): void {
     resetForm();
     showForm.value = true;
+  }
+
+  function closeForm(): void {
+    showForm.value = false;
+    resetForm();
   }
 
   async function duplicateExpense(expense: Expense): Promise<void> {
@@ -348,6 +365,7 @@ export function useExpenseFormMutations(options: UseExpenseFormMutationsOptions)
     formTitle,
     openEdit,
     openCreate,
+    closeForm,
     openSmartText,
     duplicateExpense,
     requestDeleteExpense,
