@@ -7,7 +7,7 @@ Definitions live in `.cursor/agents/`. Shared rules live **here** (and Gortex fa
 | Persona | File | Use when |
 |---------|------|----------|
 | Manager | [`manager.md`](manager.md) | Recommend work, or Assign one TASK yaml for `/task-loop` (does not spawn) |
-| Developer | [`developer.md`](developer.md) | Implement on `cursor/*` (only mutating persona) |
+| Developer | [`developer.md`](developer.md) | Implement on `ai/*` (only mutating persona) |
 | QA | [`qa.md`](qa.md) | Readonly defects / regressions |
 | Recruiter | [`recruiter.md`](recruiter.md) | Hiring-signal screen |
 | UX | [`ux.md`](ux.md) | Readonly UX/UI/a11y audit |
@@ -19,7 +19,7 @@ Code review: [`code-reviewer.md`](code-reviewer.md) (real file here; `.agents/` 
 **`/task-loop`** (`.cursor/commands/task-loop.md`) is the only repo slash **persona** orchestrator:
 
 ```text
-Manager (Assign TASK) → parent creates cursor/<slug> → Developer
+Manager (Assign TASK) → parent creates ai/<slug> → Developer
 ```
 
 **`/ops`** (`.cursor/commands/ops.md`) is an **operator** command: it runs existing Make targets for stacks, DB maintenance, and backups. It does not spawn personas.
