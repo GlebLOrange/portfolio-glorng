@@ -264,6 +264,18 @@ Used by [`scripts/db_maintenance.sh`](../../scripts/db_maintenance.sh). Always d
 
 Admin jobs (`backup`, `stale`, `sync`, `cleanup`, `seed`) email `ALLOWED_EMAIL` on completion. See [Backup & restore](/operations/backup-restore) and `/maintain`.
 
+## Restore drill
+
+Used by [`scripts/restore_drill.sh`](../../scripts/restore_drill.sh) (`make restore-drill`). Restores Mongo only into Compose project `glorng-drill` and extracts media into a spare directory.
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `RESTORE_DRILL_FETCH_CMD` | | Optional host command that copies offsite dumps into `RESTORE_DRILL_FETCH_DIR` |
+| `RESTORE_DRILL_FETCH_DIR` | `/tmp/glorng-restore-drill-fetch` | Spare directory populated by the fetch command |
+| `RESTORE_DRILL_MONGO_PATH` | `BACKUP_DIR` latest Mongo archive | Explicit Mongo `.archive.gz`; wins over fetch and `BACKUP_DIR` defaults |
+| `RESTORE_DRILL_MEDIA_PATH` | `BACKUP_DIR` latest media archive | Explicit media `.tar.gz`; wins over fetch and `BACKUP_DIR` defaults |
+| `RESTORE_DRILL_MEDIA_DIR` | `/tmp/glorng-media-drill` | Spare extract directory; must not be live `MEDIA_DIR` |
+
 ## Prod → dev pull
 
 Manual only — [`scripts/pull_prod_db.sh`](../../scripts/pull_prod_db.sh):

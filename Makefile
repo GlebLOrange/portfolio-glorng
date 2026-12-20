@@ -1,7 +1,7 @@
 .PHONY: dev rebuild dev-lite dev-lite-client dev-docker docs-dev docs-build docs-generate adr-new
 .PHONY: dev-ultra-lite-infra dev-ultra-lite-server dev-search dev-postgres dev-worker dev-bot dev-full
 .PHONY: prod prod-cloudflare prod-resume prod-resume-cloudflare prod-resume-nginx-test test lint lint-check type-check check check-symlinks check-communities-drift migrate db-init db-init-ultra-lite db-reset db-revision db-current db-downgrade db-check seed-db seed-db-ultra-lite reindex-search backup backup-install db-pull-prod down logs bot-logs
-.PHONY: maintenance sync cleanup logs-rotate docker-maintain update ops-self-check
+.PHONY: maintenance sync cleanup logs-rotate docker-maintain update ops-self-check restore-drill
 .PHONY: update-deps
 
 msg ?=
@@ -167,6 +167,9 @@ reindex-search:
 
 backup:
 	bash scripts/db_maintenance.sh
+
+restore-drill:
+	bash scripts/restore_drill.sh
 
 maintenance:
 	bash scripts/ops_job.sh maintenance
