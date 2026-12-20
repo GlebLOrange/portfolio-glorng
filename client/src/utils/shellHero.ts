@@ -21,11 +21,11 @@ export function buildShellHeroHtml(resume: ResumeData = RESUME_FALLBACK): string
     `<main class="shell-hero" style="font-family:'IBM Plex Sans',Segoe UI,system-ui,sans-serif;max-width:40rem;margin:2.5rem auto;padding:0 1.5rem;color:#e6edf3" aria-label="Portfolio summary">`,
     `<h1 style="font-size:2rem;font-weight:700;margin:0 0 0.5rem">${escapeHtml(resume.name)}</h1>`,
     `<p style="margin:0 0 0.75rem;font-size:1.125rem;color:#c9d1d9">${escapeHtml(resume.title)}</p>`,
-    `<p style="margin:0 0 0.75rem;line-height:1.5;color:#8b949e">${escapeHtml(tagline)}</p>`,
+    `<p style="margin:0 0 0.75rem;line-height:1.5;color:#96a0a9">${escapeHtml(tagline)}</p>`,
   ];
   if (resume.availability) {
     parts.push(
-      `<p style="margin:0;font-size:0.875rem;color:#8b949e">${escapeHtml(resume.availability)}</p>`,
+      `<p style="margin:0;font-size:0.875rem;color:#96a0a9">${escapeHtml(resume.availability)}</p>`,
     );
   }
   parts.push("</main>");

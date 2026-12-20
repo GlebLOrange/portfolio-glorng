@@ -47,10 +47,10 @@ html[data-theme="dark"] {
   --palette-status-critical: #fecaca;
   --palette-status-warning: #eab308;
   --palette-surface-light: #e6edf3;
-  --palette-surface-sage: #8b949e;
-  --palette-surface-mid: #8b949e;
-  /* Same as sage — previous #6e7681 was ~3.3:1 on cards */
-  --palette-surface-muted: #8b949e;
+  --palette-surface-sage: #96a0a9;
+  --palette-surface-mid: #96a0a9;
+  /* Same as sage — ≥4.5:1 on page, card, and grid */
+  --palette-surface-muted: #96a0a9;
   --palette-surface-dark: #181c20;
   --palette-surface-card: #22272e;
   --palette-surface-border: #373e47;
@@ -788,8 +788,8 @@ html[data-theme="light"] {
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 0.875rem 0.875rem;
-  /* dark theme (default): surface-mid #8b949e */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%238b949e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* dark theme (default): surface-mid #96a0a9 */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%2396a0a9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 html[data-theme="light"] .field-select-chevron {

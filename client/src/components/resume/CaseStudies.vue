@@ -67,18 +67,18 @@ function linkLabel(url: string): string {
         <p class="text-body text-pretty">{{ proj.description }}</p>
 
         <div v-if="proj.result" class="text-sm">
-          <p class="text-label text-accent-coral">result</p>
+          <p class="text-label text-tertiary">result</p>
           <p class="text-body mt-0.5">{{ proj.result }}</p>
         </div>
 
         <Spoiler v-if="proj.problem || proj.approach" label="approach">
           <dl class="mt-3 space-y-2 border-t border-surface-border pt-3">
             <div v-if="proj.problem">
-              <dt class="text-label text-accent-coral">problem</dt>
+              <dt class="text-label text-tertiary">problem</dt>
               <dd class="text-body mt-0.5">{{ proj.problem }}</dd>
             </div>
             <div v-if="proj.approach">
-              <dt class="text-label text-accent-coral">approach</dt>
+              <dt class="text-label text-tertiary">approach</dt>
               <dd class="text-body mt-0.5">{{ proj.approach }}</dd>
             </div>
           </dl>
