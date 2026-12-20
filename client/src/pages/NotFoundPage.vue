@@ -4,45 +4,25 @@ import { useRoute, useRouter } from "vue-router";
 
 import StatusBadge from "@/components/ui/StatusBadge.vue";
 import { httpStatusClass } from "@/constants/httpStatusColors";
+import {
+  NOT_FOUND_DEFAULT,
+  NOT_FOUND_RECOVERY,
+  notFoundContextForSegment,
+  type NotFoundPathContext,
+} from "@/constants/notFoundPage";
 import { isResumeSurface } from "@/utils/publicSurface";
-
-type PathContext = {
-  title: string;
-  body: string;
-  /** Extra recovery link when privacy is the natural next step. */
-  showPrivacy?: boolean;
-};
 
 const route = useRoute();
 const router = useRouter();
 
 /** Warm copy for intentional public-surface gaps (pricing / terms / signup). */
-function contextForPath(fullPath: string): PathContext | null {
+function contextForPath(fullPath: string): NotFoundPathContext | null {
   const first = fullPath.toLowerCase().split(/[/?#]/).find(Boolean) ?? "";
-  if (first === "pricing" || first === "rates") {
-    return {
-      title: "No public price list here.",
-      body: "Compensation is role- and contract-specific. If you'd like to talk about work, send an inquiry from the home page.",
-    };
-  }
-  if (first === "terms" || first === "tos") {
-    return {
-      title: "No public terms page.",
-      body: "This is a personal portfolio, not a packaged product. Privacy details live on the privacy page.",
-      showPrivacy: true,
-    };
-  }
-  if (first === "signup" || first === "register") {
-    return {
-      title: "Signup isn't open.",
-      body: "Accounts are owner-provisioned — there's no public registration on Gleb.Y.",
-    };
-  }
-  return null;
+  return notFoundContextForSegment(first);
 }
 
 const context = computed(() => contextForPath(route.fullPath));
-const heading = computed(() => context.value?.title ?? "This path isn't on Gleb.Y.");
+const heading = computed(() => context.value?.title ?? NOT_FOUND_DEFAULT.heading);
 
 /** First path segment as a recovery target, e.g. /privacy/asd → /privacy. */
 const parentPath = computed((): string | null => {
@@ -51,13 +31,10 @@ const parentPath = computed((): string | null => {
   return `/${segments[0]}`;
 });
 
-const pathStartsWithPrivacy = computed(() =>
-  route.path.toLowerCase().startsWith("/privacy"),
-);
+const pathStartsWithPrivacy = computed(() => route.path.toLowerCase().startsWith("/privacy"));
 
 const showPrivacyLink = computed(
-  () =>
-    isResumeSurface || Boolean(context.value?.showPrivacy) || pathStartsWithPrivacy.value,
+  () => isResumeSurface || Boolean(context.value?.showPrivacy) || pathStartsWithPrivacy.value,
 );
 
 /** Parent recovery when it isn't already covered by privacy / tools / news links. */
@@ -89,15 +66,17 @@ function goBack(): void {
       <h1 class="text-2xl font-bold leading-none text-surface-light">{{ heading }}</h1>
       <p v-if="context" class="text-sm text-surface-mid">{{ context.body }}</p>
       <p v-else class="text-sm text-surface-mid">
-        Check the URL or jump to a section below.
+        {{ NOT_FOUND_DEFAULT.body }}
       </p>
       <p class="max-w-full text-meta font-data break-all text-surface-muted">
         {{ route.fullPath }}
       </p>
 
       <div class="mt-2 flex flex-wrap items-center justify-center gap-3">
-        <RouterLink to="/" class="cta-primary">Home</RouterLink>
-        <button type="button" class="cta-secondary" @click="goBack">Go back</button>
+        <RouterLink to="/" class="cta-primary">{{ NOT_FOUND_RECOVERY.home }}</RouterLink>
+        <button type="button" class="cta-secondary" @click="goBack">
+          {{ NOT_FOUND_RECOVERY.goBack }}
+        </button>
       </div>
 
       <nav
@@ -109,7 +88,7 @@ function goBack(): void {
           to="/privacy"
           class="nav-link inline-flex min-h-11 items-center px-0.5 text-sm underline-offset-4 hover:underline"
         >
-          privacy
+          {{ NOT_FOUND_RECOVERY.privacy }}
         </RouterLink>
         <RouterLink
           v-if="parentRecovery"
@@ -123,19 +102,19 @@ function goBack(): void {
             to="/#experience"
             class="nav-link inline-flex min-h-11 items-center px-0.5 text-sm underline-offset-4 hover:underline"
           >
-            experience
+            {{ NOT_FOUND_RECOVERY.experience }}
           </RouterLink>
           <RouterLink
             to="/tools"
             class="nav-link inline-flex min-h-11 items-center px-0.5 text-sm underline-offset-4 hover:underline"
           >
-            tools
+            {{ NOT_FOUND_RECOVERY.tools }}
           </RouterLink>
           <RouterLink
             to="/news"
             class="nav-link inline-flex min-h-11 items-center px-0.5 text-sm underline-offset-4 hover:underline"
           >
-            news
+            {{ NOT_FOUND_RECOVERY.news }}
           </RouterLink>
         </template>
       </nav>
