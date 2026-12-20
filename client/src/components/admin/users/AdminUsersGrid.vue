@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import UsersIcon from "@/components/icons/UsersIcon.vue";
 import StatusBadge from "@/components/ui/StatusBadge.vue";
-import { userRoleClass, userStatusClass } from "@/constants/filterColors";
+import { userRoleClass, userStatusBadges } from "@/constants/filterColors";
 import type { AdminUserSummary } from "@/types";
 import { formatDate } from "@/utils/format";
 import { SUPERUSER_PERMISSION } from "@/utils/permissions";
@@ -30,17 +30,6 @@ function roleBadge(user: AdminUserSummary): BadgeView {
     label: isSuperuser ? "superuser" : "custom access",
     className: isSuperuser ? userRoleClass("superuser") : userRoleClass("custom"),
   };
-}
-
-function statusBadges(user: AdminUserSummary): BadgeView[] {
-  return [
-    ...(user.is_protected
-      ? [{ id: "protected", label: "protected", className: userStatusClass("protected") }]
-      : []),
-    user.is_verified
-      ? { id: "verified", label: "verified", className: userStatusClass("verified") }
-      : { id: "unverified", label: "unverified", className: userStatusClass("unverified") },
-  ];
 }
 </script>
 
@@ -71,7 +60,7 @@ function statusBadges(user: AdminUserSummary): BadgeView[] {
 
         <span class="flex flex-wrap gap-2">
           <StatusBadge
-            v-for="badge in statusBadges(user)"
+            v-for="badge in userStatusBadges(user)"
             :key="badge.id"
             :label="badge.label"
             :class-name="badge.className"

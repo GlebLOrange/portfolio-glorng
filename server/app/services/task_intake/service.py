@@ -409,17 +409,3 @@ class TaskIntakeService:
                     ),
                 )
         return questions
-
-    def _force_ready(self, result: ExtractionResult) -> ExtractionResult:
-        draft = result.draft
-        if not draft.title:
-            draft.title = "Untitled task"
-        if not draft.scheduled_date:
-            draft.scheduled_date = date.today().isoformat()
-        if not draft.scheduled_time:
-            draft.scheduled_time = "12:00"
-        return ExtractionResult(
-            draft=draft,
-            confidence=result.confidence,
-            questions=[],
-        )

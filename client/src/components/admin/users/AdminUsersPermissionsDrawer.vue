@@ -5,7 +5,7 @@ import BaseDrawer from "@/components/ui/BaseDrawer.vue";
 import DrawerFooterActions from "@/components/ui/DrawerFooterActions.vue";
 import StatusBadge from "@/components/ui/StatusBadge.vue";
 import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
-import { userRoleClass, userStatusClass } from "@/constants/filterColors";
+import { userRoleClass, userStatusBadges } from "@/constants/filterColors";
 import type { PlatformService } from "@/platform/services";
 import type { AdminUserSummary } from "@/types";
 import { formatDate } from "@/utils/format";
@@ -40,17 +40,6 @@ function roleBadge(user: AdminUserSummary): BadgeView {
     className: isSuperuser ? userRoleClass("superuser") : userRoleClass("custom"),
   };
 }
-
-function statusBadges(user: AdminUserSummary): BadgeView[] {
-  return [
-    ...(user.is_protected
-      ? [{ id: "protected", label: "protected", className: userStatusClass("protected") }]
-      : []),
-    user.is_verified
-      ? { id: "verified", label: "verified", className: userStatusClass("verified") }
-      : { id: "unverified", label: "unverified", className: userStatusClass("unverified") },
-  ];
-}
 </script>
 
 <template>
@@ -67,7 +56,7 @@ function statusBadges(user: AdminUserSummary): BadgeView[] {
         <div class="flex flex-wrap gap-2">
           <StatusBadge :label="roleBadge(user).label" :class-name="roleBadge(user).className" />
           <StatusBadge
-            v-for="badge in statusBadges(user)"
+            v-for="badge in userStatusBadges(user)"
             :key="badge.id"
             :label="badge.label"
             :class-name="badge.className"
