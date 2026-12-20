@@ -605,7 +605,7 @@ async def confirm_task(
             task=task,
         )
         await callback.message.answer(
-            f'✅ Task saved! I\'ll remind you about "{escape_md(task.title)}".\n'
+            f'✅ Task saved! I\'ll remind you about "{task.title}".\n'
             f"{STATIC_REMINDER_LABEL}.\n"
             f"{cal_line}",
             reply_markup=main_menu(),
@@ -639,7 +639,7 @@ async def confirm_task(
         task=task,
     )
     await callback.message.answer(
-        f'✅ Task saved! I\'ll remind you about "{escape_md(task.title)}".\n'
+        f'✅ Task saved! I\'ll remind you about "{task.title}".\n'
         f"{STATIC_REMINDER_LABEL}.\n"
         f"{cal_line}",
         reply_markup=main_menu(),

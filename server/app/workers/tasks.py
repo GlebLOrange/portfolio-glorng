@@ -1,6 +1,7 @@
 """Celery worker tasks: emails, reminders, sync queue, cleanup."""
 
 import hashlib
+import html
 import secrets
 import smtplib
 from collections.abc import Callable, Coroutine
@@ -8,7 +9,6 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from aiogram import Bot
-from aiogram.exceptions import TelegramAPIError
 from billiard.exceptions import SoftTimeLimitExceeded
 from celery import Task
 
@@ -22,12 +22,14 @@ from app.core.email import (
 from app.core.logging import logger
 from app.core.redis import cache_set_nx, security_delete
 from app.core.redis_keys import EMAIL_DISPATCH_PREFIX
+from app.core.telegram import notify_admin
 from app.core.utils import format_scheduled_at
 from app.db.documents.task import SyncStatus, TaskStatus
 from app.db.worker_registry import get_worker_registry
 from app.services.task import complete_past_due_tasks, delete_old_tasks
 from app.settings import get_settings
 from app.todobot.keyboards.task import reminder_actions
+from app.todobot.utils.markdown import escape_md
 from app.workers.async_runner import run_async
 from app.workers.celery_app import celery_app
 from app.workers.job_names import JobName
@@ -189,9 +191,9 @@ async def send_reminder(reminder_id: int) -> None:
     bot = Bot(token=settings.TELEGRAM_BOT_TO_DO_TOKEN)
     try:
         scheduled = format_scheduled_at(task.scheduled_at)
-        text = f"Reminder: *{task.title}*\nScheduled: {scheduled}"
+        text = f"Reminder: *{escape_md(task.title)}*\nScheduled: {scheduled}"
         if task.location:
-            text += f"\nLocation: {task.location}"
+            text += f"\nLocation: {escape_md(task.location)}"
 
         await bot.send_message(
             chat_id=task.telegram_user_id,
@@ -217,7 +219,7 @@ async def send_reminder(reminder_id: int) -> None:
 def send_reminder_task(self: Task, reminder_id: int) -> None:
     try:
         run_async(send_reminder(reminder_id))
-    except (TelegramAPIError, SoftTimeLimitExceeded) as exc:
+    except Exception as exc:
         _retry_or_fail(self, JobName.SEND_REMINDER, exc)
 
 
@@ -254,22 +256,38 @@ async def cleanup_expired_shares() -> None:
 
 
 async def process_sync_queue() -> None:
-    """Process pending Google Calendar sync items."""
+    """Process pending Google Calendar sync items using atomic claims."""
     registry = await get_worker_registry()
     if registry.tasks is None:
         return
 
-    now = datetime.now(UTC)
-    items = await registry.tasks.list_pending_sync_due(now=now, limit=10)
+    from app.services.calendar import sync_task_to_google
 
-    for item in items:
+    for _ in range(10):
+        now = datetime.now(UTC)
+        item = await registry.tasks.claim_next_pending_sync(
+            now=now,
+            lease_seconds=120,
+        )
+        if item is None:
+            break
+
         try:
-            from app.services.calendar import sync_task_to_google
-
             skip_reason = await sync_task_to_google(registry, item)
             if skip_reason:
                 item.status = SyncStatus.FAILED
                 item.last_error = skip_reason
+                logger.warning(
+                    "Sync item skipped",
+                    context={"queue_id": item.id, "reason": skip_reason},
+                )
+                if not item.error_notified:
+                    await notify_admin(
+                        "<b>Calendar sync skipped</b>\n"
+                        f"Queue ID: {item.id}\n"
+                        f"Reason: {html.escape(skip_reason)}",
+                    )
+                    item.error_notified = True
             else:
                 item.status = SyncStatus.COMPLETED
         except Exception as exc:
@@ -279,14 +297,20 @@ async def process_sync_queue() -> None:
                 item.status = SyncStatus.FAILED
                 logger.error(
                     "Sync permanently failed",
-                    context={
-                        "queue_id": item.id,
-                        "error": str(exc)[:200],
-                    },
+                    error=exc,
+                    context={"queue_id": item.id},
                 )
+                if not item.error_notified:
+                    await notify_admin(
+                        "<b>Calendar sync failed</b>\n"
+                        f"Queue ID: {item.id}\n"
+                        f"Error: {html.escape(str(exc)[:200])}",
+                    )
+                    item.error_notified = True
             else:
                 backoff = [60, 300, 900, 3600]
                 delay = backoff[min(item.attempts - 1, len(backoff) - 1)]
+                item.status = SyncStatus.PENDING
                 item.next_retry_at = now + timedelta(seconds=delay)
         await registry.tasks.update_sync(item)
 

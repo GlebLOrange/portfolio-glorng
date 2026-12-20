@@ -6,6 +6,7 @@ from datetime import timedelta
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
 
 from app.core.logging import logger
 from app.core.utils import as_utc, calendar_datetime
@@ -27,10 +28,18 @@ def _build_service(cred: GoogleCredential) -> object:
         client_secret=settings.GOOGLE_CLIENT_SECRET,
     )
     credentials.refresh(Request())
-    return build("calendar", "v3", credentials=credentials)
+    return build("calendar", "v3", credentials=credentials, cache_discovery=False)
 
 
 DEFAULT_EVENT_MINUTES = 30
+# Google Calendar API popup reminder override cap (4 weeks).
+MAX_POPUP_REMINDER_MINUTES = 40_320
+
+
+def _google_event_id_for_task(task_id: int) -> str:
+    """Return a deterministic base32hex Google Calendar event ID for idempotency."""
+    # Every letter in "glorngtask" is in [a-v] (base32hex).
+    return f"glorngtask{task_id}"
 
 
 def _build_event_body(
@@ -71,15 +80,25 @@ def _create_event_sync(
     reminder_minutes: list[int] | None = None,
 ) -> str:
     service = _build_service(cred)
-    event = (
-        service.events()
-        .insert(
-            calendarId=cred.calendar_id,
-            body=_build_event_body(task, reminder_minutes=reminder_minutes),
+    event_id = _google_event_id_for_task(task.id)
+    body = _build_event_body(task, reminder_minutes=reminder_minutes)
+    body["id"] = event_id
+    try:
+        event = (
+            service.events()
+            .insert(
+                calendarId=cred.calendar_id,
+                body=body,
+            )
+            .execute()
         )
-        .execute()
-    )
-    return event["id"]
+        return event["id"]
+    except HttpError as exc:
+        if getattr(exc, "status_code", None) == 409 or (
+            getattr(exc, "resp", None) is not None and exc.resp.status == 409
+        ):
+            return event_id
+        raise
 
 
 def _update_event_sync(
@@ -101,10 +120,22 @@ def _delete_event_sync(
     event_id: str,
 ) -> None:
     service = _build_service(cred)
-    service.events().delete(
-        calendarId=cred.calendar_id,
-        eventId=event_id,
-    ).execute()
+    try:
+        service.events().delete(
+            calendarId=cred.calendar_id,
+            eventId=event_id,
+        ).execute()
+    except HttpError as exc:
+        status = getattr(exc, "status_code", None)
+        if status is None and getattr(exc, "resp", None) is not None:
+            status = exc.resp.status
+        if status in {404, 410}:
+            logger.info(
+                "Calendar event already absent on delete",
+                context={"event_id": event_id, "status": status},
+            )
+            return
+        raise
 
 
 async def _reminder_minutes_for_task(
@@ -123,7 +154,10 @@ async def _reminder_minutes_for_task(
         if rem.sent:
             continue
         delta_minutes = int((scheduled - as_utc(rem.remind_at)).total_seconds() // 60)
-        if delta_minutes >= 0 and delta_minutes not in seen:
+        if (
+            0 <= delta_minutes <= MAX_POPUP_REMINDER_MINUTES
+            and delta_minutes not in seen
+        ):
             seen.add(delta_minutes)
             minutes.append(delta_minutes)
     return minutes

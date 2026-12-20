@@ -6,6 +6,8 @@ import json
 from datetime import date, datetime
 from typing import Any
 
+from pymongo.errors import DuplicateKeyError
+
 from app.core.exceptions import NotFoundError, ValidationError
 from app.core.feature_flags import is_task_intake_ai_enabled
 from app.core.pagination import build_paginated
@@ -73,6 +75,7 @@ class TaskIntakeService:
     ) -> TelegramInboundMessage:
         existing = await self._telegram().get_by_telegram_message_id(
             telegram_message_id,
+            chat_id=chat_id,
         )
         if found := existing:
             return found
@@ -87,9 +90,10 @@ class TaskIntakeService:
         )
         try:
             return await self._telegram().create(msg)
-        except Exception:
+        except DuplicateKeyError:
             row = await self._telegram().get_by_telegram_message_id(
                 telegram_message_id,
+                chat_id=chat_id,
             )
             if row:
                 return row

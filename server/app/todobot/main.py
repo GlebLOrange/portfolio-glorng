@@ -37,6 +37,7 @@ def _build_dispatcher(registry) -> Dispatcher:
     dp.callback_query.middleware(MongoRegistryMiddleware(registry))
 
     dp.message.middleware(AllowedUserMiddleware())
+    dp.callback_query.middleware(AllowedUserMiddleware())
 
     dp.include_router(start.router)
     dp.include_router(task_create.router)

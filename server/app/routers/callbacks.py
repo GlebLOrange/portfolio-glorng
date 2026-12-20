@@ -1,6 +1,7 @@
 """OAuth callback endpoints (Google Calendar)."""
 
-from aiogram import Bot
+import asyncio
+
 from fastapi import APIRouter, Depends
 from fastapi.responses import HTMLResponse
 from google.oauth2.credentials import Credentials
@@ -10,6 +11,7 @@ from app.core.deps import AppSettings
 from app.core.google_oauth_state import consume_google_oauth_state
 from app.core.logging import logger
 from app.core.rate_limit import rate_limit_api
+from app.core.telegram import notify_todobot_user
 from app.db.deps import DbRegistry
 from app.db.documents.credential import GoogleCredential
 
@@ -36,12 +38,16 @@ _ERROR_HTML = """
     description="Exchange Google Calendar OAuth code and store refresh token.",
 )
 async def google_oauth_callback(
-    code: str,
     state: str,
     registry: DbRegistry,
     settings: AppSettings,
+    code: str | None = None,
+    error: str | None = None,
 ) -> HTMLResponse:
     """Exchange OAuth code for refresh token and store it."""
+    if error or not code:
+        return HTMLResponse(_ERROR_HTML, status_code=400)
+
     if registry.credentials is None:
         return HTMLResponse(_ERROR_HTML, status_code=500)
 
@@ -62,7 +68,7 @@ async def google_oauth_callback(
             scopes=["https://www.googleapis.com/auth/calendar"],
             redirect_uri=settings.GOOGLE_REDIRECT_URI,
         )
-        flow.fetch_token(code=code)
+        await asyncio.to_thread(flow.fetch_token, code=code)
         credentials: Credentials = flow.credentials
 
         if not credentials.refresh_token:
@@ -85,23 +91,17 @@ async def google_oauth_callback(
                 refresh_token=encrypted_token,
             )
             await registry.credentials.upsert_google(cred)
-
-        if settings.TELEGRAM_BOT_TO_DO_TOKEN:
-            bot = Bot(token=settings.TELEGRAM_BOT_TO_DO_TOKEN)
-            try:
-                await bot.send_message(
-                    chat_id=telegram_user_id,
-                    text="Google Calendar connected successfully!",
-                )
-            finally:
-                await bot.session.close()
-
-        logger.info(
-            "Google Calendar connected",
-            context={"telegram_user_id": telegram_user_id},
-        )
-        return HTMLResponse(_SUCCESS_HTML)
-
     except Exception as exc:
         logger.error("Google OAuth callback failed", error=exc)
         return HTMLResponse(_ERROR_HTML, status_code=500)
+
+    await notify_todobot_user(
+        telegram_user_id,
+        "Google Calendar connected successfully!",
+    )
+
+    logger.info(
+        "Google Calendar connected",
+        context={"telegram_user_id": telegram_user_id},
+    )
+    return HTMLResponse(_SUCCESS_HTML)

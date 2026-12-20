@@ -24,6 +24,30 @@ class TodobotPingResult:
     detail: str
 
 
+async def notify_todobot_user(chat_id: int, text: str) -> None:
+    """Send a plain-text message via todobot using httpx (no aiogram dependency)."""
+    settings = get_settings()
+    token = settings.TELEGRAM_BOT_TO_DO_TOKEN
+    if not token:
+        return
+
+    url = _SEND_MESSAGE.format(token=token)
+    payload = {
+        "chat_id": chat_id,
+        "text": text,
+        "disable_web_page_preview": True,
+    }
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            resp = await client.post(url, json=payload)
+            resp.raise_for_status()
+    except Exception as exc:
+        logger.warning(
+            "Todobot notification failed",
+            context={"chat_id": chat_id, "error": str(exc)},
+        )
+
+
 async def notify_admin(text: str) -> None:
     """Send a message to the admin's Telegram chat. Fails silently."""
     settings = get_settings()

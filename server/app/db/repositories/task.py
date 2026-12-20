@@ -1,8 +1,9 @@
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
+from pymongo import ReturnDocument
 
 from app.core.utils import as_utc
 from app.db.documents.base import utc_now
@@ -318,6 +319,34 @@ class TaskRepository(MongoRepository[Task]):
             .limit(limit)
         )
         return [_sync_from_doc(row) async for row in cursor]
+
+    async def claim_next_pending_sync(
+        self,
+        *,
+        now: datetime,
+        lease_seconds: int = 120,
+    ) -> GoogleSyncQueue | None:
+        """Atomically claim one due pending item (or expired in-progress lease)."""
+        lease_until = now + timedelta(seconds=lease_seconds)
+        doc = await self.db.google_sync_queue.find_one_and_update(
+            {
+                "status": {
+                    "$in": [SyncStatus.PENDING.value, SyncStatus.IN_PROGRESS.value],
+                },
+                "next_retry_at": {"$lte": now},
+            },
+            {
+                "$set": {
+                    "status": SyncStatus.IN_PROGRESS.value,
+                    "next_retry_at": lease_until,
+                },
+            },
+            sort=[("created_at", 1)],
+            return_document=ReturnDocument.AFTER,
+        )
+        if doc is None:
+            return None
+        return _sync_from_doc(doc)
 
     async def update_sync(self, entry: GoogleSyncQueue) -> GoogleSyncQueue:
         await self.db.google_sync_queue.replace_one(
