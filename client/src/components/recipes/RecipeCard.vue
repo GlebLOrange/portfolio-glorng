@@ -70,7 +70,7 @@ const hasMeta = computed(() => Boolean(recipeMetaTitle.value));
           :aria-label="prepTitle"
         >
           <ClockIcon class-name="size-4 shrink-0" />
-          <span class="truncate">prep {{ prepLabel }}</span>
+          <span class="truncate">{{ prepLabel }}</span>
         </span>
         <span
           v-if="cookLabel"
@@ -79,7 +79,7 @@ const hasMeta = computed(() => Boolean(recipeMetaTitle.value));
           :aria-label="cookTitle"
         >
           <ClockIcon class-name="size-4 shrink-0" />
-          <span class="truncate">cook {{ cookLabel }}</span>
+          <span class="truncate">{{ cookLabel }}</span>
         </span>
         <span
           v-if="recipe.servings"

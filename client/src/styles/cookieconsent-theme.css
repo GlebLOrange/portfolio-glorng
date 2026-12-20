@@ -6,18 +6,18 @@
   --cc-secondary-color: var(--color-surface-sage);
   --cc-btn-primary-bg: var(--color-accent-coral);
   --cc-btn-primary-color: var(--color-on-accent);
-  --cc-btn-primary-hover-bg: color-mix(in srgb, var(--color-accent-coral) 90%, white);
-  --cc-btn-primary-hover-color: var(--color-on-accent);
-  --cc-btn-secondary-bg: color-mix(
+  --cc-btn-primary-hover-bg: color-mix(
     in srgb,
-    var(--color-surface-card) 70%,
-    var(--color-surface-border)
+    var(--color-accent-coral) 88%,
+    var(--color-surface-card)
   );
+  --cc-btn-primary-hover-color: var(--color-on-accent);
+  --cc-btn-secondary-bg: var(--palette-primary-container);
   --cc-btn-secondary-color: var(--color-surface-light);
   --cc-btn-secondary-hover-bg: color-mix(
     in srgb,
-    var(--color-surface-card) 50%,
-    var(--color-surface-border)
+    var(--palette-primary-container) 88%,
+    var(--color-surface-light)
   );
   --cc-btn-secondary-hover-color: var(--color-surface-light);
   --cc-separator-border-color: color-mix(
@@ -56,8 +56,8 @@
     var(--color-surface-border)
   );
 
-  --cc-modal-border-radius: 0.75rem;
-  --cc-btn-border-radius: 0.5rem;
+  --cc-modal-border-radius: 1rem;
+  --cc-btn-border-radius: 9999px;
 
   font-family: var(--font-sans);
 }
@@ -65,7 +65,94 @@
 #cc-main .cm,
 #cc-main .pm {
   border: 1px solid var(--color-surface-border);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-surface-dark) 45%, transparent);
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 0.12),
+    0 2px 6px rgb(0 0 0 / 0.06);
+}
+
+html[data-theme="dark"] #cc-main .cm,
+html[data-theme="dark"] #cc-main .pm {
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+}
+
+#cc-main .cm--box {
+  max-width: 26rem;
+}
+
+#cc-main .cm__texts {
+  padding: 1.5rem 0 0;
+}
+
+#cc-main .cm__desc {
+  padding: 0 1.5rem;
+  color: var(--color-surface-light);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+#cc-main .cm__btns {
+  gap: 0.5rem;
+  padding: 0.5rem 1.5rem 1.25rem;
+  border-top: none !important;
+}
+
+#cc-main .cm__btn-group {
+  gap: 0.5rem;
+  margin-top: 0 !important;
+}
+
+#cc-main .cm__btn {
+  min-height: 2.75rem;
+  margin: 0 !important;
+  padding: 0.625rem 1.25rem;
+  border-color: transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Place secondary "reject all" left of primary "accept all" in row 1. */
+#cc-main .cm__btn[data-role="necessary"] {
+  order: -1;
+}
+
+#cc-main .cm__footer {
+  padding: 0 0 1rem;
+  background: transparent;
+  border-top: none;
+}
+
+#cc-main .cm__links {
+  padding: 0 1.5rem;
+}
+
+#cc-main .cm__link-group {
+  justify-content: center;
+  font-size: 0.8125rem;
+}
+
+#cc-main .cm__link-group a {
+  font-weight: 400;
+  color: var(--color-surface-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#cc-main .cm__link-group a:hover {
+  color: var(--color-surface-light);
+}
+
+@media screen and (max-width: 640px) {
+  #cc-main .cm__texts {
+    padding-top: 1.25rem;
+  }
+
+  #cc-main .cm__btns {
+    padding-bottom: 1rem;
+  }
+
+  #cc-main .cm__btn-group {
+    gap: 0.5rem;
+  }
 }
 
 #cc-main button:focus-visible,

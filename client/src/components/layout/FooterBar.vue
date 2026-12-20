@@ -4,7 +4,6 @@ import { useRoute, useRouter } from "vue-router";
 
 import SiteLogo from "@/components/brand/SiteLogo.vue";
 import { useCachedApi } from "@/composables/useCachedApi";
-import { RESUME_FALLBACK } from "@/constants/resumeFallback";
 import { useAuthStore } from "@/stores/auth";
 import type { DonationsConfig } from "@/types";
 import { consumeQueryParams } from "@/utils/consumeQueryParams";
@@ -14,13 +13,10 @@ const DonationsBlock = defineAsyncComponent(
   () => import("@/components/donations/DonationsBlock.vue"),
 );
 
-const year = new Date().getFullYear();
 const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const showDonationThanks = ref(false);
-
-const locationLabel = RESUME_FALLBACK.location?.trim() ?? "";
 
 /** Only show support strip on public utility/content pages opting in via route meta. */
 const showDonations = computed(() => route.meta.showDonations === true);
@@ -89,22 +85,9 @@ watch(
       </p>
     </div>
 
-    <div
-      class="site-header-shell mx-auto flex w-full flex-col items-center justify-center gap-6 px-6 sm:flex-row"
-    >
-      <div class="flex items-center gap-3">
-        <SiteLogo class-name="h-7 w-7" />
-        <p class="text-sm">
-          <span class="font-semibold text-surface-light">Gleb.Y</span>
-          <span v-if="locationLabel" class="mx-1.5 text-surface-muted">·</span>
-          <span v-if="locationLabel" class="text-surface-muted">{{ locationLabel }}</span>
-        </p>
-      </div>
-    </div>
-
     <nav
       aria-label="footer"
-      class="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 print:hidden"
+      class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 print:hidden"
     >
       <router-link
         v-if="!isResumeSurface"
@@ -131,6 +114,14 @@ watch(
         login
       </router-link>
     </nav>
-    <p class="mt-4 text-center text-sm text-surface-muted">&copy; {{ year }} Gleb.Y</p>
+
+    <div class="site-header-shell mx-auto mt-4 flex w-full items-center justify-center px-6">
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <SiteLogo class-name="h-7 w-7" />
+        <p class="flex flex-wrap items-center justify-center text-sm">
+          <span class="font-semibold text-surface-light">Gleb.Y</span>
+        </p>
+      </div>
+    </div>
   </footer>
 </template>
