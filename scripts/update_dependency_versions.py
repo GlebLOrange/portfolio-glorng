@@ -34,7 +34,6 @@ _REQ_RE = re.compile(
 )
 _SPEC_PIECE_RE = re.compile(r"(==|>=|<=|~=|!=|<|>)([^,<>=!]+)")
 _NPM_RANGE_RE = re.compile(r"^(?P<op>[\^~]?)(?P<ver>.+)$")
-_OTEL_PREFIX = "opentelemetry-instrumentation-"
 # typescript-eslint@8 peers require typescript <6.1; do not auto-bump to TS 7+.
 _NPM_SKIP_AUTO_BUMP = frozenset({"typescript"})
 
@@ -240,22 +239,6 @@ def refresh_npm_lock(directory: Path) -> None:
     )
 
 
-def resolve_otel_version(latest_by_name: dict[str, str]) -> str | None:
-    """Return one shared version for all opentelemetry-instrumentation-* pins.
-
-    Uses the minimum of each package's PyPI latest so every distribution can
-    share the same pin. Returns None when no OTEL instrumentation deps exist.
-    """
-    otel = {
-        name: version
-        for name, version in latest_by_name.items()
-        if name.lower().startswith(_OTEL_PREFIX)
-    }
-    if not otel:
-        return None
-    return min(otel.values(), key=version_parts)
-
-
 def update_python(dry_run: bool) -> list[tuple[str, str, str]]:
     """Rewrite pyproject pins; return (name, old, new) change triples."""
     text = PYPROJECT.read_text(encoding="utf-8")
@@ -269,55 +252,9 @@ def update_python(dry_run: bool) -> list[tuple[str, str, str]]:
         if name not in latest_by_name:
             latest_by_name[name] = fetch_pypi_latest(name)
 
-    otel_version = resolve_otel_version(latest_by_name)
-    otel_forced = False
-    if otel_version is not None:
-        otel_latests = {
-            version
-            for name, version in latest_by_name.items()
-            if name.lower().startswith(_OTEL_PREFIX)
-        }
-        otel_forced = len(otel_latests) > 1
-        if otel_forced:
-            lagging = sorted(
-                name
-                for name, version in latest_by_name.items()
-                if name.lower().startswith(_OTEL_PREFIX)
-                and version == otel_version
-            )
-            ahead = sorted(
-                f"{name}={version}"
-                for name, version in latest_by_name.items()
-                if name.lower().startswith(_OTEL_PREFIX)
-                and version != otel_version
-            )
-            print(
-                "  note: aligning opentelemetry-instrumentation-* to "
-                f"{otel_version} (limited by {', '.join(lagging)}; "
-                f"newer on PyPI: {', '.join(ahead)})"
-            )
-            print(
-                "  note: leaving fastapi and elastic-opentelemetry unchanged "
-                "while instrumentation cannot move in lockstep"
-            )
-
     for requirement in requirements:
         name = distribution_name(requirement)
-        if (
-            otel_version is not None
-            and name.lower().startswith(_OTEL_PREFIX)
-        ):
-            latest = otel_version
-        elif otel_forced and name.lower() in {
-            "elastic-opentelemetry",
-            "fastapi",
-        }:
-            # These track OTEL API/convention pins; leave them alone when
-            # instrumentation cannot move in lockstep (e.g. elasticsearch).
-            updates[requirement] = requirement
-            continue
-        else:
-            latest = latest_by_name[name]
+        latest = latest_by_name[name]
         rewritten = rewrite_python_requirement(requirement, latest)
         updates[requirement] = rewritten
         if rewritten != requirement:

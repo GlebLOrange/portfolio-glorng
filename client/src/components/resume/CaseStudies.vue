@@ -72,8 +72,12 @@ function closeProject(): void {
     <article
       v-for="proj in projects"
       :key="proj.slug"
+      role="button"
       class="bento-card cv-print-entry min-w-0 cursor-pointer overflow-hidden"
+      tabindex="0"
       @click="openProject(proj)"
+      @keydown.enter.self="openProject(proj)"
+      @keydown.space.self.prevent="openProject(proj)"
     >
       <CaseStudyDiagram :project="proj" />
 

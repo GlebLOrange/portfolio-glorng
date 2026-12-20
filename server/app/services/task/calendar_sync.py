@@ -67,7 +67,7 @@ class TaskCalendarSyncMixin(TaskServiceBase):
         *,
         context: dict[str, object] | None = None,
     ) -> None:
-        """Drain due sync rows in-process (works without Celery worker/eager)."""
+        """Drain due sync rows in-process."""
         try:
             from app.workers.tasks import process_sync_queue
 

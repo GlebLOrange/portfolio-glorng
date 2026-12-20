@@ -38,10 +38,10 @@ for router_module in (
 ):
     tools_router.include_router(router_module.router)
 
-# ponytail: skip yt-dlp / file-share / outbound probes unless explicitly enabled
+# ponytail: skip file-share / outbound probes unless explicitly enabled
 # so production images do not mount those routers by default.
 if get_settings().UNTRUSTED_URL_TOOLS_ENABLED:
-    from app.routers.tools import fileshare, health_checker, viddownload
+    from app.routers.tools import fileshare, health_checker
 
-    for router_module in (fileshare, health_checker, viddownload):
+    for router_module in (fileshare, health_checker):
         tools_router.include_router(router_module.router)

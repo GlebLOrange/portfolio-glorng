@@ -44,7 +44,6 @@ describe("toolsPageGroups", () => {
       "url-shortener",
       "file-share",
       "data-extract",
-      "vid-download",
       "email",
     ]);
     expect(sections.find((s) => s.category === "content")?.services.map((t) => t.slug)).toEqual([
@@ -79,11 +78,9 @@ describe("toolsPageGroups", () => {
     expect(toolsPageChipForSlug("recipes")).toBe("demo");
     expect(toolsPageChipForSlug("url-shortener")).toBeUndefined();
     expect(toolsPageChipForSlug("expenses")).toBe("yours");
-    expect(toolsPageChipForSlug("vid-download")).toBeUndefined();
     expect(toolsPageChipForSlug("data-extract")).toBeUndefined();
     expect(toolsPageChipForSlug("news")).toBeUndefined();
     expect(toolsPageGroupForSlug("file-share")).toBe("utils");
-    expect(toolsPageGroupForSlug("vid-download")).toBe("utils");
     expect(toolsPageGroupForSlug("email")).toBe("utils");
     expect(toolsPageGroupForSlug("health-checker")).toBe("server");
     expect(toolsPageGroupForSlug("feedback")).toBe("server");

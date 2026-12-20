@@ -161,9 +161,6 @@ latestcommit.mdc
 .cursor-review-artifacts/
 .review-artifacts/
 
-# Celery & Background Jobs
-celerybeat-schedule*
-
 # Docker & Logs
 .docker-cache/
 docker-compose.override.yml

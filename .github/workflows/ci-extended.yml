@@ -1,4 +1,4 @@
-# Extended CI — postgres, Docker e2e, docs.
+# Extended CI — Docker e2e, docs.
 # workflow_call only (nothing calls it today); no branch / manual triggers.
 name: ci-extended
 
@@ -32,45 +32,6 @@ jobs:
           name: client-dist
           path: client/dist
           retention-days: 1
-
-  postgres-tests:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: server
-    services:
-      postgres:
-        image: postgres:18.4-alpine
-        env:
-          POSTGRES_USER: glorng
-          POSTGRES_PASSWORD: glorng_ci
-          POSTGRES_DB: glorng
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U glorng -d glorng"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
-        with:
-          python-version: "3.15"
-          enable-cache: true
-          cache-dependency-glob: "server/uv.lock"
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Install dependencies
-        run: uv sync --frozen
-      - name: Run Alembic migrations
-        env:
-          GLORNG_ENV_FILE: ${{ github.workspace }}/server/tests/.env.postgres
-        run: uv run alembic upgrade head
-      - name: Postgres integration tests (P1)
-        env:
-          GLORNG_ENV_FILE: ${{ github.workspace }}/server/tests/.env.postgres
-        run: uv run pytest -m postgres -v
 
   e2e:
     needs: [frontend-build]

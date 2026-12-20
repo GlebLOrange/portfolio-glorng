@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import re
+from contextlib import suppress
 from datetime import date, datetime
 from typing import Any
 
@@ -38,7 +40,12 @@ from app.services.task_intake.prompts import (
     REQUIRED_FIELDS,
 )
 from app.settings import get_settings
-from app.todobot.utils.nlp import parse_task_input
+from app.todobot.utils.nlp import ParsedTask, parse_task_input
+
+_TIME_CUE_RE = re.compile(
+    r"\d{1,2}:\d{2}|\b\d{1,2}\s*(?:am|pm)\b|\b(?:noon|midnight)\b",
+    re.IGNORECASE,
+)
 
 
 class TaskIntakeService:
@@ -117,9 +124,8 @@ class TaskIntakeService:
             raise NotFoundError("Task intake not found")
         return intake
 
-    def nlp_hints(self, text: str) -> dict[str, Any]:
-        """Rule-based hints from dateparser for hybrid extraction."""
-        parsed = parse_task_input(text)
+    def _build_nlp_hints(self, parsed: ParsedTask) -> dict[str, Any]:
+        """Convert a parsed task into rule-based hints for hybrid extraction."""
         hints: dict[str, Any] = {}
         if parsed.title:
             hints["title"] = parsed.title
@@ -133,10 +139,15 @@ class TaskIntakeService:
             hints["description"] = parsed.notes
         return hints
 
+    def nlp_hints(self, text: str) -> dict[str, Any]:
+        """Rule-based hints from dateparser for hybrid extraction."""
+        return self._build_nlp_hints(parse_task_input(text))
+
     async def run_extraction(self, intake: TaskIntake) -> ExtractionResult:
         inbound = await self._load_inbound(intake)
         text = inbound.text
-        hints = self.nlp_hints(text)
+        parsed = parse_task_input(text)
+        hints = self._build_nlp_hints(parsed)
         turns = intake.clarification_turns_json or []
 
         if is_task_intake_ai_enabled() and groq_api_key():
@@ -146,7 +157,12 @@ class TaskIntakeService:
                 turns=turns,
             )
         else:
-            result = self._extract_from_nlp(text, hints)
+            result = self._extract_from_nlp(
+                text,
+                hints,
+                parsed=parsed,
+                turns=turns,
+            )
 
         intake.draft_json = result.draft.model_dump()
         intake.confidence_json = result.confidence.model_dump()
@@ -347,12 +363,51 @@ class TaskIntakeService:
         )
         return self._parse_extraction_payload(raw)
 
+    def _apply_clarification_turns_to_draft(
+        self,
+        draft: TaskDraft,
+        turns: list[dict[str, str]],
+    ) -> None:
+        """Apply recorded clarification replies directly onto a non-AI draft."""
+        for turn in turns:
+            field = turn.get("field", "")
+            answer = (turn.get("answer") or "").strip()
+            if not answer:
+                continue
+            if field == "title":
+                draft.title = answer
+            elif field == "scheduled_date":
+                ans_parsed = parse_task_input(answer)
+                if ans_parsed.date:
+                    draft.scheduled_date = ans_parsed.date.isoformat()
+                if (
+                    ans_parsed.time
+                    and not draft.scheduled_time
+                    and _TIME_CUE_RE.search(answer)
+                ):
+                    draft.scheduled_time = ans_parsed.time.strftime("%H:%M")
+                if ans_parsed.location and not draft.location:
+                    draft.location = ans_parsed.location
+            elif field == "scheduled_time":
+                ans_parsed = parse_task_input(answer)
+                if ans_parsed.time:
+                    draft.scheduled_time = ans_parsed.time.strftime("%H:%M")
+                else:
+                    with suppress(ValueError):
+                        draft.scheduled_time = datetime.strptime(
+                            answer, "%H:%M"
+                        ).strftime("%H:%M")
+
     def _extract_from_nlp(
         self,
         text: str,
         hints: dict[str, Any],
+        *,
+        parsed: ParsedTask | None = None,
+        turns: list[dict[str, str]] | None = None,
     ) -> ExtractionResult:
-        parsed = parse_task_input(text)
+        if parsed is None:
+            parsed = parse_task_input(text)
         draft = TaskDraft(
             title=hints.get("title") or parsed.title,
             scheduled_date=hints.get("scheduled_date")
@@ -362,6 +417,8 @@ class TaskIntakeService:
             description=hints.get("description") or parsed.notes,
             location=hints.get("location") or parsed.location,
         )
+        if turns:
+            self._apply_clarification_turns_to_draft(draft, turns)
         conf = FieldConfidence(
             title=1.0 if draft.title else 0.0,
             scheduled_date=1.0 if draft.scheduled_date else 0.0,

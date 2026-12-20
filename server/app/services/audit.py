@@ -4,9 +4,6 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.core.logging import logger
 from app.core.request_context import request_id_var, user_id_var
 from app.db.documents.audit import (
     AuditActorType,
@@ -15,7 +12,6 @@ from app.db.documents.audit import (
     AuditSource,
 )
 from app.db.registry import DatabaseRegistry
-from app.settings import get_settings
 
 
 @dataclass
@@ -55,14 +51,8 @@ def domain_event(
 
 
 class AuditService:
-    def __init__(
-        self,
-        registry: DatabaseRegistry,
-        *,
-        postgres_db: AsyncSession | None = None,
-    ) -> None:
+    def __init__(self, registry: DatabaseRegistry) -> None:
         self.registry = registry
-        self.postgres_db = postgres_db
 
     def _audit_repo(self):
         if self.registry.audit is None:
@@ -115,45 +105,7 @@ class AuditService:
             request_id=request_id,
         )
         saved = await self._audit_repo().record(row)
-
-        # Mongo is the source of truth; the Postgres mirror is best-effort so a
-        # secondary-store failure never breaks the request or desyncs the trail.
-        if self.postgres_db is not None and get_settings().postgres_mirror_enabled():
-            try:
-                await self._record_postgres(event, actor_id, request_id)
-            except Exception as exc:
-                logger.error(
-                    "Postgres audit mirror failed; Mongo record retained",
-                    error=exc,
-                    context={"action": event.action, "category": event.category.value},
-                )
-
         return saved
-
-    async def _record_postgres(
-        self,
-        event: AuditRecord,
-        actor_id: int | None,
-        request_id: str | None,
-    ) -> None:
-        from app.db.models.audit_event import AuditEvent as PgAuditEvent
-
-        if self.postgres_db is None:
-            return
-
-        row = PgAuditEvent(
-            category=event.category.value,
-            action=event.action,
-            actor_type=event.actor_type.value,
-            actor_id=actor_id,
-            source=event.source.value,
-            resource_type=event.resource_type,
-            resource_id=event.resource_id,
-            metadata_=event.metadata,
-            request_id=request_id,
-        )
-        self.postgres_db.add(row)
-        await self.postgres_db.flush()
 
     async def list_events(
         self,

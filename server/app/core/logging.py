@@ -104,13 +104,16 @@ class StructuredLogger:
         message: str,
         error: Exception | None = None,
         context: dict[str, Any] | None = None,
+        *,
+        capture_sentry: bool = True,
     ) -> None:
         ctx = {**(context or {})}
         if error:
             ctx["error"] = str(error)
             ctx["error_type"] = type(error).__name__
             ctx["traceback"] = traceback.format_exc()
-            sentry_sdk.capture_exception(error)
+            if capture_sentry:
+                sentry_sdk.capture_exception(error)
         _loguru.opt(exception=error).bind(context=ctx).error(message)
 
     def debug(self, message: str, context: dict[str, Any] | None = None) -> None:

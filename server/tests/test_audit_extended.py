@@ -81,54 +81,6 @@ async def test_audit_filter_by_action(
 
 
 @pytest.mark.asyncio
-async def test_audit_list_uses_mongo_when_postgres_mirror_fails(
-    registry: DatabaseRegistry,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Keep audit reads consistent when the best-effort Postgres mirror fails."""
-
-    async def fail_record_postgres(
-        self: AuditService,
-        event: AuditRecord,
-        actor_id: int | None,
-        request_id: str | None,
-    ) -> None:
-        raise RuntimeError("mirror unavailable")
-
-    class _PostgresEnabledSettings:
-        def enable_postgres(self) -> bool:
-            return True
-
-        def postgres_mirror_enabled(self) -> bool:
-            return True
-
-    monkeypatch.setattr(AuditService, "_record_postgres", fail_record_postgres)
-    monkeypatch.setattr(
-        "app.services.audit.get_settings",
-        lambda: _PostgresEnabledSettings(),
-    )
-
-    audit = AuditService(registry, postgres_db=object())  # type: ignore[arg-type]
-    saved = await audit.record(
-        AuditRecord(
-            category=AuditCategory.DOMAIN,
-            action="audit.mirror_failed",
-            actor_type=AuditActorType.USER,
-            actor_id=1,
-            source=AuditSource.WEB_ADMIN,
-            resource_type="audit_probe",
-            resource_id=42,
-        ),
-    )
-
-    events, total = await audit.list_events(action="audit.mirror_failed")
-
-    assert saved.action == "audit.mirror_failed"
-    assert total == 1
-    assert events[0].action == "audit.mirror_failed"
-
-
-@pytest.mark.asyncio
 async def test_audit_filter_by_request_id(
     auth_client: AsyncClient,
     registry: DatabaseRegistry,

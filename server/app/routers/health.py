@@ -1,15 +1,13 @@
 import asyncio
 from typing import Any
 
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, status
 from fastapi.responses import JSONResponse
 from redis.exceptions import RedisError
-from sqlalchemy import text
 
 from app.core.mongodb import get_mongodb_client, is_mongodb_enabled
 from app.core.redis import get_redis_client, get_redis_memory_info
 from app.settings import Settings, get_settings
-from app.workers.broker_health import check_broker_connection
 
 router = APIRouter(tags=["health"])
 
@@ -52,49 +50,17 @@ async def _check_redis() -> tuple[str, dict[str, Any] | None]:
         return "error", None
 
 
-async def _check_broker(settings: Settings) -> str | None:
-    if not settings.CELERY_BROKER_URL:
-        return None
-    broker_ok = await asyncio.to_thread(check_broker_connection)
-    return "ok" if broker_ok else "degraded"
-
-
-async def _check_postgres(request: Request, settings: Settings) -> str | None:
-    if not settings.enable_postgres():
-        return None
-    registry = getattr(request.app.state, "db_registry", None)
-    if registry is not None and registry.has_postgres():
-        try:
-            factory = registry.require_postgres_factory()
-            async with factory() as session:
-                await session.execute(text("SELECT 1"))
-            return "ok"
-        except Exception:
-            return "error"
-    return "error"
-
-
 @router.get(
     "/ready",
     summary="Readiness check",
-    description=(
-        "Readiness probe; verifies MongoDB (primary), Redis, and optional Postgres."
-    ),
+    description="Readiness probe; verifies MongoDB and Redis.",
 )
 async def ready(
-    request: Request,
     settings: Settings = Depends(get_settings),
 ) -> JSONResponse:
-    (
-        mongo_status,
-        redis_result,
-        broker_status,
-        postgres_status,
-    ) = await asyncio.gather(
+    mongo_status, redis_result = await asyncio.gather(
         _check_mongodb(settings),
         _check_redis(),
-        _check_broker(settings),
-        _check_postgres(request, settings),
     )
     redis_status, redis_memory = redis_result
 
@@ -104,15 +70,9 @@ async def ready(
     checks["redis"] = redis_status
     if redis_memory is not None:
         checks["redis_memory"] = redis_memory
-    if broker_status is not None:
-        checks["rabbitmq"] = broker_status
-    if postgres_status is not None:
-        checks["postgres"] = postgres_status
 
     critical_checks = {
-        key: value
-        for key, value in checks.items()
-        if key in {"mongodb", "redis", "postgres"}
+        key: value for key, value in checks.items() if key in {"mongodb", "redis"}
     }
     all_ok = all(value in {"ok", "warn"} for value in critical_checks.values())
     status_code = status.HTTP_200_OK if all_ok else status.HTTP_503_SERVICE_UNAVAILABLE

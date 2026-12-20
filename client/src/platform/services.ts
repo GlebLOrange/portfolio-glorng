@@ -38,12 +38,7 @@ export const ADMIN_HUB_SERVICE_SLUGS = new Set<string>(
 export const ADMIN_HUB_DEMO_SLUGS = new Set<string>(["ai-chat", "url-shortener", "weather"]);
 
 /** Capability tools listed on /tools for signed-in users (alongside public tools). */
-export const TOOLS_PAGE_EXTRA_SLUGS = new Set([
-  "expenses",
-  "file-share",
-  "data-extract",
-  "vid-download",
-]);
+export const TOOLS_PAGE_EXTRA_SLUGS = new Set(["expenses", "file-share", "data-extract"]);
 
 /** Static fallback when API is unavailable; kept in sync with server registry. */
 export const PLATFORM_SERVICES: PlatformService[] = [
@@ -172,18 +167,6 @@ export const PLATFORM_SERVICES: PlatformService[] = [
     capabilities: ["read", "write"],
     external: false,
     public: true,
-  },
-  {
-    slug: "vid-download",
-    name: "video downloader",
-    category: "utilities",
-    categoryLabel: "utilities",
-    description: "download videos with yt-dlp",
-    apiPrefix: "/vid-download",
-    adminRoute: "/vid-download",
-    icon: "",
-    capabilities: ["read", "write"],
-    external: false,
   },
   {
     slug: "ai-chat",

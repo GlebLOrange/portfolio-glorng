@@ -60,3 +60,80 @@ def test_logger_capture_exception_on_error() -> None:
     with patch("sentry_sdk.capture_exception") as capture:
         logger.error("Task failed", error=error)
     capture.assert_called_once_with(error)
+
+
+@pytest.mark.asyncio
+async def test_fastapi_handlers_capture_exception_once() -> None:
+    """Non-operational ApiError and unhandled exceptions capture once via logger."""
+    from httpx import ASGITransport, AsyncClient
+
+    from app.core.exceptions import ApiError
+    from app.main import create_app
+
+    test_app = create_app()
+
+    @test_app.get("/_test/api-error")
+    async def _api_error() -> None:
+        raise ApiError(500, "boom", is_operational=False)
+
+    @test_app.get("/_test/unhandled")
+    async def _unhandled() -> None:
+        raise RuntimeError("crash")
+
+    transport = ASGITransport(app=test_app, raise_app_exceptions=False)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        with patch("sentry_sdk.capture_exception") as capture:
+            resp = await client.get("/_test/api-error")
+        assert resp.status_code == 500
+        assert capture.call_count == 1
+
+        with patch("sentry_sdk.capture_exception") as capture:
+            resp = await client.get("/_test/unhandled")
+        assert resp.status_code == 500
+        assert capture.call_count == 1
+
+
+def test_todobot_sentry_init_guarded_by_setting(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """todobot initializes Sentry only when settings.sentry_enabled() is true."""
+    from app.todobot.main import _init_todobot_sentry
+
+    activate_env_file(
+        monkeypatch,
+        scenario_env(
+            tmp_path,
+            APP_ENV="development",
+            SERVER_SENTRY_DSN=_DSN,
+            SENTRY_ENABLED="false",
+        ),
+    )
+    try:
+        with patch("app.todobot.main.sentry_sdk.init") as init_mock:
+            _init_todobot_sentry()
+        init_mock.assert_not_called()
+    finally:
+        get_settings.cache_clear()
+
+    activate_env_file(
+        monkeypatch,
+        scenario_env(
+            tmp_path,
+            APP_ENV="staging",
+            SERVER_SENTRY_DSN=_DSN,
+            SERVER_SENTRY_RELEASE="abc123",
+            UNTRUSTED_URL_TOOLS_ENABLED="false",
+        ),
+    )
+    try:
+        with patch("app.todobot.main.sentry_sdk.init") as init_mock:
+            _init_todobot_sentry()
+        init_mock.assert_called_once_with(
+            dsn=_DSN,
+            environment="staging",
+            release="abc123",
+            send_default_pii=False,
+        )
+    finally:
+        get_settings.cache_clear()

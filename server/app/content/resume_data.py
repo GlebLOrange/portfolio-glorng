@@ -50,7 +50,7 @@ _RESUME_RAW: dict[str, Any] = {
         },
         {
             "category": "Databases",
-            "summary": "Document-first with optional relational search and caching",
+            "summary": "MongoDB primary with Redis caching and rate limits",
             "items": ["MongoDB", "PostgreSQL", "Redis", "Elasticsearch", "SQL"],
         },
         {
@@ -108,17 +108,14 @@ _RESUME_RAW: dict[str, Any] = {
                     " TLS SNI preserved on IP connect, redirect hop re-validation"
                 ),
                 (
-                    "Celery/Redis workers for email, task automation,"
-                    " news ingest, and cleanup without blocking the API"
+                    "Mongo-polled asyncio scheduler and atomic leases for"
+                    " reminders, Google Calendar sync, news ingest, and cleanup"
                 ),
                 (
-                    "Path-filtered GitHub Actions CI, multi-service Docker Compose,"
+                    "Path-filtered GitHub Actions CI, Docker Compose,"
                     " OpenAPI, and a VitePress architecture handbook"
                 ),
-                (
-                    "Application monitoring and error tracking with Sentry"
-                    " and OpenTelemetry instrumentation"
-                ),
+                "Application monitoring and error tracking with Sentry",
             ],
         },
         {

@@ -1,12 +1,11 @@
 .PHONY: dev rebuild dev-lite dev-lite-client dev-docker docs-dev docs-build docs-generate adr-new
-.PHONY: dev-ultra-lite-infra dev-ultra-lite-server dev-search dev-postgres dev-worker dev-bot dev-full
-.PHONY: prod prod-cloudflare prod-resume prod-resume-cloudflare prod-resume-nginx-test test lint lint-check type-check check check-symlinks check-communities-drift migrate db-init db-init-ultra-lite db-reset db-revision db-current db-downgrade db-check seed-db seed-db-ultra-lite reindex-search backup backup-install db-pull-prod down logs bot-logs
+.PHONY: dev-ultra-lite-infra dev-ultra-lite-server dev-bot dev-full
+.PHONY: prod prod-cloudflare prod-resume prod-resume-cloudflare prod-resume-nginx-test test lint lint-check type-check check check-symlinks check-communities-drift migrate db-init db-init-ultra-lite db-reset seed-db seed-db-ultra-lite reindex-search backup backup-install db-pull-prod down logs bot-logs
 .PHONY: maintenance sync cleanup logs-rotate docker-maintain update ops-self-check restore-drill
 .PHONY: update-deps
 
 msg ?=
 TITLE ?=
-CHECK_DB ?= 1
 BUILD_FLAG ?=
 COMPOSE_CACHE = -f docker-compose.cache.yml
 COMPOSE_LITE = -f docker-compose.yml -f docker-compose.lite.yml $(COMPOSE_CACHE)
@@ -14,9 +13,9 @@ COMPOSE_BASE_CACHE = -f docker-compose.yml $(COMPOSE_CACHE)
 COMPOSE_DOCKER = -f docker-compose.yml -f docker-compose.docker-client.yml $(COMPOSE_CACHE)
 COMPOSE_ULTRA = docker compose -f docker-compose.yml -f docker-compose.ultra-lite.yml
 DOCKER_BUILD = DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1
-ULTRA_LITE_ENV = GLORNG_ENV_FILE=$(CURDIR)/.env UV_PROJECT_ENVIRONMENT=/tmp/glorng-server-venv CELERY_TASK_ALWAYS_EAGER=true MEDIA_DIR=$(CURDIR)/server/media
-# Default daily stack services (no client image, no RabbitMQ).
-LITE_SERVICES = mongodb redis redis-cache server nginx
+ULTRA_LITE_ENV = GLORNG_ENV_FILE=$(CURDIR)/.env UV_PROJECT_ENVIRONMENT=/tmp/glorng-server-venv MEDIA_DIR=$(CURDIR)/server/media
+# Default daily stack services (no client image).
+LITE_SERVICES = mongodb redis server nginx
 
 dev:
 	@echo ""
@@ -41,29 +40,20 @@ dev-docker:
 	$(DOCKER_BUILD) docker compose $(COMPOSE_DOCKER) --profile docker-client up $(BUILD_FLAG)
 
 dev-ultra-lite-infra:
-	$(DOCKER_BUILD) $(COMPOSE_ULTRA) $(COMPOSE_CACHE) up -d mongodb redis redis-cache
+	$(DOCKER_BUILD) $(COMPOSE_ULTRA) $(COMPOSE_CACHE) up -d mongodb redis
 	$(DOCKER_BUILD) $(COMPOSE_ULTRA) $(COMPOSE_CACHE) run --rm migrate
 
 dev-ultra-lite-server:
 	cd server && $(ULTRA_LITE_ENV) uv sync --frozen && $(ULTRA_LITE_ENV) uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir app --forwarded-allow-ips=127.0.0.1 --no-access-log
 
-dev-search:
-	$(DOCKER_BUILD) docker compose $(COMPOSE_LITE) -f docker-compose.search.yml --profile search up $(BUILD_FLAG) mongodb redis redis-cache elasticsearch server
-
-dev-postgres:
-	$(DOCKER_BUILD) docker compose $(COMPOSE_LITE) --profile postgres up $(BUILD_FLAG) mongodb redis redis-cache db server
-
-dev-worker:
-	$(DOCKER_BUILD) docker compose $(COMPOSE_BASE_CACHE) --profile worker --profile broker up $(BUILD_FLAG)
-
 dev-bot:
-	$(DOCKER_BUILD) docker compose $(COMPOSE_BASE_CACHE) --profile bot --profile broker up $(BUILD_FLAG)
+	$(DOCKER_BUILD) docker compose $(COMPOSE_BASE_CACHE) --profile bot up $(BUILD_FLAG)
 
 dev-full:
-	$(DOCKER_BUILD) docker compose $(COMPOSE_DOCKER) --profile worker --profile broker --profile bot --profile docker-client up $(BUILD_FLAG)
+	$(DOCKER_BUILD) docker compose $(COMPOSE_DOCKER) --profile bot --profile docker-client up $(BUILD_FLAG)
 
-# Resume-first cut: no worker/beat/todobot. RabbitMQ still starts (API depends_on).
-RESUME_SERVICES = mongodb redis redis-cache rabbitmq migrate server client nginx
+# Resume-first cut: no todobot / embedded scheduler.
+RESUME_SERVICES = mongodb redis migrate server client nginx
 COMPOSE_RESUME = -f docker-compose.prod.yml $(COMPOSE_CACHE) -f docker-compose.resume.yml
 COMPOSE_RESUME_CF = -f docker-compose.prod.yml -f docker-compose.cloudflare.yml $(COMPOSE_CACHE) -f docker-compose.resume-cloudflare.yml
 
@@ -75,13 +65,13 @@ prod-cloudflare:
 
 prod-resume:
 	@echo ""
-	@echo "prod-resume: CV-only origin (no worker, beat, or todobot). RabbitMQ still starts."
+	@echo "prod-resume: CV-only origin (no todobot)."
 	@echo ""
 	$(DOCKER_BUILD) docker compose $(COMPOSE_RESUME) up --build -d $(RESUME_SERVICES)
 
 prod-resume-cloudflare:
 	@echo ""
-	@echo "prod-resume-cloudflare: CV-only origin + Cloudflare TLS (no worker, beat, or todobot)."
+	@echo "prod-resume-cloudflare: CV-only origin + Cloudflare TLS (no todobot)."
 	@echo ""
 	$(DOCKER_BUILD) docker compose $(COMPOSE_RESUME_CF) up --build -d $(RESUME_SERVICES)
 
@@ -94,13 +84,13 @@ prod-resume-nginx-test:
 	fi
 
 down:
-	docker compose $(COMPOSE_LITE) --profile broker --profile worker --profile bot --profile docker-client --profile postgres --profile search down
+	docker compose $(COMPOSE_LITE) --profile bot --profile docker-client down
 
 logs:
 	docker compose $(COMPOSE_LITE) logs -f
 
 bot-logs:
-	docker compose $(COMPOSE_BASE_CACHE) --profile bot --profile broker logs -f todobot
+	docker compose $(COMPOSE_BASE_CACHE) --profile bot logs -f todobot
 
 test:
 	docker compose $(COMPOSE_LITE) exec server pytest -v
@@ -124,9 +114,6 @@ check-communities-drift:
 CLIENT_BUILD_ORIGIN ?= https://ci.example.test
 
 check: lint-check type-check test
-ifeq ($(CHECK_DB),1)
-	$(MAKE) db-check
-endif
 	cd client && npm run lint && npm run format:check && npm run test
 	cd client && VITE_PUBLIC_ORIGIN=$(CLIENT_BUILD_ORIGIN) npm run build:check
 
@@ -139,22 +126,9 @@ db-init-ultra-lite:
 migrate: db-init
 
 db-reset:
-	docker compose $(COMPOSE_LITE) --profile postgres down -v
-	docker compose $(COMPOSE_LITE) --profile postgres up -d db
+	docker compose $(COMPOSE_LITE) down -v
+	docker compose $(COMPOSE_LITE) up -d mongodb redis
 	$(DOCKER_BUILD) docker compose $(COMPOSE_LITE) run --rm migrate
-
-db-revision:
-	@test -n "$(msg)" || (echo "Usage: make db-revision msg='description'" && exit 1)
-	docker compose $(COMPOSE_LITE) exec server alembic revision --autogenerate -m "$(msg)"
-
-db-current:
-	docker compose $(COMPOSE_LITE) exec server alembic current
-
-db-downgrade:
-	docker compose $(COMPOSE_LITE) exec server alembic downgrade -1
-
-db-check:
-	docker compose $(COMPOSE_LITE) exec server alembic check
 
 seed-db:
 	docker compose $(COMPOSE_LITE) exec server python -m app.db.seed

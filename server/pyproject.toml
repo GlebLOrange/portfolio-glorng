@@ -6,15 +6,10 @@ dependencies = [
     "uvicorn[standard]==0.56.*",
     "fastapi==0.168.*",
     "pydantic[email]==2.*",
-    "sqlalchemy[asyncio]==2.1.*",
-    "asyncpg==0.32.*",
-    "alembic==1.20.*",
     "pydantic-settings==2.16.*",
     "PyJWT[crypto]==2.15.*",
     "bcrypt==5.1.*",
     "redis[hiredis]==8.2.*",
-    "celery==5.7.*",
-    "kombu==5.7.*",
     "sentry-sdk[fastapi]==3.1.*",
     "httpx==0.29.*",
     "loguru==0.8.*",
@@ -24,22 +19,8 @@ dependencies = [
     "google-auth==2.63.*",
     "google-auth-oauthlib==1.6.*",
     "google-api-python-client==2.204.*",
-    "yt-dlp>=2026.12.12",
-    "elasticsearch[async]==9.6.*",
     "motor==3.7.*",
-    "weasyprint==70.*",
     "defusedxml==0.7.*",
-    "elastic-opentelemetry==1.18.*",
-    "opentelemetry-instrumentation-fastapi==0.66b1",
-    "opentelemetry-instrumentation-asgi==0.66b1",
-    "opentelemetry-instrumentation-starlette==0.66b1",
-    "opentelemetry-instrumentation-httpx==0.66b1",
-    "opentelemetry-instrumentation-redis==0.66b1",
-    "opentelemetry-instrumentation-celery==0.66b1",
-    "opentelemetry-instrumentation-pymongo==0.66b1",
-    "opentelemetry-instrumentation-asyncpg==0.66b1",
-    "opentelemetry-instrumentation-sqlalchemy==0.66b1",
-    "opentelemetry-instrumentation-logging==0.66b1",
     "segno>=1.6.6,<2",
 ]
 
@@ -48,7 +29,6 @@ dev = [
     "ruff==0.17.*",
     "pytest==9.2.*",
     "pytest-asyncio==1.5.*",
-    "aiosqlite==0.22.*",
     "mongomock-motor==0.0.*",
     "mypy>=2.5.0",
     "pytest-cov==7.1.*",
@@ -67,7 +47,6 @@ warn_redundant_casts = true
 warn_unused_ignores = true
 plugins = ["pydantic.mypy"]
 exclude = [
-    "app/db/migrations",
     "app/db/seed",
     "app/todobot",
 ]
@@ -75,7 +54,6 @@ exclude = [
 [[tool.mypy.overrides]]
 module = [
     "app.routers.platform",
-    "app.workers.celery_app",
     "app.services.calendar",
     "app.services.ai_chat",
     "app.db.mongo.client",
@@ -106,7 +84,6 @@ ignore = []
   "ANN001", "ANN201", "ANN202", "ANN401", "S101", "S105", "S106", "S107",
   "ARG001", "ARG002", "E501", "N806", "SIM101",
 ]
-"app/db/migrations/**/*.py" = ["E402", "E501", "ANN"]
 "app/routers/**/*.py" = ["B008"]
 "app/core/password_policy.py" = ["S105"]
 "app/db/seed/**/*.py" = ["E501"]
@@ -133,7 +110,6 @@ override-dependencies = ["aiohttp>=3.14.3"]
 asyncio_mode = "auto"
 testpaths = ["tests"]
 markers = [
-    "postgres: integration tests requiring POSTGRES_TEST_URL",
     "redis: integration tests requiring a real Redis instance at REDIS_URL",
     "integration: slow multi-service tests excluded from the P0 PR gate",
     "e2e_api: full HTTP pipeline tests including middleware",
@@ -144,7 +120,6 @@ source = ["app"]
 branch = false
 omit = [
     "app/todobot/*",
-    "app/db/migrations/*",
     "app/db/seed/*",
     "app/db/seed_*.py",
 ]

@@ -223,3 +223,70 @@ async def test_run_extraction_nlp_path(registry: DatabaseRegistry) -> None:
     assert result.draft.title
     assert result.draft.location == "office"
     assert any(q.field == "scheduled_date" for q in result.questions)
+
+
+@pytest.mark.asyncio
+async def test_apply_clarification_nlp_updates_draft(
+    registry: DatabaseRegistry,
+) -> None:
+    svc = TaskIntakeService(registry)
+    inbound = await svc.store_inbound_message(
+        telegram_user_id=1,
+        telegram_message_id=5005,
+        chat_id=1,
+        text="Call dentist",
+    )
+    intake = await svc.create_intake_from_message(inbound)
+    with (
+        patch(
+            "app.services.task_intake.service.is_task_intake_ai_enabled",
+            return_value=False,
+        ),
+        patch(
+            "app.services.task_intake.service.groq_api_key",
+            return_value="",
+        ),
+    ):
+        first = await svc.run_extraction(intake)
+        assert any(q.field == "scheduled_date" for q in first.questions)
+
+        second = await svc.apply_clarification(intake.id, "2026-12-01 09:30")
+
+    assert second.draft.title == "Call dentist"
+    assert second.draft.scheduled_date == "2026-12-01"
+    assert second.draft.scheduled_time == "09:30"
+    assert second.questions == []
+    updated = await svc.get_intake(intake.id)
+    assert updated.status == IntakeStatus.READY
+
+
+@pytest.mark.asyncio
+async def test_run_extraction_parses_text_once(registry: DatabaseRegistry) -> None:
+    from app.todobot.utils.nlp import parse_task_input
+
+    svc = TaskIntakeService(registry)
+    inbound = await svc.store_inbound_message(
+        telegram_user_id=1,
+        telegram_message_id=6006,
+        chat_id=1,
+        text="Quick errand",
+    )
+    intake = await svc.create_intake_from_message(inbound)
+
+    with (
+        patch(
+            "app.services.task_intake.service.is_task_intake_ai_enabled",
+            return_value=False,
+        ),
+        patch(
+            "app.services.task_intake.service.groq_api_key",
+            return_value="",
+        ),
+        patch(
+            "app.services.task_intake.service.parse_task_input",
+            wraps=parse_task_input,
+        ) as spy_parse,
+    ):
+        await svc.run_extraction(intake)
+
+    assert spy_parse.call_count == 1

@@ -22,7 +22,6 @@ export const SMALL_TOOL_TABS: readonly SmallToolTab[] = [
   { id: "url-shortener", label: "url shortener", to: "/shortener", name: "shortener" },
   { id: "file-share", label: "file share", to: "/file-share", name: "tool-file-share" },
   { id: "data-extract", label: "data extract", to: "/data-extract", name: "tool-data-extract" },
-  { id: "vid-download", label: "video downloader", to: "/vid-download", name: "vid-download" },
   { id: "email", label: "send email", to: "/tools/send-email", name: "tool-email" },
 ] as const;
 
@@ -37,7 +36,7 @@ const PUBLIC_SMALL_TOOL_IDS = new Set([
   "url-shortener",
 ]);
 
-const ACCESS_SMALL_TOOL_IDS = new Set(["file-share", "data-extract", "vid-download"]);
+const ACCESS_SMALL_TOOL_IDS = new Set(["file-share", "data-extract"]);
 
 /** Tabs a visitor can open. Public tools always; extras need access; email and ai chat need a superuser. */
 export function visibleSmallToolTabs(input: {

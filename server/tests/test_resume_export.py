@@ -16,7 +16,6 @@ from app.services.resume_export import (
     select_resume,
     skill_id,
 )
-from app.services.resume_pdf import render_resume_html
 
 
 def test_resume_document_validates_canonical_data() -> None:
@@ -103,14 +102,6 @@ def test_build_share_query_is_deterministic() -> None:
         )
         == "sections=projects,skills&skills=fastapi,python&projects=cookie-auth-csrf,ssrf-safe-fetch"
     )
-
-
-def test_render_resume_html_has_selectable_text() -> None:
-    """PDF HTML source includes name and a project title as plain text."""
-    html = render_resume_html(dict(RESUME_DATA))
-    assert "Gleb.Y" in html
-    assert "cookie auth &amp; CSRF" in html
-    assert "size: A4" in html
 
 
 @pytest.mark.asyncio

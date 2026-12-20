@@ -96,9 +96,12 @@ def _parse_outcomes(raw: object) -> dict[str, MaintenanceJobOutcome]:
 
 
 def _snapshot_from_payload(payload: dict[str, Any]) -> MaintenanceSnapshot:
-    status = payload.get("status")
-    if status not in ("idle", "running", "ok", "failed"):
-        status = "idle"
+    raw_status = payload.get("status")
+    status: Literal["idle", "running", "ok", "failed"] = (
+        raw_status
+        if raw_status in ("idle", "running", "ok", "failed")
+        else "idle"
+    )
     return MaintenanceSnapshot(
         status=status,
         detail=str(payload.get("detail") or ""),

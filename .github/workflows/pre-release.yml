@@ -1,4 +1,4 @@
-# P2 pre-release tier — worker/nginx smoke (see docs/reference/testing.md).
+# P2 pre-release tier — stack/nginx smoke (see docs/reference/testing.md).
 # workflow_call only (nothing calls it today); no branch / manual triggers.
 name: pre-release
 
@@ -11,16 +11,12 @@ permissions:
 
 env:
   ENABLE_MONGODB: "true"
-  ENABLE_POSTGRES: "false"
   MONGODB_USER: glorng
   MONGODB_PASSWORD: glorng_ci_mongodb_123
   MONGODB_DB: glorng
   MONGODB_URL: mongodb://glorng:glorng_ci_mongodb_123@mongodb:27017/glorng?authSource=admin
   REDIS_PASSWORD: glorng_ci_redis
   REDIS_URL: redis://:glorng_ci_redis@redis:6379/0
-  RABBITMQ_USER: glorng
-  RABBITMQ_PASSWORD: glorng_ci_rabbitmq
-  CELERY_BROKER_URL: amqp://glorng:glorng_ci_rabbitmq@rabbitmq:5672//
   JWT_SECRET: ci-jwt-secret-at-least-32-characters-long
   ALLOWED_EMAIL: admin@admin.admin
   SEED_PASSWORD: MyTestPass123!
@@ -28,27 +24,6 @@ env:
   EMAIL_BACKEND: console
 
 jobs:
-  celery-schedule-unit:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: server
-    steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
-        with:
-          python-version: "3.15"
-          enable-cache: true
-          cache-dependency-glob: "server/uv.lock"
-      - uses: dtolnay/rust-toolchain@stable
-      - run: uv sync --frozen
-      - name: Celery beat schedule registry (P2 unit)
-        env:
-          APP_ENV: test
-          JWT_SECRET: ci-jwt-secret-at-least-32-characters-long
-        run: uv run pytest tests/test_celery_schedule.py tests/test_celery_conf.py -v
-
   stack-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -62,16 +37,12 @@ jobs:
         run: |
           cat > .env <<'EOF'
           ENABLE_MONGODB=true
-          ENABLE_POSTGRES=false
           MONGODB_USER=glorng
           MONGODB_PASSWORD=glorng_ci_mongodb_123
           MONGODB_DB=glorng
           MONGODB_URL=mongodb://glorng:glorng_ci_mongodb_123@mongodb:27017/glorng?authSource=admin
           REDIS_PASSWORD=glorng_ci_redis
           REDIS_URL=redis://:glorng_ci_redis@redis:6379/0
-          RABBITMQ_USER=glorng
-          RABBITMQ_PASSWORD=glorng_ci_rabbitmq
-          CELERY_BROKER_URL=amqp://glorng:glorng_ci_rabbitmq@rabbitmq:5672//
           JWT_SECRET=ci-jwt-secret-at-least-32-characters-long
           ALLOWED_EMAIL=admin@admin.admin
           SEED_PASSWORD=MyTestPass123!
@@ -80,7 +51,7 @@ jobs:
           EOF
       - name: Start API stack (P2 smoke)
         run: |
-          docker compose -f docker-compose.yml -f docker-compose.ci.yml -f docker-compose.lite.yml up -d redis mongodb rabbitmq
+          docker compose -f docker-compose.yml -f docker-compose.ci.yml -f docker-compose.lite.yml up -d redis mongodb
           docker compose -f docker-compose.yml -f docker-compose.ci.yml -f docker-compose.lite.yml build migrate server
           docker compose -f docker-compose.yml -f docker-compose.ci.yml -f docker-compose.lite.yml run --rm migrate
           docker compose -f docker-compose.yml -f docker-compose.ci.yml -f docker-compose.lite.yml up -d server nginx

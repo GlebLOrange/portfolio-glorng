@@ -84,3 +84,62 @@ async def test_get_closest_pending_tasks_merges_by_distance(
     assert near_future.id in ids
     assert near_past.id in ids
     assert len(closest) == 2
+
+
+@pytest.mark.asyncio
+async def test_update_task_status_skips_sync_enqueue_for_cancelled_and_not_completed(
+    registry: DatabaseRegistry,
+) -> None:
+    from unittest.mock import AsyncMock, patch
+
+    svc = TaskService(registry)
+    task = await create_task(
+        registry,
+        telegram_user_id=42,
+        title="Synced task",
+        google_event_id="gcal_skip_1",
+    )
+    with patch.object(
+        svc,
+        "enqueue_calendar_sync",
+        new_callable=AsyncMock,
+    ) as mock_enqueue:
+        await svc.update_task_status(task=task, new_status=TaskStatus.CANCELLED)
+        await svc.update_task_status(task=task, new_status=TaskStatus.NOT_COMPLETED)
+        mock_enqueue.assert_not_awaited()
+
+        await svc.update_task_status(task=task, new_status=TaskStatus.COMPLETED)
+        mock_enqueue.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_delete_old_tasks_removes_related_docs(
+    registry: DatabaseRegistry,
+) -> None:
+    from app.db.documents.task import SyncAction
+    from tests.factories import create_sync_queue_item
+
+    svc = TaskService(registry)
+    old_at = datetime.now(UTC) - timedelta(days=200)
+    task = await create_task(registry, telegram_user_id=42, scheduled_at=old_at)
+    assert registry.tasks is not None
+    await registry.tasks.create_reminder(
+        task_id=task.id,
+        remind_at=old_at - timedelta(minutes=30),
+    )
+    await registry.tasks.add_status_history(
+        task_id=task.id,
+        old_status=TaskStatus.PENDING.value,
+        new_status=TaskStatus.COMPLETED.value,
+    )
+    await create_sync_queue_item(registry, task_id=task.id, action=SyncAction.CREATE)
+
+    deleted = await svc.delete_old_tasks(months=4)
+    assert deleted == 1
+    assert await registry.tasks.get_or_none(task.id) is None
+    assert await registry.tasks.list_reminders_for_task(task.id) == []
+    assert await registry.tasks.list_status_history(task.id) == []
+    assert (
+        await registry.mongo_db.google_sync_queue.count_documents({"task_id": task.id})
+        == 0
+    )
