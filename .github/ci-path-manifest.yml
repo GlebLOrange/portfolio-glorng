@@ -6,7 +6,6 @@
 backend:
   - server/**
   - shared/**
-  - rabbitmq/**
   - deploy/**
   - scripts/**
   - nginx/**

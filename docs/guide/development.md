@@ -11,7 +11,7 @@ make                   # or: make dev — mongodb, redis, API, nginx (lite defau
 make dev-lite-client   # terminal 2: Vite (:3000)
 ```
 
-`make` / `make dev` alone does **not** start Vite — [http://localhost:3000](http://localhost:3000) will refuse connections until `make dev-lite-client` runs. RabbitMQ and the Docker Vite client stay off.
+`make` / `make dev` alone does **not** start Vite — [http://localhost:3000](http://localhost:3000) will refuse connections until `make dev-lite-client` runs. `todobot` and the Docker Vite client stay off.
 
 Daily `make` reuses the existing server image (app code is bind-mounted). Run `make rebuild` after `server/Dockerfile` or `server/uv.lock` changes.
 
@@ -21,17 +21,14 @@ If `npm run dev` fails with a missing `@rolldown/binding-*` module (common when 
 
 | Command | Containers / process | Use when |
 |---------|----------------------|----------|
-| `make` / `make dev` + `make dev-lite-client` | mongodb, redis, redis-cache, server, nginx + host Vite | **Default** daily workflow |
+| `make` / `make dev` + `make dev-lite-client` | mongodb, redis, server, nginx + host Vite | **Default** daily workflow |
 | `make dev-lite` | Alias for `make dev` | Same as default |
 | `make dev-docker` | + Vite **client** container (profile `docker-client`) | All-in-Docker frontend |
-| `make dev-ultra-lite-infra` + `make dev-ultra-lite-server` | mongodb, redis + host API | Debugging API on host; inline Celery |
-| `make dev-search` | + elasticsearch | Elasticsearch-backed search |
-| `make dev-postgres` | + postgres profile | Postgres FTS + audit secondary |
-| `make dev-worker` | worker + beat + **broker** (RabbitMQ) | Real Celery jobs — set `CELERY_TASK_ALWAYS_EAGER=false` in `.env` or scheduled/async jobs stay inline on the API process |
-| `make dev-bot` | bot + broker | Telegram todobot development |
-| `make dev-full` | worker + bot + broker + docker-client | Everything in Docker |
+| `make dev-ultra-lite-infra` + `make dev-ultra-lite-server` | mongodb, redis + host API | Debugging API on host |
+| `make dev-bot` | + `todobot` (profile `bot`) | Telegram todobot + embedded Mongo-polled scheduler |
+| `make dev-full` | `todobot` + `docker-client` | Everything in Docker |
 
-Leave `ELASTICSEARCH_URL` empty for lite. MongoDB text search and optional Postgres FTS cover search without Elasticsearch. Default `.env.example` sets `CELERY_TASK_ALWAYS_EAGER=true` so on-demand Celery jobs (emails, reminders) run inline when dispatched. Calendar sync drain after enqueue / Retry / Sync now runs **in-process** via `process_sync_queue` (no worker required). Periodic beat schedules still need `make dev-worker` when `CELERY_TASK_ALWAYS_EAGER=false`. For real queues and beat, run `make dev-worker` and set `CELERY_TASK_ALWAYS_EAGER=false`.
+On-demand background jobs (verification/reset emails, calendar sync kicks) run via `InProcessJobQueue` in the API process. Periodic jobs (news ingest, reminders, health checks, cleanup, sync queue retry) run in `todobot`'s embedded asyncio scheduler (`make dev-bot`).
 
 ## Services and ports
 
@@ -42,7 +39,6 @@ Leave `ELASTICSEARCH_URL` empty for lite. MongoDB text search and optional Postg
 | Nginx (lite) | http://localhost |
 | MongoDB (host tools) | `127.0.0.1:27017` |
 | Redis (host tools, ultra-lite) | `127.0.0.1:6379` |
-| PostgreSQL (optional) | `127.0.0.1:5433` with `--profile postgres` |
 
 ## Make targets (common)
 
@@ -142,7 +138,7 @@ make lint-check type-check
 cd client && npm ci && npm run lint && npm run format:check
 cd client && npm audit --package-lock-only --audit-level=high
 VITE_PUBLIC_ORIGIN=https://your-domain.example npm run build:check
-make check   # local backend + frontend gate (CI also: coverage, postgres, e2e, docs)
+make check   # local backend + frontend gate (CI also: coverage, e2e, docs)
 ```
 
 E2E smoke (API on :8000):

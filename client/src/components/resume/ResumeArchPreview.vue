@@ -37,7 +37,7 @@ const role = computed(() => props.currentRole ?? props.resume.experience[0] ?? n
           <title :id="titleId">Live platform request flow</title>
           <desc :id="descId">
             Browser connects through Nginx reverse proxy to FastAPI with RBAC and CSRF checks,
-            backed by Redis, Celery workers, and MongoDB.
+            backed by Redis, background workers, and MongoDB.
           </desc>
 
           <rect width="320" height="132" fill="var(--diagram-bg)" />
@@ -141,7 +141,7 @@ const role = computed(() => props.currentRole ?? props.resume.experience[0] ?? n
             font-size="9.5"
             font-family="var(--font-mono)"
           >
-            RBAC · CSRF · Redis · Celery · MongoDB
+            RBAC · CSRF · Redis · Workers · MongoDB
           </text>
         </svg>
       </div>

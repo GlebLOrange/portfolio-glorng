@@ -25,7 +25,7 @@ Keep `RUN_MIGRATIONS` / `RUN_SEED` in `.env` (or secrets) — avoid setting them
 | `BASE_URL` | `http://localhost` | Absolute URL for links and redirects; production must be public HTTPS |
 | `MEDIA_DIR` | `/app/media` | Uploaded file storage path |
 | `CORS_ORIGINS` | localhost variants | Comma-separated allowed origins (required explicit list in production; no `*`) |
-| `UNTRUSTED_URL_TOOLS_ENABLED` | `false` | Keep `false` in production unless you intentionally mount yt-dlp / file-share / outbound health checker |
+| `UNTRUSTED_URL_TOOLS_ENABLED` | `false` | Keep `false` in production unless you intentionally mount file-share / outbound health checker |
 | `LOG_REQUESTS` | `false` (dev) / `true` (prod) | Log request start/complete; skipped for `/api/health` and `/api/ready` |
 | `LOG_LEVEL` | `INFO` | Min level for stderr JSON logs (DEBUG/INFO/WARNING/ERROR) |
 | `LOG_REQUEST_BODIES` | `false` | Log redacted JSON bodies (POST/PUT/PATCH); forbidden in production/staging |
@@ -39,10 +39,8 @@ How to retain and browse app logs vs audit events: [Logging](/operations/logging
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `ENABLE_MONGODB` | `true` | Primary datastore |
-| `ENABLE_POSTGRES` | `false` | Optional Postgres connection |
-| `POSTGRES_MIRROR_ENABLED` | `false` | Dual-write search/audit + Postgres FTS reads (requires `ENABLE_POSTGRES`) |
-| `PRIMARY_DATABASE` | `mongodb` | Primary backend name (resume-first cut keeps MongoDB; Postgres stays optional and off) |
+| `ENABLE_MONGODB` | `true` | Primary datastore (required in staging/production) |
+| `PRIMARY_DATABASE` | `mongodb` | Primary backend name (`mongodb`) |
 | `RUN_MIGRATIONS` | `true` (dev) | Server-side migration on boot (dev only; prod uses `migrate` service) |
 | `RUN_SEED` | `true` (dev) | Seed on server boot (dev only) |
 
@@ -59,39 +57,13 @@ How to retain and browse app logs vs audit events: [Logging](/operations/logging
 | `MONGODB_CONNECT_TIMEOUT_MS` | `10000` | Motor `connectTimeoutMS` |
 | `MONGODB_SERVER_SELECTION_TIMEOUT_MS` | `5000` | Motor `serverSelectionTimeoutMS` |
 
-## PostgreSQL (optional)
-
-| Variable | Purpose |
-|----------|---------|
-| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Credentials |
-| `DATABASE_URL` | `postgresql+asyncpg://...` (host `db` in Docker, `localhost:5433` on host) |
-
-Enable with `ENABLE_POSTGRES=true` and `make dev-postgres` or `--profile postgres`. Set `POSTGRES_MIRROR_ENABLED=true` only when you want search/audit dual-write and Postgres FTS reads.
-
-## Elasticsearch (optional)
-
-| Variable | Default | Purpose |
-|----------|---------|---------|
-| `ELASTICSEARCH_URL` | empty | Leave empty for dev-lite; set for `make dev-search` |
-| `ELASTICSEARCH_INDEX` | `search_documents` | Search documents index |
-| `ELASTICSEARCH_APP_LOGS_INDEX` | `app_logs` | App-log index when ES log shipping is on |
-| `APP_LOG_ES_ENABLED` | `true` | Ship app logs to Elasticsearch when `ELASTICSEARCH_URL` is set |
-
 ## Redis
 
 | Variable | Purpose |
 |----------|---------|
-| `REDIS_PASSWORD` | Auth (validated in production) |
-| `REDIS_URL` | Security Redis (`noeviction`): blacklist, rate limits, OAuth state, vid-download slots |
-| `REDIS_CACHE_URL` | Cache Redis (`allkeys-lru`). Empty = share `REDIS_URL`. **Staging/production:** set a dedicated URL — settings log a warning when cache shares security Redis |
-
-## RabbitMQ / Celery
-
-| Variable | Purpose |
-|----------|---------|
-| `RABBITMQ_USER`, `RABBITMQ_PASSWORD` | Broker credentials (`RABBITMQ_PASSWORD` min 16 chars in production) |
-| `CELERY_BROKER_URL` | AMQP URL |
-| `CELERY_TASK_ALWAYS_EAGER` | `true` (dev lite default; inline tasks, no broker). Set `false` with `make dev-worker` for RabbitMQ |
+| `REDIS_PASSWORD` | Auth (min 16 chars in production) |
+| `REDIS_URL` | Single Redis instance (`noeviction`): blacklist, rate limits, OAuth state, cache, Telegram FSM |
+| `REDIS_CACHE_URL` | Optional separate cache Redis URL (empty = share `REDIS_URL`) |
 
 ## Auth & JWT
 
@@ -120,26 +92,9 @@ Enable with `ENABLE_POSTGRES=true` and `make dev-postgres` or `--profile postgre
 
 Client: `VITE_SENTRY_ENABLED=false` in `client/.env.development` (Vite DEV needs `VITE_SENTRY_ENABLED=true` + DSN). Prod builds stay on when a DSN is set unless `VITE_SENTRY_ENABLED=false`. See also commented `VITE_SENTRY_*` in `.env.example`.
 
-## EDOT OpenTelemetry (opt-in)
-
-Zero-code instrumentation via `elastic-opentelemetry` + `opentelemetry-instrument`. Core auto-instrumentation packages (FastAPI, httpx, Redis, Celery, Motor/pymongo, etc.) are locked in `server/pyproject.toml`. Elasticsearch client instrumentation is not bundled while its upstream package lags the coordinated OpenTelemetry release; Elasticsearch queries still work without spans. The Docker entrypoint wraps uvicorn/Celery only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set (from process env or `GLORNG_ENV_FILE`), and runs `edot-bootstrap` for any extra instrumentations. Leave the endpoint empty for local lite (no overhead).
-
-| Variable | Purpose |
-|----------|---------|
-| `OTEL_SERVICE_NAME` | Service name in Elastic (Compose defaults: `glorng-api`, `glorng-worker`, `glorng-beat`) |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | Managed OTLP or EDOT Collector URL — **not** classic APM Server (`:8200`, `/intake/v2/events`) |
-| `OTEL_EXPORTER_OTLP_HEADERS` | Auth headers, e.g. `Authorization=ApiKey …` or `Authorization=Bearer …` |
-| `OTEL_RESOURCE_ATTRIBUTES` | Optional resource attrs (e.g. `service.version=` aligned with `SERVER_SENTRY_RELEASE`) |
-
-Do **not** set `OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER`, or `OTEL_LOGS_EXPORTER` — EDOT defaults are correct. Do **not** install classic `elastic-apm` alongside EDOT. Keep Sentry for errors; use EDOT for traces/metrics.
-
-Host ultra-lite (`make dev-ultra-lite-server`) does not auto-wrap; prefix manually if needed: `opentelemetry-instrument uv run uvicorn …`.
-
-Smoke check: set endpoint + headers, hit `/api/health`, confirm the service appears in Elastic Observability → Applications.
-
 ## Telegram bot
 
-Omit these on the resume-first cut (`make prod-resume` / `make prod-resume-cloudflare` do not start `todobot`). An empty token makes the bot container exit if you run the full stack.
+Omit these on the resume-first cut (`make prod-resume` / `make prod-resume-cloudflare` do not start `todobot`). On full `make prod`, leaving `TELEGRAM_BOT_TO_DO_TOKEN` blank runs `todobot` in scheduler-only mode without Telegram polling.
 
 | Variable | Purpose |
 |----------|---------|
@@ -170,7 +125,7 @@ Omit these on the resume-first cut (`make prod-resume` / `make prod-resume-cloud
 | `AI_CHAT_ENABLED` | `true` | Admin AI chat |
 | `AI_SEARCH_ENABLED` | `true` | Public search chat |
 | `EXPENSES_ENABLED` | `false` | Expenses ledger + public calculator |
-| `UNTRUSTED_URL_TOOLS_ENABLED` | `false` | Mount yt-dlp, file-share, outbound health-checker |
+| `UNTRUSTED_URL_TOOLS_ENABLED` | `false` | Mount file-share and outbound health-checker |
 | `UNTRUSTED_URL_TOOLS_EGRESS_ISOLATED` | `false` | Required acknowledgement in production/staging when untrusted tools are enabled |
 
 Client mirrors: `VITE_AI_CHAT_ENABLED`, `VITE_AI_SEARCH_ENABLED`.
@@ -216,13 +171,6 @@ Client mirrors: `VITE_AI_CHAT_ENABLED`, `VITE_AI_SEARCH_ENABLED`.
 | `SEED_PASSWORD` | Admin password for seed |
 | `E2E_EMAIL`, `E2E_PASSWORD` | Playwright credentials |
 
-## Test-only
-
-| Variable | Purpose |
-|----------|---------|
-| `USE_SQLITE_TESTS` | `false` — leave false in production |
-| `POSTGRES_TEST_URL` | Integration tests with `@pytest.mark.postgres` |
-
 ## Frontend build (Docker / Vite)
 
 | Variable | Purpose |
@@ -242,7 +190,7 @@ Defaults in `client/.env.development`. `VITE_*` from repo-root `.env` are also a
 
 ## Backups
 
-Used by [`scripts/db_maintenance.sh`](../../scripts/db_maintenance.sh). Always dumps MongoDB (primary), Redis, and media; Postgres only when `ENABLE_POSTGRES=true`.
+Used by [`scripts/db_maintenance.sh`](../../scripts/db_maintenance.sh). Dumps MongoDB (primary), Redis, and media.
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
@@ -250,7 +198,7 @@ Used by [`scripts/db_maintenance.sh`](../../scripts/db_maintenance.sh). Always d
 | `REDIS_PASSWORD` | — | Required for Redis dump |
 | `BACKUP_DIR` | `./backups` | Backup root |
 | `BACKUP_RETENTION_DAYS` | `7` | Daily retention |
-| `BACKUP_RETENTION_WEEKS` | `4` | Weekly Sunday keepers (Mongo/Postgres/media) |
+| `BACKUP_RETENTION_WEEKS` | `4` | Weekly Sunday keepers (Mongo/media) |
 | `BACKUP_COMPOSE_FILE` | `docker-compose.prod.yml` | Compose file for backup |
 | `BACKUP_NOTIFY` | `true` | Host Telegram notify on result |
 | `BACKUP_STALE_HOURS` | `26` | Stale stamp threshold for `--check-stale` |
@@ -275,17 +223,6 @@ Used by [`scripts/restore_drill.sh`](../../scripts/restore_drill.sh) (`make rest
 | `RESTORE_DRILL_MONGO_PATH` | `BACKUP_DIR` latest Mongo archive | Explicit Mongo `.archive.gz`; wins over fetch and `BACKUP_DIR` defaults |
 | `RESTORE_DRILL_MEDIA_PATH` | `BACKUP_DIR` latest media archive | Explicit media `.tar.gz`; wins over fetch and `BACKUP_DIR` defaults |
 | `RESTORE_DRILL_MEDIA_DIR` | `/tmp/glorng-media-drill` | Spare extract directory; must not be live `MEDIA_DIR` |
-
-## Prod → dev pull
-
-Manual only — [`scripts/pull_prod_db.sh`](../../scripts/pull_prod_db.sh):
-
-| Variable | Purpose |
-|----------|---------|
-| `CONFIRM_PROD_PULL` | Must be `1` to run |
-| `PROD_BACKUP_PATH` | Local dump path |
-| `PROD_SSH_HOST`, `PROD_BACKUP_DIR` | Fetch from remote |
-| `LOCAL_COMPOSE_FILE` | Target compose file |
 
 ## Related
 

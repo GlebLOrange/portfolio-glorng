@@ -69,8 +69,6 @@ class RecipeService:
     ) -> None:
         self.registry = registry
         self._audit = audit_svc
-        # ponytail: default constructs SearchIndexService without optional Postgres;
-        # HTTP path injects get_search_index_service via deps.
         self._search = search_svc or SearchIndexService(registry)
 
     def _recipes(self):

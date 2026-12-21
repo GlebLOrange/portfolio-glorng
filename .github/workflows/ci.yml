@@ -17,7 +17,7 @@ permissions:
 # Runs only after the main gate allows it (protected dev → main merge,
 # or any main push when `dev` is missing / unprotected).
 # Lint / typecheck / build here; unit + redis via nightly.yml (workflow_call).
-# Postgres / Playwright API / docs freshness: ci-extended.yml (workflow_call only).
+# Playwright API / docs freshness: ci-extended.yml (workflow_call only).
 jobs:
   gate:
     uses: ./.github/workflows/main-gate.yml

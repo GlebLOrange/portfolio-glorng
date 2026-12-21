@@ -12,31 +12,30 @@ Browser → Nginx (:80)
   ├── /s/:code       → FastAPI → redirect
   └── /f/:code       → FastAPI → file download (when UNTRUSTED_URL_TOOLS_ENABLED)
 
-FastAPI + Worker + Todobot share MongoDB and a single Redis instance.
+FastAPI + Todobot (with embedded scheduler) share MongoDB and a single Redis instance.
 ```
 
 ## Supported production topology
 
 **Always:** Nginx, API, MongoDB, Redis (single instance).
 
-| Mode | Broker / workers / bot |
-|------|------------------------|
-| **Lite local** (`make` / `make dev`) | RabbitMQ, Celery worker/beat, and todobot stay off until `make dev-worker` / `make dev-bot` |
-| **Full prod** (`make prod`) | RabbitMQ, worker, beat, and todobot always start |
-| **Resume-first cut** (`make prod-resume`) | RabbitMQ starts idle (API `depends_on`); no worker, beat, or todobot — see [Deployment §8](/operations/deployment#8-resume-first-cut) |
+| Mode | Scheduler / bot |
+|------|-----------------|
+| **Lite local** (`make` / `make dev`) | `todobot` (and embedded scheduler) stays off until `make dev-bot` |
+| **Full prod** (`make prod`) | `todobot` starts (with embedded scheduler; scheduler-only if `TELEGRAM_BOT_TO_DO_TOKEN` is blank) |
+| **Resume-first cut** (`make prod-resume`) | No `todobot` — 4 long-running containers (`mongodb`, `redis`, `server`, `nginx`) — see [Deployment §8](/operations/deployment#8-resume-first-cut) |
 
-Public internet deploys should keep `UNTRUSTED_URL_TOOLS_ENABLED=false` so yt-dlp, file-share, and outbound health-checker routers are not mounted in the API process.
+Public internet deploys should keep `UNTRUSTED_URL_TOOLS_ENABLED=false` so file-share and outbound health-checker routers are not mounted in the API process.
 
 ## Channels
 
 | Channel | Entry | Uses |
 |---------|-------|------|
-| Public web | `/` | Resume, donations, feedback, public tools (full stack). On the [resume-first cut](/operations/deployment#8-resume-first-cut), nginx only proxies resume/PDF/GitHub/health/`robots.txt`; `POST /api/feedback` is 404 at the edge |
+| Public web | `/` | Resume, donations, feedback, public tools (full stack). On the [resume-first cut](/operations/deployment#8-resume-first-cut), nginx only proxies resume/GitHub/ecosystem status/health/`robots.txt`; `POST /api/feedback` is 404 at the edge |
 | Admin panel | `/admin` | Ops hub via `/api/tools/*` and `/api/admin/*` |
 | Tools | `/tools`, `/expenses`, `/news`, … | Public + capability-gated tools |
-| Telegram bot | `app.todobot.main` | Tasks, reminders, expense logging, Calendar OAuth |
-| Worker | `celery -A app.workers.celery_app worker` | Reminders, calendar sync, cleanup |
-| Beat | `celery -A app.workers.celery_app beat` | Scheduled cron tasks (incl. sync queue every 2m) |
+| Telegram bot & scheduler | `app.todobot.main` | Tasks, reminders, expense logging, Calendar OAuth, and embedded Mongo-polled asyncio scheduler |
+| In-process job queue | `app.workers.queue` | Fire-and-forget verification/reset emails and calendar sync kicks inside `server` |
 
 ## Data stores
 
@@ -126,15 +125,14 @@ Webhook and Stripe endpoints use [`read_request_body_bounded`](../../server/app/
 
 ## Observability
 
-Three complementary streams:
+Two complementary streams:
 
 1. **Operational telemetry** — structured JSON logs (Loguru) + Sentry errors. Not queryable as audit.
-2. **Traces / metrics (opt-in)** — EDOT OpenTelemetry via `opentelemetry-instrument` when `OTEL_EXPORTER_OTLP_ENDPOINT` is set. See [Configuration — EDOT](/reference/configuration#edot-opentelemetry-opt-in).
-3. **Audit trail** — `audit_events` with `security` and `domain` categories. Review at `/admin/audit-logs`.
+2. **Audit trail** — `audit_events` with `security` and `domain` categories. Review at `/admin/audit-logs`.
 
 How to retain and browse both streams: [Logging](/operations/logging).
 
-Health: `/api/health` (liveness), `/api/ready` (Mongo + Redis; RabbitMQ non-critical).
+Health: `/api/health` (liveness), `/api/ready` (Mongo + Redis).
 
 ## Related
 

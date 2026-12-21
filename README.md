@@ -44,7 +44,7 @@ After API or platform-registry changes, refresh generated docs: `make docs-gener
 
 ## Tech stack
 
-- **Backend**: FastAPI, Motor (MongoDB), SQLAlchemy (optional Postgres), Celery, RabbitMQ, Redis
+- **Backend**: FastAPI, Motor (MongoDB), Redis, asyncio scheduler & in-process job queue
 - **Frontend**: Vue 3, Vite, TypeScript, Tailwind CSS, Pinia
 - **Proxy**: Nginx
 - **Tooling**: uv, Ruff, pytest, ESLint, Vitest, Playwright, Docker Compose
