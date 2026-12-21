@@ -54,7 +54,7 @@ Ask once if seed is in the plan.
 
 ### 4. Bugcheck / security
 
-If there are uncommitted changes or an open PR with code delta: launch Bugbot and Security Review subagents on that diff. If no code delta: skip and note “no code delta”.
+If there are uncommitted changes or an open PR with code delta: run local code and security review checks on that diff (do not launch Cursor Bugbot). If no code delta: skip and note “no code delta”.
 
 ### 5. Logs / DRY / sanitize
 
