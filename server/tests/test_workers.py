@@ -2,6 +2,7 @@
 
 import asyncio
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -315,3 +316,55 @@ async def test_run_scheduler_exits_cleanly_on_cancellation(
             await task
 
     assert mock_tick.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_todobot_main_runs_scheduler_only_without_token(
+    registry: DatabaseRegistry,
+) -> None:
+    from app.todobot import main as todobot_main
+
+    fake_settings = SimpleNamespace(
+        TELEGRAM_BOT_TO_DO_TOKEN="",
+        REDIS_URL="redis://localhost:6379/0",
+        REDIS_CACHE_URL="",
+        sentry_enabled=lambda: False,
+    )
+
+    with (
+        patch.object(todobot_main, "get_settings", return_value=fake_settings),
+        patch.object(todobot_main, "init_redis", new_callable=AsyncMock) as mock_init,
+        patch.object(todobot_main, "close_redis", new_callable=AsyncMock) as mock_close,
+        patch.object(
+            todobot_main,
+            "get_worker_registry",
+            new_callable=AsyncMock,
+            return_value=registry,
+        ),
+        patch.object(
+            todobot_main, "run_scheduler", new_callable=AsyncMock
+        ) as mock_scheduler,
+        patch.object(todobot_main, "Bot") as mock_bot,
+    ):
+        await todobot_main.main()
+
+    mock_init.assert_awaited_once()
+    mock_scheduler.assert_awaited_once_with(registry=registry)
+    mock_bot.assert_not_called()
+    mock_close.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_run_health_checks_skips_when_untrusted_tools_disabled() -> None:
+    from app.workers import tasks as worker_tasks
+
+    fake_settings = SimpleNamespace(UNTRUSTED_URL_TOOLS_ENABLED=False)
+    with (
+        patch.object(worker_tasks, "get_settings", return_value=fake_settings),
+        patch.object(
+            worker_tasks, "get_worker_registry", new_callable=AsyncMock
+        ) as mock_reg,
+    ):
+        await worker_tasks.run_health_checks()
+
+    mock_reg.assert_not_awaited()

@@ -68,14 +68,22 @@ async def main() -> None:
     _init_todobot_sentry()
     settings = get_settings()
 
-    if not settings.TELEGRAM_BOT_TO_DO_TOKEN:
-        logger.error("TELEGRAM_BOT_TO_DO_TOKEN is not set")
-        return
-
     # OAuth/security Redis helpers need the app client (separate from FSM storage).
     await init_redis(settings.REDIS_URL, settings.REDIS_CACHE_URL or None)
 
     registry = await get_worker_registry()
+
+    if not settings.TELEGRAM_BOT_TO_DO_TOKEN:
+        logger.warning(
+            "TELEGRAM_BOT_TO_DO_TOKEN is not set; running scheduler only "
+            "(Telegram bot polling disabled)"
+        )
+        try:
+            await run_scheduler(registry=registry)
+        finally:
+            await close_redis()
+        return
+
     bot = Bot(token=settings.TELEGRAM_BOT_TO_DO_TOKEN)
     dp = _build_dispatcher(registry)
 
@@ -94,7 +102,9 @@ async def main() -> None:
         ]
     )
 
-    scheduler_task = asyncio.create_task(run_scheduler(), name="todobot-scheduler")
+    scheduler_task = asyncio.create_task(
+        run_scheduler(registry=registry), name="todobot-scheduler"
+    )
     try:
         await dp.start_polling(bot)
     finally:

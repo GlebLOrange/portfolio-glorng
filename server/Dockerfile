@@ -59,7 +59,9 @@ ENV PATH="/app/.venv/bin:$PATH"
 COPY docker-entrypoint.sh /usr/local/bin/
 
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh /app/scripts/db_init.sh \
-    && adduser -D -H appuser
+    && adduser -D -H appuser \
+    && mkdir -p /app/media \
+    && chown -R appuser:appuser /app/media
 USER appuser
 
 ENTRYPOINT ["docker-entrypoint.sh"]
