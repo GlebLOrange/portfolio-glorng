@@ -32,5 +32,5 @@ Auto-generated from [`server/app/platform/registry.py`](../../server/app/platfor
 
 ## Compose services (`docker-compose.yml`)
 
-`rabbitmq`, `mongodb`, `redis`, `migrate`, `server`, `worker`, `beat`, `todobot`, `client`, `nginx`
+`mongodb`, `redis`, `migrate`, `server`, `todobot`, `client`, `nginx`
 
