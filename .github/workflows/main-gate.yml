@@ -1,5 +1,5 @@
-# Shared gate: run main automation only after a protected-dev → main merge
-# (or on any main push when `dev` is missing / unprotected).
+# Shared gate: run main automation only after a dev -> main merge PR
+# (or on any main push when `dev` is missing / 404).
 name: main-gate
 
 on:

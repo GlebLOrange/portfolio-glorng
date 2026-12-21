@@ -1,0 +1,13 @@
+---
+description: Keep docs, READMEs, and templates aligned when code or workflows change
+alwaysApply: true
+---
+
+# Docs freshness
+
+When changing behavior, CLI flags, API contracts, environment variables, configuration schemas, or CI/governance workflows:
+
+1. Update the owning documentation (`README.md`, `docs/`, `AGENTS.md`, or inline template docs) in the same change.
+2. Keep `.env.example` / `.env.template` aligned with any added, renamed, or removed env vars (placeholders only — never real values).
+3. In shared/config repos, keep templates and rendered/mirrored copies aligned; note any skipped follow-up in the PR description.
+4. Keep edits concise and factual — do not invent speculative roadmaps or duplicate reference docs across files.

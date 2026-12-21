@@ -7,4 +7,4 @@ alwaysApply: true
 
 When this rule applies, follow the `agent-workflow` skill: read `.cursor/skills/agent-workflow/SKILL.md` and apply it.
 
-Do not launch Bugbot, Security Review, or a cloud agent to fix tests or deploy. The merge gate is the Bugbot status check on `main`.
+Do not launch Bugbot, Security Review, or a cloud agent to fix tests or deploy. The merge gate is the Bugbot status check on the target branch (`dev` / `main`).
