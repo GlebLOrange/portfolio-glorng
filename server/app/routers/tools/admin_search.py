@@ -46,6 +46,7 @@ async def search_admin_documents(
         Query(description="Limit to one indexed admin source type"),
     ] = None,
 ) -> SearchQueryResponse:
+    source_types: list[str]
     if source_type:
         source_types = [source_type]
     else:

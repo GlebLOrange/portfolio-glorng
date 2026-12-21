@@ -1,5 +1,4 @@
 import { computed, ref } from "vue";
-import axios from "axios";
 
 import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
@@ -7,8 +6,9 @@ import { useNotify } from "@/composables/useNotify";
 import { usePermissions } from "@/composables/usePermissions";
 import { ADMIN_LIST_PAGE_SIZE } from "@/constants/pagination";
 import type { HealthHistoryPoint, HealthMonitor, PaginatedList } from "@/types";
-import { getApiErrorMessage } from "@/types/api";
-import { ensureHttpsUrl } from "@/utils/safeUrl";
+import { getApiErrorMessage, isHttpStatus } from "@/types/api";
+import { createLatestGuard } from "@/utils/latestGuard";
+import { ensureHttpsUrl, isShortenablePublicUrl } from "@/utils/safeUrl";
 
 export type HealthInterval = 1 | 5 | 15 | 60;
 
@@ -75,7 +75,7 @@ export function useHealthChecker() {
         void selectMonitor(monitors.value[0].id);
       }
     } catch (err) {
-      if (axios.isAxiosError(err) && err.response?.status === 404) {
+      if (isHttpStatus(err, 404)) {
         toolDisabled.value = true;
         return;
       }
@@ -85,7 +85,10 @@ export function useHealthChecker() {
     }
   }
 
+  const historyGuard = createLatestGuard();
+
   async function loadHistory(monitorId: number): Promise<void> {
+    const token = historyGuard.next();
     const data = await runHistory(
       () =>
         api.get<{ items: HealthHistoryPoint[] }>(`/tools/health-checker/${monitorId}/history`, {
@@ -93,6 +96,7 @@ export function useHealthChecker() {
         }),
       { errorFallback: "Failed to load history" },
     );
+    if (!historyGuard.isCurrent(token)) return;
     if (data) {
       history.value = data.data.items;
     }
@@ -105,10 +109,15 @@ export function useHealthChecker() {
 
   async function createMonitor(): Promise<void> {
     if (!newUrl.value.trim() || !canWrite.value) return;
+    const normalizedUrl = ensureHttpsUrl(newUrl.value);
+    if (!isShortenablePublicUrl(normalizedUrl)) {
+      toast("Enter a valid public http(s) URL", "error");
+      return;
+    }
     const result = await runCreate(
       () =>
         api.post<HealthMonitor>("/tools/health-checker", {
-          url: ensureHttpsUrl(newUrl.value),
+          url: normalizedUrl,
           label: newLabel.value.trim() || null,
           interval_minutes: newInterval.value,
         }),
@@ -121,9 +130,10 @@ export function useHealthChecker() {
       newUrl.value = "";
       newLabel.value = "";
       newInterval.value = 5;
+      // Set selectedId before loadMonitors() so it does not auto-select monitors[0] and double-fetch history.
+      selectedId.value = result.data.id;
       page.value = 1;
       await loadMonitors();
-      selectedId.value = result.data.id;
       await loadHistory(result.data.id);
     }
   }

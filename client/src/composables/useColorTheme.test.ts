@@ -26,16 +26,16 @@ describe("useColorTheme", () => {
   it("applyColorTheme sets data-theme and theme-color meta", () => {
     const meta = document.createElement("meta");
     meta.setAttribute("name", "theme-color");
-    meta.setAttribute("content", "#111318");
+    meta.setAttribute("content", "#09090b");
     document.head.appendChild(meta);
 
     applyColorTheme("light");
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
-    expect(meta.getAttribute("content")).toBe("#f7f8fa");
+    expect(meta.getAttribute("content")).toBe("#ffffff");
 
     applyColorTheme("dark");
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    expect(meta.getAttribute("content")).toBe("#111318");
+    expect(meta.getAttribute("content")).toBe("#09090b");
 
     meta.remove();
   });
@@ -44,7 +44,7 @@ describe("useColorTheme", () => {
     expect(COLOR_THEME_STORAGE_KEY).toBe("glorng-color-theme");
   });
 
-  it("unset preference defaults to dark (FOUC parity)", () => {
-    expect(DEFAULT_COLOR_THEME_PREFERENCE).toBe("dark");
+  it("unset preference defaults to light (FOUC parity)", () => {
+    expect(DEFAULT_COLOR_THEME_PREFERENCE).toBe("light");
   });
 });

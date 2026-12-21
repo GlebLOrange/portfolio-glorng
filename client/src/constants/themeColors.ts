@@ -4,6 +4,6 @@
  * index.html (enforced by themeColors.test.ts).
  */
 export const THEME_COLOR = {
-  dark: "#111318",
-  light: "#f7f8fa",
+  dark: "#09090b",
+  light: "#ffffff",
 } as const;

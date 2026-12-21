@@ -24,7 +24,9 @@ describe("FieldHelp", () => {
     expect(tip?.textContent).toContain("smart text tip");
     expect(tip?.querySelector('[aria-hidden="true"]')).not.toBeNull();
     expect(button.attributes("aria-expanded")).toBe("true");
-    expect(button.attributes("aria-controls")).toBe("field-help-test-hint");
+    expect(button.attributes("aria-controls")).toBe("field-help-test-hint-tooltip");
+    expect(tip?.id).toBe("field-help-test-hint-tooltip");
+    expect(wrapper.find("#field-help-test-hint").classes()).toContain("sr-only");
 
     wrapper.unmount();
   });

@@ -18,7 +18,9 @@ defineProps<{
           <h3 class="card-title">{{ entry.degree }}</h3>
           <p class="text-sm font-medium text-tertiary">{{ entry.institution }}</p>
         </div>
-        <span class="shrink-0 font-mono text-xs text-surface-muted">{{ entry.period }}</span>
+        <span class="education-period shrink-0 font-mono text-xs text-surface-muted">{{
+          entry.period
+        }}</span>
       </div>
       <p v-if="entry.description" class="text-body">{{ entry.description }}</p>
     </li>

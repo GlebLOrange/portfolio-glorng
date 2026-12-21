@@ -66,14 +66,11 @@ def _message(
 
 @pytest.mark.asyncio
 @patch("app.workers.tasks.process_sync_queue", new_callable=AsyncMock)
-@patch("app.workers.queue.get_job_queue")
 async def test_confirm_guided_creates_task_and_sync_queue(
-    mock_get_queue: MagicMock,
     mock_process: AsyncMock,
     registry: DatabaseRegistry,
 ) -> None:
     """Guided confirm (no intake_id) persists a task and calendar sync row."""
-    mock_get_queue.return_value = AsyncMock()
     state = _fsm_context()
     await state.update_data(
         title="Buy milk",
@@ -189,3 +186,96 @@ async def test_cmd_tasks_sends_closest_list(
     assert markup is not None
     # Label uses format_scheduled_at; compare callback data only.
     assert markup.inline_keyboard[0][0].callback_data == f"mt:o:{task.id}"
+
+
+@pytest.mark.asyncio
+async def test_my_tasks_time_button_reschedule_recreates_reminder(
+    registry: DatabaseRegistry,
+) -> None:
+    """mt:t: reschedule supersedes old reminders and schedules the new one."""
+    from datetime import UTC, datetime, timedelta
+
+    from app.services.task import create_reminder
+    from app.todobot.handlers.task_manage import handle_my_tasks_callback
+
+    future_date = (datetime.now(UTC) + timedelta(days=3)).date().isoformat()
+    task = await create_task(registry, telegram_user_id=123456, title="Move btn")
+    old_rem = await create_reminder(
+        registry,
+        task_id=task.id,
+        remind_at=datetime.now(UTC) + timedelta(days=1),
+        job_id="old-job-btn",
+    )
+    state = _fsm_context()
+    await state.update_data(mtask_edit_task_id=task.id, mtask_edit_date=future_date)
+    callback = _callback(data=f"mt:t:{task.id}:14-30")
+    callback.message.edit_text = AsyncMock()
+
+    await handle_my_tasks_callback(callback, state, registry)
+
+    assert registry.tasks is not None
+    assert await registry.tasks.get_reminder(old_rem.id) is None
+    rems = await registry.tasks.list_reminders_for_task(task.id)
+    assert len(rems) == 1
+    assert rems[0].job_id is None
+
+
+@pytest.mark.asyncio
+async def test_my_tasks_time_text_reschedule_recreates_reminder(
+    registry: DatabaseRegistry,
+) -> None:
+    """handle_my_tasks_time_text supersedes old reminders and schedules a new one."""
+    from datetime import UTC, datetime, timedelta
+
+    from app.services.task import create_reminder
+    from app.todobot.handlers.task_manage import handle_my_tasks_time_text
+
+    future_date = (datetime.now(UTC) + timedelta(days=4)).date().isoformat()
+    task = await create_task(registry, telegram_user_id=123456, title="Move txt")
+    old_rem = await create_reminder(
+        registry,
+        task_id=task.id,
+        remind_at=datetime.now(UTC) + timedelta(days=1),
+        job_id="old-job-txt",
+    )
+    state = _fsm_context()
+    await state.update_data(mtask_edit_task_id=task.id, mtask_edit_date=future_date)
+    message = _message(text="16:45")
+
+    await handle_my_tasks_time_text(message, state, registry)
+
+    assert registry.tasks is not None
+    assert await registry.tasks.get_reminder(old_rem.id) is None
+    rems = await registry.tasks.list_reminders_for_task(task.id)
+    assert len(rems) == 1
+    assert rems[0].job_id is None
+
+
+@pytest.mark.asyncio
+async def test_postpone_1h_uses_utc_plus_one_hour(
+    registry: DatabaseRegistry,
+) -> None:
+    """pp:1h computes scheduled_at directly from UTC now + 1 hour."""
+    from datetime import UTC, datetime, timedelta
+
+    from app.core.utils import as_utc
+    from app.todobot.handlers.reminder import handle_postpone_preset
+
+    task = await create_task(registry, telegram_user_id=123456, title="Shift 1h")
+    state = _fsm_context()
+    await state.update_data(postpone_task_id=task.id)
+    callback = _callback(data="pp:1h")
+    callback.message.edit_reply_markup = AsyncMock()
+
+    before = datetime.now(UTC)
+    await handle_postpone_preset(callback, state, registry)
+    after = datetime.now(UTC)
+
+    assert registry.tasks is not None
+    updated = await registry.tasks.get(task.id)
+    scheduled = as_utc(updated.scheduled_at)
+    assert (
+        before + timedelta(hours=1) - timedelta(milliseconds=1)
+        <= scheduled
+        <= after + timedelta(hours=1) + timedelta(milliseconds=1)
+    )

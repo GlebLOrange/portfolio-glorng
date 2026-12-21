@@ -170,43 +170,66 @@ function onViewportChange(): void {
   syncPanelPosition();
 }
 
+let openRafId = 0;
+let mountRafId = 0;
+let viewportScrollBound = false;
+
+function setScrollListener(active: boolean): void {
+  if (active && !viewportScrollBound) {
+    window.addEventListener("scroll", onViewportChange, true);
+    viewportScrollBound = true;
+  } else if (!active && viewportScrollBound) {
+    window.removeEventListener("scroll", onViewportChange, true);
+    viewportScrollBound = false;
+  }
+}
+
 watch(open, async (isOpen) => {
+  if (openRafId) {
+    cancelAnimationFrame(openRafId);
+    openRafId = 0;
+  }
   if (isLocalAnchor.value) {
     if (isOpen) {
       await nextTick();
+      if (!open.value) return;
       measureContentMinWidth();
     }
     return;
   }
 
   if (!isOpen) {
-    window.removeEventListener("resize", onViewportChange);
-    window.removeEventListener("scroll", onViewportChange, true);
+    setScrollListener(false);
     return;
   }
   await nextTick();
+  if (!open.value) return;
   measureContentMinWidth();
   syncPanelPosition();
-  requestAnimationFrame(() => {
+  openRafId = requestAnimationFrame(() => {
+    openRafId = 0;
+    if (!open.value) return;
     measureContentMinWidth();
     syncPanelPosition();
   });
-  window.addEventListener("resize", onViewportChange);
-  window.addEventListener("scroll", onViewportChange, true);
+  setScrollListener(true);
 });
 
 onMounted(async () => {
   await nextTick();
   measureContentMinWidth();
-  requestAnimationFrame(() => {
+  mountRafId = requestAnimationFrame(() => {
+    mountRafId = 0;
     measureContentMinWidth();
   });
   window.addEventListener("resize", onViewportChange);
 });
 
 onBeforeUnmount(() => {
+  if (openRafId) cancelAnimationFrame(openRafId);
+  if (mountRafId) cancelAnimationFrame(mountRafId);
   window.removeEventListener("resize", onViewportChange);
-  window.removeEventListener("scroll", onViewportChange, true);
+  setScrollListener(false);
 });
 
 function onClear(): void {

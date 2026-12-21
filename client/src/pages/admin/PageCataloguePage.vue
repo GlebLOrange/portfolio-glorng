@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from "vue";
+
+import { readStorageJson, writeStorageJson } from "@/utils/safeStorage";
 
 import AdminFilterChip from "@/components/admin/AdminFilterChip.vue";
 import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
-import AdminListToolbar from "@/components/admin/AdminListToolbar.vue";
 import CatalogueItemRow from "@/components/catalogue/CatalogueItemRow.vue";
 import AdminPageLayout from "@/components/layout/AdminPageLayout.vue";
 import ToolsCatalogSection from "@/components/tools/ToolsCatalogSection.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
-import SearchInput from "@/components/ui/SearchInput.vue";
+import ListFilterToolbar from "@/components/ui/ListFilterToolbar.vue";
 import { useMediaQuery } from "@/composables/useMediaQuery";
 import {
   AI_CATALOGUE_ITEMS,
@@ -76,27 +77,18 @@ function openStorageKey(): string {
 }
 
 function readStoredOpen(): Record<string, boolean> {
-  try {
-    const raw = sessionStorage.getItem(openStorageKey());
-    const parsed: unknown = raw ? JSON.parse(raw) : null;
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-    return Object.fromEntries(
-      Object.entries(parsed as Record<string, unknown>).filter(
-        (entry): entry is [string, boolean] =>
-          /^[a-z0-9-]{1,32}$/.test(entry[0]) && typeof entry[1] === "boolean",
-      ),
-    );
-  } catch {
-    return {};
-  }
+  const parsed = readStorageJson("session", openStorageKey());
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+  return Object.fromEntries(
+    Object.entries(parsed as Record<string, unknown>).filter(
+      (entry): entry is [string, boolean] =>
+        /^[a-z0-9-]{1,32}$/.test(entry[0]) && typeof entry[1] === "boolean",
+    ),
+  );
 }
 
 function persistOpen(): void {
-  try {
-    sessionStorage.setItem(openStorageKey(), JSON.stringify({ ...sectionOpenOverrides }));
-  } catch {
-    /* storage full / disabled — memory is best-effort */
-  }
+  writeStorageJson("session", openStorageKey(), { ...sectionOpenOverrides });
 }
 
 function resetOverrides(): void {
@@ -170,6 +162,10 @@ function onSectionRadioKeydown(event: KeyboardEvent, index: number): void {
 
 let announceTimer: ReturnType<typeof setTimeout> | undefined;
 
+onBeforeUnmount(() => {
+  if (announceTimer) clearTimeout(announceTimer);
+});
+
 watch(
   visibleSections,
   (sections) => {
@@ -194,63 +190,66 @@ watch(filtering, (active, wasActive) => {
     hub="admin"
     back-to="/admin"
     body-width="content"
+    shell-class="page-shell-minus-20"
     description="skills, personas, mcp servers, plugins, and rules."
   >
-    <div class="mb-3">
-      <SearchInput
-        v-model="query"
-        aria-label="search catalogue"
-        placeholder="name, description, or tag"
-      />
-    </div>
-
-    <AdminListToolbar>
-      <div class="flex min-w-0 flex-wrap items-center gap-2" role="radiogroup" aria-label="section">
-        <button
-          v-for="(option, index) in SECTION_OPTIONS"
-          :id="`catalogue-section-${option.value}`"
-          :key="option.value"
-          type="button"
-          role="radio"
-          :aria-checked="sectionFilter === option.value"
-          class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm outline-none focus-visible:ring-2"
-          :class="[
-            FOCUS_RING_DEFAULT,
-            sectionFilter === option.value
-              ? 'bg-accent-coral/15 font-semibold text-accent-coral'
-              : 'text-surface-mid hover:bg-surface-grid/50',
-          ]"
-          @click="setSectionFilter(option.value)"
-          @keydown="onSectionRadioKeydown($event, index)"
-        >
-          {{ option.label }}
-        </button>
-      </div>
+    <ListFilterToolbar
+      v-model:search="query"
+      show-search
+      :collapsible-search="false"
+      search-auto-width
+      search-aria-label="search catalogue"
+      search-placeholder="name, description, or tag"
+    >
+      <AdminFilterDropdown
+        label="status"
+        show-filter-icon
+        show-clear
+        :has-active-filters="hasActiveStatusFilter"
+        :active-label="statusActiveLabel"
+        :option-labels="STATUS_OPTIONS.map((option) => option.label)"
+        @clear="clearStatusFilter"
+      >
+        <template #chips>
+          <AdminFilterChip
+            v-for="option in STATUS_OPTIONS"
+            :key="option.value"
+            :label="option.label"
+            :active="statusFilter === option.value"
+            :color-class="option.value === 'any' ? undefined : aiCatalogueStatusClass(option.value)"
+            @click="setStatusFilter(option.value)"
+          />
+        </template>
+      </AdminFilterDropdown>
       <template #actions>
-        <AdminFilterDropdown
-          label="status"
-          show-filter-icon
-          show-clear
-          :has-active-filters="hasActiveStatusFilter"
-          :active-label="statusActiveLabel"
-          :option-labels="STATUS_OPTIONS.map((option) => option.label)"
-          @clear="clearStatusFilter"
+        <div
+          class="flex min-w-0 flex-wrap items-center gap-2"
+          role="radiogroup"
+          aria-label="section"
         >
-          <template #chips>
-            <AdminFilterChip
-              v-for="option in STATUS_OPTIONS"
-              :key="option.value"
-              :label="option.label"
-              :active="statusFilter === option.value"
-              :color-class="
-                option.value === 'any' ? undefined : aiCatalogueStatusClass(option.value)
-              "
-              @click="setStatusFilter(option.value)"
-            />
-          </template>
-        </AdminFilterDropdown>
+          <button
+            v-for="(option, index) in SECTION_OPTIONS"
+            :id="`catalogue-section-${option.value}`"
+            :key="option.value"
+            type="button"
+            role="radio"
+            :tabindex="sectionFilter === option.value ? 0 : -1"
+            :aria-checked="sectionFilter === option.value"
+            class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm outline-none focus-visible:ring-2"
+            :class="[
+              FOCUS_RING_DEFAULT,
+              sectionFilter === option.value
+                ? 'bg-accent-coral/15 font-semibold text-accent-coral'
+                : 'text-surface-mid hover:bg-surface-grid/50',
+            ]"
+            @click="setSectionFilter(option.value)"
+            @keydown="onSectionRadioKeydown($event, index)"
+          >
+            {{ option.label }}
+          </button>
+        </div>
       </template>
-    </AdminListToolbar>
+    </ListFilterToolbar>
 
     <p class="sr-only" role="status" aria-live="polite">{{ settledSummary }}</p>
 

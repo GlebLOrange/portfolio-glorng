@@ -68,8 +68,9 @@ export function useToolbarOptionsPopover(options: ToolbarOptionsPopoverOptions):
 
   watch(open, async (isOpen) => {
     if (isOpen) {
-      previouslyFocused = document.activeElement as HTMLElement | null;
+      previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       await nextTick();
+      if (!open.value) return;
       const panel = panelRef.value;
       if (!panel) return;
       const focusables = getOverlayFocusableElements(panel);
@@ -89,7 +90,7 @@ export function useToolbarOptionsPopover(options: ToolbarOptionsPopoverOptions):
     }
     const restore = previouslyFocused;
     previouslyFocused = null;
-    if (restore) {
+    if (restore && restore.isConnected) {
       restore.focus();
     } else {
       focusTrigger();

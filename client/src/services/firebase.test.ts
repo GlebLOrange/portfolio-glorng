@@ -122,7 +122,9 @@ describe("initFirebaseAnalytics", () => {
     vi.stubEnv("MODE", "development");
     const { initFirebaseAnalytics } = await import("@/services/firebase");
 
-    await initFirebaseAnalytics(makeRouter({ fullPath: "/", name: "home", meta: { title: "Home" } }));
+    await initFirebaseAnalytics(
+      makeRouter({ fullPath: "/", name: "home", meta: { title: "Home" } }),
+    );
 
     expect(mocks.logEvent).toHaveBeenCalledWith(
       { app: "analytics" },

@@ -30,6 +30,8 @@ export const RESUME_FALLBACK: ResumeData = {
         "Celery",
         "Redis",
         "RabbitMQ",
+        "httpx",
+        "OpenAPI",
       ],
     },
     {
@@ -39,7 +41,7 @@ export const RESUME_FALLBACK: ResumeData = {
     },
     {
       category: "Databases",
-      summary: "Document-first with optional relational search and caching",
+      summary: "MongoDB primary with Redis caching and rate limits",
       items: ["MongoDB", "PostgreSQL", "Redis", "Elasticsearch", "SQL"],
     },
     {
@@ -66,6 +68,8 @@ export const RESUME_FALLBACK: ResumeData = {
         "search indexing",
         "caching",
         "automation tooling",
+        "Sentry",
+        "OpenTelemetry",
       ],
     },
     {
@@ -83,9 +87,9 @@ export const RESUME_FALLBACK: ResumeData = {
       highlights: [
         "Cookie auth with capability RBAC, CSRF origin checks on mutating /api (staging/production), and fail-closed rate limits",
         "SSRF-safe outbound HTTP: public DNS off the event loop, TLS SNI preserved on IP connect, redirect hop re-validation",
-        "Celery/Redis workers for email, task automation, news ingest, and cleanup without blocking the API",
-        "Path-filtered GitHub Actions CI, multi-service Docker Compose, OpenAPI, and a VitePress architecture handbook",
-        "Application monitoring and error tracking with Sentry and OpenTelemetry instrumentation",
+        "Mongo-polled asyncio scheduler and atomic leases for reminders, Google Calendar sync, news ingest, and cleanup",
+        "Path-filtered GitHub Actions CI, Docker Compose, OpenAPI, and a VitePress architecture handbook",
+        "Application monitoring and error tracking with Sentry",
       ],
     },
     {

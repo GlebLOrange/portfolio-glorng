@@ -25,13 +25,7 @@ export const SEMANTIC_ACTION_HTTP_FAMILY: Record<SemanticButtonAction, HttpStatu
 
 /** BaseButton variants — semantic actions plus layout/neutral/public CTA chrome. */
 export type BaseButtonVariant =
-  | "primary"
-  | "secondary"
-  | "ghost"
-  | "success"
-  | "hero"
-  | "outline"
-  | SemanticButtonAction;
+  "primary" | "secondary" | "ghost" | "success" | "hero" | "outline" | SemanticButtonAction;
 
 const FOCUS_RING: Record<HttpStatusFamily, string> = {
   "1xx": "focus-visible:ring-accent-coral/50",

@@ -259,6 +259,7 @@ export function useExpenseTransactions(options: UseExpenseTransactionsOptions) {
     formTitle: formMutations.formTitle,
     openEdit: formMutations.openEdit,
     openCreate: formMutations.openCreate,
+    closeForm: formMutations.closeForm,
     openSmartText: formMutations.openSmartText,
     duplicateExpense: formMutations.duplicateExpense,
     requestDeleteExpense: formMutations.requestDeleteExpense,

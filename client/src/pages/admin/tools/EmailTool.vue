@@ -2,12 +2,12 @@
 import { computed, onMounted, ref } from "vue";
 
 import PageShell from "@/components/layout/PageShell.vue";
+import ToolCard from "@/components/layout/ToolCard.vue";
 import ToolLayout from "@/components/layout/ToolLayout.vue";
 import EyeIcon from "@/components/icons/EyeIcon.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseTextarea from "@/components/ui/BaseTextarea.vue";
-import { Card } from "@/components/ui/card";
 import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
 import { consumeEmailDraft } from "@/utils/emailDraft";
@@ -125,7 +125,7 @@ async function preview(): Promise<void> {
     body-width="column"
   >
     <ToolLayout>
-      <Card class="w-full">
+      <ToolCard align="stretch">
         <form class="flex w-full min-w-0 flex-col gap-3" @submit.prevent="send">
           <p class="text-xs text-surface-mid" role="note">
             {{ senderContext }}
@@ -136,7 +136,6 @@ async function preview(): Promise<void> {
             v-model="to"
             type="email"
             label="to"
-            label-align="start"
             tip="name@example.com"
             autocomplete="email"
             spellcheck="false"
@@ -148,7 +147,6 @@ async function preview(): Promise<void> {
               id="email-subject"
               v-model="subject"
               label="subject"
-              label-align="start"
               tip="one-line subject"
               :maxlength="SUBJECT_MAX"
               autocomplete="off"
@@ -163,7 +161,6 @@ async function preview(): Promise<void> {
               v-model="body"
               :rows="6"
               label="message"
-              label-align="start"
               tip="write your message"
               :maxlength="BODY_MAX"
               autocomplete="off"
@@ -172,7 +169,7 @@ async function preview(): Promise<void> {
             <p class="text-xs text-surface-mid" aria-live="polite">{{ bodyHint }}</p>
           </div>
 
-          <div class="flex w-full min-w-0 flex-wrap items-center justify-end gap-2 pt-1">
+          <div class="flex w-full min-w-0 flex-wrap items-center justify-center gap-2 pt-2">
             <BaseButton
               variant="secondary"
               type="button"
@@ -200,7 +197,7 @@ async function preview(): Promise<void> {
             </BaseButton>
           </div>
         </form>
-      </Card>
+      </ToolCard>
 
       <div
         v-if="previewHtml && previewEnvelope"

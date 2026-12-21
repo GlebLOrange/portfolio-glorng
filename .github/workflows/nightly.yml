@@ -97,7 +97,6 @@ jobs:
       - name: Redis integration tests
         env:
           APP_ENV: test
-          ENABLE_POSTGRES: "false"
           REDIS_URL: redis://127.0.0.1:6379/0
           JWT_SECRET: ci-jwt-secret-at-least-32-characters-long
         run: uv run pytest -m redis -v

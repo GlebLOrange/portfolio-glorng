@@ -5,7 +5,7 @@
 
 Auto-generated from the FastAPI OpenAPI schema (`create_app().openapi()`). Download the raw schema: [openapi.json](/openapi.json).
 
-**141** operations.
+**139** operations.
 
 | Method | Path | Tags | Summary |
 |--------|------|------|---------|
@@ -50,7 +50,6 @@ Auto-generated from the FastAPI OpenAPI schema (`create_app().openapi()`). Downl
 | `GET` | `/api/ready` | health | Readiness check |
 | `GET` | `/api/resume` | resume | Get resume data |
 | `GET` | `/api/resume/json` | resume | Download resume JSON |
-| `GET` | `/api/resume/pdf` | resume | Download resume PDF |
 | `GET` | `/api/resume/profile` | resume | Get filtered shareable resume profile |
 | `GET` | `/api/resume/recruiter-profile` | resume | Get recruiter profile text |
 | `GET` | `/api/search` | search | Keyword search over public indexed content |
@@ -137,7 +136,6 @@ Auto-generated from the FastAPI OpenAPI schema (`create_app().openapi()`). Downl
 | `GET` | `/api/tools/url-shortener` | url-shortener | List short URLs |
 | `POST` | `/api/tools/url-shortener` | url-shortener | Create short URL |
 | `DELETE` | `/api/tools/url-shortener/{url_id}` | url-shortener | Delete short URL |
-| `POST` | `/api/tools/vid-download` | vid-download | Download video via yt-dlp |
 | `GET` | `/api/weather/config` | weather | Get Weather Config |
 | `GET` | `/api/weather/locations` | weather | List Weather Locations |
 | `POST` | `/api/weather/locations` | weather | Add saved location |

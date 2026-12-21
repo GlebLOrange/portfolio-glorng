@@ -2,6 +2,8 @@ type FieldMessagesOptions = {
   ariaDescribedBy?: unknown;
   hint?: string;
   hintId: string;
+  helper?: string;
+  helperId?: string;
   error?: string;
   errorId: string;
 };
@@ -19,6 +21,8 @@ export function buildFieldDescribedBy({
   ariaDescribedBy,
   hint,
   hintId,
+  helper,
+  helperId,
   error,
   errorId,
 }: FieldMessagesOptions): string | undefined {
@@ -29,7 +33,8 @@ export function buildFieldDescribedBy({
   }
 
   if (error) ids.push(errorId);
-  else if (hint) ids.push(hintId);
+  if (helper && helperId) ids.push(helperId);
+  else if (!error && hint) ids.push(hintId);
 
   return ids.length ? [...new Set(ids)].join(" ") : undefined;
 }

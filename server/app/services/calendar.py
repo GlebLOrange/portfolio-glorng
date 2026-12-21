@@ -1,11 +1,16 @@
 """Google Calendar sync service."""
 
 import asyncio
+import threading
 from datetime import timedelta
+from typing import Any
 
+import google_auth_httplib2
+import httplib2
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
 
 from app.core.logging import logger
 from app.core.utils import as_utc, calendar_datetime
@@ -15,10 +20,38 @@ from app.db.registry import DatabaseRegistry
 from app.services.google_credentials import read_google_refresh_token
 from app.settings import get_settings
 
+GOOGLE_API_TIMEOUT_SECONDS = 30
+_SERVICE_CACHE_LOCK = threading.Lock()
+_SERVICE_CACHE: dict[tuple[int, str, str], tuple[Credentials, Any]] = {}
+
+
+class _TimeoutRequest(Request):
+    """Google Auth transport request enforcing a default HTTP timeout."""
+
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401
+        kwargs.setdefault("timeout", GOOGLE_API_TIMEOUT_SECONDS)
+        return super().__call__(*args, **kwargs)
+
+
+def _clear_service_cache() -> None:
+    """Drop cached Google Calendar services (intended for tests)."""
+    with _SERVICE_CACHE_LOCK:
+        _SERVICE_CACHE.clear()
+
 
 def _build_service(cred: GoogleCredential) -> object:
-    """Authenticate and return a Google Calendar API service."""
+    """Authenticate and return a cached Google Calendar API service."""
     settings = get_settings()
+    cache_key = (cred.id, cred.calendar_id, cred.refresh_token)
+    with _SERVICE_CACHE_LOCK:
+        cached = _SERVICE_CACHE.get(cache_key)
+        if cached is not None:
+            credentials, service = cached
+            if credentials.valid and not credentials.expired:
+                return service
+            credentials.refresh(_TimeoutRequest())
+            return service
+
     credentials = Credentials(
         token=None,
         refresh_token=read_google_refresh_token(cred.refresh_token),
@@ -26,11 +59,26 @@ def _build_service(cred: GoogleCredential) -> object:
         client_id=settings.GOOGLE_CLIENT_ID,
         client_secret=settings.GOOGLE_CLIENT_SECRET,
     )
-    credentials.refresh(Request())
-    return build("calendar", "v3", credentials=credentials)
+    credentials.refresh(_TimeoutRequest())
+    authorized_http = google_auth_httplib2.AuthorizedHttp(
+        credentials,
+        http=httplib2.Http(timeout=GOOGLE_API_TIMEOUT_SECONDS),
+    )
+    service = build("calendar", "v3", http=authorized_http, cache_discovery=False)
+    with _SERVICE_CACHE_LOCK:
+        _SERVICE_CACHE[cache_key] = (credentials, service)
+    return service
 
 
 DEFAULT_EVENT_MINUTES = 30
+# Google Calendar API popup reminder override cap (4 weeks).
+MAX_POPUP_REMINDER_MINUTES = 40_320
+
+
+def _google_event_id_for_task(task_id: int) -> str:
+    """Return a deterministic base32hex Google Calendar event ID for idempotency."""
+    # Every letter in "glorngtask" is in [a-v] (base32hex).
+    return f"glorngtask{task_id}"
 
 
 def _build_event_body(
@@ -71,15 +119,25 @@ def _create_event_sync(
     reminder_minutes: list[int] | None = None,
 ) -> str:
     service = _build_service(cred)
-    event = (
-        service.events()
-        .insert(
-            calendarId=cred.calendar_id,
-            body=_build_event_body(task, reminder_minutes=reminder_minutes),
+    event_id = _google_event_id_for_task(task.id)
+    body = _build_event_body(task, reminder_minutes=reminder_minutes)
+    body["id"] = event_id
+    try:
+        event = (
+            service.events()
+            .insert(
+                calendarId=cred.calendar_id,
+                body=body,
+            )
+            .execute()
         )
-        .execute()
-    )
-    return event["id"]
+        return event["id"]
+    except HttpError as exc:
+        if getattr(exc, "status_code", None) == 409 or (
+            getattr(exc, "resp", None) is not None and exc.resp.status == 409
+        ):
+            return event_id
+        raise
 
 
 def _update_event_sync(
@@ -101,10 +159,22 @@ def _delete_event_sync(
     event_id: str,
 ) -> None:
     service = _build_service(cred)
-    service.events().delete(
-        calendarId=cred.calendar_id,
-        eventId=event_id,
-    ).execute()
+    try:
+        service.events().delete(
+            calendarId=cred.calendar_id,
+            eventId=event_id,
+        ).execute()
+    except HttpError as exc:
+        status = getattr(exc, "status_code", None)
+        if status is None and getattr(exc, "resp", None) is not None:
+            status = exc.resp.status
+        if status in {404, 410}:
+            logger.info(
+                "Calendar event already absent on delete",
+                context={"event_id": event_id, "status": status},
+            )
+            return
+        raise
 
 
 async def _reminder_minutes_for_task(
@@ -123,7 +193,10 @@ async def _reminder_minutes_for_task(
         if rem.sent:
             continue
         delta_minutes = int((scheduled - as_utc(rem.remind_at)).total_seconds() // 60)
-        if delta_minutes >= 0 and delta_minutes not in seen:
+        if (
+            0 <= delta_minutes <= MAX_POPUP_REMINDER_MINUTES
+            and delta_minutes not in seen
+        ):
             seen.add(delta_minutes)
             minutes.append(delta_minutes)
     return minutes
@@ -144,6 +217,31 @@ async def sync_task_to_google(
 
     task = await registry.tasks.get_or_none(queue_item.task_id)
     if not task:
+        if queue_item.action == SyncAction.DELETE and queue_item.google_event_id:
+            allowed_user_id = get_settings().TELEGRAM_ALLOWED_USER_ID
+            if allowed_user_id:
+                cred = await registry.credentials.get_google_for_telegram_user(
+                    allowed_user_id,
+                )
+                if not cred:
+                    logger.info(
+                        "Sync: no Google credentials",
+                        context={"telegram_user_id": allowed_user_id},
+                    )
+                    return "No Google credentials"
+                await asyncio.to_thread(
+                    _delete_event_sync,
+                    cred,
+                    queue_item.google_event_id,
+                )
+                logger.info(
+                    "Calendar event deleted for absent task",
+                    context={
+                        "task_id": queue_item.task_id,
+                        "event_id": queue_item.google_event_id,
+                    },
+                )
+                return None
         logger.warning(
             "Sync: task not found",
             context={"task_id": queue_item.task_id},

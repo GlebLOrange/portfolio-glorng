@@ -56,7 +56,11 @@ function confirmDelete(): void {
         >
           {{ shortLink }}
         </a>
-        <span v-else class="block w-full truncate text-xs font-medium text-surface-light" :title="url.code">
+        <span
+          v-else
+          class="block w-full truncate text-xs font-medium text-surface-light"
+          :title="url.code"
+        >
           {{ url.code }}
         </span>
         <span v-if="localRow" class="text-[0.65rem] font-normal tracking-wide text-surface-mid">

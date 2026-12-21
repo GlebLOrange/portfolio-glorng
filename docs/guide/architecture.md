@@ -12,22 +12,18 @@ Browser → Nginx (:80)
   ├── /s/:code       → FastAPI → redirect
   └── /f/:code       → FastAPI → file download (when UNTRUSTED_URL_TOOLS_ENABLED)
 
-FastAPI + Worker + Todobot share MongoDB and Redis.
-PostgreSQL is optional; search/audit dual-write needs POSTGRES_MIRROR_ENABLED.
-Elasticsearch is optional for search (`make dev-search`).
+FastAPI + Worker + Todobot share MongoDB and a single Redis instance.
 ```
 
 ## Supported production topology
 
-**Always:** Nginx, API, MongoDB, Redis.
+**Always:** Nginx, API, MongoDB, Redis (single instance).
 
 | Mode | Broker / workers / bot |
 |------|------------------------|
 | **Lite local** (`make` / `make dev`) | RabbitMQ, Celery worker/beat, and todobot stay off until `make dev-worker` / `make dev-bot` |
 | **Full prod** (`make prod`) | RabbitMQ, worker, beat, and todobot always start |
 | **Resume-first cut** (`make prod-resume`) | RabbitMQ starts idle (API `depends_on`); no worker, beat, or todobot — see [Deployment §8](/operations/deployment#8-resume-first-cut) |
-
-Postgres and Elasticsearch stay opt-in in every mode.
 
 Public internet deploys should keep `UNTRUSTED_URL_TOOLS_ENABLED=false` so yt-dlp, file-share, and outbound health-checker routers are not mounted in the API process.
 
@@ -46,17 +42,15 @@ Public internet deploys should keep `UNTRUSTED_URL_TOOLS_ENABLED=false` so yt-dl
 
 | Store | Role |
 |-------|------|
-| **MongoDB** | Primary — users, tasks, recipes, expenses, files, etc. |
-| **Redis** | Token blacklist, rate limits, response cache, Telegram FSM, email dispatch claims |
-| **PostgreSQL** | Optional — connection/bootstrap; FTS + audit mirror only with `POSTGRES_MIRROR_ENABLED` |
-| **Elasticsearch** | Optional search backend (`make dev-search`) |
+| **MongoDB** | Sole primary database — users, tasks, reminders, recipes, expenses, files, audit events, search documents, app logs |
+| **Redis** | Single instance for token blacklist, rate limits, response cache, Telegram FSM, email dispatch claims |
 
-See [Database](/operations/database) for bootstrap and migrations.
+See [Database](/operations/database) for bootstrap and index initialization.
 
 ## Module-as-service pattern
 
 ```
-Router (HTTP/auth) → Service (logic + audit) → MongoDB / Redis (+ optional PostgreSQL)
+Router (HTTP/auth) → Service (logic + audit) → MongoDB / Redis
 Channel adapter (Vue page, bot handler) → Service
 ```
 
@@ -140,7 +134,7 @@ Three complementary streams:
 
 How to retain and browse both streams: [Logging](/operations/logging).
 
-Health: `/api/health` (liveness), `/api/ready` (Mongo + Redis; optional Postgres; RabbitMQ non-critical).
+Health: `/api/health` (liveness), `/api/ready` (Mongo + Redis; RabbitMQ non-critical).
 
 ## Related
 

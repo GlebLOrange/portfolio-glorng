@@ -55,7 +55,7 @@ watch(page, () => {
 
 <template>
   <PageShell
-    title="News Digest"
+    title="news digest"
     :breadcrumbs="[{ label: 'news', to: '/news' }]"
     back-to="/"
     body-width="full"
@@ -130,6 +130,7 @@ watch(page, () => {
         :loading="listLoading"
         item-label="articles"
         aria-label="news pagination"
+        always-show-controls
         @first="goToPage(1)"
         @prev="goToPage(page - 1)"
         @next="goToPage(page + 1)"

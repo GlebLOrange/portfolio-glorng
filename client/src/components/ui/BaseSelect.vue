@@ -5,14 +5,15 @@ import FieldHelp from "@/components/ui/FieldHelp.vue";
 import {
   buildFieldAccessibleName,
   buildFieldDescribedBy,
+  pickNativeAttrs,
   resolveFieldCopy,
 } from "@/components/ui/fieldA11y";
 import {
+  FIELD_ERROR_TEXT_CLASS,
+  FIELD_HINT_TEXT_CLASS,
   FIELD_INLINE_END_LABEL_CLASS,
   FIELD_LABEL_TEXT_CLASS,
-  FIELD_NOTCH_BG_CLASS,
-  FIELD_NOTCH_CLASS,
-  FIELD_NOTCH_ROW_CLASS,
+  FIELD_STACK_LABEL_ROW_CLASS,
   FIELD_WRAPPER_CLASS,
   SELECT_CLASS,
   SELECT_CLASS_COMPACT,
@@ -29,36 +30,42 @@ const props = withDefaults(
     id?: string;
     label?: string;
     hint?: string;
+    /** Persistent helper copy rendered below the control (linked via aria-describedby). */
+    helper?: string;
     error?: string;
     compact?: boolean;
     /**
-     * `end` — no visible name (sr-only / aria; default).
-     * `start` — border-notch label (opt-in).
+     * `start` — stacked visible label above the control (default).
+     * `end` — opt-out sr-only label for dense inline controls.
      */
     labelAlign?: "start" | "end";
   }>(),
-  { labelAlign: "end" },
+  { labelAlign: "start" },
 );
 
 const attrs = useAttrs();
 const fallbackId = useId();
 const selectId = computed(() => props.id ?? `base-select-${fallbackId}`);
 const hintId = computed(() => `${selectId.value}-hint`);
+const helperId = computed(() => `${selectId.value}-helper`);
 const errorId = computed(() => `${selectId.value}-error`);
 const fieldCopy = computed(() => resolveFieldCopy(props.label));
 const isInlineEnd = computed(() => props.labelAlign === "end");
-const showLabelNotch = computed(() => Boolean(props.label) && !props.error);
-const showLabelRow = computed(() => showLabelNotch.value || Boolean(props.hint && !props.error));
+const isRequired = computed(() => attrs.required === "" || attrs.required === true);
+const showStackedLabel = computed(() => Boolean(props.label) && !isInlineEnd.value);
+const showStackedLabelRow = computed(
+  () => showStackedLabel.value || (!isInlineEnd.value && Boolean(props.hint)),
+);
 /** End alignment: only reserve trailing chrome for FieldHelp (no visible field name). */
-const showInlineEndLabel = computed(() => isInlineEnd.value && Boolean(props.hint && !props.error));
-const showBorderNotchRow = computed(() => !isInlineEnd.value && showLabelRow.value);
-const hasBorderNotch = computed(() => showBorderNotchRow.value || Boolean(props.error));
-const showSrOnlyLabel = computed(() => isInlineEnd.value && Boolean(props.label) && !props.error);
+const showInlineEndLabel = computed(() => isInlineEnd.value && Boolean(props.hint));
+const showSrOnlyLabel = computed(() => isInlineEnd.value && Boolean(props.label));
 const describedBy = computed(() =>
   buildFieldDescribedBy({
     ariaDescribedBy: attrs["aria-describedby"],
     hint: props.hint,
     hintId: hintId.value,
+    helper: props.helper,
+    helperId: helperId.value,
     error: props.error,
     errorId: errorId.value,
   }),
@@ -72,7 +79,7 @@ const selectClass = computed(() => {
 const ariaLabel = computed(() =>
   buildFieldAccessibleName({
     ariaLabel: attrs["aria-label"],
-    hasVisibleLabel: showLabelNotch.value || showSrOnlyLabel.value,
+    hasVisibleLabel: showStackedLabel.value || showSrOnlyLabel.value,
     label: props.label,
   }),
 );
@@ -80,61 +87,68 @@ const nativeTitle = computed(() => {
   const callerTitle = typeof attrs.title === "string" ? attrs.title : undefined;
   return callerTitle ?? fieldCopy.value.name;
 });
-const notchBgClass = FIELD_NOTCH_BG_CLASS;
 const helpAlign = computed(() => (isInlineEnd.value ? "end" : "start"));
 const helpPlacement = computed<"bottom" | "top">(() => (isInlineEnd.value ? "top" : "bottom"));
+const selectAttrs = computed(() => pickNativeAttrs(attrs, ["aria-describedby", "aria-label"]));
 </script>
 
 <template>
-  <div :class="[FIELD_WRAPPER_CLASS, hasBorderNotch ? 'pt-2.5' : undefined, attrs.class]">
-    <label v-if="showSrOnlyLabel" :for="selectId" class="sr-only">{{ label }}</label>
-    <select
-      :id="selectId"
-      v-model="model"
-      :aria-label="ariaLabel"
-      :aria-invalid="error ? true : undefined"
-      :aria-describedby="describedBy"
-      :title="nativeTitle"
-      :class="[
-        selectClass,
-        'w-full',
-        error
-          ? 'ring-1 ring-inset ring-status-error focus-visible:ring-2 focus-visible:ring-status-error'
-          : undefined,
-      ]"
-    >
-      <slot />
-    </select>
-    <div v-if="showInlineEndLabel" :class="FIELD_INLINE_END_LABEL_CLASS">
-      <span class="pointer-events-auto">
-        <FieldHelp
-          size="sm"
-          :align="helpAlign"
-          :placement="helpPlacement"
-          :text="hint ?? ''"
-          :content-id="hintId"
-        />
-      </span>
-    </div>
-    <div v-else-if="showBorderNotchRow" :class="[FIELD_NOTCH_ROW_CLASS, notchBgClass]">
+  <div :class="[FIELD_WRAPPER_CLASS, 'flex flex-col gap-1', attrs.class]" :style="attrs.style">
+    <div v-if="showStackedLabelRow" :class="FIELD_STACK_LABEL_ROW_CLASS">
       <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
       <label
-        v-if="showLabelNotch"
+        v-if="showStackedLabel"
         :for="selectId"
-        :class="['pointer-events-auto truncate', FIELD_LABEL_TEXT_CLASS]"
+        :class="['min-w-0 truncate', FIELD_LABEL_TEXT_CLASS]"
       >
-        {{ label }}
+        {{ label
+        }}<span v-if="isRequired" class="ml-0.5 text-status-error" aria-hidden="true">*</span>
       </label>
-      <span class="pointer-events-auto">
-        <FieldHelp v-if="hint" size="sm" :align="helpAlign" :text="hint" :content-id="hintId" />
-      </span>
+      <FieldHelp
+        v-if="hint"
+        size="sm"
+        align="end"
+        placement="top"
+        :text="hint"
+        :content-id="hintId"
+      />
     </div>
-    <p
-      v-if="error"
-      :id="errorId"
-      role="alert"
-      :class="[FIELD_NOTCH_CLASS, notchBgClass, 'text-status-error']"
-    >
+    <div class="relative min-w-0">
+      <label v-if="showSrOnlyLabel" :for="selectId" class="sr-only">{{ label }}</label>
+      <select
+        v-bind="selectAttrs"
+        :id="selectId"
+        v-model="model"
+        :aria-label="ariaLabel"
+        :aria-invalid="error ? true : undefined"
+        :aria-describedby="describedBy"
+        :title="nativeTitle"
+        :class="[
+          selectClass,
+          'w-full',
+          error
+            ? 'ring-1 ring-inset ring-status-error focus-visible:ring-2 focus-visible:ring-status-error'
+            : undefined,
+        ]"
+      >
+        <slot />
+      </select>
+      <div v-if="showInlineEndLabel" :class="FIELD_INLINE_END_LABEL_CLASS">
+        <span class="pointer-events-auto">
+          <FieldHelp
+            size="sm"
+            :align="helpAlign"
+            :placement="helpPlacement"
+            :text="hint ?? ''"
+            :content-id="hintId"
+          />
+        </span>
+      </div>
+    </div>
+    <p v-if="helper" :id="helperId" :class="FIELD_HINT_TEXT_CLASS">
+      {{ helper }}
+    </p>
+    <p v-if="error" :id="errorId" role="alert" :class="FIELD_ERROR_TEXT_CLASS">
       {{ error }}
     </p>
   </div>

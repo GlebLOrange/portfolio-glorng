@@ -320,6 +320,7 @@
         "properties": {
           "file": {
             "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -334,6 +335,7 @@
         "properties": {
           "file": {
             "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -348,6 +350,7 @@
         "properties": {
           "file": {
             "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -6207,38 +6210,6 @@
         "title": "VerifyEmailRequest",
         "type": "object"
       },
-      "VidDownloadRequest": {
-        "example": {
-          "audio_only": false,
-          "format": "best",
-          "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
-        },
-        "properties": {
-          "audio_only": {
-            "default": false,
-            "title": "Audio Only",
-            "type": "boolean"
-          },
-          "format": {
-            "default": "best",
-            "maxLength": 100,
-            "title": "Format",
-            "type": "string"
-          },
-          "url": {
-            "format": "uri",
-            "maxLength": 2083,
-            "minLength": 1,
-            "title": "Url",
-            "type": "string"
-          }
-        },
-        "required": [
-          "url"
-        ],
-        "title": "VidDownloadRequest",
-        "type": "object"
-      },
       "WeatherLocationCreate": {
         "properties": {
           "query": {
@@ -8677,20 +8648,43 @@
         "parameters": [
           {
             "in": "query",
-            "name": "code",
-            "required": true,
-            "schema": {
-              "title": "Code",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
             "name": "state",
             "required": true,
             "schema": {
               "title": "State",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "error",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Error"
             }
           }
         ],
@@ -9603,7 +9597,7 @@
     },
     "/api/ready": {
       "get": {
-        "description": "Readiness probe; verifies MongoDB (primary), Redis, and optional Postgres.",
+        "description": "Readiness probe; verifies MongoDB and Redis.",
         "operationId": "ready_api_ready_get",
         "responses": {
           "200": {
@@ -9810,76 +9804,6 @@
           }
         },
         "summary": "Download resume JSON",
-        "tags": [
-          "resume"
-        ]
-      }
-    },
-    "/api/resume/pdf": {
-      "get": {
-        "description": "Generate and download the public portfolio resume as a PDF.",
-        "operationId": "download_resume_pdf_api_resume_pdf_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not authenticated"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Validation error"
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Internal server error"
-          }
-        },
-        "summary": "Download resume PDF",
         "tags": [
           "resume"
         ]
@@ -18383,91 +18307,6 @@
         ]
       }
     },
-    "/api/tools/vid-download": {
-      "post": {
-        "description": "Requires permission `vid-download:write`.",
-        "operationId": "download_video_api_tools_vid_download_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VidDownloadRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not authenticated"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Internal server error"
-          }
-        },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
-        "summary": "Download video via yt-dlp",
-        "tags": [
-          "vid-download"
-        ]
-      }
-    },
     "/api/weather/config": {
       "get": {
         "description": "Public default city config for section seeding and fallbacks.",
@@ -19532,10 +19371,6 @@
     {
       "description": "Public ephemeral QR generation; admin library for saved SVGs.",
       "name": "qr-generator"
-    },
-    {
-      "description": "Video download helpers powered by yt-dlp.",
-      "name": "vid-download"
     },
     {
       "description": "Monitor website and API uptime, latency, SSL, and DNS.",

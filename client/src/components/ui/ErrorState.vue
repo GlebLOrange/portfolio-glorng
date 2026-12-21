@@ -29,18 +29,10 @@ const emit = defineEmits<{ retry: [] }>();
   <Card
     as="section"
     role="alert"
-    :class="
-      compact
-        ? 'border border-surface-border !p-0'
-        : '!p-8 text-center border-transparent'
-    "
+    :class="compact ? 'border border-surface-border !p-0' : '!p-8 text-center border-transparent'"
   >
     <div
-      :class="
-        compact
-          ? 'flex flex-wrap items-center justify-between gap-3 px-3 py-2'
-          : undefined
-      "
+      :class="compact ? 'flex flex-wrap items-center justify-between gap-3 px-3 py-2' : undefined"
     >
       <p
         :class="

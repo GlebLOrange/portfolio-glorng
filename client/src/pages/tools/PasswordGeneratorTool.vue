@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 
 import PageShell from "@/components/layout/PageShell.vue";
+import ToolCard from "@/components/layout/ToolCard.vue";
 import ToolLayout from "@/components/layout/ToolLayout.vue";
 import EyeIcon from "@/components/icons/EyeIcon.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
@@ -9,7 +10,6 @@ import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import IconActionButton from "@/components/ui/IconActionButton.vue";
 import IconCopyButton from "@/components/ui/IconCopyButton.vue";
-import { Card } from "@/components/ui/card";
 import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
 import { useClipboard } from "@/composables/useClipboard";
@@ -141,72 +141,54 @@ onMounted(() => {
     body-width="column"
   >
     <ToolLayout>
-      <Card class="mx-auto !w-max max-w-full">
-        <form class="flex w-max max-w-full min-w-0 flex-col gap-3" @submit.prevent="generatePassword">
-          <div class="flex min-w-0 flex-wrap items-end gap-2">
+      <ToolCard>
+        <form
+          class="mx-auto flex w-full max-w-lg min-w-0 flex-col items-center gap-4"
+          @submit.prevent="generatePassword"
+        >
+          <div class="flex w-full min-w-0 flex-wrap items-end justify-center gap-3">
+            <fieldset class="min-w-0 border-0 p-0">
+              <legend class="mb-1 text-xs font-medium leading-4 text-surface-muted">
+                character sets
+              </legend>
+              <div class="flex min-w-0 flex-wrap items-center justify-center gap-1.5">
+                <button
+                  v-for="chip in charsetChips"
+                  :key="chip.key"
+                  type="button"
+                  :title="chip.title"
+                  :aria-pressed="chip.active"
+                  :aria-label="chip.title"
+                  :class="[
+                    'inline-flex h-11 shrink-0 items-center rounded-lg border px-2 font-data text-xs leading-none transition-colors',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50',
+                    chip.active
+                      ? [familyBadgeClass(chip.tone ?? '1xx'), 'ring-1 ring-inset ring-current/35']
+                      : 'border-transparent bg-transparent text-surface-mid hover:border-surface-border/50',
+                  ]"
+                  @click="chip.toggle()"
+                >
+                  {{ chip.label }}
+                </button>
+              </div>
+            </fieldset>
+
             <BaseInput
               v-model.number="length"
               type="number"
               :min="PASSWORD_MIN_LENGTH"
               :max="128"
-              label="length"
-              prefix="length"
-              :placeholder="`${PASSWORD_MIN_LENGTH}–128`"
-              auto-width
-              class="w-28 shrink-0"
+              :label="`length (${PASSWORD_MIN_LENGTH}–128)`"
+              class="w-32 shrink-0"
             />
-
-            <div
-              class="flex min-w-0 flex-wrap items-center gap-1.5"
-              role="group"
-              aria-label="character sets"
-            >
-              <button
-                v-for="chip in charsetChips"
-                :key="chip.key"
-                type="button"
-                :title="chip.title"
-                :aria-pressed="chip.active"
-                :aria-label="chip.title"
-                :class="[
-                  'inline-flex h-11 shrink-0 items-center rounded-lg border px-2 font-data text-xs leading-none transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50',
-                  chip.active
-                    ? [
-                        familyBadgeClass(chip.tone ?? '1xx'),
-                        'ring-1 ring-inset ring-current/35',
-                      ]
-                    : 'border-transparent bg-transparent text-surface-mid hover:border-surface-border/50',
-                ]"
-                @click="chip.toggle()"
-              >
-                {{ chip.label }}
-              </button>
-            </div>
-
-            <BaseButton
-              variant="primary"
-              type="submit"
-              :icon="false"
-              class="shrink-0"
-              :disabled="loading || !hasCharset"
-            >
-              <span class="inline-grid justify-items-center">
-                <span class="invisible col-start-1 row-start-1" aria-hidden="true">generating…</span>
-                <span class="col-start-1 row-start-1">
-                  {{ loading ? "generating…" : "generate" }}
-                </span>
-              </span>
-            </BaseButton>
           </div>
 
-          <div class="w-full min-w-0 space-y-1">
+          <div v-if="generated" class="w-full max-w-md min-w-0 space-y-1">
             <BaseInput
-              v-if="generated"
               :model-value="displayPassword"
               readonly
               compact
-              label="password"
+              label="generated password"
               placeholder="generated password"
               class="w-full font-data"
               @update:model-value="onPasswordModelUpdate"
@@ -233,12 +215,32 @@ onMounted(() => {
                 >
                   <RefreshIcon class-name="size-4" />
                 </IconActionButton>
-                <IconCopyButton size="field" quiet :disabled="!generated" @click="copy(generated)" />
+                <IconCopyButton
+                  size="field"
+                  quiet
+                  :disabled="!generated"
+                  @click="copy(generated)"
+                />
               </template>
             </BaseInput>
           </div>
+
+          <BaseButton
+            variant="primary"
+            type="submit"
+            :icon="false"
+            class="w-full max-w-md"
+            :disabled="loading || !hasCharset"
+          >
+            <span class="inline-grid justify-items-center">
+              <span class="invisible col-start-1 row-start-1" aria-hidden="true">generating…</span>
+              <span class="col-start-1 row-start-1">
+                {{ loading ? "generating…" : "generate" }}
+              </span>
+            </span>
+          </BaseButton>
         </form>
-      </Card>
+      </ToolCard>
     </ToolLayout>
   </PageShell>
 </template>

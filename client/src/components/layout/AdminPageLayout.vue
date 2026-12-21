@@ -21,6 +21,8 @@ const props = withDefaults(
      * unless overridden.
      */
     tool?: boolean;
+    /** Extra classes on the PageShell root. */
+    shellClass?: string;
   }>(),
   {
     backTo: "/tools",
@@ -28,6 +30,7 @@ const props = withDefaults(
     description: undefined,
     tool: undefined,
     bodyWidth: undefined,
+    shellClass: "",
   },
 );
 
@@ -58,6 +61,7 @@ const breadcrumbs = computed((): BreadcrumbSegment[] => {
     :back-to="backTo"
     :body-width="resolvedBodyWidth"
     :description="description"
+    :shell-class="shellClass"
     as="div"
   >
     <slot />

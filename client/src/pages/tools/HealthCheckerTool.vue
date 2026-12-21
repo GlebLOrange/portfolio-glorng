@@ -328,11 +328,34 @@ onMounted(() => {
             <div class="space-y-3">
               <h3 class="text-xs font-medium text-surface-mid">response time (24h)</h3>
               <AdminListSkeleton v-if="historyLoading" label="loading history" />
-              <HealthResponseTimeChart
-                v-else-if="chartValues.length > 0"
-                :labels="chartLabels"
-                :values="chartValues"
-              />
+              <template v-else-if="chartValues.length > 0">
+                <HealthResponseTimeChart :labels="chartLabels" :values="chartValues" />
+                <details class="rounded-lg border border-surface-border px-3 py-2 text-xs">
+                  <summary
+                    class="cursor-pointer text-surface-mid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+                  >
+                    view data table
+                  </summary>
+                  <table class="mt-2 w-full text-left">
+                    <thead>
+                      <tr class="border-b border-surface-border text-surface-muted">
+                        <th scope="col" class="py-1 pr-3 font-medium">time</th>
+                        <th scope="col" class="py-1 font-medium">response (ms)</th>
+                      </tr>
+                    </thead>
+                    <tbody class="font-data text-surface-light">
+                      <tr
+                        v-for="(label, idx) in chartLabels"
+                        :key="`${idx}:${label}`"
+                        class="border-b border-surface-border/40 last:border-0"
+                      >
+                        <td class="py-1 pr-3">{{ label }}</td>
+                        <td class="py-1">{{ chartValues[idx] }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </details>
+              </template>
               <EmptyState v-else>no history yet</EmptyState>
             </div>
           </Card>

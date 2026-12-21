@@ -18,7 +18,6 @@ Auto-generated from [`server/app/platform/registry.py`](../../server/app/platfor
 | calculator | utilities | `/calculator` | `/calculator` | yes | — | read |
 | password-generator | utilities | `/password-generator` | `/password-generator` | yes | — | read |
 | qr-generator | utilities | `/qr-generator` | `/qr-generator` | yes | — | read, write |
-| vid-download | utilities | `/vid-download` | `/vid-download` | no | — | read, write |
 | weather | utilities | `/weather` | `/weather` | yes | — | read |
 | ai-chat | utilities | `/ai-chat` | `/admin/ai-chat` | no | — |  |
 | data-extract | utilities | `/data-extract` | `/data-extract` | no | — | read, write |
@@ -33,5 +32,5 @@ Auto-generated from [`server/app/platform/registry.py`](../../server/app/platfor
 
 ## Compose services (`docker-compose.yml`)
 
-`db`, `rabbitmq`, `elasticsearch`, `mongodb`, `redis`, `redis-cache`, `migrate`, `server`, `worker`, `beat`, `todobot`, `client`, `nginx`
+`rabbitmq`, `mongodb`, `redis`, `migrate`, `server`, `worker`, `beat`, `todobot`, `client`, `nginx`
 

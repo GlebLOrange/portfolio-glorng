@@ -18,15 +18,7 @@ import {
 } from "@/constants/httpStatusColors";
 
 export type AdminTabIcon =
-  | "queue"
-  | "calendar"
-  | "intakes"
-  | "sync"
-  | "swap"
-  | "refresh"
-  | "settings"
-  | "tag"
-  | "users";
+  "queue" | "calendar" | "intakes" | "sync" | "swap" | "refresh" | "settings" | "tag" | "users";
 
 export interface AdminTab {
   id: string;

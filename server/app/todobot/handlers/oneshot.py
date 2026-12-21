@@ -53,14 +53,21 @@ async def _save_oneshot(
     message: Message,
     registry: DatabaseRegistry,
     parsed: ParsedTask,
+    *,
+    telegram_user_id: int | None = None,
 ) -> None:
-    if not message.from_user:
+    uid = (
+        telegram_user_id
+        if telegram_user_id is not None
+        else (message.from_user.id if message.from_user else None)
+    )
+    if uid is None:
         return
     scheduled_at = scheduled_at_from_parsed(parsed)
     title = parsed.title or "Untitled"
     task = await create_with_sync(
         registry,
-        telegram_user_id=message.from_user.id,
+        telegram_user_id=uid,
         title=title,
         scheduled_at=scheduled_at,
         description=parsed.notes,
@@ -69,7 +76,7 @@ async def _save_oneshot(
     when = format_scheduled_at(task.scheduled_at)
     cal_line = await calendar_post_create_line(
         registry,
-        telegram_user_id=message.from_user.id,
+        telegram_user_id=uid,
         task=task,
     )
     lines = [
@@ -141,7 +148,7 @@ async def oneshot_date_pick(
     state: FSMContext,
     registry: DatabaseRegistry,
 ) -> None:
-    if not callback.data or not callback.message:
+    if not callback.data or not callback.message or not callback.from_user:
         return
     value = callback.data.split(":", 1)[1]
     await callback.answer(toast_for(callback.data))
@@ -153,7 +160,12 @@ async def oneshot_date_pick(
     updated = merge_clarification(draft, value, "date")
     if updated.is_complete:
         await state.clear()
-        await _save_oneshot(callback.message, registry, updated)
+        await _save_oneshot(
+            callback.message,
+            registry,
+            updated,
+            telegram_user_id=callback.from_user.id,
+        )
         return
     await _ask_missing(callback.message, state, updated)
 
@@ -164,7 +176,7 @@ async def oneshot_time_pick(
     state: FSMContext,
     registry: DatabaseRegistry,
 ) -> None:
-    if not callback.data or not callback.message:
+    if not callback.data or not callback.message or not callback.from_user:
         return
     value = callback.data.split(":", 1)[1]
     await callback.answer(toast_for(callback.data))
@@ -176,7 +188,12 @@ async def oneshot_time_pick(
     updated = merge_clarification(draft, value, "time")
     if updated.is_complete:
         await state.clear()
-        await _save_oneshot(callback.message, registry, updated)
+        await _save_oneshot(
+            callback.message,
+            registry,
+            updated,
+            telegram_user_id=callback.from_user.id,
+        )
         return
     await _ask_missing(callback.message, state, updated)
 

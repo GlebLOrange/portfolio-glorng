@@ -1,6 +1,6 @@
 # Telegram + tasks + calendar sync
 
-One-way pipeline: **Telegram (or admin) → Task (Postgres) → Google Calendar**. Calendar edits do not flow back. The join key everywhere is `telegram_user_id`.
+One-way pipeline: **Telegram (or admin) → Task (MongoDB) → Google Calendar**. Calendar edits do not flow back. The join key everywhere is `telegram_user_id`.
 
 30 October 2026: Static create reminders — every task gets **90 / 60 / 30 min before + at start** (Telegram + Calendar popups). No create-time picker; confirm/admin UI only shows the fixed set. Caller `reminder_minutes` on create is ignored.
 
@@ -32,7 +32,7 @@ Entrypoint: [`server/app/todobot/main.py`](../../server/app/todobot/main.py) (`m
 - Needs `TELEGRAM_BOT_TO_DO_TOKEN`
 - Aiogram **polling** (not webhook)
 - FSM state in Redis (`todobot_fsm` prefix)
-- Injects DB via `MongoRegistryMiddleware` (name is historical; tasks live in Postgres)
+- Injects DB via `MongoRegistryMiddleware` (tasks, reminders, credentials, and sync queue live in MongoDB)
 - On startup: recover unsent reminders missing `job_id` via `schedule_reminder`
 - Bot commands: `/new`, `/tasks`, `/month`, `/connect_calendar`, `/help`
 
@@ -115,8 +115,8 @@ Legacy `status:` callbacks (complete / not / postponed) still work for old messa
 
 | Telegram action | Handler | TaskService | Calendar |
 |-----------------|---------|-------------|----------|
-| My tasks Remove (cancel / didn't finish) | `task_manage` `mt:c:` | `change_status` | `UPDATE` if `google_event_id` |
-| My tasks Edit date/time | `task_manage` `mt:d:` / `mt:t:` | `reschedule_task` | `UPDATE` if event id |
+| My tasks Remove (cancel / didn't finish) | `task_manage` `mt:c:` | `change_status` | skipped (`CANCELLED` / `NOT_COMPLETED` do not enqueue `UPDATE`) |
+| My tasks Edit date/time | `task_manage` `mt:d:` / `mt:t:` | `reschedule_task` | `UPDATE` if event id; supersedes/recreates reminder |
 | Legacy status buttons | `task_manage` `status:` | `change_status` (no future complete) | `UPDATE` if `google_event_id` |
 | Reminder → Complete | `reminder` `raction:…:complete` | `change_status` (no future complete) | same |
 | Reminder → Postpone | `reminder` + FSM | `reschedule_task` | `UPDATE` if event id |

@@ -1,23 +1,25 @@
-"""Broker-agnostic job queue for enqueueing and revoking background work."""
+"""In-process asyncio job queue for fire-and-forget background work."""
 
 import asyncio
+from collections.abc import Callable, Coroutine
 from datetime import datetime
 from typing import Any, Protocol
-
-from celery import Celery
+from uuid import uuid4
 
 from app.core.exceptions import ServiceUnavailableError
 from app.core.logging import logger
 from app.workers.job_names import JobName
 from app.workers.tasks import (
-    process_sync_queue_task,
-    send_reminder_task,
-    send_reset_email_task,
-    send_verification_email_task,
+    process_sync_queue,
+    send_reset_email,
+    send_verification_email,
 )
 
 _MAX_EMAIL_LEN = 254
 _MAX_TOKEN_LEN = 512
+_DEFAULT_DRAIN_TIMEOUT_SECONDS = 10.0
+
+type _JobHandler = Callable[..., Coroutine[Any, Any, None]]
 
 
 class JobQueue(Protocol):
@@ -51,7 +53,10 @@ def _sanitize_enqueue_args(job: JobName, args: tuple[object, ...]) -> tuple[Any,
             msg = "send_reminder requires reminder_id"
             raise ValueError(msg)
         reminder_id = args[0]
-        if not isinstance(reminder_id, int) or reminder_id <= 0:
+        if not isinstance(reminder_id, int) or isinstance(reminder_id, bool):
+            msg = "reminder_id must be a positive integer"
+            raise ValueError(msg)
+        if reminder_id <= 0:
             msg = "reminder_id must be a positive integer"
             raise ValueError(msg)
         return (reminder_id,)
@@ -66,17 +71,19 @@ def _sanitize_enqueue_args(job: JobName, args: tuple[object, ...]) -> tuple[Any,
     raise ValueError(msg)
 
 
-class CeleryJobQueue:
-    """Enqueue and revoke Celery tasks without blocking the event loop."""
+class InProcessJobQueue:
+    """Run supported background jobs as tracked in-process asyncio tasks."""
 
-    def __init__(self, celery_app: Celery) -> None:
-        self._app = celery_app
-        self._tasks = {
-            JobName.SEND_VERIFICATION_EMAIL: send_verification_email_task,
-            JobName.SEND_RESET_EMAIL: send_reset_email_task,
-            JobName.SEND_REMINDER: send_reminder_task,
-            JobName.PROCESS_SYNC_QUEUE: process_sync_queue_task,
+    def __init__(
+        self,
+        handlers: dict[JobName, _JobHandler] | None = None,
+    ) -> None:
+        self._handlers: dict[JobName, _JobHandler] = handlers or {
+            JobName.SEND_VERIFICATION_EMAIL: send_verification_email,
+            JobName.SEND_RESET_EMAIL: send_reset_email,
+            JobName.PROCESS_SYNC_QUEUE: process_sync_queue,
         }
+        self._tasks: dict[str, asyncio.Task[None]] = {}
 
     async def enqueue(
         self,
@@ -84,16 +91,11 @@ class CeleryJobQueue:
         *args: object,
         eta: datetime | None = None,
     ) -> str:
+        del eta  # Reminders are polled from MongoDB; queued jobs run immediately.
         try:
-            task = self._tasks[job]
             sanitized = _sanitize_enqueue_args(job, args)
-
-            def _apply() -> str:
-                result = task.apply_async(args=sanitized, eta=eta)
-                return result.id
-
-            return await asyncio.to_thread(_apply)
-        except ValueError as exc:
+            handler = self._handlers[job]
+        except (KeyError, ValueError) as exc:
             logger.error(
                 "Rejected background job enqueue",
                 error=exc,
@@ -102,33 +104,49 @@ class CeleryJobQueue:
             raise ServiceUnavailableError(
                 "Unable to queue background job",
             ) from exc
-        except ServiceUnavailableError:
-            raise
-        except Exception as exc:
-            logger.error(
-                "Failed to enqueue job",
-                error=exc,
-                context={"job": job},
-            )
-            raise ServiceUnavailableError(
-                "Unable to queue background job",
-            ) from exc
+
+        job_id = uuid4().hex
+
+        async def _runner() -> None:
+            try:
+                await handler(*sanitized)
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                logger.error(
+                    "In-process background job failed",
+                    error=exc,
+                    context={"job": job, "job_id": job_id},
+                )
+
+        task = asyncio.create_task(_runner(), name=f"job:{job}:{job_id[:8]}")
+        self._tasks[job_id] = task
+        task.add_done_callback(lambda _task, jid=job_id: self._tasks.pop(jid, None))
+        return job_id
 
     async def revoke(self, task_id: str) -> None:
-        if not task_id.strip():
+        clean_id = task_id.strip()
+        if not clean_id:
             return
-        try:
+        task = self._tasks.get(clean_id)
+        if task is not None and not task.done():
+            task.cancel()
 
-            def _revoke() -> None:
-                self._app.control.revoke(task_id, terminate=True)
-
-            await asyncio.to_thread(_revoke)
-        except Exception as exc:
-            logger.warning(
-                "Failed to revoke background job",
-                error=exc,
-                context={"task_id": task_id},
-            )
+    async def drain(self, timeout: float = _DEFAULT_DRAIN_TIMEOUT_SECONDS) -> None:
+        """Await tracked tasks up to ``timeout`` seconds, cancelling stragglers."""
+        pending = [task for task in self._tasks.values() if not task.done()]
+        if not pending:
+            return
+        _done, unfinished = await asyncio.wait(pending, timeout=timeout)
+        if not unfinished:
+            return
+        logger.warning(
+            "Cancelling unfinished in-process jobs on shutdown",
+            context={"count": len(unfinished), "timeout": timeout},
+        )
+        for task in unfinished:
+            task.cancel()
+        await asyncio.gather(*unfinished, return_exceptions=True)
 
 
 _queue: JobQueue | None = None
@@ -139,16 +157,20 @@ def init_job_queue() -> None:
     global _queue
     if _queue is not None:
         return
-    from app.workers.celery_app import celery_app
-
-    _queue = CeleryJobQueue(celery_app)
+    _queue = InProcessJobQueue()
     logger.info("Job queue initialized")
 
 
-async def close_job_queue() -> None:
-    """Release the shared job queue."""
+async def close_job_queue(
+    *,
+    timeout: float = _DEFAULT_DRAIN_TIMEOUT_SECONDS,
+) -> None:
+    """Drain pending tasks and release the shared job queue."""
     global _queue
+    queue = _queue
     _queue = None
+    if isinstance(queue, InProcessJobQueue):
+        await queue.drain(timeout=timeout)
     logger.info("Job queue closed")
 
 

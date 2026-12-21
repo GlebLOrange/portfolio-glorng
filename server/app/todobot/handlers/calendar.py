@@ -25,6 +25,7 @@ from app.settings import get_settings
 from app.todobot.keyboards.menu import main_menu
 from app.todobot.keyboards.task import calendar_hub, month_day_buttons
 from app.todobot.utils.action_help import toast_for
+from app.todobot.utils.markdown import escape_md
 from app.todobot.utils.oneshot import format_month_grid
 
 router = Router()
@@ -68,12 +69,22 @@ async def _is_connected(registry: DatabaseRegistry, telegram_user_id: int) -> bo
     return cred is not None
 
 
-async def send_calendar_hub(message: Message, registry: DatabaseRegistry) -> None:
+async def send_calendar_hub(
+    message: Message,
+    registry: DatabaseRegistry,
+    *,
+    telegram_user_id: int | None = None,
+) -> None:
     """Connected calendar hub: Sync now · Reconnect · Open month."""
     _ = registry
-    if not message.from_user:
+    uid = (
+        telegram_user_id
+        if telegram_user_id is not None
+        else (message.from_user.id if message.from_user else None)
+    )
+    if uid is None:
         return
-    auth_url = await _build_auth_url(telegram_user_id=message.from_user.id)
+    auth_url = await _build_auth_url(telegram_user_id=uid)
     await message.answer(
         "📅 *Google Calendar*\n"
         "Status: *connected*\n\n"
@@ -89,9 +100,15 @@ async def send_month_view(
     *,
     year: int | None = None,
     month: int | None = None,
+    telegram_user_id: int | None = None,
 ) -> None:
     """Reply with month grid + interactive busy-day buttons (bot pending only)."""
-    if not message.from_user:
+    uid = (
+        telegram_user_id
+        if telegram_user_id is not None
+        else (message.from_user.id if message.from_user else None)
+    )
+    if uid is None:
         return
     if registry.tasks is None:
         await message.answer(
@@ -113,7 +130,7 @@ async def send_month_view(
         end_local = datetime(year, month + 1, 1, tzinfo=tz)
 
     tasks = await registry.tasks.list_for_user_between(
-        message.from_user.id,
+        uid,
         start=start_local.astimezone(UTC),
         end=end_local.astimezone(UTC),
         status=TaskStatus.PENDING,
@@ -138,19 +155,29 @@ async def send_month_view(
     )
 
 
-async def open_calendar_entry(message: Message, registry: DatabaseRegistry) -> None:
+async def open_calendar_entry(
+    message: Message,
+    registry: DatabaseRegistry,
+    *,
+    telegram_user_id: int | None = None,
+) -> None:
     """Menu Calendar / welcome inline: hub when linked, else OAuth connect."""
-    if not message.from_user:
+    uid = (
+        telegram_user_id
+        if telegram_user_id is not None
+        else (message.from_user.id if message.from_user else None)
+    )
+    if uid is None:
         return
-    connected = await _is_connected(registry, message.from_user.id)
+    connected = await _is_connected(registry, uid)
     if connected:
         await sync_calendar_for_telegram_user(
             registry,
-            telegram_user_id=message.from_user.id,
+            telegram_user_id=uid,
         )
-        await send_calendar_hub(message, registry)
+        await send_calendar_hub(message, registry, telegram_user_id=uid)
         return
-    await cmd_connect_calendar(message, registry)
+    await cmd_connect_calendar(message, registry, telegram_user_id=uid)
 
 
 @router.message(Command("month"))
@@ -165,6 +192,8 @@ async def cmd_month(
 async def cmd_connect_calendar(
     message: Message,
     registry: DatabaseRegistry,
+    *,
+    telegram_user_id: int | None = None,
 ) -> None:
     settings = get_settings()
 
@@ -174,22 +203,25 @@ async def cmd_connect_calendar(
         )
         return
 
-    if not message.from_user:
+    uid = (
+        telegram_user_id
+        if telegram_user_id is not None
+        else (message.from_user.id if message.from_user else None)
+    )
+    if uid is None:
         return
 
     cred = None
     if registry.credentials is not None:
-        cred = await registry.credentials.get_google_for_telegram_user(
-            message.from_user.id,
-        )
-
-    auth_url = await _build_auth_url(telegram_user_id=message.from_user.id)
-    if not auth_url:
-        await message.answer("Google Calendar integration is not configured yet.")
-        return
+        cred = await registry.credentials.get_google_for_telegram_user(uid)
 
     if cred:
-        await send_calendar_hub(message, registry)
+        await send_calendar_hub(message, registry, telegram_user_id=uid)
+        return
+
+    auth_url = await _build_auth_url(telegram_user_id=uid)
+    if not auth_url:
+        await message.answer("Google Calendar integration is not configured yet.")
         return
 
     await message.answer(
@@ -210,10 +242,18 @@ async def handle_calendar_callbacks(
     await callback.answer(toast_for(callback.data))
 
     if action == "hub":
-        await send_calendar_hub(callback.message, registry)
+        await send_calendar_hub(
+            callback.message,
+            registry,
+            telegram_user_id=callback.from_user.id,
+        )
         return
     if action == "month":
-        await send_month_view(callback.message, registry)
+        await send_month_view(
+            callback.message,
+            registry,
+            telegram_user_id=callback.from_user.id,
+        )
         return
     if action == "sync":
         n = await sync_calendar_for_telegram_user(
@@ -246,7 +286,7 @@ async def handle_calendar_callbacks(
         lines = [f"*{day_iso}*", ""]
         for task in tasks:
             when = format_scheduled_at(task.scheduled_at) if task.scheduled_at else "—"
-            lines.append(f"• {task.title} — {when}")
+            lines.append(f"• {escape_md(task.title)} — {when}")
         await callback.message.answer(
             "\n".join(lines),
             parse_mode="Markdown",

@@ -33,8 +33,9 @@ const imgRef = ref<HTMLImageElement | null>(null);
 const loaded = ref(false);
 const failed = ref(false);
 
-async function syncLoadState(): Promise<void> {
+async function syncLoadState(expectedSrc: string): Promise<void> {
   await nextTick();
+  if (safeSrc.value !== expectedSrc) return;
   const el = imgRef.value;
   if (el?.complete && el.naturalWidth > 0) {
     loaded.value = true;
@@ -47,7 +48,7 @@ watch(
     loaded.value = false;
     failed.value = false;
     if (src) {
-      void syncLoadState();
+      void syncLoadState(src);
     }
   },
   { immediate: true },

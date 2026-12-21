@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useAttrs } from "vue";
 
+import { pickNativeAttrs } from "@/components/ui/fieldA11y";
 import {
   SEMANTIC_ACTION_HTTP_FAMILY,
   type SemanticButtonAction,
@@ -57,28 +58,18 @@ const resolvedFamily = computed((): HttpStatusFamily =>
   props.action ? SEMANTIC_ACTION_HTTP_FAMILY[props.action] : props.family,
 );
 
-const classes = computed(() =>
-  [
-    iconActionClass(resolvedFamily.value, props.selected, {
-      danger: props.danger,
-      quiet: props.quiet,
-      transparentIdle: props.transparentIdle,
-      neutral: props.neutral,
-      size: props.size,
-    }),
-    attrs.class,
-  ]
-    .filter(Boolean)
-    .join(" "),
-);
+const classes = computed(() => [
+  iconActionClass(resolvedFamily.value, props.selected, {
+    danger: props.danger,
+    quiet: props.quiet,
+    transparentIdle: props.transparentIdle,
+    neutral: props.neutral,
+    size: props.size,
+  }),
+  attrs.class,
+]);
 
-const nativeAttrs = computed(() => {
-  const next: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(attrs)) {
-    if (key !== "class" && key !== "style" && key !== "aria-label") next[key] = value;
-  }
-  return next;
-});
+const nativeAttrs = computed(() => pickNativeAttrs(attrs, ["aria-label"]));
 </script>
 
 <template>

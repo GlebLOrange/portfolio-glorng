@@ -26,7 +26,6 @@ const canWrite = computed(() => can("recipes", "write"));
 
 const {
   recipes,
-  recipeTags,
   search,
   tag,
   sort,
@@ -50,7 +49,6 @@ const {
   formTitle,
   deleteConfirmMessage,
   loadRecipes,
-  loadRecipeTags,
   openDetail,
   closeDetail,
   openCookMode,
@@ -65,10 +63,12 @@ const {
   tryOpenFromQuery,
 } = useRecipes();
 
-useScrollListFingerprint(() => `${search.value}:${tag.value}:${sort.value}:${recipes.value.length}`);
+useScrollListFingerprint(
+  () => `${search.value}:${tag.value}:${sort.value}:${recipes.value.length}`,
+);
 
 onMounted(async () => {
-  await Promise.all([loadRecipes(), loadRecipeTags()]);
+  await loadRecipes();
   await tryOpenFromQuery();
 });
 
@@ -91,8 +91,7 @@ function editRecipeFromCard(recipe: Recipe): void {
 }
 
 const showRecipesPager = computed(
-  () =>
-    !listLoading.value && !listError.value && (recipes.value.length > 0 || page.value > 1),
+  () => !listLoading.value && !listError.value && (recipes.value.length > 0 || page.value > 1),
 );
 
 const emptyDescription = computed(() => {
@@ -109,12 +108,7 @@ const emptyDescription = computed(() => {
     back-to="/tools"
     body-width="column"
   >
-    <RecipeFilters
-      v-model:search="search"
-      v-model:sort="sort"
-      v-model:tag="tag"
-      :tag-options="recipeTags"
-    >
+    <RecipeFilters v-model:search="search" v-model:sort="sort">
       <template v-if="canWrite" #actions>
         <ToolbarPillButton
           action="create"
@@ -147,8 +141,8 @@ const emptyDescription = computed(() => {
 
       <ErrorState v-else-if="listError" :message="listError" show-retry @retry="loadRecipes" />
 
-      <template v-else-if="recipes.length || page > 1">
-        <div v-if="recipes.length" class="w-full min-w-0 self-stretch">
+      <template v-else-if="recipes.length">
+        <div class="w-full min-w-0 self-stretch">
           <AdminDataTable table-label="recipes">
             <template #header>
               <th :class="ADMIN_TH_CLASS" scope="col">title</th>
@@ -208,6 +202,7 @@ const emptyDescription = computed(() => {
         :total-pages="totalPages"
         :has-next-page="hasNextPage"
         :has-previous-page="page > 1"
+        :loading="listLoading"
         aria-label="recipes pagination"
         @first="goToPage(1)"
         @prev="goToPage(page - 1)"

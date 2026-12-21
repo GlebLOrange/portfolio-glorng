@@ -3,11 +3,6 @@
 from dataclasses import dataclass, field
 
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
-from sqlalchemy.ext.asyncio import (
-    AsyncEngine,
-    AsyncSession,
-    async_sessionmaker,
-)
 
 from app.db.repositories.app_log import AppLogRepository
 from app.db.repositories.audit import AuditRepository
@@ -37,8 +32,6 @@ class DatabaseRegistry:
 
     mongo_client: AsyncIOMotorClient | None = None
     mongo_db: AsyncIOMotorDatabase | None = None
-    postgres_factory: async_sessionmaker[AsyncSession] | None = None
-    postgres_engine: AsyncEngine | None = None
     users: UserRepository | None = None
     tasks: TaskRepository | None = None
     news: NewsRepository | None = None
@@ -65,15 +58,6 @@ class DatabaseRegistry:
             msg = "MongoDB is not initialized"
             raise RuntimeError(msg)
         return self.mongo_db
-
-    def has_postgres(self) -> bool:
-        return self.postgres_factory is not None
-
-    def require_postgres_factory(self) -> async_sessionmaker[AsyncSession]:
-        if self.postgres_factory is None:
-            msg = "PostgreSQL is not enabled"
-            raise RuntimeError(msg)
-        return self.postgres_factory
 
     def init_repositories(self) -> None:
         """Construct repository instances from initialized backends."""

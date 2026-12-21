@@ -1,7 +1,5 @@
 """News ingestion orchestration service."""
 
-import asyncio
-
 import httpx
 
 from app.core.logging import logger
@@ -269,12 +267,9 @@ class NewsIngestService:
                             settings.NEWS_TELEGRAM_BOT_TOKEN
                             and settings.NEWS_TELEGRAM_CHANNEL_ID
                         ):
-                            from app.workers.tasks import publish_news_telegram_task
+                            from app.workers.tasks import publish_news_telegram
 
-                            await asyncio.to_thread(
-                                publish_news_telegram_task.delay,
-                                article.id,
-                            )
+                            await publish_news_telegram(article.id)
                         created += 1
                         remaining -= 1
                     except Exception as exc:

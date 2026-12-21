@@ -6,13 +6,11 @@ import FeedbackModal from "@/components/feedback/FeedbackModal.vue";
 import PaperPlaneIcon from "@/components/icons/PaperPlaneIcon.vue";
 import EducationList from "@/components/resume/EducationList.vue";
 import GitHubReposStrip from "@/components/resume/GitHubReposStrip.vue";
-import PortfolioGlance from "@/components/resume/PortfolioGlance.vue";
 import ResumeAnchorBar from "@/components/resume/ResumeAnchorBar.vue";
 import ResumeHero from "@/components/resume/ResumeHero.vue";
 import ResumeLivePlatformCard from "@/components/resume/ResumeLivePlatformCard.vue";
 import SkillsGrid from "@/components/resume/SkillsGrid.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
-import { Card } from "@/components/ui/card";
 import { buildContactLinks } from "@/constants/contactMeta";
 import { PORTFOLIO_SECTION_LINKS } from "@/constants/portfolioSections";
 import type { PublicGitHubRepo, ResumeData } from "@/types";
@@ -38,7 +36,7 @@ const props = withDefaults(
     loading: false,
     isDownloadingCv: false,
     showPrintFallback: false,
-    downloadLabel: "Download PDF",
+    downloadLabel: "download CV",
     showLivePlatform: true,
     highlightedRepos: () => [],
     githubProfileUrl: undefined,
@@ -62,52 +60,40 @@ const currentRole = computed(() => props.resume.experience[0] ?? null);
 
 const showAbout = computed(() => Boolean(props.resume.bio || props.resume.hiring_note));
 const showSkills = computed(() => props.resume.skills.length > 0);
-const showGlance = computed(() => props.mode === "portfolio");
 const showProjects = computed(() => props.resume.projects.length > 0);
 const showExperience = computed(() => props.resume.experience.length > 0);
 const showEducation = computed(() => education.value.length > 0);
 const showCertifications = computed(() => certifications.value.length > 0);
 const showLanguages = computed(() => languages.value.length > 0);
 const showContacts = computed(() => contactLinks.value.length > 0);
-const showOverview = computed(() => showAbout.value || showSkills.value || showGlance.value);
+const showOverview = computed(() => showAbout.value || showSkills.value);
 const renderLivePlatform = computed(
   () => !isResumeSurface && props.showLivePlatform && props.mode === "portfolio",
 );
 
-const overviewGridClass = computed(() => {
-  const count = Number(showAbout.value) + Number(showSkills.value) + Number(showGlance.value);
-  if (count >= 3) {
-    return "grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,0.85fr)]";
-  }
-  if (count === 2) {
-    return "grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]";
-  }
-  return "grid-cols-1";
-});
-
-const sectionLinks = computed(() =>
-  PORTFOLIO_SECTION_LINKS.filter((link) => {
+const sectionLinks = computed(() => {
+  if (props.mode === "portfolio") return [];
+  return PORTFOLIO_SECTION_LINKS.filter((link) => {
     if (link.href === "#about") return showOverview.value;
-    if (link.href === "#case-studies") return showProjects.value;
+    if (link.href === "#stack") return showSkills.value;
+    if (link.href === "#projects") return showProjects.value;
     if (link.href === "#experience") return showExperience.value;
-    if (link.href === "#skills") return showSkills.value;
-    if (link.href === "#education") return showEducation.value;
-    if (link.href === "#contacts") return showContacts.value;
+    if (link.href === "#contact") return showContacts.value;
     return true;
-  }),
-);
+  });
+});
 </script>
 
 <template>
   <div
-    class="portfolio-cv bg-page text-surface-light"
+    class="portfolio-cv portfolio-cv--bento bg-page text-surface-light"
     data-surface="editorial"
     :aria-busy="loading"
   >
     <slot name="banners" />
 
-    <div class="mx-auto max-w-5xl space-y-12 px-6 pb-16">
-      <div>
+    <div class="portfolio-bento-shell space-y-12">
+      <section id="about" class="scroll-mt-36">
         <ResumeHero
           :resume="resume"
           :current-role="currentRole"
@@ -119,81 +105,77 @@ const sectionLinks = computed(() =>
           @print="emit('print')"
         />
 
-        <ResumeAnchorBar v-if="sectionLinks.length > 1" :links="sectionLinks" />
-      </div>
+        <ResumeAnchorBar
+          v-if="mode !== 'portfolio' && sectionLinks.length > 1"
+          :links="sectionLinks"
+        />
+      </section>
 
-      <section v-if="showOverview" id="about" class="scroll-mt-24">
-        <div class="grid items-stretch gap-5" :class="overviewGridClass">
-          <Card
-            v-if="showAbout"
-            surface="card"
-            padding="compact"
-            bordered
-            class="cv-print-entry flex h-full min-w-0 flex-col gap-3"
+      <section v-if="showSkills || resume.hiring_note" id="stack" class="scroll-mt-36">
+        <span id="skills" class="sr-only" aria-hidden="true" />
+        <div class="mb-6 flex items-center justify-between gap-3">
+          <h2 class="font-mono text-sm uppercase tracking-wider text-surface-muted">
+            Selected work & capabilities
+          </h2>
+        </div>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+          <div v-if="showSkills" class="min-w-0 md:col-span-7">
+            <SkillsGrid :skills="resume.skills" layout="grid" />
+          </div>
+          <aside
+            v-if="resume.hiring_note"
+            class="philosophy-tile cv-print-entry relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border p-6 sm:p-7 md:col-span-5"
           >
-            <h2 class="text-base font-semibold text-surface-light">About</h2>
-            <p v-if="resume.bio" class="text-sm leading-relaxed text-surface-sage">
-              {{ resume.bio }}
-            </p>
-            <aside
-              v-if="resume.hiring_note"
-              class="mt-auto rounded-lg border border-surface-border bg-surface-grid p-3 text-xs leading-relaxed text-surface-sage"
-            >
-              <p class="mb-1 font-mono font-semibold uppercase tracking-[0.14em] text-tertiary">
-                For recruiters
+            <div>
+              <p
+                class="mb-6 inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-white/10 px-2.5 py-1 font-mono text-[11px] text-white/80"
+              >
+                hiring.note
+                <span class="size-1.5 rounded-full bg-status-success" aria-hidden="true" />
               </p>
-              {{ resume.hiring_note }}
-            </aside>
-          </Card>
-
-          <div
-            v-if="showSkills"
-            id="skills"
-            class="min-w-0 scroll-mt-24"
-            :class="showAbout && showGlance ? 'md:order-3 md:col-span-2 lg:order-2 lg:col-span-1' : ''"
-          >
-            <SkillsGrid :skills="resume.skills" />
-          </div>
-
-          <div
-            v-if="showGlance"
-            class="min-w-0"
-            :class="showAbout && showSkills ? 'md:order-2 lg:order-3' : ''"
-          >
-            <PortfolioGlance :resume="resume" />
-          </div>
+              <h3 class="mb-3 text-xl font-semibold tracking-tight">for recruiters</h3>
+              <p class="text-sm leading-relaxed text-white/80">{{ resume.hiring_note }}</p>
+            </div>
+            <div class="mt-8 grid grid-cols-3 gap-2 border-t border-white/20 pt-5 text-sm">
+              <div>
+                <div class="text-xs text-white/60">focus</div>
+                <div class="mt-0.5 font-medium">APIs & ops</div>
+              </div>
+              <div>
+                <div class="text-xs text-white/60">base</div>
+                <div class="mt-0.5 font-medium">{{ resume.location || "Remote" }}</div>
+              </div>
+              <div>
+                <div class="text-xs text-white/60">status</div>
+                <div class="mt-0.5 font-medium">{{ resume.availability || "Open" }}</div>
+              </div>
+            </div>
+          </aside>
         </div>
       </section>
 
-      <section v-if="showProjects" id="case-studies" class="scroll-mt-24 space-y-5">
-        <div>
-          <p class="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-tertiary">
-            Engineering proof
-          </p>
-          <h2 class="mt-1 text-xl font-bold tracking-tight text-surface-light">
-            {{ renderLivePlatform ? "Case studies & live platform" : "Case studies" }}
+      <section v-if="showProjects" id="projects" class="scroll-mt-36 space-y-5">
+        <span id="case-studies" class="sr-only" aria-hidden="true" />
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="font-mono text-sm uppercase tracking-wider text-surface-muted">
+            Featured projects
           </h2>
+          <span class="hidden text-xs text-surface-muted sm:inline">
+            open a project to inspect architecture
+          </span>
         </div>
 
-        <div
-          class="grid gap-5"
-          :class="renderLivePlatform ? 'lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]' : ''"
-        >
-          <Suspense>
-            <CaseStudies
-              :projects="resume.projects"
-              :layout="renderLivePlatform ? 'stack' : 'grid'"
-            />
-            <template #fallback>
-              <div class="space-y-4" aria-hidden="true">
-                <div v-for="n in 2" :key="n" class="h-56 animate-pulse rounded-lg bg-surface-grid" />
-              </div>
-            </template>
-          </Suspense>
+        <Suspense>
+          <CaseStudies :projects="resume.projects" layout="grid" />
+          <template #fallback>
+            <div class="space-y-4" aria-hidden="true">
+              <div v-for="n in 2" :key="n" class="h-56 animate-pulse rounded-2xl bg-surface-grid" />
+            </div>
+          </template>
+        </Suspense>
 
-          <div v-if="renderLivePlatform" class="min-w-0 print:hidden">
-            <ResumeLivePlatformCard />
-          </div>
+        <div v-if="renderLivePlatform" class="min-w-0 print:hidden">
+          <ResumeLivePlatformCard />
         </div>
 
         <div v-if="highlightedRepos.length" class="pt-4 print:hidden">
@@ -204,46 +186,49 @@ const sectionLinks = computed(() =>
       <section
         v-if="showExperience"
         id="experience"
-        class="scroll-mt-24 space-y-5 border-t border-surface-border pt-10"
+        class="scroll-mt-36 space-y-5 border-t border-surface-border pt-10"
       >
-        <div>
-          <p class="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-tertiary">
-            Track record
-          </p>
-          <h2 class="mt-1 text-xl font-bold tracking-tight text-surface-light">Experience</h2>
-          <p class="mt-1 text-sm text-surface-muted">Independent work started in 2017.</p>
+        <div class="grid grid-cols-1 gap-8 md:grid-cols-12">
+          <div class="md:col-span-4">
+            <h2 class="mb-2 font-mono text-sm uppercase tracking-wider text-surface-muted">
+              Experience
+            </h2>
+            <p class="text-sm leading-relaxed text-surface-muted">
+              Independent work started in 2017.
+            </p>
+          </div>
+          <div class="md:col-span-8">
+            <Suspense>
+              <ExperienceList :experience="resume.experience" />
+              <template #fallback>
+                <div class="space-y-4" aria-hidden="true">
+                  <div
+                    v-for="n in 2"
+                    :key="n"
+                    class="h-36 animate-pulse rounded-lg bg-surface-grid"
+                  />
+                </div>
+              </template>
+            </Suspense>
+          </div>
         </div>
-
-        <Suspense>
-          <ExperienceList :experience="resume.experience" />
-          <template #fallback>
-            <div class="space-y-4" aria-hidden="true">
-              <div v-for="n in 2" :key="n" class="h-36 animate-pulse rounded-lg bg-surface-grid" />
-            </div>
-          </template>
-        </Suspense>
       </section>
 
       <section
         v-if="showEducation"
         id="education"
-        class="scroll-mt-24 space-y-5 border-t border-surface-border pt-10"
+        class="scroll-mt-36 space-y-5 border-t border-surface-border pt-10"
       >
-        <div>
-          <p class="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-tertiary">
-            Background
-          </p>
-          <h2 class="mt-1 text-xl font-bold tracking-tight text-surface-light">Education</h2>
-        </div>
+        <h2 class="text-xl font-semibold tracking-tight text-surface-light">Education</h2>
         <EducationList :education="education" />
       </section>
 
       <section
         v-if="showCertifications"
         id="certifications"
-        class="scroll-mt-24 space-y-4 border-t border-surface-border pt-10"
+        class="scroll-mt-36 space-y-4 border-t border-surface-border pt-10"
       >
-        <h2 class="text-xl font-bold tracking-tight text-surface-light">Certifications</h2>
+        <h2 class="text-xl font-semibold tracking-tight text-surface-light">Certifications</h2>
         <ul class="m-0 list-none space-y-2.5 p-0">
           <li v-for="item in certifications" :key="item.name" class="text-sm text-surface-sage">
             <span class="font-semibold text-surface-light">{{ item.name }}</span>
@@ -258,9 +243,9 @@ const sectionLinks = computed(() =>
       <section
         v-if="showLanguages"
         id="languages"
-        class="scroll-mt-24 space-y-4 border-t border-surface-border pt-10"
+        class="scroll-mt-36 space-y-4 border-t border-surface-border pt-10"
       >
-        <h2 class="text-xl font-bold tracking-tight text-surface-light">Languages</h2>
+        <h2 class="text-xl font-semibold tracking-tight text-surface-light">Languages</h2>
         <ul class="m-0 list-none space-y-2 p-0">
           <li v-for="item in languages" :key="item.language" class="text-sm text-surface-sage">
             <span class="font-medium text-surface-light">{{ item.language }}</span>
@@ -273,15 +258,14 @@ const sectionLinks = computed(() =>
 
       <section
         v-if="showContacts"
-        id="contacts"
-        class="scroll-mt-24 space-y-5 border-t border-surface-border pt-10"
+        id="contact"
+        class="scroll-mt-36 space-y-5 border-t border-surface-border pt-10"
       >
+        <span id="contacts" class="sr-only" aria-hidden="true" />
         <div>
-          <p class="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-tertiary">
-            Contacts
-          </p>
-          <h2 class="mt-1 text-xl font-bold tracking-tight text-surface-light">
-            Ready to discuss a backend or full-stack role?
+          <p class="font-mono text-sm uppercase tracking-wider text-surface-muted">Contact</p>
+          <h2 class="mt-1 text-xl font-semibold tracking-tight text-surface-light">
+            ready to discuss a backend role?
           </h2>
         </div>
 
@@ -293,7 +277,7 @@ const sectionLinks = computed(() =>
             @click="emit('open-inquiry')"
           >
             <PaperPlaneIcon class-name="size-4 shrink-0" />
-            Send inquiry
+            send inquiry
           </BaseButton>
           <ContactLinkChip v-if="emailContact" :link="emailContact" />
           <ContactLinkChip v-for="link in otherContactLinks" :key="link.id" :link="link" />

@@ -89,6 +89,7 @@ async function startStripeCheckout(): Promise<void> {
           rel="noopener noreferrer"
         >
           {{ primaryAction.brand }}
+          <span class="sr-only">(opens in new tab)</span>
         </a>
         <button
           v-else-if="primaryAction.id === 'stripe-checkout'"
@@ -111,6 +112,7 @@ async function startStripeCheckout(): Promise<void> {
         rel="noopener noreferrer"
       >
         {{ action.brand }}
+        <span class="sr-only">(opens in new tab)</span>
       </a>
     </div>
 

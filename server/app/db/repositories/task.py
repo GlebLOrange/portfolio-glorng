@@ -1,8 +1,9 @@
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
+from pymongo import ReturnDocument
 
 from app.core.utils import as_utc
 from app.db.documents.base import utc_now
@@ -230,6 +231,36 @@ class TaskRepository(MongoRepository[Task]):
             raise NotFoundError(f"Reminder {reminder_id} not found")
         return _parse_doc(Reminder, result)
 
+    async def claim_next_due_reminder(
+        self,
+        now: datetime,
+        lease_seconds: int = 120,
+    ) -> Reminder | None:
+        """Atomically claim one due unsent reminder with a lease."""
+        lease_until = now + timedelta(seconds=lease_seconds)
+        doc = await self.db.reminders.find_one_and_update(
+            {
+                "sent": False,
+                "remind_at": {"$lte": now},
+                "$or": [
+                    {"claimed_until": {"$exists": False}},
+                    {"claimed_until": None},
+                    {"claimed_until": {"$lte": now}},
+                ],
+            },
+            {
+                "$set": {
+                    "claimed_until": lease_until,
+                    "updated_at": now,
+                },
+            },
+            sort=[("remind_at", 1)],
+            return_document=ReturnDocument.AFTER,
+        )
+        if doc is None:
+            return None
+        return _parse_doc(Reminder, doc)
+
     async def create_intake(self, intake: TaskIntake) -> TaskIntake:
         if not intake.id:
             intake.id = await next_sequence_id(self.db, "task_intakes")
@@ -318,6 +349,34 @@ class TaskRepository(MongoRepository[Task]):
             .limit(limit)
         )
         return [_sync_from_doc(row) async for row in cursor]
+
+    async def claim_next_pending_sync(
+        self,
+        *,
+        now: datetime,
+        lease_seconds: int = 120,
+    ) -> GoogleSyncQueue | None:
+        """Atomically claim one due pending item (or expired in-progress lease)."""
+        lease_until = now + timedelta(seconds=lease_seconds)
+        doc = await self.db.google_sync_queue.find_one_and_update(
+            {
+                "status": {
+                    "$in": [SyncStatus.PENDING.value, SyncStatus.IN_PROGRESS.value],
+                },
+                "next_retry_at": {"$lte": now},
+            },
+            {
+                "$set": {
+                    "status": SyncStatus.IN_PROGRESS.value,
+                    "next_retry_at": lease_until,
+                },
+            },
+            sort=[("created_at", 1)],
+            return_document=ReturnDocument.AFTER,
+        )
+        if doc is None:
+            return None
+        return _sync_from_doc(doc)
 
     async def update_sync(self, entry: GoogleSyncQueue) -> GoogleSyncQueue:
         await self.db.google_sync_queue.replace_one(
@@ -491,6 +550,12 @@ class TaskRepository(MongoRepository[Task]):
             ids = [reminder.id for reminder in reminders]
             await self.db.reminders.delete_many({"id": {"$in": ids}})
         return reminders
+
+    async def delete_related_for_task(self, task_id: int) -> None:
+        """Delete reminders, status history, and sync queue docs for a task."""
+        await self.db.reminders.delete_many({"task_id": task_id})
+        await self.db.task_status_history.delete_many({"task_id": task_id})
+        await self.db.google_sync_queue.delete_many({"task_id": task_id})
 
     async def list_intakes_with_text(
         self,

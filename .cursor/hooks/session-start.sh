@@ -20,6 +20,7 @@ except json.JSONDecodeError:
 session_id = str(payload.get("session_id") or "unknown")
 context = (
     "Branch guardrails: .cursor/skills/agent-workflow/SKILL.md. "
+    "Shared context: docs/agent-context.md. "
     "Resume: read only the Active task block of "
     ".cursor/workspace-context/workspace_context.md "
     "(+ <=3 hits: scripts/workspace_context_search.py <keywords>)."

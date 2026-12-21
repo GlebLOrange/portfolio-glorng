@@ -7,7 +7,7 @@
       name="description"
       content="Gleb.Y — Python Backend / FastAPI Engineer. I build production APIs, auth, workers, and deploys — this site is a live example."
     />
-    <meta name="theme-color" content="#111318" />
+    <meta name="theme-color" content="#ffffff" />
     <meta property="og:site_name" content="Gleb.Y" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Gleb.Y — Python Backend / FastAPI Engineer" />
@@ -31,21 +31,21 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link
       rel="preload"
-      href="/fonts/ibm-plex-sans-latin-400-normal.woff2"
+      href="/fonts/inter-latin-400-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="/fonts/ibm-plex-sans-latin-600-normal.woff2"
+      href="/fonts/inter-latin-600-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="/fonts/ibm-plex-sans-latin-700-normal.woff2"
+      href="/fonts/inter-latin-700-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -53,12 +53,12 @@
     <title>Gleb.Y — Python Backend / FastAPI Engineer</title>
     <script>
       /* FOUC: apply data-theme before CSS paint. Key must match COLOR_THEME_STORAGE_KEY.
-         light|dark as stored; legacy `system` → OS once; unset/invalid → dark. */
+         light|dark as stored; legacy `system` → OS once; unset/invalid → light. */
       (function () {
         try {
           var key = "glorng-color-theme";
           var pref = localStorage.getItem(key);
-          var theme = "dark";
+          var theme = "light";
           if (pref === "light" || pref === "dark") {
             theme = pref;
           } else if (pref === "system") {
@@ -76,10 +76,10 @@
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) {
             /* keep in sync: src/constants/themeColors.ts */
-            meta.setAttribute("content", theme === "light" ? "#f7f8fa" : "#111318");
+            meta.setAttribute("content", theme === "light" ? "#ffffff" : "#09090b");
           }
         } catch (e) {
-          document.documentElement.setAttribute("data-theme", "dark");
+          document.documentElement.setAttribute("data-theme", "light");
         }
       })();
     </script>

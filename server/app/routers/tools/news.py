@@ -195,7 +195,7 @@ async def publish_news_to_telegram(
 ) -> NewsArticleResponse:
     """Publish an article to the configured Telegram channel."""
     del user
-    from app.services.news_telegram import publish_news_article_to_telegram
+    from app.services.news.telegram import publish_news_article_to_telegram
 
     article = await svc.require_article(article_id)
     message_id = await publish_news_article_to_telegram(article)

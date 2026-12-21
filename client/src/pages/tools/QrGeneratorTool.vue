@@ -8,6 +8,7 @@ import AdminListSkeleton from "@/components/admin/AdminListSkeleton.vue";
 import AdminSortableTh from "@/components/admin/AdminSortableTh.vue";
 import QrLibraryListItem from "@/components/admin/QrLibraryListItem.vue";
 import PageShell from "@/components/layout/PageShell.vue";
+import ToolCard from "@/components/layout/ToolCard.vue";
 import ToolLayout from "@/components/layout/ToolLayout.vue";
 import DownloadIcon from "@/components/icons/DownloadIcon.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
@@ -15,7 +16,6 @@ import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseSelect from "@/components/ui/BaseSelect.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
-import { Card } from "@/components/ui/card";
 import { ADMIN_TH_CLASS } from "@/constants/adminDataTable";
 import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
@@ -54,12 +54,10 @@ const {
   toggleUpdatedSort,
 } = useQrLibrary();
 
-const updatedAriaSort = computed(() =>
-  sort.value === "updated_asc" ? "ascending" : "descending",
-);
+const updatedAriaSort = computed(() => (sort.value === "updated_asc" ? "ascending" : "descending"));
 
 const { loading: creating, run: runCreate } = useApiAction();
-const { loading: savingLibrary, run: runSaveLibrary } = useApiAction();
+const { loading: savingLibrary, lastError: saveLibraryError, run: runSaveLibrary } = useApiAction();
 const { copy } = useClipboard();
 const saveError = ref("");
 
@@ -78,13 +76,6 @@ const pageDescription = computed(() => {
   return canWriteLibrary.value
     ? `${base} Save to your library to reuse codes (your list only).`
     : base;
-});
-
-const previewCaption = computed(() => {
-  const preview =
-    generated.value?.content_preview || contentPreview(content.value.trim()) || "—";
-  const level = generated.value?.error_level ?? errorLevel.value;
-  return `${preview} · level ${level}`;
 });
 
 const downloadName = computed(() => {
@@ -159,7 +150,6 @@ async function loadSavedFromQuery(): Promise<void> {
 
 async function createQr(): Promise<void> {
   if (!content.value.trim()) return;
-  editingId.value = null;
   const result = await runCreate(
     () => api.post<QrGenerateResponse>("/tools/qr-generator", payloadBody()),
     { successMessage: "QR code generated", errorFallback: "Failed to generate QR code" },
@@ -188,10 +178,8 @@ async function saveToLibrary(): Promise<void> {
   saveError.value = "";
   const trimmed = content.value.trim();
   const duplicateId = findDuplicateLibraryId(trimmed, errorLevel.value);
-  if (editingId.value == null && duplicateId != null) {
-    editingId.value = duplicateId;
-  }
-  const isUpdate = editingId.value != null;
+  const targetId = editingId.value ?? duplicateId;
+  const isUpdate = targetId != null;
 
   if (isLocalMode.value) {
     const svg = await ensureGeneratedSvg();
@@ -202,7 +190,7 @@ async function saveToLibrary(): Promise<void> {
     const result = await runSaveLibrary(
       async () => {
         const local = saveLocal({
-          id: editingId.value,
+          id: targetId,
           content: trimmed,
           label: label.value.trim() || null,
           error_level: errorLevel.value,
@@ -221,7 +209,7 @@ async function saveToLibrary(): Promise<void> {
     if (result) {
       applyStored(result.data, result.data.svg);
     } else {
-      saveError.value = "Failed to save QR code";
+      saveError.value = saveLibraryError.value ?? "Failed to save QR code";
     }
     return;
   }
@@ -229,7 +217,7 @@ async function saveToLibrary(): Promise<void> {
   const result = await runSaveLibrary(
     () =>
       isUpdate
-        ? api.patch<QrStoredItem>(`/tools/qr-generator/library/${editingId.value}`, payloadBody())
+        ? api.patch<QrStoredItem>(`/tools/qr-generator/library/${targetId}`, payloadBody())
         : api.post<QrStoredItem>("/tools/qr-generator/library", payloadBody()),
     {
       successMessage: isUpdate ? "Saved QR updated" : "QR saved to library",
@@ -248,7 +236,9 @@ async function selectSaved(item: QrListItem): Promise<void> {
 }
 
 async function copySaved(item: QrListItem): Promise<void> {
-  await copy(item.content_preview);
+  const stored = await loadOne(item.id);
+  if (!stored) return;
+  await copy(stored.content);
 }
 
 async function deleteSaved(id: number): Promise<void> {
@@ -279,13 +269,13 @@ const previewAlt = computed(
   () => generated.value?.label || generated.value?.content_preview || "QR code preview",
 );
 
-onMounted(() => {
-  if (!content.value.trim()) {
+onMounted(async () => {
+  if (canReadLibrary.value) void loadList();
+  await loadSavedFromQuery();
+  if (editingId.value == null && !content.value.trim()) {
     applyThisSitePreset();
     void createQr();
   }
-  void loadSavedFromQuery();
-  if (canReadLibrary.value) void loadList();
 });
 </script>
 
@@ -297,187 +287,178 @@ onMounted(() => {
     body-width="column"
   >
     <ToolLayout>
-    <div class="flex w-full min-w-0 flex-col gap-6 self-stretch">
-      <p class="text-xs text-surface-mid">{{ pageDescription }}</p>
-      <div
-        class="grid min-w-0 w-full gap-4 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-stretch"
-      >
-        <div class="flex min-h-0 w-full min-w-0 flex-col">
-          <Card variant="ghost" class="flex min-h-0 w-full max-w-full min-w-0 flex-1 flex-col">
-            <form
-              id="qr-generator-form"
-              class="flex h-full min-h-0 flex-col gap-3"
-              @submit.prevent="createQr"
-            >
-              <div class="flex flex-wrap gap-2">
-                <BaseInput
-                  v-model="label"
-                  label="label (optional)"
-                  label-align="start"
-                  tip="My link"
-                  class="min-w-0 flex-1 basis-40"
-                  maxlength="120"
-                  compact
-                />
-                <BaseSelect
-                  v-model="errorLevel"
-                  label="error correction"
-                  label-align="start"
-                  class="min-w-[10rem] w-auto shrink-0"
-                  compact
-                >
-                  <option value="L">L (~7%)</option>
-                  <option value="M">M (~15%)</option>
-                  <option value="Q">Q (~25%)</option>
-                  <option value="H">H (~30%)</option>
-                </BaseSelect>
-              </div>
-
-              <BaseInput
-                v-model="content"
-                label="payload"
-                label-align="start"
-                tip="URL, text, Wi‑Fi string, etc."
-                maxlength="2000"
-                compact
-                class="w-full"
-                required
-              />
-
-              <div class="flex flex-wrap items-center gap-2">
-                <BaseButton
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  :icon="false"
-                  class="w-auto"
-                  @click="applyThisSitePreset"
-                >
-                  use this site
-                </BaseButton>
-                <BaseButton
-                  v-if="isEditing"
-                  variant="cancel"
-                  type="button"
-                  size="sm"
-                  class="w-auto"
-                  @click="clearEditSession"
-                >
-                  new / discard
-                </BaseButton>
-                <BaseButton
-                  variant="primary"
-                  type="submit"
-                  :icon="false"
-                  class="w-auto gap-1.5"
-                  :disabled="!canCreate"
-                >
-                  <RefreshIcon class-name="size-4 shrink-0" />
-                  {{ creating ? "generating…" : "generate qr" }}
-                </BaseButton>
-              </div>
-
-              <div
-                v-if="canWriteLibrary"
-                class="mt-auto flex flex-wrap items-center gap-2 border-t border-surface-border/60 pt-3"
-              >
-                <BaseButton
-                  variant="save"
-                  type="button"
-                  class="w-auto"
-                  :disabled="!canSaveLibrary"
-                  @click="saveToLibrary"
-                >
-                  {{
-                    savingLibrary ? "saving…" : isEditing ? "update saved qr" : "save to library"
-                  }}
-                </BaseButton>
-              </div>
-
-              <p v-if="detailLoading" class="text-xs text-surface-mid">Loading saved code…</p>
-              <p v-if="saveError" class="text-xs text-status-error" role="alert">{{ saveError }}</p>
-            </form>
-          </Card>
-        </div>
-
-        <Card
-          variant="ghost"
-          class="flex h-full w-full max-w-full shrink-0 flex-col gap-3 p-0 lg:justify-self-end"
-        >
-          <h2 class="text-xs font-semibold tracking-[0.24em] text-tertiary">preview</h2>
-          <div
-            class="flex aspect-square w-full items-center justify-center rounded-lg border border-surface-border bg-white p-4"
-          >
-            <p
-              v-if="!previewUrl"
-              class="px-3 text-center text-sm text-surface-mid"
-            >
-              Generate a code to preview it here.
+      <div class="flex w-full min-w-0 flex-col gap-6 self-stretch">
+        <ToolCard align="stretch">
+          <div class="flex w-full min-w-0 flex-col gap-5">
+            <p class="mx-auto max-w-xl text-center text-xs text-surface-mid">
+              {{ pageDescription }}
             </p>
-            <img
-              v-else
-              :src="previewUrl"
-              :alt="previewAlt"
-              width="256"
-              height="256"
-              class="h-full w-full object-contain"
-            />
-          </div>
-          <p class="truncate text-xs text-surface-mid" :title="previewCaption">
-            {{ previewCaption }}
-          </p>
-          <BaseButton
-            v-if="previewUrl"
-            variant="secondary"
-            type="button"
-            class="w-full gap-1.5"
-            :icon="false"
-            @click="downloadSvg"
-          >
-            <DownloadIcon class-name="size-4 shrink-0" />
-            download svg
-          </BaseButton>
-        </Card>
-      </div>
+            <div
+              class="grid w-full min-w-0 gap-6 md:grid-cols-[minmax(0,1fr)_14rem] md:items-start"
+            >
+              <form
+                id="qr-generator-form"
+                class="flex h-full min-h-0 flex-col gap-3"
+                @submit.prevent="createQr"
+              >
+                <BaseInput
+                  v-model="content"
+                  label="payload"
+                  tip="URL, text, Wi‑Fi string, etc."
+                  maxlength="2000"
+                  compact
+                  class="w-full"
+                  required
+                />
 
-      <section
-        v-if="canReadLibrary"
-        class="w-full min-w-0 self-stretch"
-        aria-label="saved QR codes"
-      >
-        <AdminListSkeleton v-if="listLoading && items.length === 0" />
-        <EmptyState
-          v-else-if="!listLoading && items.length === 0"
-          description="no saved QR codes yet. generate one and save it."
-        />
-        <div v-else class="w-full min-w-0 self-stretch">
-          <AdminDataTable table-label="saved QR codes">
-            <template #header>
-              <th :class="ADMIN_TH_CLASS" scope="col">preview</th>
-              <th :class="ADMIN_TH_CLASS" scope="col">label</th>
-              <th :class="ADMIN_TH_CLASS" scope="col">content</th>
-              <th :class="ADMIN_TH_CLASS" scope="col">level</th>
-              <AdminSortableTh
-                label="updated"
-                :direction="updatedAriaSort"
-                @sort="toggleUpdatedSort"
+                <div class="flex flex-wrap gap-2">
+                  <BaseInput
+                    v-model="label"
+                    label="label (optional)"
+                    tip="My link"
+                    class="min-w-0 flex-1 basis-40"
+                    maxlength="120"
+                    compact
+                  />
+                  <BaseSelect
+                    v-model="errorLevel"
+                    label="error correction"
+                    class="min-w-[10rem] w-auto shrink-0"
+                    compact
+                  >
+                    <option value="L">L (~7%)</option>
+                    <option value="M">M (~15%)</option>
+                    <option value="Q">Q (~25%)</option>
+                    <option value="H">H (~30%)</option>
+                  </BaseSelect>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <BaseButton
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    :icon="false"
+                    class="w-auto"
+                    @click="applyThisSitePreset"
+                  >
+                    use this site
+                  </BaseButton>
+                  <BaseButton
+                    v-if="isEditing"
+                    variant="cancel"
+                    type="button"
+                    size="sm"
+                    class="w-auto"
+                    @click="clearEditSession"
+                  >
+                    new / discard
+                  </BaseButton>
+                  <BaseButton
+                    variant="primary"
+                    type="submit"
+                    :icon="false"
+                    class="w-auto gap-1.5"
+                    :disabled="!canCreate"
+                  >
+                    <RefreshIcon class-name="size-4 shrink-0" />
+                    {{ creating ? "generating…" : "generate qr" }}
+                  </BaseButton>
+                </div>
+
+                <div
+                  v-if="canWriteLibrary"
+                  class="mt-auto flex flex-wrap items-center gap-2 border-t border-surface-border/60 pt-3"
+                >
+                  <BaseButton
+                    variant="save"
+                    type="button"
+                    class="w-auto"
+                    :disabled="!canSaveLibrary"
+                    @click="saveToLibrary"
+                  >
+                    {{
+                      savingLibrary ? "saving…" : isEditing ? "update saved qr" : "save to library"
+                    }}
+                  </BaseButton>
+                </div>
+
+                <p v-if="detailLoading" class="text-xs text-surface-mid">Loading saved code…</p>
+                <p v-if="saveError" class="text-xs text-status-error" role="alert">
+                  {{ saveError }}
+                </p>
+              </form>
+
+              <div class="mx-auto flex w-full max-w-[14rem] shrink-0 flex-col gap-3 md:mx-0">
+                <div
+                  class="flex aspect-square w-full items-center justify-center rounded-lg border border-surface-border bg-white p-4"
+                >
+                  <p v-if="!previewUrl" class="px-3 text-center text-sm text-surface-mid">
+                    Generate a code to preview it here.
+                  </p>
+                  <img
+                    v-else
+                    :src="previewUrl"
+                    :alt="previewAlt"
+                    width="256"
+                    height="256"
+                    class="h-full w-full object-contain"
+                  />
+                </div>
+                <BaseButton
+                  v-if="previewUrl"
+                  variant="secondary"
+                  type="button"
+                  class="w-full gap-1.5"
+                  :icon="false"
+                  @click="downloadSvg"
+                >
+                  <DownloadIcon class-name="size-4 shrink-0" />
+                  download SVG
+                </BaseButton>
+              </div>
+            </div>
+          </div>
+        </ToolCard>
+
+        <section
+          v-if="canReadLibrary"
+          class="w-full min-w-0 self-stretch"
+          aria-label="saved QR codes"
+        >
+          <AdminListSkeleton v-if="listLoading && items.length === 0" />
+          <EmptyState
+            v-else-if="!listLoading && items.length === 0"
+            description="no saved QR codes yet. generate one and save it."
+          />
+          <div v-else class="w-full min-w-0 self-stretch">
+            <AdminDataTable table-label="saved QR codes">
+              <template #header>
+                <th :class="ADMIN_TH_CLASS" scope="col">preview</th>
+                <th :class="ADMIN_TH_CLASS" scope="col">label</th>
+                <th :class="ADMIN_TH_CLASS" scope="col">content</th>
+                <th :class="ADMIN_TH_CLASS" scope="col">level</th>
+                <AdminSortableTh
+                  label="updated"
+                  :direction="updatedAriaSort"
+                  @sort="toggleUpdatedSort"
+                />
+                <th :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">actions</th>
+              </template>
+              <QrLibraryListItem
+                v-for="item in items"
+                :key="item.id"
+                :item="item"
+                :can-write="canWriteLibrary"
+                :deleting="deleting && deletingId === item.id"
+                @select="selectSaved(item)"
+                @copy="copySaved(item)"
+                @delete="deleteSaved(item.id)"
               />
-              <th :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">actions</th>
-            </template>
-            <QrLibraryListItem
-              v-for="item in items"
-              :key="item.id"
-              :item="item"
-              :can-write="canWriteLibrary"
-              :deleting="deleting && deletingId === item.id"
-              @select="selectSaved(item)"
-              @copy="copySaved(item)"
-              @delete="deleteSaved(item.id)"
-            />
-          </AdminDataTable>
-        </div>
-      </section>
-    </div>
+            </AdminDataTable>
+          </div>
+        </section>
+      </div>
     </ToolLayout>
     <template #footer>
       <AdminListFooter

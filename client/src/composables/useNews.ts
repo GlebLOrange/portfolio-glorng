@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { LIST_PAGE_SIZE } from "@/constants/pagination";
 import { api } from "@/composables/useApi";
 import { formatDate } from "@/utils/format";
+import { createLatestGuard } from "@/utils/latestGuard";
 import { useApiAction } from "@/composables/useApiAction";
 import type {
   NewsArticle,
@@ -109,18 +110,24 @@ export function useNews() {
     if (data) newsStats.value = data;
   }
 
+  const detailGuard = createLatestGuard();
+
   async function loadArticle(slug: string): Promise<void> {
+    const token = detailGuard.next();
+    const encoded = encodeURIComponent(slug);
     const data = await runDetail(
       async () => {
-        const response = await api.get<NewsArticle>(`/tools/news/${slug}`);
+        const response = await api.get<NewsArticle>(`/tools/news/${encoded}`);
         return response.data;
       },
       { errorFallback: "Failed to load article", logContext: "news.loadArticle" },
     );
+    if (!detailGuard.isCurrent(token)) return;
     article.value = data ?? null;
   }
 
   async function loadAdminArticle(articleId: number): Promise<void> {
+    const token = detailGuard.next();
     const data = await runDetail(
       async () => {
         const response = await api.get<NewsArticle>(`/tools/news/by-id/${articleId}`);
@@ -128,6 +135,7 @@ export function useNews() {
       },
       { errorFallback: "Failed to load article", logContext: "news.loadAdminArticle" },
     );
+    if (!detailGuard.isCurrent(token)) return;
     article.value = data ?? null;
   }
 

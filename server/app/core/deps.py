@@ -1,16 +1,15 @@
-from collections.abc import AsyncGenerator, Callable
+from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import Depends, Request
 from fastapi.security import OAuth2PasswordBearer
 from redis.asyncio import Redis
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.core.permissions import permission_key, user_has_permission
 from app.core.redis import get_redis_client, is_token_blacklisted
 from app.core.security import decode_token, require_matching_session_version
-from app.db.deps import DbRegistry, get_postgres_db
+from app.db.deps import DbRegistry
 from app.db.documents.user import User
 from app.db.registry import DatabaseRegistry
 from app.platform.registry import Capability, ServiceSlug
@@ -39,23 +38,6 @@ AppSettings = Annotated[Settings, Depends(get_settings)]
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False)
 
 RedisClient = Annotated[Redis, Depends(get_redis_client)]
-
-
-async def _optional_postgres_session(
-    registry: DbRegistry,
-    settings: AppSettings,
-) -> AsyncGenerator[AsyncSession | None]:
-    if not settings.enable_postgres():
-        yield None
-        return
-    async for session in get_postgres_db(registry, settings):
-        yield session
-
-
-OptionalPostgresSession = Annotated[
-    AsyncSession | None,
-    Depends(_optional_postgres_session),
-]
 
 
 async def _resolve_user_from_token(
@@ -215,11 +197,8 @@ def get_groq_chat_service(settings: AppSettings) -> GroqChatService:
 GroqChatServiceDep = Annotated[GroqChatService, Depends(get_groq_chat_service)]
 
 
-def get_search_index_service(
-    registry: DbRegistry,
-    postgres_db: OptionalPostgresSession,
-) -> SearchIndexService:
-    return SearchIndexService(registry, postgres_db=postgres_db)
+def get_search_index_service(registry: DbRegistry) -> SearchIndexService:
+    return SearchIndexService(registry)
 
 
 SearchIndexServiceDep = Annotated[SearchIndexService, Depends(get_search_index_service)]
@@ -259,11 +238,8 @@ def get_expense_service(
 ExpenseServiceDep = Annotated[ExpenseService, Depends(get_expense_service)]
 
 
-def get_audit_service(
-    registry: DbRegistry,
-    postgres_db: OptionalPostgresSession,
-) -> AuditService:
-    return AuditService(registry, postgres_db=postgres_db)
+def get_audit_service(registry: DbRegistry) -> AuditService:
+    return AuditService(registry)
 
 
 AuditServiceDep = Annotated[AuditService, Depends(get_audit_service)]

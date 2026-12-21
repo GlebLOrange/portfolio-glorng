@@ -307,17 +307,6 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, title: "Data extract", noindex: true },
   },
   {
-    path: "/vid-download",
-    name: "vid-download",
-    component: () => import("@/pages/tools/VidDownloadTool.vue"),
-    meta: {
-      requiresAuth: true,
-      title: "Video downloader",
-      description: "Download videos with yt-dlp.",
-      noindex: true,
-    },
-  },
-  {
     path: "/tools/send-email",
     name: "tool-email",
     component: () => import("@/pages/admin/tools/EmailTool.vue"),
@@ -410,7 +399,6 @@ const TOOL_ROUTE_SLUGS: Partial<Record<string, string>> = {
   "news-source": "news-sources",
   "tool-data-extract": "data-extract",
   "tool-health-checker": "health-checker",
-  "vid-download": "vid-download",
   "tool-audit": "audit",
   "tool-app-logs": "app-logs",
   "tool-search": "search",

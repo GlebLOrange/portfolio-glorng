@@ -1,5 +1,7 @@
 import type { Router, RouteLocationNormalized } from "vue-router";
 
+import { readStorageJson, writeStorageJson } from "@/utils/safeStorage";
+
 /** vue-router v5 no longer exports ScrollPosition; keep the shape scrollBehavior uses. */
 type ScrollPosition = { left?: number; top?: number };
 
@@ -45,20 +47,17 @@ function storageKey(path: string): string {
 export function saveScrollSnapshot(path: string, y: number, fingerprint: string): void {
   if (!path) return;
   const snapshot: ScrollSnapshot = { y, fingerprint };
-  sessionStorage.setItem(storageKey(path), JSON.stringify(snapshot));
+  writeStorageJson("session", storageKey(path), snapshot);
 }
 
 /** Read a stored scroll snapshot for a route path. */
 export function readScrollSnapshot(path: string): ScrollSnapshot | null {
-  const raw = sessionStorage.getItem(storageKey(path));
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw) as ScrollSnapshot;
-    if (typeof parsed.y === "number" && typeof parsed.fingerprint === "string") {
-      return parsed;
+  const parsed = readStorageJson("session", storageKey(path));
+  if (parsed && typeof parsed === "object") {
+    const record = parsed as Record<string, unknown>;
+    if (typeof record.y === "number" && typeof record.fingerprint === "string") {
+      return { y: record.y, fingerprint: record.fingerprint };
     }
-  } catch {
-    // ponytail: corrupt snapshot → treat as missing
   }
   return null;
 }

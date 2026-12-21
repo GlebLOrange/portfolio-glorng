@@ -15,6 +15,22 @@ export function isApiError(err: unknown): err is ApiErrorShape {
   return typeof err === "object" && err !== null && "response" in err;
 }
 
+/** True when `err` is an HTTP error response matching `status`. */
+export function isHttpStatus(err: unknown, status: number): boolean {
+  return isApiError(err) && err.response?.status === status;
+}
+
+/** True when an Axios or Fetch request was aborted/canceled. */
+export function isRequestCanceled(err: unknown): boolean {
+  if (typeof err !== "object" || err === null) return false;
+  const record = err as { code?: unknown; name?: unknown };
+  return (
+    record.code === "ERR_CANCELED" ||
+    record.name === "CanceledError" ||
+    record.name === "AbortError"
+  );
+}
+
 function normalizeApiErrorMessage(message: string): string {
   if (/^Request failed(?:\b| with status code \d+$)/.test(message)) {
     return message.toLowerCase();

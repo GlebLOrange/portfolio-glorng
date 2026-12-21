@@ -1,4 +1,4 @@
-"""Enqueue and supersede reminder jobs."""
+"""Reminder persistence helpers for the Mongo-polled scheduler."""
 
 from datetime import UTC, datetime
 
@@ -6,8 +6,6 @@ from app.core.logging import logger
 from app.core.utils import as_utc
 from app.db.documents.task import Reminder
 from app.db.registry import DatabaseRegistry
-from app.workers.job_names import JobName
-from app.workers.queue import get_job_queue
 
 
 async def supersede_unsent_reminders(
@@ -16,7 +14,7 @@ async def supersede_unsent_reminders(
     *,
     exclude_id: int | None = None,
 ) -> None:
-    """Abort and delete unsent future reminders for a task."""
+    """Delete unsent future reminders for a task."""
     if registry.tasks is None:
         msg = "Tasks repository is not initialized"
         raise RuntimeError(msg)
@@ -27,11 +25,6 @@ async def supersede_unsent_reminders(
         now=now,
         exclude_id=exclude_id,
     )
-    queue = get_job_queue()
-    for reminder in reminders:
-        if reminder.job_id:
-            await queue.revoke(reminder.job_id)
-
     if not reminders:
         return
 
@@ -45,25 +38,18 @@ async def schedule_reminder(
     registry: DatabaseRegistry,
     reminder: Reminder,
 ) -> Reminder:
-    """Enqueue send_reminder for a DB reminder row."""
+    """Acknowledge a persisted reminder for the Mongo-polled scheduler."""
     if registry.tasks is None:
         msg = "Tasks repository is not initialized"
         raise RuntimeError(msg)
 
     now = datetime.now(UTC)
     remind_at = as_utc(reminder.remind_at)
-    if reminder.sent or remind_at <= now or reminder.job_id:
+    if reminder.sent or remind_at <= now:
         return reminder
 
-    queue = get_job_queue()
-    job_id = await queue.enqueue(
-        JobName.SEND_REMINDER,
-        reminder.id,
-        eta=remind_at,
-    )
-    reminder = await registry.tasks.update_reminder(reminder.id, job_id=job_id)
     logger.info(
         "Reminder scheduled",
-        context={"reminder_id": reminder.id, "job_id": job_id},
+        context={"reminder_id": reminder.id, "remind_at": remind_at.isoformat()},
     )
     return reminder

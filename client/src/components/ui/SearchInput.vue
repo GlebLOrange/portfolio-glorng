@@ -24,6 +24,8 @@ const props = withDefaults(
     placeholder?: string;
     /** Accessible name when placeholder is decorative. */
     ariaLabel?: string;
+    /** Visible inline label shown inside the leading edge when expanded (or always if non-collapsible). */
+    inlineLabel?: string;
     /** HTML minlength hint; search APIs gate at SEARCH_MIN_QUERY_LENGTH. */
     minLength?: number;
     /** Shrink control to content (tool action panels) instead of w-full. */
@@ -46,7 +48,8 @@ const overlayId = computed(() => `${inputId.value}-overlay`);
 const hasValue = computed(() => model.value.length > 0);
 const showOverlay = computed(() => Boolean(props.placeholder) && !hasValue.value);
 /** Decorative placeholder is not the accessible name. */
-const accessibleName = computed(() => props.ariaLabel || "search");
+const accessibleName = computed(() => props.ariaLabel || props.inlineLabel || "search");
+const showInlineLabel = computed(() => Boolean(props.inlineLabel) && !collapsed.value);
 const inputAttrs = computed(() => pickNativeAttrs(attrs));
 
 const inputEl = ref<HTMLInputElement | null>(null);
@@ -73,31 +76,14 @@ function clear(): void {
 </script>
 
 <template>
-  <button
-    v-if="collapsed"
-    type="button"
-    :aria-label="accessibleName"
-    :aria-controls="inputId"
-    aria-expanded="false"
-    :class="[
-      $attrs.class,
-      CONTROL_SIZE,
-      FIELD_SHELL_BG_CLASS,
-      '!w-11 !flex-none shrink-0 self-start inline-flex items-center justify-center rounded-lg text-surface-mid ring-1 ring-inset ring-surface-border transition-colors hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50',
-    ]"
-    @click="expand"
-  >
-    <SearchIcon class-name="size-4" />
-  </button>
   <div
-    v-else
     :class="[
       FIELD_WRAPPER_CLASS,
       CONTROL_SIZE,
       FIELD_SHELL_BG_CLASS,
-      'flex items-center overflow-hidden rounded-lg transition-colors ring-1 ring-inset ring-surface-border focus-within:ring-2 focus-within:ring-accent-coral/50',
+      'flex items-center overflow-hidden rounded-lg ring-1 ring-inset ring-surface-border transition-colors focus-within:ring-2 focus-within:ring-accent-coral/50',
       props.collapsible
-        ? 'w-full min-w-0 flex-1'
+        ? ['search-collapsible', !collapsed && 'is-expanded']
         : props.autoWidth
           ? 'w-auto max-w-full'
           : 'w-full',
@@ -105,34 +91,70 @@ function clear(): void {
     ]"
     @focusout="onFocusOut"
   >
-    <span class="relative z-10 flex shrink-0 items-center pl-3 text-surface-mid" aria-hidden="true">
+    <button
+      v-if="props.collapsible"
+      type="button"
+      :aria-label="accessibleName"
+      :aria-controls="inputId"
+      :aria-expanded="!collapsed"
+      :class="[
+        'relative z-10 inline-flex h-full shrink-0 items-center justify-center text-surface-mid transition-colors hover:text-surface-light focus-visible:outline-none',
+        collapsed ? 'w-11' : 'w-9 pl-1',
+      ]"
+      @click="expand"
+    >
+      <SearchIcon class-name="size-4" />
+    </button>
+    <span
+      v-else
+      class="relative z-10 flex shrink-0 items-center pl-3 text-surface-mid"
+      aria-hidden="true"
+    >
       <SearchIcon class-name="size-4" />
     </span>
-    <div class="relative z-10 flex h-full min-w-0 flex-1 items-center">
+    <label
+      v-if="showInlineLabel"
+      :for="inputId"
+      class="relative z-10 shrink-0 pl-1.5 pr-1 text-xs font-medium text-surface-muted"
+    >
+      {{ inlineLabel }}:
+    </label>
+    <div
+      :class="[
+        'relative z-10 flex h-full min-w-0 flex-1 items-center',
+        props.collapsible && 'search-collapsible-body',
+        props.collapsible && collapsed && 'pointer-events-none opacity-0',
+      ]"
+      :aria-hidden="collapsed ? 'true' : undefined"
+    >
       <input
         :id="inputId"
         ref="inputEl"
         v-model="model"
         type="search"
         :minlength="minLength"
-        :aria-label="accessibleName"
-        class="search-input-field relative z-10 h-full min-w-0 w-full border-0 bg-transparent py-0 pl-2.5 pr-1 text-left text-sm text-surface-light outline-none"
+        :tabindex="collapsed ? -1 : undefined"
+        :aria-label="showInlineLabel ? undefined : accessibleName"
+        class="search-input-field relative z-10 h-full min-w-0 w-full border-0 bg-transparent py-0 pl-2 pr-1 text-left text-sm text-surface-light outline-none"
         v-bind="inputAttrs"
         @keydown.esc="collapsible && !hasValue ? (expandedState = false) : undefined"
       />
       <span
         v-if="showOverlay"
         :id="overlayId"
-        class="pointer-events-none absolute inset-y-0 left-2.5 right-1 z-0 flex items-center"
+        class="pointer-events-none absolute inset-y-0 left-2 right-1 z-0 flex items-center"
         aria-hidden="true"
       >
-        <span class="min-w-0 truncate text-sm text-surface-mid/50">
+        <span class="min-w-0 truncate text-sm text-surface-muted">
           {{ placeholder }}
         </span>
       </span>
     </div>
     <!-- Reserved clear slot — always present so overlay/value never shift. -->
-    <div :class="[FIELD_CLEAR_SLOT, hasValue ? undefined : FIELD_CLEAR_HIDDEN_CLASS]">
+    <div
+      v-if="!collapsed"
+      :class="[FIELD_CLEAR_SLOT, hasValue ? undefined : FIELD_CLEAR_HIDDEN_CLASS]"
+    >
       <IconCloseButton
         v-if="hasValue"
         intent="clear"
@@ -150,5 +172,29 @@ function clear(): void {
 .search-input-field::-webkit-search-decoration {
   -webkit-appearance: none;
   appearance: none;
+}
+
+.search-collapsible {
+  flex: 0 0 2.75rem;
+  min-width: 2.75rem;
+  transition:
+    flex-grow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.search-collapsible.is-expanded {
+  flex-grow: 1;
+}
+
+.search-collapsible-body {
+  transition: opacity 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-collapsible,
+  .search-collapsible-body {
+    transition: none;
+  }
 }
 </style>

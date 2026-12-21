@@ -28,6 +28,7 @@ class SyncAction(StrEnum):
 
 class SyncStatus(StrEnum):
     PENDING = "pending"
+    IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
     FAILED = "failed"
 
@@ -65,6 +66,7 @@ class Reminder(TimestampedDocument):
     task_id: int
     remind_at: datetime
     sent: bool = False
+    claimed_until: datetime | None = None
     job_id: str | None = None
 
 

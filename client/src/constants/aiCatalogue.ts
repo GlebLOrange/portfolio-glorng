@@ -121,7 +121,7 @@ export const AI_CATALOGUE_ITEMS: readonly AiCatalogueItem[] = [
     id: "persona-developer",
     section: "personas",
     name: "developer",
-    description: "implements scoped portfolio changes on cursor/* — only mutating persona.",
+    description: "implements scoped portfolio changes on ai/* — only mutating persona.",
     status: "on",
     tags: ["mutate"],
     source: ".cursor/agents/developer.md",

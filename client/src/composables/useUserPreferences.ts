@@ -1,4 +1,4 @@
-import { ref, watch } from "vue";
+import { effectScope, getCurrentScope, onScopeDispose, ref, watch, type EffectScope } from "vue";
 
 import { api } from "@/composables/useApi";
 import {
@@ -8,18 +8,19 @@ import {
 } from "@/composables/useExpenseFilters";
 import { isCurrencyCode } from "@/constants/expenseCatalog";
 import { useAuthStore } from "@/stores/auth";
+import { readStorageString, writeStorageString } from "@/utils/safeStorage";
 
 export interface UserPreferences {
   display_currency: string | null;
 }
 
 const preferencesLoaded = ref(false);
+let authWatchScope: EffectScope | null = null;
+let activeAuthStore: ReturnType<typeof useAuthStore> | null = null;
+let activeWatchers = 0;
 
 function readLocalCurrency(): CurrencyCode {
-  if (typeof localStorage === "undefined") {
-    return EXPENSE_DEFAULT_CURRENCY;
-  }
-  const stored = localStorage.getItem(EXPENSE_CURRENCY_STORAGE_KEY)?.trim().toUpperCase();
+  const stored = readStorageString("local", EXPENSE_CURRENCY_STORAGE_KEY)?.trim().toUpperCase();
   if (isCurrencyCode(stored)) {
     return stored;
   }
@@ -46,7 +47,7 @@ export function useUserPreferences() {
       const { data } = await api.get<UserPreferences>("/auth/me/preferences");
       if (isCurrencyCode(data.display_currency)) {
         displayCurrency.value = data.display_currency;
-        localStorage.setItem(EXPENSE_CURRENCY_STORAGE_KEY, data.display_currency);
+        writeStorageString("local", EXPENSE_CURRENCY_STORAGE_KEY, data.display_currency);
       } else {
         const local = readLocalCurrency();
         displayCurrency.value = local;
@@ -61,21 +62,46 @@ export function useUserPreferences() {
   }
 
   async function saveDisplayCurrency(currency: CurrencyCode): Promise<void> {
+    const previous = displayCurrency.value;
     displayCurrency.value = currency;
-    localStorage.setItem(EXPENSE_CURRENCY_STORAGE_KEY, currency);
+    writeStorageString("local", EXPENSE_CURRENCY_STORAGE_KEY, currency);
     if (!auth.isAuthenticated) {
       return;
     }
-    await api.patch("/auth/me/preferences", { display_currency: currency });
+    try {
+      await api.patch("/auth/me/preferences", { display_currency: currency });
+    } catch (err) {
+      displayCurrency.value = previous;
+      writeStorageString("local", EXPENSE_CURRENCY_STORAGE_KEY, previous);
+      throw err;
+    }
   }
 
-  watch(
-    () => auth.isAuthenticated,
-    () => {
-      preferencesLoaded.value = false;
-      void loadPreferences();
-    },
-  );
+  if (!authWatchScope || activeAuthStore !== auth) {
+    authWatchScope?.stop();
+    activeAuthStore = auth;
+    authWatchScope = effectScope(true);
+    authWatchScope.run(() => {
+      watch(
+        () => auth.isAuthenticated,
+        () => {
+          preferencesLoaded.value = false;
+          void loadPreferences();
+        },
+      );
+    });
+  }
+  if (getCurrentScope()) {
+    activeWatchers += 1;
+    onScopeDispose(() => {
+      activeWatchers = Math.max(0, activeWatchers - 1);
+      if (activeWatchers === 0) {
+        authWatchScope?.stop();
+        authWatchScope = null;
+        activeAuthStore = null;
+      }
+    });
+  }
 
   return {
     displayCurrency,

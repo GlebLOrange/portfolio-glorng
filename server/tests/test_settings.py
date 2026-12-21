@@ -37,17 +37,6 @@ def test_production_requires_telegram_allowlist(
     get_settings.cache_clear()
 
 
-def test_production_requires_strong_postgres_password(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    activate_env_file(monkeypatch, ENV_SCENARIOS_DIR / "production-weak-postgres.env")
-
-    with pytest.raises(ValueError, match="POSTGRES_PASSWORD"):
-        Settings()
-
-    get_settings.cache_clear()
-
-
 def test_production_requires_strong_redis_password(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -165,7 +154,7 @@ def test_production_rejects_untrusted_tools_without_egress_isolation(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """Enabling yt-dlp/file-share/probes requires an explicit isolation ack."""
+    """Enabling file-share/probes requires an explicit isolation ack."""
     env_file = scenario_env(
         tmp_path,
         base=ENV_SCENARIOS_DIR / "production-csrf.env",

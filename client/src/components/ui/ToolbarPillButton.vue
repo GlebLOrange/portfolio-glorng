@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useAttrs, type Component } from "vue";
 
+import { pickNativeAttrs } from "@/components/ui/fieldA11y";
 import { ACTION_BUTTON_ICON } from "@/constants/actionButtonIcons";
 import {
   classesForActionButton,
@@ -50,11 +51,7 @@ const mappedIcon = computed((): Component | undefined => {
   return ACTION_BUTTON_ICON[props.action];
 });
 
-const showLeadingIcon = computed(() => {
-  if (props.icon === false) return false;
-  if (props.icon === true) return Boolean(mappedIcon.value);
-  return Boolean(mappedIcon.value);
-});
+const showLeadingIcon = computed(() => props.icon !== false && Boolean(mappedIcon.value));
 
 const classes = computed(() => {
   if (props.action) {
@@ -71,13 +68,7 @@ const classes = computed(() => {
     attrs.class,
   ];
 });
-const nativeAttrs = computed(() => {
-  const next: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(attrs)) {
-    if (key !== "class" && key !== "style") next[key] = value;
-  }
-  return next;
-});
+const nativeAttrs = computed(() => pickNativeAttrs(attrs));
 
 const styleAttr = computed(() => attrs.style);
 </script>

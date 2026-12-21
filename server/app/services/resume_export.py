@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any
 from urllib.parse import quote
 
 from app.content.resume_data import RESUME_DOCUMENT
@@ -200,12 +199,6 @@ def build_recruiter_profile(resume: ResumeDocument | None = None) -> str:
             sentences.append(note_first + ".")
 
     return " ".join(sentences[:5]).strip()
-
-
-def resume_dict_for_pdf(resume: ResumeDocument | None = None) -> dict[str, Any]:
-    """Dict payload for the existing HTML/PDF renderer (no github block)."""
-    doc = resume or RESUME_DOCUMENT
-    return doc.model_dump(mode="json")
 
 
 def profile_seo_title(selection: ResumeProfileSelection) -> str:

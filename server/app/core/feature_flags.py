@@ -9,7 +9,6 @@ from app.settings import get_settings
 
 _UNTRUSTED_URL_TOOL_SLUGS: frozenset[ServiceSlug] = frozenset(
     {
-        "vid-download",
         "file-share",
         "health-checker",
     },
@@ -37,7 +36,7 @@ def is_expenses_enabled() -> bool:
 
 
 def is_untrusted_url_tools_enabled() -> bool:
-    """Whether yt-dlp, file-share, and outbound health-checker are mounted."""
+    """Whether file-share and outbound health-checker are mounted."""
     return get_settings().UNTRUSTED_URL_TOOLS_ENABLED
 
 

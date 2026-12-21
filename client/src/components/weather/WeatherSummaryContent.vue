@@ -55,11 +55,15 @@ const temperatureClass = computed(() =>
     : "font-data text-3xl sm:text-4xl font-bold leading-none text-accent-coral tabular-nums tracking-tight",
 );
 
+const denseRowJustifyClass = computed(() => {
+  if (isCenter.value) return "justify-center";
+  if (isRight.value) return "justify-end";
+  return "justify-start";
+});
+
 const conditionsClass = computed(() => {
   const base = "flex items-center gap-1.5 min-w-0 text-sm text-surface-mid";
-  if (isCenter.value) return `${base} justify-center`;
-  if (isRight.value) return `${base} justify-end`;
-  return base;
+  return `${base} ${denseRowJustifyClass.value}`;
 });
 
 const rootClass = computed(() => [
@@ -130,10 +134,10 @@ onMounted(async () => {
       v-else-if="weather"
       class="flex w-full max-w-full min-w-0 flex-col"
       :class="[stackClass, dense ? 'h-full min-h-0 justify-between gap-1' : 'gap-1']"
-      :aria-label="conditionsAriaLabel"
     >
+      <span class="sr-only">{{ conditionsAriaLabel }}</span>
       <div class="flex min-w-0 flex-col gap-0.5" :class="stackClass">
-        <time v-if="liveTime" :datetime="liveDateTime ?? undefined" :class="timeClass" role="timer">
+        <time v-if="liveTime" :datetime="liveDateTime ?? undefined" :class="timeClass">
           {{ liveTime }}
         </time>
         <time v-if="liveDate" :datetime="liveDateIso ?? undefined" :class="dateClass">
@@ -141,13 +145,16 @@ onMounted(async () => {
         </time>
       </div>
       <p :class="temperatureClass" aria-hidden="true">
-        <span>{{ temperature }}</span
-        ><span class="ml-0.5 text-sm font-semibold text-accent-coral/80">°C</span>
+        <span>{{ temperature }}</span><span
+          class="ml-0.5 text-sm font-semibold text-accent-coral/80"
+          >°C</span
+        >
       </p>
       <template v-if="dense">
         <div class="flex w-full min-w-0 flex-col gap-0.5" :class="stackClass">
           <p
-            class="flex max-w-full min-w-0 items-center justify-center gap-1.5 text-xs text-surface-mid"
+            class="flex max-w-full min-w-0 items-center gap-1.5 text-xs text-surface-mid"
+            :class="denseRowJustifyClass"
           >
             <WeatherConditionIcon
               :kind="weatherKind"
@@ -156,7 +163,8 @@ onMounted(async () => {
             <span v-if="conditionText" class="truncate">{{ conditionText }}</span>
           </p>
           <p
-            class="flex max-w-full min-w-0 items-center justify-center gap-1 text-xs text-surface-light"
+            class="flex max-w-full min-w-0 items-center gap-1 text-xs text-surface-light"
+            :class="denseRowJustifyClass"
           >
             <LocationIcon class-name="size-3 shrink-0" />
             <span class="truncate">{{ locationLabel }}</span>

@@ -49,9 +49,14 @@ class TelegramRepository:
     async def get_by_telegram_message_id(
         self,
         telegram_message_id: int,
+        *,
+        chat_id: int,
     ) -> TelegramInboundMessage | None:
         data = await self.db.telegram_inbound_messages.find_one(
-            {"telegram_message_id": telegram_message_id},
+            {
+                "chat_id": chat_id,
+                "telegram_message_id": telegram_message_id,
+            },
         )
         if data is None:
             return None

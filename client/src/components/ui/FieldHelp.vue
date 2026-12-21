@@ -1,16 +1,8 @@
 <script setup lang="ts">
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  useId,
-  useTemplateRef,
-  watch,
-} from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from "vue";
 
 import QuestionIcon from "@/components/icons/QuestionIcon.vue";
+import { useOpenElementListeners } from "@/composables/useOpenElementListeners";
 
 const props = withDefaults(
   defineProps<{
@@ -18,6 +10,8 @@ const props = withDefaults(
     text: string;
     /** Optional id for the help content (for aria-describedby). */
     contentId?: string;
+    /** Contextual accessible name for the help button (defaults to "help"). */
+    ariaLabel?: string;
     /** Tooltip edge alignment relative to the ? control. */
     align?: "start" | "end";
     /** Prefer `top` when the control sits on the trailing edge of a field. */
@@ -27,7 +21,7 @@ const props = withDefaults(
     /** When false, tip shows only while hovered (no click pin / focus open). */
     interactive?: boolean;
   }>(),
-  { align: "start", placement: "bottom", size: "md", interactive: true },
+  { align: "start", placement: "bottom", size: "md", interactive: true, ariaLabel: "help" },
 );
 
 /** Hit box ≥44×44; `iconClass` keeps the glyph visually small for `sm`. */
@@ -39,9 +33,11 @@ const iconClass = computed(() => (props.size === "sm" ? "size-3" : "size-3.5"));
 const open = ref(false);
 const rootRef = useTemplateRef<HTMLElement>("root");
 const buttonRef = useTemplateRef<HTMLButtonElement>("buttonEl");
+const tooltipRef = useTemplateRef<HTMLElement>("tooltipEl");
 const panelStyle = ref<Record<string, string>>({});
 const fallbackId = useId();
 const panelId = computed(() => props.contentId ?? `field-help-${fallbackId}`);
+const tooltipId = computed(() => `${panelId.value}-tooltip`);
 /** Focus opens the tip; the same user gesture's click must not immediately toggle it shut. */
 let suppressClickToggle = false;
 
@@ -70,35 +66,27 @@ function syncPanelPosition(): void {
   const r = btn.getBoundingClientRect();
   if (r.width === 0 && r.height === 0) return;
   const gap = 8;
-  // Anchor to the button's top-right (or top-left) corner for placement=top.
-  if (props.placement === "top") {
-    if (props.align === "end") {
-      panelStyle.value = {
-        top: `${Math.round(r.top - gap)}px`,
-        left: `${Math.round(r.right)}px`,
-        transform: "translate(-100%, -100%)",
-      };
-    } else {
-      panelStyle.value = {
-        top: `${Math.round(r.top - gap)}px`,
-        left: `${Math.round(r.left)}px`,
-        transform: "translateY(-100%)",
-      };
-    }
-    return;
+  const margin = 8;
+  const tooltipEl = tooltipRef.value;
+  const tipWidth = tooltipEl?.offsetWidth || 0;
+  const tipHeight = tooltipEl?.offsetHeight || 0;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+  let left = props.align === "end" ? r.right - tipWidth : r.left;
+  let top = props.placement === "top" ? r.top - gap - tipHeight : r.bottom + gap;
+
+  if (tipWidth > 0) {
+    left = Math.max(margin, Math.min(left, vw - tipWidth - margin));
   }
-  if (props.align === "end") {
-    panelStyle.value = {
-      top: `${Math.round(r.bottom + gap)}px`,
-      left: `${Math.round(r.right)}px`,
-      transform: "translateX(-100%)",
-    };
-  } else {
-    panelStyle.value = {
-      top: `${Math.round(r.bottom + gap)}px`,
-      left: `${Math.round(r.left)}px`,
-    };
+  if (tipHeight > 0) {
+    top = Math.max(margin, Math.min(top, vh - tipHeight - margin));
   }
+
+  panelStyle.value = {
+    top: `${Math.round(top)}px`,
+    left: `${Math.round(left)}px`,
+  };
 }
 
 async function show(): Promise<void> {
@@ -111,6 +99,7 @@ async function show(): Promise<void> {
 function scheduleHide(): void {
   clearCloseTimer();
   closeTimer = setTimeout(() => {
+    suppressClickToggle = false;
     open.value = false;
     closeTimer = null;
   }, 120);
@@ -142,18 +131,18 @@ function toggle(): void {
   void show();
 }
 
-function onDocumentPointerDown(event: PointerEvent): void {
+function onDocumentPointerDown(event: Event): void {
   if (!open.value) return;
   const root = rootRef.value;
   const target = event.target;
   if (!(target instanceof Node)) return;
   if (root?.contains(target)) return;
-  const panel = document.getElementById(panelId.value);
-  if (panel?.contains(target)) return;
+  if (tooltipRef.value?.contains(target)) return;
   hide();
 }
 
-function onDocumentKeydown(event: KeyboardEvent): void {
+function onDocumentKeydown(event: Event): void {
+  if (!(event instanceof KeyboardEvent)) return;
   if (event.key === "Escape" && open.value) {
     event.stopPropagation();
     hide();
@@ -164,19 +153,15 @@ function onReposition(): void {
   if (open.value) syncPanelPosition();
 }
 
-onMounted(() => {
-  document.addEventListener("pointerdown", onDocumentPointerDown, true);
-  document.addEventListener("keydown", onDocumentKeydown, true);
-  window.addEventListener("scroll", onReposition, true);
-  window.addEventListener("resize", onReposition);
-});
+useOpenElementListeners(open, [
+  { target: () => document, type: "pointerdown", handler: onDocumentPointerDown, options: true },
+  { target: () => document, type: "keydown", handler: onDocumentKeydown, options: true },
+  { target: () => window, type: "scroll", handler: onReposition, options: true },
+  { target: () => window, type: "resize", handler: onReposition },
+]);
 
 onBeforeUnmount(() => {
   clearCloseTimer();
-  document.removeEventListener("pointerdown", onDocumentPointerDown, true);
-  document.removeEventListener("keydown", onDocumentKeydown, true);
-  window.removeEventListener("scroll", onReposition, true);
-  window.removeEventListener("resize", onReposition);
 });
 
 watch(
@@ -191,9 +176,9 @@ watch(
       ref="buttonEl"
       type="button"
       :class="buttonClass"
-      aria-label="help"
+      :aria-label="ariaLabel"
       :aria-expanded="open"
-      :aria-controls="panelId"
+      :aria-controls="open ? tooltipId : undefined"
       @click.stop="toggle"
       @mouseenter="show"
       @mouseleave="scheduleHide"
@@ -207,6 +192,8 @@ watch(
     <Teleport to="body">
       <span
         v-if="open"
+        :id="tooltipId"
+        ref="tooltipEl"
         role="tooltip"
         class="pointer-events-none fixed z-50 w-max max-w-[min(100vw-2rem,18rem)] whitespace-pre-line rounded-md border border-surface-border bg-surface-card px-2.5 py-1.5 text-xs lowercase leading-normal text-surface-mid shadow-lg"
         :style="panelStyle"

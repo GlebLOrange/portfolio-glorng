@@ -33,7 +33,7 @@ const props = withDefaults(
     roleUserClass: "text-accent-coral",
     roleAssistantClass: "text-status-success",
     sourceLinkClass:
-      "block rounded-md border border-surface-border/80 bg-surface-dark/80 px-2 py-1.5 hover:border-accent-coral/40 transition-colors",
+      "block rounded-md border border-transparent bg-surface-dark/80 px-2 py-1.5 hover:border-accent-coral/40 transition-colors",
     sourceTitleClass: "text-xs text-accent-coral font-medium",
   },
 );
@@ -92,6 +92,7 @@ function showEmptySourcesWarning(msg: ChatMessage): boolean {
       {{ msg.content
       }}<span
         v-if="loading && msg.role === 'assistant' && index === messages.length - 1"
+        aria-hidden="true"
         class="inline-block w-2 h-4 ml-0.5 bg-accent-coral/60 animate-pulse align-middle"
       />
 

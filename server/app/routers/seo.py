@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from app.core.deps import AppSettings
 from app.core.exceptions import NotFoundError
 from app.db.deps import DbRegistry
-from app.services.news_og_html import render_news_og_html
+from app.services.news.og_html import render_news_og_html
 from app.services.profile_og_html import render_profile_og_html
 from app.services.resume_export import build_share_query, parse_csv_ids, select_resume
 
