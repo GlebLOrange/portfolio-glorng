@@ -194,8 +194,9 @@ make prod-resume-cloudflare
 
 | Piece | Behavior |
 |-------|----------|
-| SPA | `VITE_PUBLIC_SURFACE=resume` — nav is portfolio only; router allows `/` and `/privacy`; other paths render the not-found page (Home + privacy only) |
-| nginx | [`locations.resume.conf`](../../nginx/locations.resume.conf) proxies `GET`/`HEAD` `/api/resume`, `/api/github/repos`, `/api/status/ecosystem`, `/api/health`, and `/robots.txt`. `/sitemap.xml`, `/og/`, `/amp`, other `/api/*`, `/s/`, `/f/`, `/media/` → custom [`404.html`](../../client/public/404.html) with status 404 |
+| SPA | `VITE_PUBLIC_SURFACE=resume` — nav is portfolio only; router allows `/` and `/privacy`; other paths render the not-found page (Home + privacy only). Strictly read-only: `"send inquiry"` modal CTA and boot-time `/api/auth/me` session restore are disabled; direct contact chips remain |
+| Server SEO | `PUBLIC_SURFACE=resume` (set by `docker-compose.resume*.yml`) restricts `/sitemap.xml` to `/` and `/privacy` (skips news/tools/profile) and serves `/robots.txt` with `Disallow: /api` + `Sitemap: {BASE_URL}/sitemap.xml` without listing closed routes |
+| nginx | [`locations.resume.conf`](../../nginx/locations.resume.conf) proxies `GET`/`HEAD` `/api/resume`, `/api/github/repos`, `/api/status/ecosystem`, `/api/health`, `/robots.txt`, and `/sitemap.xml`. `/og/`, `/amp`, other `/api/*`, `/s/`, `/f/`, `/media/` → custom [`404.html`](../../client/public/404.html) with status 404 |
 | Headers | Still mounts [`security_headers.prod.conf`](../../nginx/security_headers.prod.conf) + HSTS (same as full prod) |
 | Services | `mongodb`, `redis`, `migrate`, `server`, `client`, `nginx` — 4 long-running containers, no `todobot` |
 | Database | MongoDB (`PRIMARY_DATABASE=mongodb`) |
@@ -208,6 +209,53 @@ Config test only (no VPS required):
 ```bash
 make prod-resume-nginx-test
 ```
+
+### Go-live checklist (VPS + Cloudflare)
+
+Use this checklist when provisioning the VPS and domain for the first CV-only cut (`make prod-resume-cloudflare`):
+
+1. **Host & firewall:** Install Docker Engine + Compose v2; lock UFW/firewall to SSH from your admin IP and ports `80`/`443` from Cloudflare IP ranges only (see [Cloudflare](/operations/cloudflare)).
+2. **Checkout & `.env`:** Check out `main` on the VPS, copy `.env.example` to `.env`, and set minimal V1 production values:
+   ```bash
+   APP_ENV=production
+   BASE_URL=https://your-domain
+   VITE_PUBLIC_ORIGIN=https://your-domain
+   CORS_ORIGINS=https://your-domain
+   JWT_SECRET=<32+ random chars>
+   FERNET_SECRET=<32+ distinct random chars>
+   MONGODB_PASSWORD=<16+ random chars>
+   REDIS_PASSWORD=<16+ random chars>
+   RUN_MIGRATIONS=false
+   RUN_SEED=false
+   UNTRUSTED_URL_TOOLS_ENABLED=false
+   LOG_REQUEST_BODIES=false
+   SENTRY_ENABLED=false
+   VITE_FIREBASE_ENABLED=false
+   GITHUB_PUBLIC_USERNAME=GlebLOrange
+   # Leave SWARM_BOARD_STATUS_URL empty until swarm-board telemetry is deployed
+   ```
+3. **Cloudflare DNS & Origin TLS:** Create proxied `A`/`AAAA` (`@`) and `CNAME` (`www`) records, set `SSL/TLS` mode to **`Full (strict)`**, generate a Cloudflare Origin Certificate, and save it on the host (`chmod 600 deploy/cloudflare/origin.pem deploy/cloudflare/origin.key`).
+4. **Boot & verify:**
+   ```bash
+   make prod-resume-nginx-test
+   make prod-resume-cloudflare
+   docker compose -f docker-compose.prod.yml ps
+
+   # Expected 200s
+   curl -sSI https://your-domain/ | head -n 20
+   curl -sSf https://your-domain/api/health
+   curl -sSf https://your-domain/api/resume | head -c 300
+   curl -sSf https://your-domain/api/github/repos | head -c 300
+   curl -sSf https://your-domain/robots.txt
+   curl -sSf https://your-domain/sitemap.xml
+
+   # Expected 404s (closed surface)
+   for p in /api/feedback /api/auth/me /api/ready /api/news /og/news/test /amp /s/x /f/x /media/x; do
+     printf "%-20s -> " "$p"
+     curl -s -o /dev/null -w "%{http_code}\n" "https://your-domain${p}"
+   done
+   ```
+5. **Browser check:** Open `https://your-domain/` and `https://your-domain/privacy` in DevTools — confirm zero 404 network calls on load, no `"send inquiry"` button, working Email/LinkedIn/GitHub/Telegram chips, working `download CV` print dialog, and `NotFoundPage` on `/tools` or `/login`.
 
 ---
 

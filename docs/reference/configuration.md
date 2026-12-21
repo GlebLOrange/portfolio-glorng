@@ -21,6 +21,7 @@ Keep `RUN_MIGRATIONS` / `RUN_SEED` in `.env` (or secrets) — avoid setting them
 | Variable | Default (example) | Purpose |
 |----------|-------------------|---------|
 | `APP_ENV` | `development` | `development`, `staging`, `production`, `test` |
+| `PUBLIC_SURFACE` | `""` | Set to `resume` for CV-only `/sitemap.xml` (`/` + `/privacy`) and `/robots.txt` (`Disallow: /api`). Set automatically by `docker-compose.resume*.yml` |
 | `APP_NAME` | `Gleb.Y` | Display name |
 | `BASE_URL` | `http://localhost` | Absolute URL for links and redirects; production must be public HTTPS |
 | `MEDIA_DIR` | `/app/media` | Uploaded file storage path |
