@@ -66,11 +66,6 @@ tmp/
 .cursor/setup-worktree-unix.sh
 .cursor/workspace-context/sessions/
 
-# --- vue-client ignore rules ---
-# Vue/Vite stack additions
-*.local
-.vite-inspect/
-
 # --- fastapi-server ignore rules ---
 # FastAPI/Python stack additions
 .hypothesis/
@@ -78,6 +73,11 @@ tmp/
 .nox/
 .benchmarks/
 site/
+
+# --- vue-client ignore rules ---
+# Vue/Vite stack additions
+*.local
+.vite-inspect/
 
 # --- overlay ignore rules ---
 # === OS & Editor Junk ===
@@ -150,16 +150,14 @@ client/npm-debug.log*
 .cursor/worktrees.json
 .cursor/setup-worktree-unix.sh
 .cursor/workspace-context/sessions/
-.cursor/workspace-context/index.yaml
-.cursor/workspace-context/workspace_context.md
 latestcommit.mdc
-
-# Local context-mode session store
-.github/context-mode/
 
 # Ephemeral agent review dumps
 .cursor-review-artifacts/
 .review-artifacts/
+
+# Celery & Background Jobs
+celerybeat-schedule*
 
 # Docker & Logs
 .docker-cache/
@@ -206,3 +204,8 @@ skills-lock.json
 .mcp.json
 !.cursor/mcp.json.example
 !.mcp.json.example
+
+# Local workspace context & context-mode state
+.cursor/workspace-context/index.yaml
+.cursor/workspace-context/workspace_context.md
+.github/context-mode/
