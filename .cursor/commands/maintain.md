@@ -22,11 +22,11 @@ $ARGUMENTS
 ```bash
 git fetch origin
 git status -sb
-git rev-list --left-right --count HEAD...origin/main
+git rev-list --left-right --count HEAD...origin/HEAD
 gh pr list --state open --label dependencies --limit 10
 ```
 
-Report how far behind/ahead of `origin/main` you are and any open Dependabot PRs. Do **not** auto-merge.
+Report how far behind/ahead of the remote default branch (`origin/dev` or `origin/main`) you are and any open Dependabot PRs. Do **not** auto-merge.
 
 ### 2. CI
 

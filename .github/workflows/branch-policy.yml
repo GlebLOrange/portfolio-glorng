@@ -1,0 +1,31 @@
+name: branch-policy
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  branch-policy:
+    name: branch-policy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce branch promotion flow
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$BASE_BRANCH" == "main" && "$HEAD_BRANCH" != "dev" ]]; then
+            echo "Pull requests into main must come from the dev branch (source was: ${HEAD_BRANCH})." >&2
+            exit 1
+          fi
+          if [[ "$BASE_BRANCH" == "dev" && "$HEAD_BRANCH" == "main" ]]; then
+            echo "Pull requests into dev must not come from main." >&2
+            exit 1
+          fi
+          echo "Branch policy satisfied: ${HEAD_BRANCH} -> ${BASE_BRANCH}."
