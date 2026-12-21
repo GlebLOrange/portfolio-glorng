@@ -1,5 +1,9 @@
 {
-  // Ceiling: this checkout only. No sibling repos, no auth files.
+  // Ceiling: this checkout plus read-only config skill bodies. No sibling app repos, no auth files, no config writes.
   "type": "workspace_readwrite",
-  "readBoundary": "workspace"
+  "readBoundary": "workspace",
+  "additionalReadPaths": [
+    "~/projects/config/ai-configuration/skills",
+    "~/projects/config/apps/portfolio-glorng/skills"
+  ]
 }
