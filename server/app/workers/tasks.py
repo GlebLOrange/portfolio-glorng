@@ -274,6 +274,8 @@ async def publish_news_telegram(article_id: int) -> None:
 
 async def run_health_checks() -> None:
     """Probe due health monitors."""
+    if not get_settings().UNTRUSTED_URL_TOOLS_ENABLED:
+        return
     from app.services.health_checker import HealthMonitorService
 
     registry = await get_worker_registry()

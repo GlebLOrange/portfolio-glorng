@@ -15,11 +15,11 @@ Daemon uses `fuse-overlayfs` and `default-cgroupns-mode: host` in `/etc/docker/d
 
 ## Compose overlay
 
-Nested Docker cannot apply Compose `deploy.resources` (cgroupv2 threaded mode). Always include `-f docker-compose.cloud-vm.yml`. That overlay must reset `deploy` and set `cgroup: host` for **every** service you start — including `mongodb` and `rabbitmq` — or containers fail with `cannot enter cgroupv2 ... it is in threaded mode`.
+Nested Docker cannot apply Compose `deploy.resources` (cgroupv2 threaded mode). Always include `-f docker-compose.cloud-vm.yml`. That overlay must reset `deploy` and set `cgroup: host` for **every** service you start — including `mongodb` and `redis` — or containers fail with `cannot enter cgroupv2 ... it is in threaded mode`.
 
 ```bash
-# Lite: API in Docker (no RabbitMQ / client container)
-docker compose -f docker-compose.yml -f docker-compose.lite.yml -f docker-compose.cloud-vm.yml up -d mongodb redis redis-cache server nginx
+# Lite: API in Docker (no client container)
+docker compose -f docker-compose.yml -f docker-compose.lite.yml -f docker-compose.cloud-vm.yml up -d mongodb redis server nginx
 
 # Ultra-lite: host API
 docker compose -f docker-compose.yml -f docker-compose.ultra-lite.yml -f docker-compose.cloud-vm.yml up -d mongodb redis
@@ -27,8 +27,6 @@ make dev-ultra-lite-server
 ```
 
 Equivalent to `make dev-lite` / `make dev-ultra-lite-infra` plus the cloud overlay.
-
-Elasticsearch search: add `-f docker-compose.search.yml` and `--profile search`, and set `ELASTICSEARCH_URL=http://elasticsearch:9200` in `.env`. Leave `ELASTICSEARCH_URL` empty for lite mode.
 
 ## Host backend checks
 

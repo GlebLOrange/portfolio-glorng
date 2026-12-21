@@ -15,14 +15,6 @@ services:
         - type=local,src=.docker-cache/server
       cache_to:
         - type=local,dest=.docker-cache/server,mode=max
-  worker:
-    build:
-      cache_from:
-        - type=local,src=.docker-cache/server
-  beat:
-    build:
-      cache_from:
-        - type=local,src=.docker-cache/server
   todobot:
     build:
       cache_from:

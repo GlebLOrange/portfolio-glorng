@@ -16,7 +16,7 @@ const PLATFORM_ENTRIES: readonly PlatformEntry[] = [
   {
     slug: "news",
     title: "news digest",
-    subtitle: "celery + rss ingestion pipeline",
+    subtitle: "scheduled rss ingestion pipeline",
     to: "/news",
   },
   {
