@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 
 import ResumeDocumentView from "@/components/resume/ResumeDocumentView.vue";
+import LiveEcosystemCard from "@/components/tools/LiveEcosystemCard.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
 import { useCachedApi } from "@/composables/useCachedApi";
 import { useResumeCvActions } from "@/composables/useResumeCvActions";
@@ -122,6 +123,9 @@ onUnmounted(() => {
           retry-label="Retry"
           @retry="loadResume"
         />
+      </div>
+      <div class="site-header-shell mx-auto flex w-full justify-end px-6 pt-2 empty:hidden print:hidden">
+        <LiveEcosystemCard compact />
       </div>
     </template>
   </ResumeDocumentView>

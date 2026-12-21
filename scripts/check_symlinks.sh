@@ -12,6 +12,8 @@ allowed_prefixes=(
   # Shared agent config (Cursor / Antigravity / Claude) — see .agents/, .claude/
   "./.agents/"
   "./.claude/"
+  "./.cursor/skills/"
+  "./.cursor/agents/"
   "./.cursor/mcp.json"
   "./.mcp.json"
 )

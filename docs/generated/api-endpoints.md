@@ -5,7 +5,7 @@
 
 Auto-generated from the FastAPI OpenAPI schema (`create_app().openapi()`). Download the raw schema: [openapi.json](/openapi.json).
 
-**139** operations.
+**140** operations.
 
 | Method | Path | Tags | Summary |
 |--------|------|------|---------|
@@ -53,6 +53,7 @@ Auto-generated from the FastAPI OpenAPI schema (`create_app().openapi()`). Downl
 | `GET` | `/api/resume/profile` | resume | Get filtered shareable resume profile |
 | `GET` | `/api/resume/recruiter-profile` | resume | Get recruiter profile text |
 | `GET` | `/api/search` | search | Keyword search over public indexed content |
+| `GET` | `/api/status/ecosystem` | status | Live ecosystem service status |
 | `GET` | `/api/time-date-weather-location/config` | weather | Get Weather Config |
 | `GET` | `/api/time-date-weather-location/locations` | weather | List Weather Locations |
 | `POST` | `/api/time-date-weather-location/locations` | weather | Add saved location |

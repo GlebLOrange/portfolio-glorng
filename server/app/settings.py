@@ -429,6 +429,11 @@ class Settings(BaseSettings):
     GITHUB_ALLOWED_USERS: Annotated[list[str], NoDecode]
     GITHUB_PUBLIC_USERNAME: str
 
+    # Swarm Board live ecosystem status (sanitized public endpoint)
+    SWARM_BOARD_STATUS_URL: str = ""
+    SWARM_BOARD_STATUS_TTL_SECONDS: int = 15
+    SWARM_BOARD_STATUS_TIMEOUT_SECONDS: float = 2.0
+
     # Donations
     STRIPE_LINK: str = ""
     STRIPE_SECRET_KEY: str = ""

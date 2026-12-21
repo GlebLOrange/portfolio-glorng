@@ -775,6 +775,127 @@
         "title": "DonationsConfigResponse",
         "type": "object"
       },
+      "EcosystemServiceStatus": {
+        "description": "Allow-listed public service state returned by swarm-board.",
+        "properties": {
+          "desired": {
+            "enum": [
+              "running",
+              "stopped"
+            ],
+            "title": "Desired",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "probe": {
+            "enum": [
+              "up",
+              "down",
+              "unknown"
+            ],
+            "title": "Probe",
+            "type": "string"
+          },
+          "sync": {
+            "enum": [
+              "synced",
+              "syncing",
+              "error",
+              "unknown"
+            ],
+            "title": "Sync",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "desired",
+          "probe",
+          "sync"
+        ],
+        "title": "EcosystemServiceStatus",
+        "type": "object"
+      },
+      "EcosystemStatusCounts": {
+        "description": "Aggregate probe and sync counters.",
+        "properties": {
+          "down": {
+            "default": 0,
+            "title": "Down",
+            "type": "integer"
+          },
+          "error": {
+            "default": 0,
+            "title": "Error",
+            "type": "integer"
+          },
+          "syncing": {
+            "default": 0,
+            "title": "Syncing",
+            "type": "integer"
+          },
+          "unknown": {
+            "default": 0,
+            "title": "Unknown",
+            "type": "integer"
+          },
+          "up": {
+            "default": 0,
+            "title": "Up",
+            "type": "integer"
+          }
+        },
+        "title": "EcosystemStatusCounts",
+        "type": "object"
+      },
+      "EcosystemStatusResponse": {
+        "description": "Public response for GET /api/status/ecosystem.",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/EcosystemStatusCounts"
+          },
+          "service_count": {
+            "default": 0,
+            "title": "Service Count",
+            "type": "integer"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/EcosystemServiceStatus"
+            },
+            "title": "Services",
+            "type": "array"
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "title": "EcosystemStatusResponse",
+        "type": "object"
+      },
       "EmailEnvelope": {
         "description": "Non-secret From / Reply-To for the send-email tool UI.",
         "example": {
@@ -10090,6 +10211,78 @@
         "summary": "Keyword search over public indexed content",
         "tags": [
           "search"
+        ]
+      }
+    },
+    "/api/status/ecosystem": {
+      "get": {
+        "description": "Sanitized, cached proxy of swarm-board's GET /api/public/status. Degrades cleanly with available=false when unconfigured or unreachable.",
+        "operationId": "ecosystem_status_api_status_ecosystem_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EcosystemStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Live ecosystem service status",
+        "tags": [
+          "status"
         ]
       }
     },
