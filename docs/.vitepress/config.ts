@@ -7,8 +7,9 @@ export default defineConfig({
   title: "Gleb.Y",
   description: "Developer portfolio and personal platform documentation",
   base,
-  // Local Gortex export dumps + ownership README — not handbook pages.
-  srcExclude: ["architecture/**"],
+  // Local Gortex export dumps + agent context bus — not handbook pages.
+  srcExclude: ["architecture/**", "agent-context.md"],
+  lastUpdated: true,
 
   // Enforce handbook routes; allow localhost how-tos and repo-relative source links
   // (../../server/…, ../../AGENTS.md) which are outside the VitePress root.
@@ -33,6 +34,14 @@ export default defineConfig({
   ],
   themeConfig: {
     logo: { src: `${base}brand/gy-logo-512.png`, alt: "Gleb.Y" },
+    search: {
+      provider: "local",
+    },
+    editLink: {
+      pattern:
+        "https://github.com/GlebLOrange/portfolio-glorng/edit/dev/docs/:path",
+      text: "Edit this page on GitHub",
+    },
     nav: [
       { text: "Guide", link: "/guide/getting-started" },
       { text: "Operations", link: "/operations/deployment" },

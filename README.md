@@ -1,6 +1,7 @@
 # Gleb.Y — Developer Portfolio & Personal Platform
 
 [![CI](https://github.com/GlebLOrange/portfolio-glorng/actions/workflows/ci.yml/badge.svg)](https://github.com/GlebLOrange/portfolio-glorng/actions/workflows/ci.yml)
+[![Docs Pages](https://github.com/GlebLOrange/portfolio-glorng/actions/workflows/docs-pages.yml/badge.svg)](https://github.com/GlebLOrange/portfolio-glorng/actions/workflows/docs-pages.yml)
 [![Security](https://github.com/GlebLOrange/portfolio-glorng/actions/workflows/security.yml/badge.svg)](https://github.com/GlebLOrange/portfolio-glorng/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -16,7 +17,9 @@ Minimal developer portfolio (Inter + zinc bento) built with FastAPI + Vue 3 + Mo
 First-time setup (`.env`, lite stack, seed): [Getting started](docs/guide/getting-started.md).
 
 ```bash
-make docs-dev   # local handbook → http://localhost:5173
+make                 # local lite stack (MongoDB, Redis, API, Nginx)
+make dev-lite-client # Vue 3 dev server → http://localhost:3000
+make docs-dev        # local VitePress handbook → http://localhost:5173
 ```
 
 ## Screenshots
@@ -46,8 +49,8 @@ After API or platform-registry changes, refresh generated docs: `make docs-gener
 
 - **Backend**: FastAPI, Motor (MongoDB), Redis, asyncio scheduler & in-process job queue
 - **Frontend**: Vue 3, Vite, TypeScript, Tailwind CSS, Pinia
-- **Proxy**: Nginx
-- **Tooling**: uv, Ruff, pytest, ESLint, Vitest, Playwright, Docker Compose
+- **Proxy & Docs**: Nginx, VitePress
+- **Tooling**: uv, Ruff, mypy, pytest, ESLint, Vitest, Playwright, Docker Compose
 
 ## Project structure
 
@@ -56,6 +59,8 @@ server/    FastAPI backend (:8000)
 client/    Vue 3 frontend (:3000)
 nginx/     Reverse proxy (:80)
 docs/      VitePress handbook
+scripts/   Doc generation, DB maintenance, ops & CI helpers
+deploy/    Production deployment assets (Cloudflare origin TLS mounts)
 ```
 
 ## Related repositories
@@ -63,14 +68,12 @@ docs/      VitePress handbook
 | Repo | Role |
 | --- | --- |
 | **This repo** | Public site, admin panel, Telegram todobot, and background workers. |
-| **config** (`~/projects/config`) | Machine settings and agent templates (synced here via `scripts/sync-repo.sh`). Desired run state for this service is a row in `config/catalog/services.yaml`, not a handbook document. |
-| **swarm-board** (`~/projects/swarm-board`) | Control-center UI. This site does not show service probes, hostnames, or action history. |
+| **config** (`~/projects/config`) | Machine settings and agent templates (synced here via `config`'s `scripts/sync-repo.sh`). Desired run state for this service is a row in `config/catalog/services.yaml`, not a handbook document. |
+| **swarm-board** (`~/projects/swarm-board`) | Control-center UI. This site surfaces only sanitized live ecosystem status (`/api/status/ecosystem`) — never internal hostnames, private probes, or action history. |
 
 ## Branches
 
-Feature branches use `ai/<short-kebab>` from **`dev`** (older remotes may still use `cursor/`). Open feature PRs with **base `dev`**. Agents do not open PRs into `main`; humans merge `dev` → `main` to ship. Do not commit or push to `main` unless asked. Details: [Contributing → Branch workflow](docs/guide/contributing.md#branch-workflow).
-
-Prefer only `main` / `dev` + the current checkout locally. When cleaning, remove unused worktrees first, then delete other local `ai/*` / abandoned `cursor/*` branches; leave remotes unless asked. Never delete a branch checked out in a live worktree. `git fetch --prune` drops stale remote-tracking refs; `git worktree prune` drops registrations whose directory is already gone.
+Feature branches use `ai/<short-kebab>` from **`dev`** (older remotes may still use `cursor/`). Open feature PRs with **base `dev`**. Agents do not open PRs into `main`; humans merge `dev` → `main` to ship. Details and local branch cleanup: [Contributing → Branch workflow](docs/guide/contributing.md#branch-workflow).
 
 ## License
 
