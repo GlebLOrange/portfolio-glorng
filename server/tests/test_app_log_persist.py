@@ -9,6 +9,7 @@ from app.core.app_log_persist import (
     stop_app_log_worker,
 )
 from app.db.documents.app_log import AppLog
+from app.db.mongo.migrate import _APP_LOGS_VALIDATOR
 from app.db.registry import DatabaseRegistry
 from app.settings import get_settings
 from tests.env_helpers import activate_env_file, scenario_env
@@ -87,3 +88,14 @@ async def test_repository_insert_many(registry: DatabaseRegistry) -> None:
     items, total = await registry.app_logs.list_events(level="error")
     assert total == 1
     assert items[0].message == "Failed"
+
+
+def test_app_logs_validator_allows_mongo_id() -> None:
+    """Strict $jsonSchema validators must allow MongoDB's auto-generated _id."""
+    schema = _APP_LOGS_VALIDATOR["$jsonSchema"]
+    properties = schema["properties"]
+    required = schema["required"]
+    assert isinstance(properties, dict)
+    assert isinstance(required, list)
+    assert properties["_id"] == {"bsonType": "objectId"}
+    assert set(required).issubset(properties.keys())
