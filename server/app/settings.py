@@ -508,6 +508,7 @@ class Settings(BaseSettings):
 
     # App
     APP_ENV: str
+    PUBLIC_SURFACE: str = ""
     LOG_LEVEL: str = "INFO"
     LOG_REQUESTS: bool
     LOG_REQUEST_BODIES: bool
@@ -520,6 +521,10 @@ class Settings(BaseSettings):
 
     # Weather
     WEATHER_DEFAULT_QUERY: str
+
+    def is_resume_surface(self) -> bool:
+        """Whether public SEO surface is restricted to the CV-only cut."""
+        return self.PUBLIC_SURFACE.strip().lower() == "resume"
 
     def stripe_checkout_enabled(self) -> bool:
         """Whether Stripe Checkout sessions can be created."""

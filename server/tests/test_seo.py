@@ -5,6 +5,8 @@ from httpx import AsyncClient
 
 from app.db.documents.news import NewsArticle
 from app.db.registry import DatabaseRegistry
+from app.main import app
+from app.settings import get_settings
 
 
 @pytest.mark.asyncio
@@ -99,3 +101,51 @@ async def test_robots_txt(client: AsyncClient) -> None:
     assert "Disallow: /calculator" in body
     assert "Disallow: /weather" in body
     assert "Sitemap: http://localhost/sitemap.xml" in body
+
+
+@pytest.mark.asyncio
+async def test_sitemap_xml_resume_surface(
+    client: AsyncClient,
+    registry: DatabaseRegistry,
+) -> None:
+    """Resume-only surface lists only / and /privacy and skips news articles."""
+    assert registry.news is not None
+    await registry.news.insert(_published_article(slug="hidden-in-resume-cut"))
+
+    override = get_settings().model_copy(update={"PUBLIC_SURFACE": "resume"})
+    app.dependency_overrides[get_settings] = lambda: override
+    try:
+        resp = await client.get("/sitemap.xml")
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
+
+    assert resp.status_code == 200
+    assert "application/xml" in resp.headers["content-type"]
+    body = resp.text
+    assert "<loc>http://localhost/</loc>" in body
+    assert "<loc>http://localhost/privacy</loc>" in body
+    assert "<loc>http://localhost/profile</loc>" not in body
+    assert "<loc>http://localhost/tools</loc>" not in body
+    assert "<loc>http://localhost/news</loc>" not in body
+    assert "hidden-in-resume-cut" not in body
+
+
+@pytest.mark.asyncio
+async def test_robots_txt_resume_surface(client: AsyncClient) -> None:
+    """Resume-only robots.txt disallows /api, links sitemap, and omits closed paths."""
+    override = get_settings().model_copy(update={"PUBLIC_SURFACE": "resume"})
+    app.dependency_overrides[get_settings] = lambda: override
+    try:
+        resp = await client.get("/robots.txt")
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
+
+    assert resp.status_code == 200
+    body = resp.text
+    assert "Allow: /" in body
+    assert "Disallow: /api" in body
+    assert "Sitemap: http://localhost/sitemap.xml" in body
+    assert "Disallow: /admin" not in body
+    assert "Disallow: /login" not in body
+    assert "Disallow: /calculator" not in body
+    assert "Disallow: /recipes" not in body

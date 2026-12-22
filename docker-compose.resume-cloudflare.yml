@@ -2,6 +2,9 @@
 # Resume-first + Cloudflare origin TLS. Apply after docker-compose.cloudflare.yml
 # so this nginx.conf and locations allowlist win.
 services:
+  server:
+    environment:
+      PUBLIC_SURFACE: resume
   client:
     build:
       args:

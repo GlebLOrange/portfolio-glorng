@@ -271,6 +271,7 @@ const sectionLinks = computed(() => {
 
         <div class="flex flex-wrap items-center gap-3">
           <BaseButton
+            v-if="!isResumeSurface"
             variant="hero"
             :icon="false"
             class="print:hidden"
@@ -285,6 +286,11 @@ const sectionLinks = computed(() => {
       </section>
     </div>
 
-    <FeedbackModal :open="inquiryOpen" intent="inquiry" @close="emit('close-inquiry')" />
+    <FeedbackModal
+      v-if="!isResumeSurface"
+      :open="inquiryOpen"
+      intent="inquiry"
+      @close="emit('close-inquiry')"
+    />
   </div>
 </template>

@@ -10,7 +10,7 @@ Python backend engineer building REST APIs, authentication, background workers, 
 
 Owns the path from data modeling and API design through tests, CI/CD, and deployment. Owns the Vue client when the product needs one.
 
-Live sample: this portfolio platform (auth, workers, search, OpenAPI, tests, CI).
+Portfolio sample: open-source FastAPI + Vue platform (auth, jobs, search, OpenAPI, tests, CI) — source on GitHub and architecture handbook on GitHub Pages.
 
 ## TECHNICAL SKILLS
 
@@ -42,7 +42,7 @@ Operate a public FastAPI + Vue hiring sample: cookie auth, CSRF, SSRF-safe fetch
 - Designed REST APIs with FastAPI, Pydantic validation, capability RBAC, fail-closed rate limiting, and OpenAPI docs.
 - Cookie auth with HttpOnly sessions, CSRF origin checks on mutating `/api` (staging/production), Bearer clients unaffected.
 - Outbound fetches cannot reach private networks; covered by unit tests (SSRF-safe public DNS path).
-- Celery/Redis workers for email, task automation, news ingest, and cleanup without blocking API requests.
+- Mongo-polled asyncio scheduler and atomic leases for reminders, Google Calendar sync, news ingest, and cleanup without blocking API requests.
 - Multi-service Docker Compose + Nginx; GitHub Actions CI (Ruff, mypy, pytest, security checks, e2e); Sentry and opt-in OpenTelemetry.
 
 ### Freelance Backend & Full-Stack Engineer
@@ -77,15 +77,6 @@ Approach: Resolve public DNS off the event loop, connect to that IP with Host + 
 Result: Fail-closed public fetch with unit coverage for SNI, relative redirects, and off-loop DNS — used by outbound tool paths.
 
 Code: https://github.com/GlebLOrange/portfolio-glorng/blob/main/server/app/core/url_safety.py
-
-## EDUCATION
-
-### [Degree, course, or focus]
-**[School or provider] | [Years]**
-
-- Relevant to Python / FastAPI work: [APIs, databases, async, or systems you can discuss].
-
-<!-- Drop this section from a sent PDF until the brackets above are real facts. -->
 
 ## ADDITIONAL
 
