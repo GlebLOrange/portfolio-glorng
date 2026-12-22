@@ -1,6 +1,6 @@
 # Platform overview
 
-Gleb.Y is a **personal platform** where the same domain services power the public portfolio, admin panel, Telegram todobot, and Celery background workers.
+Gleb.Y is a **personal platform** where the same domain services power the public portfolio, admin panel, Telegram todobot, and background workers (embedded asyncio scheduler + in-process job queue).
 
 Channels, data stores, and the module-as-service pattern: [Architecture](/guide/architecture).
 
@@ -20,7 +20,7 @@ Categories match [`registry.py`](../../server/app/platform/registry.py). Live sl
 |--------|------------------------------|
 | **Productivity** | Email, Expenses |
 | **Content** | Recipes, News, File share, URL shortener |
-| **Utilities** | Calculator, Password / QR generators, Weather, Video download, AI chat, … |
+| **Utilities** | Calculator, Password / QR generators, Weather, AI chat, Data extract, Health checker |
 | **Operations** | Feedback, Audit, App logs, Search, API docs, DB maintenance |
 
 **Tasks** are not a platform-tool slug. Capture and reminders run through the Telegram todobot (and Calendar sync); there is no tasks admin HTTP API. See [Telegram + tasks + calendar sync](/guide/telegram-tasks-calendar).

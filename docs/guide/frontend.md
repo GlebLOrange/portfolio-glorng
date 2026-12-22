@@ -83,7 +83,7 @@ Shared UI primitives live in `client/src/components/ui/` (`BaseButton`, `BaseInp
 
 **Tool chrome:** `.page-tool-body` centers children; `CollapsibleUsageGuide` stays within `.page-tool-actions` width. URL shortener hides clicks in the UI only (server still increments). Sitewide: every button gets an action-matching SVG (including calculator keys and ghost chrome; already icon-only controls stay as-is); inputs use visible labels, not aria/placeholder-only names.
 
-**Tools hub:** Category buckets (utils / content / server) on `/tools`. Utils open as standalone public `PageShell` pages (tools breadcrumb, back to `/tools`, `max-w-5xl`). Content and server stay card spoilers (`<details>`); admin/edit tiles only for a superuser. Route `meta.requiresAuth` for `/vid-download` and `/tools/send-email` is unchanged.
+**Tools hub:** Category buckets (utils / content / server) on `/tools`. Utils open as standalone public `PageShell` pages (tools breadcrumb, back to `/tools`, `max-w-5xl`). Content and server stay card spoilers (`<details>`); admin/edit tiles only for a superuser. Route `meta.requiresAuth` for `/tools/send-email` is unchanged.
 
 **Visual language:** Zinc grayscale, self-hosted Inter, JetBrains Mono accents, and a light default theme (`glorng-color-theme`). Light tokens: page `#ffffff`, ink `#09090b`, muted `#71717a`, surface `#fafafa`, hairline `#e4e4e7`. Dark rebuild: page `#09090b`, card `#18181b`, hairline `#27272a`, text `#fafafa`, muted `#a1a1aa`.
 
