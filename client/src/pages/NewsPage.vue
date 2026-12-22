@@ -61,7 +61,7 @@ watch(page, () => {
     body-width="full"
     surface="editorial"
     visible-heading
-    description="Curated worldwide tech and industry headlines ingested automatically via Celery workers."
+    description="Curated worldwide tech and industry headlines ingested automatically on a scheduled pipeline."
   >
     <ListSkeleton
       v-if="listLoading"

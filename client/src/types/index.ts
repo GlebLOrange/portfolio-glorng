@@ -1,5 +1,6 @@
 export * from "./api";
 export * from "./dataExtract";
+export * from "./ecosystem";
 
 import type { ContactLinkId } from "@/constants/contactMeta";
 

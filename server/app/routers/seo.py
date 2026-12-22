@@ -23,6 +23,13 @@ _PUBLIC_PATHS: tuple[tuple[str, str], ...] = (
     ("/privacy", "monthly"),
 )
 
+_RESUME_PUBLIC_PATHS: tuple[tuple[str, str], ...] = (
+    ("/", "weekly"),
+    ("/privacy", "monthly"),
+)
+
+_RESUME_ROBOTS_DISALLOW: tuple[str, ...] = ("/api",)
+
 
 def _public_paths() -> tuple[tuple[str, str], ...]:
     """Static sitemap paths."""
@@ -50,9 +57,11 @@ def _url_entry(loc: str, changefreq: str, lastmod: str | None = None) -> str:
 )
 async def sitemap_xml(registry: DbRegistry, settings: AppSettings) -> Response:
     base = settings.BASE_URL.rstrip("/")
-    static_urls = [_url_entry(f"{base}{path}", freq) for path, freq in _public_paths()]
+    is_resume = settings.is_resume_surface()
+    paths = _RESUME_PUBLIC_PATHS if is_resume else _public_paths()
+    static_urls = [_url_entry(f"{base}{path}", freq) for path, freq in paths]
     news_urls: list[str] = []
-    if registry.news is not None:
+    if not is_resume and registry.news is not None:
         articles = await registry.news.list_articles(status="published", limit=1_000)
         news_urls = [
             _url_entry(
@@ -154,10 +163,13 @@ async def profile_og_html(
 )
 async def robots_txt(settings: AppSettings) -> PlainTextResponse:
     base = settings.BASE_URL.rstrip("/")
+    disallow = (
+        _RESUME_ROBOTS_DISALLOW if settings.is_resume_surface() else _ROBOTS_DISALLOW
+    )
     lines = [
         "User-agent: *",
         "Allow: /",
-        *[f"Disallow: {path}" for path in _ROBOTS_DISALLOW],
+        *[f"Disallow: {path}" for path in disallow],
         f"Sitemap: {base}/sitemap.xml",
     ]
     return PlainTextResponse("\n".join(lines) + "\n")

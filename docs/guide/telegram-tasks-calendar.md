@@ -21,8 +21,8 @@ flowchart LR
   queue --> sync[sync_task_to_google]
   creds --> sync
   sync --> gcal[Google Calendar]
-  celery[Celery send_reminder] --> user
-  reminders --> celery
+  sched[Embedded scheduler send_reminder] --> user
+  reminders --> sched
 ```
 
 ## Telegram bot process
@@ -125,8 +125,8 @@ Legacy `status:` callbacks (complete / not / postponed) still work for old messa
 ## Telegram reminders (parallel to Calendar popups)
 
 - On create: fixed offsets **0 + 90 + 60 + 30** minutes before `scheduled_at` (`DEFAULT_EARLY_REMINDER_MINUTES` in [`task.py`](../../server/app/services/task.py)); past offsets are skipped
-- Reminder rows scheduled via Celery (`schedule_reminder`)
-- Worker [`send_reminder`](../../server/app/workers/tasks.py) DMs the bot with `reminder_actions` keyboard
+- Reminder rows stored in MongoDB (`schedule_reminder`) and polled every 15s by [`scheduler.py`](../../server/app/workers/scheduler.py)
+- Task [`send_reminder`](../../server/app/workers/tasks.py) DMs the bot with `reminder_actions` keyboard
 - Calendar event popups are derived from the **same** unsent reminder offsets when syncing (`_reminder_minutes_for_task` in [`calendar.py`](../../server/app/services/calendar.py))
 
 So Telegram ping and Google popup are aligned by design, but delivered by different channels.
@@ -143,8 +143,8 @@ Drain path [`process_sync_queue`](../../server/app/workers/tasks.py):
 
 Two ways drain runs:
 
-- **Immediate**: `enqueue_calendar_sync` → `_kick_calendar_sync_drain` (in-process `await process_sync_queue()` — works without a Celery worker; see [Development](/guide/development))
-- **Periodic**: Celery beat `process-sync-queue` every **2 minutes** when worker is running and eager is off
+- **Immediate**: `enqueue_calendar_sync` → `_kick_calendar_sync_drain` (in-process `await process_sync_queue()` — see [Development](/guide/development))
+- **Periodic**: embedded scheduler `process-sync-queue` every **30 seconds** inside `todobot`
 - **Ops job**: `make sync` / db-maintenance “calendar sync” drains one batch (max 10)
 
 What gets written to Google: event `summary=title`, start=`scheduled_at`, end=`scheduled_at + 30 minutes` (UTC), description/location, custom popup reminders (including 0-minute). `CREATE` stores `google_event_id` on the task.
@@ -157,7 +157,7 @@ What gets written to Google: event `summary=title`, start=`scheduled_at`, end=`s
 - **Todobot** = primary UX for create/manage/remind + OAuth entry
 - **Tasks** = source of truth
 - **google_sync_queue** = durable outbox Task → Calendar
-- **Celery** = Telegram reminder delivery + periodic sync/overdue cleanup
+- **Embedded scheduler** = Telegram reminder delivery + periodic sync/overdue cleanup inside `todobot`
 - **26 October 2026:** Priority-1 capture is an idle one-shot message (title + day + time) → local task + 30-minute Calendar event + at-start Telegram reminder. No Google Tasks API. `/month` is a text busy-day grid, not a site calendar.
 - **25 October 2026:** Sync now only drains pending queue rows — it does not backfill tasks that never got a CREATE enqueue (e.g. seed via plain `create_task`). Calendar create on task save requires `create_with_sync` + linked Google creds; Telegram “notify” is confirm reply + scheduled reminders, not a sync ack.
 

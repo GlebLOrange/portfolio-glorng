@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from "vue-router";
 
 import CloseIcon from "@/components/icons/CloseIcon.vue";
 import PageShell from "@/components/layout/PageShell.vue";
+import LiveEcosystemCard from "@/components/tools/LiveEcosystemCard.vue";
 import ToolsCatalogSection from "@/components/tools/ToolsCatalogSection.vue";
 import ToolsHubBoard from "@/components/tools/ToolsHubBoard.vue";
 import ToolTileGrid from "@/components/tools/ToolTileGrid.vue";
@@ -197,6 +198,7 @@ function sectionCount(section: ToolsPageSection): number {
       </template>
     </EmptyState>
     <div v-else class="space-y-6">
+      <LiveEcosystemCard id="live-systems" />
       <ToolsHubBoard v-if="showHub" :tools="hubTools" />
       <ToolsCatalogSection
         v-for="section in tileSections"

@@ -13,7 +13,6 @@ flowchart LR
     RecipesRead["GET /api/tools/recipes"]
     ShortCreate["POST /api/tools/url-shortener"]
     QrGen["POST /api/tools/qr-generator"]
-    VidDl["POST /api/tools/vid-download"]
     Weather["GET /api/time-date-weather-location/*"]
     Search["GET/POST /api/search/*"]
     Feedback["POST /api/feedback"]
@@ -62,7 +61,7 @@ Permissions are assigned only via admin user management (`/api/admin/users` — 
 These reuse the same service layer but are not REST “site API tools”:
 
 - **Telegram todobot** — tasks, reminders, Google Calendar OAuth, quick expenses (`/spend`, `/expenses`)
-- **Celery worker/beat** — reminders, calendar sync queue drain, cleanup
+- **Embedded asyncio scheduler & in-process job queue** — reminders, calendar sync queue drain, expired-share cleanup, transactional email dispatch
 
 Flow detail: [Telegram + tasks + calendar sync](/guide/telegram-tasks-calendar). Drain a sync batch with `make sync` or the db-maintenance calendar-sync job.
 

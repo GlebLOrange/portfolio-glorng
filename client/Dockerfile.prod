@@ -27,7 +27,9 @@ ENV VITE_PUBLIC_ORIGIN=$VITE_PUBLIC_ORIGIN \
 RUN npm run build
 
 FROM nginx:1.31.10-alpine
-RUN adduser -D appuser
+RUN adduser -D appuser \
+    && mkdir -p /usr/share/nginx/html \
+    && chown -R appuser:appuser /usr/share/nginx/html
 USER appuser
 COPY --from=build /app/dist /dist
 

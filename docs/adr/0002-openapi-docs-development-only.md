@@ -9,7 +9,7 @@ FastAPI can expose Swagger UI, ReDoc, and `/openapi.json` in every environment. 
 
 ## Decision
 
-Mount `/api/docs`, `/api/redoc`, and `/api/openapi.json` **only when `APP_ENV=development`**. For static handbook consumers, export OpenAPI via `make docs-generate` into `docs/generated/` (and `docs/public/openapi.json` for download).
+Mount `/api/docs`, `/api/redoc`, and `/api/openapi.json` **only when `APP_ENV=development`**. For static handbook consumers, export OpenAPI via `make docs-generate` into `docs/public/openapi.json` (downloadable at `/openapi.json`) and `docs/generated/api-endpoints.md`.
 
 ## Consequences
 

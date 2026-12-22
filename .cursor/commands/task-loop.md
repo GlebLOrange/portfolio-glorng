@@ -8,7 +8,7 @@ $ARGUMENTS
 
 If empty, ask once for the task text and stop.
 
-For every implementation task, the parent creates a fresh `ai/<slug>` branch from current HEAD, even when already on an `ai/*` branch. Never reuse an existing branch; stop if the chosen name exists. Do not commit, push, or perform PR actions unless the user explicitly requests that exact action.
+For every implementation task, the parent creates a fresh `ai/<slug>` branch off `dev` (or current HEAD / default branch when no `dev` branch exists), even when already on an `ai/*` branch. Never reuse an existing branch; stop if the chosen name exists. Do not commit, push, or perform PR actions unless the user explicitly requests that exact action.
 
 ## 1 — Manager (Assign)
 
@@ -28,7 +28,7 @@ Wait for TASK yaml. If recommendations instead, ask once for Assign-mode yaml on
 
 ## 2 — Branch
 
-Create a fresh `ai/<slug>` branch from current HEAD using `branch_hint` (or a short kebab); stop if that branch name already exists.
+Create a fresh `ai/<slug>` branch off `dev` (or current HEAD / default branch when no `dev` branch exists) using `branch_hint` (or a short kebab); stop if that branch name already exists.
 
 ## 3 — Developer
 

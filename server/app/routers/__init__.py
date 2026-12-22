@@ -6,6 +6,7 @@ from app.routers.admin.users import router as admin_users_router
 from app.routers.auth import router as auth_router
 from app.routers.callbacks import router as callbacks_router
 from app.routers.donations import router as donations_router
+from app.routers.ecosystem import router as ecosystem_router
 from app.routers.feedback import router as feedback_router
 from app.routers.github import router as github_router
 from app.routers.github_public import router as github_public_router
@@ -43,6 +44,11 @@ api_router.include_router(
     donations_router,
     prefix="/donations",
     tags=["donations"],
+)
+api_router.include_router(
+    ecosystem_router,
+    prefix="/status",
+    tags=["status"],
 )
 api_router.include_router(
     callbacks_router,

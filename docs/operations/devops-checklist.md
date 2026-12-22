@@ -8,7 +8,7 @@ Tests, builds, and scans run **only** after a merge from protected `dev` into `m
 
 | Area | Current posture |
 |------|-----------------|
-| **PR into `main`** | Requires head branch **`dev`** via [`dev-source-branch`](../../.github/workflows/dev-source-branch.yml) (ruleset `main-2`). No lint/test/build on the PR. |
+| **PR into `main`** | Requires head branch **`dev`** via [`branch-policy`](../../.github/workflows/branch-policy.yml) (ruleset `main-2`). No lint/test/build on the PR. |
 | **Ruleset** `main-protection` | **Active**: PR required, no force-push/delete. Does **not** require `gitleaks` or `ci-ok` on the PR (those run after merge). |
 | **Rulesets** `dev-1` / `dev-2` | **Active**: protect `dev` from deletion and force-push. |
 | **CI** [`ci.yml`](../../.github/workflows/ci.yml) | Push to `main` + main gate → lint, unit, build, redis (`nightly` via `workflow_call`), aggregator **`ci-ok`**. |
@@ -38,7 +38,7 @@ Workflow inventory and local test tiers: [Testing](/reference/testing). Deploy r
 | **EDOT / OTLP** | Opt-in `elastic-opentelemetry`; entrypoint wraps with `opentelemetry-instrument` when `OTEL_EXPORTER_OTLP_ENDPOINT` is set; Compose sets `OTEL_SERVICE_NAME` per process | Elastic managed OTLP or EDOT Collector + API key/headers | Leave endpoint empty in lite |
 | **Prometheus** | — | — | Covered by EDOT OTLP metrics when configured; no separate scrape stack |
 | **Grafana** | — | — | Use Elastic Observability + Sentry + logs |
-| **Sentry** | Server + client SDKs; vite plugin when token set; optional [`sentry-release`](../../.github/workflows/sentry-release.yml) workflow | DSN + auth token secrets; release string alignment | Never add classic `elastic-apm` alongside EDOT; Celery traces via EDOT when enabled |
+| **Sentry** | Server + client SDKs; vite plugin when token set; optional [`sentry-release`](../../.github/workflows/sentry-release.yml) workflow | DSN + auth token secrets; release string alignment | Never add classic `elastic-apm` alongside EDOT; background job traces via EDOT when enabled |
 
 ## Quick links
 

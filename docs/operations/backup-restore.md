@@ -4,7 +4,7 @@ Automated backups and manual prod → dev restore.
 
 ## Daily backup script
 
-[`scripts/db_maintenance.sh`](../../scripts/db_maintenance.sh) backs up **MongoDB** (primary), Redis, and media, rotates old files, verifies dumps, optionally copies offsite, then runs migrations. When `ENABLE_POSTGRES=true`, it also backs up Postgres (secondary). Dumps run **before** migrate so a failed migrate still leaves a pre-change archive.
+[`scripts/db_maintenance.sh`](../../scripts/db_maintenance.sh) backs up **MongoDB** (primary), Redis, and media, rotates old files, verifies dumps, optionally copies offsite, then runs migrations. Dumps run **before** migrate so a failed migrate still leaves a pre-change archive.
 
 ```bash
 make backup           # run once
@@ -20,15 +20,14 @@ Superusers can open **db maintenance** under `/admin` and pick a job (`backup`, 
 | Asset | When | Output path pattern |
 |-------|------|---------------------|
 | MongoDB archive | Always | `backups/mongodb/proj_portfolio_mongo_YYYY-MM-DD_HHMM.archive.gz` |
-| Postgres | `ENABLE_POSTGRES=true` | `backups/postgres/proj_portfolio_YYYY-MM-DD_HHMM.dump.gz` |
 | Redis RDB | Always | `backups/redis/proj_portfolio_redis_*.rdb` |
 | Media volume | Always | `backups/media/proj_portfolio_media_*.tar.gz` |
 
-Symlinks `*_latest.*` point to the newest dump per type. Mongo, Postgres, and media keep Sunday copies for `BACKUP_RETENTION_WEEKS`. Redis stays on daily retention only.
+Symlinks `*_latest.*` point to the newest dump per type. Mongo and media keep Sunday copies for `BACKUP_RETENTION_WEEKS`. Redis stays on daily retention only.
 
 On success the script writes `backups/LAST_SUCCESS` (UTC ISO stamp). Cron also runs `--check-stale` (default noon) and Telegram-alerts if that stamp is missing or older than `BACKUP_STALE_HOURS` (default 26). Notify uses host `curl` to Telegram (`TELEGRAM_BOT_CHAT_TOKEN` + `TELEGRAM_ALLOWED_USER_ID`) — it does not need the API container.
 
-**Not source of truth:** Elasticsearch (rebuild with `make reindex-search`), Redis sessions/rate-limits (optional), `.env` (password manager — never next to dumps).
+**Not source of truth:** Redis sessions/rate-limits (optional), `.env` (password manager — never next to dumps).
 
 ### Configuration (`.env`)
 
@@ -36,19 +35,17 @@ On success the script writes `backups/LAST_SUCCESS` (UTC ISO stamp). Cron also r
 |----------|---------|---------|
 | `MONGODB_USER` / `MONGODB_PASSWORD` | — | Required for Mongo dump/verify |
 | `REDIS_PASSWORD` | — | Required for Redis dump |
-| `ENABLE_POSTGRES` | `false` | When `true`, also dump/verify Postgres |
-| `POSTGRES_*` | — | Required only when Postgres backups are enabled |
 | `BACKUP_DIR` | `./backups` | Root backup directory |
-| `BACKUP_COMPOSE_FILE` | `docker-compose.prod.yml` | Compose file for `mongodb` / `redis` / optional `db` |
+| `BACKUP_COMPOSE_FILE` | `docker-compose.prod.yml` | Compose file for `mongodb` / `redis` |
 | `BACKUP_RETENTION_DAYS` | `7` | Daily retention |
-| `BACKUP_RETENTION_WEEKS` | `4` | Weekly Sunday copies kept longer (Mongo/Postgres/media) |
+| `BACKUP_RETENTION_WEEKS` | `4` | Weekly Sunday copies kept longer (Mongo/media) |
 | `BACKUP_NOTIFY` | `true` | Telegram notify on result (host curl; no API container) |
 | `BACKUP_STALE_HOURS` | `26` | `--check-stale` fails when LAST_SUCCESS is older |
 | `BACKUP_TIMEZONE` | `Europe/Warsaw` | Cron timezone |
 | `BACKUP_OFFSITE_CMD` | _(empty)_ | Shell command after verify (e.g. rsync); failure fails the run |
 | `BACKUP_REQUIRE_OFFSITE` | `false` | When `true`, fail if `BACKUP_OFFSITE_CMD` is empty (use on prod) |
 
-The script brings up `mongodb` and `redis` before dumping. With Postgres enabled it uses `--profile postgres` for the `db` service. Empty dumps fail; `.gz` archives are checked with `gzip -t`. Cron install injects `PATH`/`HOME` so `docker compose` resolves under cron (`BACKUP_CRON_PATH` / `BACKUP_CRON_HOME` override).
+The script brings up `mongodb` and `redis` before dumping. Empty dumps fail; `.gz` archives are checked with `gzip -t`. Cron install injects `PATH`/`HOME` so `docker compose` resolves under cron (`BACKUP_CRON_PATH` / `BACKUP_CRON_HOME` override).
 
 ### Operator loop (durable)
 
@@ -130,25 +127,11 @@ Skip Redis restore unless you need blacklist/rate-limit replay from that point i
 
 ## Pull prod backup to local dev
 
-[`scripts/pull_prod_db.sh`](../../scripts/pull_prod_db.sh) — **manual only**, never schedule on production. This path restores **Postgres** dumps into local secondary Postgres.
-
-```bash
-# .env
-CONFIRM_PROD_PULL=1
-PROD_BACKUP_PATH=/path/to/glorng_latest.dump.gz
-# or fetch via SSH:
-# PROD_SSH_HOST=user@prod-host
-# PROD_BACKUP_DIR=/var/backups/glorng/postgres/glorng_latest.dump.gz
-
-make db-pull-prod
-```
-
 For Mongo prod → local, copy the `.archive.gz` and use `mongorestore` against local `mongodb` (same flags as above, with the lite/dev compose file).
 
 ## Restore notes
 
 - **MongoDB:** use `mongorestore --archive --drop` as above; full-instance archives restore all databases in the dump. Drill on a separate `-p` project first.
-- **Postgres:** use `pg_restore` against a stopped or empty target DB (script handles the local secondary flow).
 - **Redis:** skip unless needed; replace `dump.rdb` only during maintenance — token blacklist and rate-limit state will match backup time.
 - **Media:** extract tarball into a spare directory or volume first; only then into live `MEDIA_DIR`.
 

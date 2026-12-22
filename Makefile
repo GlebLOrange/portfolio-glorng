@@ -1,6 +1,6 @@
 .PHONY: dev rebuild dev-lite dev-lite-client dev-docker docs-dev docs-build docs-generate adr-new
 .PHONY: dev-ultra-lite-infra dev-ultra-lite-server dev-bot dev-full
-.PHONY: prod prod-cloudflare prod-resume prod-resume-cloudflare prod-resume-nginx-test test lint lint-check type-check check check-symlinks check-communities-drift migrate db-init db-init-ultra-lite db-reset seed-db seed-db-ultra-lite reindex-search backup backup-install db-pull-prod down logs bot-logs
+.PHONY: prod prod-cloudflare prod-resume prod-resume-cloudflare prod-resume-nginx-test test lint lint-check type-check check check-symlinks check-communities-drift migrate db-init db-init-ultra-lite db-reset seed-db seed-db-ultra-lite reindex-search backup backup-install down logs bot-logs
 .PHONY: maintenance sync cleanup logs-rotate docker-maintain update ops-self-check restore-drill
 .PHONY: update-deps
 
@@ -168,9 +168,6 @@ ops-self-check:
 
 backup-install:
 	bash scripts/install_backup_cron.sh
-
-db-pull-prod:
-	bash scripts/pull_prod_db.sh
 
 docs-generate:
 	cd server && GLORNG_ENV_FILE=$(CURDIR)/server/tests/.env.test \

@@ -164,12 +164,10 @@ def _write_openapi_artifacts() -> None:
     GENERATED_DIR.mkdir(parents=True, exist_ok=True)
     PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
 
-    openapi_path = GENERATED_DIR / "openapi.json"
+    openapi_path = PUBLIC_DIR / "openapi.json"
     openapi_json = json.dumps(schema, indent=2, sort_keys=True) + "\n"
     openapi_path.write_text(openapi_json, encoding="utf-8")
-    (PUBLIC_DIR / "openapi.json").write_text(openapi_json, encoding="utf-8")
     _log(f"wrote {openapi_path.relative_to(REPO_ROOT)}")
-    _log(f"wrote {(PUBLIC_DIR / 'openapi.json').relative_to(REPO_ROOT)}")
 
     rows = _endpoint_rows(schema)
     lines = [

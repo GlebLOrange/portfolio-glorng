@@ -429,6 +429,11 @@ class Settings(BaseSettings):
     GITHUB_ALLOWED_USERS: Annotated[list[str], NoDecode]
     GITHUB_PUBLIC_USERNAME: str
 
+    # Swarm Board live ecosystem status (sanitized public endpoint)
+    SWARM_BOARD_STATUS_URL: str = ""
+    SWARM_BOARD_STATUS_TTL_SECONDS: int = 15
+    SWARM_BOARD_STATUS_TIMEOUT_SECONDS: float = 2.0
+
     # Donations
     STRIPE_LINK: str = ""
     STRIPE_SECRET_KEY: str = ""
@@ -503,6 +508,7 @@ class Settings(BaseSettings):
 
     # App
     APP_ENV: str
+    PUBLIC_SURFACE: str = ""
     LOG_LEVEL: str = "INFO"
     LOG_REQUESTS: bool
     LOG_REQUEST_BODIES: bool
@@ -515,6 +521,10 @@ class Settings(BaseSettings):
 
     # Weather
     WEATHER_DEFAULT_QUERY: str
+
+    def is_resume_surface(self) -> bool:
+        """Whether public SEO surface is restricted to the CV-only cut."""
+        return self.PUBLIC_SURFACE.strip().lower() == "resume"
 
     def stripe_checkout_enabled(self) -> bool:
         """Whether Stripe Checkout sessions can be created."""

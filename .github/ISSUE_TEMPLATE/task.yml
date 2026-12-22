@@ -1,0 +1,22 @@
+name: Task
+description: Track maintenance, refactor, CI, or documentation work
+title: "[Task]: "
+labels: ["task"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What needs to be done and why?
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] ...
+        - [ ] Docs updated if behavior/workflow changed
+    validations:
+      required: true

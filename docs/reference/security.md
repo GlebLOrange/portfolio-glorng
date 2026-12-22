@@ -79,7 +79,6 @@ Redis fixed-window limits — [`server/app/core/rate_limit.py`](../../server/app
 | Checkout | 10/hour | `POST /api/donations/checkout` | Fail closed |
 | AI chat (admin) | 5/5min | `POST /api/tools/ai-chat` | Fail closed |
 | URL shortener create | 10/hour | `POST /api/tools/url-shortener` | Fail closed |
-| Video download | 5/hour | `POST /api/tools/vid-download` | Fail closed |
 | Inbound webhooks | 30/min | `POST /api/webhooks/{slug}` | Fail closed |
 
 Rate-limit keys prefer nginx-set `X-Real-IP` over client-supplied `X-Forwarded-For`. Behind Cloudflare (`make prod-cloudflare`), nginx restores the visitor IP from `CF-Connecting-IP` before setting `X-Real-IP` — see [Cloudflare](/operations/cloudflare#real-visitor-ip).
@@ -135,7 +134,6 @@ Client-side `VITE_AI_CHAT_ENABLED` hides the admin UI only; server flags and aut
 | URL shortener titles | Optional `title` via shared validators |
 | File share uploads | Extension denylist; sanitized stored filenames; daily expired-share cleanup |
 | Downloads | Safe `Content-Disposition` via [`attachment_content_disposition`](../../server/app/core/utils.py) |
-| Vid download | Public http(s) URLs only (SSRF-safe); yt-dlp `format` character allowlist; public with rate/concurrency limits |
 | URL shortener/news fetch URLs | `HttpUrl` validation; private, localhost, internal, and non-routable host blocklists |
 | XML parsing | DTD/entity declarations rejected before stdlib XML parsing |
 
@@ -147,7 +145,7 @@ Client-side `VITE_AI_CHAT_ENABLED` hides the admin UI only; server flags and aut
 
 **Server-side URL fetch:** News metadata/ingest and similar fetchers use `is_public_http_url` with DNS resolution (fail closed) and manual redirect re-validation so names/hops that resolve to private or link-local addresses are rejected. `get_public_http_url` connects to the pinned public IP while keeping `Host`/SNI, and returns the canonical final URL separately from the connect URL so allowlist checks and stored links never use the IP. Health-check TLS probes reuse that same resolved IP.
 
-**Vid download:** Off by default on public deploys (`UNTRUSTED_URL_TOOLS_ENABLED=false` — routers not mounted). When enabled, the endpoint requires the `vid-download:write` capability and strict limits (5 downloads/hour/IP, one concurrent download per IP, two server-wide). The preflight resolves and validates the canonical URL before yt-dlp runs, but yt-dlp then performs its own DNS/redirect/CDN fetches; it cannot be fully contained by app-level checks. Production/staging startup therefore also requires `UNTRUSTED_URL_TOOLS_EGRESS_ISOLATED=true` (network-isolated egress). The same flag gates file-share and outbound health-checker. Residual risk: enabling without real egress isolation allows server-side requests to internal networks.
+**Untrusted URL tools (file-share, outbound health-checker):** Off by default on public deploys (`UNTRUSTED_URL_TOOLS_ENABLED=false` — routers not mounted). Production/staging startup also requires `UNTRUSTED_URL_TOOLS_EGRESS_ISOLATED=true` (network-isolated egress). Residual risk: enabling without real egress isolation allows server-side requests to internal networks.
 
 **QR generator** ([`qr_generator.py`](../../server/app/routers/tools/qr_generator.py)): **Public A1/B1** — `POST /api/tools/qr-generator` returns inline `svg` only (not stored). **Owner library** (url-shortener style) — `GET/POST/PATCH/DELETE /api/tools/qr-generator/library` and `GET …/library/{id}/svg` require `qr-generator:read` / `write`; list is always scoped to the caller’s `created_by` and returns **preview only** (full `content` on GET-by-id); get/update/delete/svg allow owner or superuser. SVG downloads use `Cache-Control: private`. Account deletion purges owned `qr_codes`.
 
@@ -173,7 +171,7 @@ Day-to-day retention and probe exclusion: [Logging](/operations/logging).
 ## Secrets and CI
 
 - Never commit `.env` (see [Configuration](/reference/configuration))
-- Production/staging startup validates strength of `JWT_SECRET`, `FERNET_SECRET` (must differ from `JWT_SECRET`), `RABBITMQ_PASSWORD`, `POSTGRES_PASSWORD`, and the password embedded in `REDIS_URL` — see [`server/app/settings.py`](../../server/app/settings.py)
+- Production/staging startup validates strength of `JWT_SECRET`, `FERNET_SECRET` (must differ from `JWT_SECRET`), `MONGODB_PASSWORD`, and the password embedded in `REDIS_URL` — see [`server/app/settings.py`](../../server/app/settings.py)
 - Weekly Dependabot updates for `/server` (uv + Docker), `/client` (npm + Docker), `/docs` (npm), and GitHub Actions; [`security.yml`](../../.github/workflows/security.yml) runs gitleaks (and path-filtered pip-audit / npm-audit) only after a gated `dev` → `main` merge
 - Branch rulesets keep `main` PR-only and require head **`dev`**; Actions test/build/scan automation does not run on other branches — full matrix in [DevOps checklist](/operations/devops-checklist#github--cicd-triggers)
 
@@ -186,7 +184,7 @@ Decisions for known risks. **Accept** = intentional tradeoff; **Mitigated** = co
 | Medium | Open registration | **Addressed** | Public `POST /api/auth/register` returns 403; accounts are owner-provisioned only (see Authentication) |
 | Medium | GitHub tokens in DB | **Addressed** | Encrypted at rest via Fernet; legacy plaintext decrypted on read until re-linked |
 | Medium | CSP `unsafe-inline` | **Accept** | Documented tradeoff; Vue escaping + DOMPurify are primary XSS defenses |
-| Low–Med | Public resource-heavy tools (vid-download, file-share) | **Mitigated** | Off by default; production/staging also requires `UNTRUSTED_URL_TOOLS_EGRESS_ISOLATED`; rate + concurrency when enabled |
+| Low–Med | Public resource-heavy tools (file-share, outbound health-checker) | **Mitigated** | Off by default; production/staging also requires `UNTRUSTED_URL_TOOLS_EGRESS_ISOLATED`; rate + concurrency when enabled |
 | Low | Platform catalog info leak | **Accept** | Exposes service slugs/routes; acceptable for portfolio |
 | Low | Client feature flags bypassable | **Mitigated** | Server auth, flags, and rate limits are authoritative |
 | Low | Dev-lite API on all interfaces | **Accept** | Local development only; use firewall or bind to localhost |

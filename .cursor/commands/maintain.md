@@ -22,11 +22,11 @@ $ARGUMENTS
 ```bash
 git fetch origin
 git status -sb
-git rev-list --left-right --count HEAD...origin/main
+git rev-list --left-right --count HEAD...origin/HEAD
 gh pr list --state open --label dependencies --limit 10
 ```
 
-Report how far behind/ahead of `origin/main` you are and any open Dependabot PRs. Do **not** auto-merge.
+Report how far behind/ahead of the remote default branch (`origin/dev` or `origin/main`) you are and any open Dependabot PRs. Do **not** auto-merge.
 
 ### 2. CI
 
@@ -54,7 +54,7 @@ Ask once if seed is in the plan.
 
 ### 4. Bugcheck / security
 
-If there are uncommitted changes or an open PR with code delta: launch Bugbot and Security Review subagents on that diff. If no code delta: skip and note “no code delta”.
+If there are uncommitted changes or an open PR with code delta: run local code and security review checks on that diff (do not launch Cursor Bugbot). If no code delta: skip and note “no code delta”.
 
 ### 5. Logs / DRY / sanitize
 

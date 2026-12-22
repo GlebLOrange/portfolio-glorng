@@ -8,3 +8,9 @@ services:
       - ./nginx/cloudflare_real_ip.conf:/etc/nginx/cloudflare_real_ip.conf:ro
       - ./deploy/cloudflare/origin.pem:/etc/nginx/certs/origin.pem:ro
       - ./deploy/cloudflare/origin.key:/etc/nginx/certs/origin.key:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s

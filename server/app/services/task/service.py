@@ -35,7 +35,6 @@ class TaskServiceBase:
         audit_svc: AuditService | None = None,
     ) -> None:
         self.registry = registry
-        # ponytail: default skips optional Postgres; HTTP injects AuditServiceDep.
         self._audit = audit_svc or AuditService(registry)
 
     def _tasks(self):

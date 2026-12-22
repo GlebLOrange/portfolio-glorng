@@ -39,7 +39,6 @@ When the gate allows a run, [`ci.yml`](../../.github/workflows/ci.yml) executes:
 
 [`ci-extended.yml`](../../.github/workflows/ci-extended.yml) is `workflow_call` only (nothing calls it today):
 
-- **postgres-tests** — `pytest -m postgres` (Alembic + Postgres service; also marked `integration`)
 - **e2e** — Playwright (`client/e2e/*.spec.ts`, smoke + admin-tools + built-shell) against compose API + preview
 - **docs** — `scripts/generate_docs.py` freshness check + VitePress build
 
@@ -51,27 +50,25 @@ Invoked from `ci.yml` after the main gate ([`nightly.yml`](../../.github/workflo
 - `npm run test:coverage` — uploads `frontend-coverage` artifact (14-day retention)
 - `pytest -m redis` — real Redis connectivity / round-trip (also marked `integration`)
 
-Job logs stay in the Actions run UI (default retention). Postgres integration (`pytest -m postgres`), API Playwright, and docs freshness stay in [`ci-extended.yml`](../../.github/workflows/ci-extended.yml).
+Job logs stay in the Actions run UI (default retention). API Playwright and docs freshness stay in [`ci-extended.yml`](../../.github/workflows/ci-extended.yml).
 
 ### P2 — Pre-release
 
 [`pre-release.yml`](../../.github/workflows/pre-release.yml) is `workflow_call` only (nothing calls it today):
 
-- Celery unit tests (`tests/test_celery_schedule.py`, `tests/test_celery_conf.py`)
+- Scheduler & job queue unit tests (`tests/test_workers.py`, `tests/test_job_queue.py`)
 - Compose stack smoke: migrate + API `:8000/api/health` + `/api/ready` (asserts `"mongodb":"ok"`)
 - Nginx (dev-lite overlay) `:80/api/health` through the reverse proxy
 
 Not yet in pre-release CI (manual / follow-up):
 
-- Docker Compose `worker` profile smoke (one Celery task round-trip)
 - `make reindex-search` smoke
 
 ### P3 — Staging manual (deferred from CI) {#p3-staging-manual-deferred-from-ci}
 
 These are intentionally **not** automated in CI — flaky, vendor-dependent, or require live credentials:
 
-- **Beat schedule firing** — verify cron tasks run on schedule in staging (not in CI)
-- **RabbitMQ dead-letter queue** — inspect `celery.dlq` after a deliberate poison task; see [Deployment](/operations/deployment#celery-dead-letter-queue)
+- **Embedded scheduler firing** — verify periodic jobs run on schedule in staging (`todobot`)
 - **Telegram bot E2E** — `app/todobot/` has no CI container; validate via staging bot
 - **Live Sentry** — trigger one deliberate 500 in staging; confirm issue in Sentry UI
 - **Stripe live mode** — use test mode in CI; live keys only in staging manual
@@ -82,12 +79,11 @@ Defined in [`server/pyproject.toml`](../../server/pyproject.toml):
 
 | Marker | Purpose |
 |--------|---------|
-| `postgres` | Requires `POSTGRES_TEST_URL` and Alembic migrations |
 | `redis` | Requires reachable `REDIS_URL` (real instance, not FakeRedis) |
 | `integration` | Slow multi-service / real-infra tests (excluded from the daily unit job) |
 | `e2e_api` | Full HTTP pipeline including middleware |
 
-Postgres and Redis integration modules carry both their specific marker and `integration`, so `-m "not integration"` keeps them out of the daily unit job.
+Redis integration modules carry both their specific marker and `integration`, so `-m "not integration"` keeps them out of the daily unit job.
 
 ## Coverage
 
@@ -101,11 +97,6 @@ Line coverage is a regression floor, not a substitute for the feature coverage m
 ```bash
 # Backend (CI-style, fast)
 cd server && uv run pytest -m "not integration" -v --cov=app --cov-report=term-missing:skip-covered
-
-# Postgres integration
-POSTGRES_TEST_URL=postgresql+asyncpg://glorng:pass@127.0.0.1:5433/glorng \
-  ENABLE_POSTGRES=true DATABASE_URL=$POSTGRES_TEST_URL \
-  uv run pytest -m postgres -v
 
 # Redis integration (with local Redis)
 REDIS_URL=redis://:local@127.0.0.1:6379/0 uv run pytest -m redis -v
@@ -131,11 +122,10 @@ npm run e2e
 | Middleware → app log | Built | `test_middleware_logging.py` |
 | App logs API | Built + maintain | `test_app_logs_api.py` (level, message, request_id, date, pagination) |
 | Audit trail | Built + maintain | `test_platform.py`, `test_audit_extended.py`, `test_audit_mutations.py` |
-| Postgres audit/search | Built (manual `ci-extended` `postgres-tests`) | `test_postgres_integration.py` |
-| Health / readiness | Built | `test_health.py`, `test_broker_health.py` |
+| Health / readiness | Built | `test_health.py` |
 | Sentry init (mock) | Built | `test_sentry_init.py` |
 | Feature flags | Built | `test_feature_flags.py` |
-| Celery beat registry | Built (P2 unit) | `test_celery_schedule.py`, `test_celery_conf.py` |
+| Scheduler & job queue | Built (P2 unit) | `test_workers.py`, `test_job_queue.py` |
 | Registry parity | Maintain | `test_platform_parity.py`, `services.parity.test.ts` |
 | Portfolio / resume UI | Built | `resumeGlance.test.ts`, E2E smoke |
 | Admin UI harness | Built | `adminToolHarness.test.ts` |

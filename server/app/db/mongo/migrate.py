@@ -13,7 +13,8 @@ _APP_LOGS_VALIDATOR = {
         "bsonType": "object",
         "required": ["id", "occurred_at", "level", "message", "logger"],
         "properties": {
-            "id": {"bsonType": "int"},
+            "_id": {"bsonType": "objectId"},
+            "id": {"bsonType": ["int", "long"]},
             "occurred_at": {"bsonType": "date"},
             "level": {
                 "bsonType": "string",
