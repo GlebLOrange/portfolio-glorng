@@ -13,6 +13,7 @@ ServiceSlug = Literal[
     "calculator",
     "password-generator",
     "qr-generator",
+    "template-cards",
     "weather",
     "ai-chat",
     "data-extract",
@@ -23,6 +24,7 @@ ServiceSlug = Literal[
     "app-logs",
     "search",
     "api-docs",
+    "db-maintenance",
 ]
 
 Capability = Literal["read", "write", "schedule"]
@@ -140,6 +142,17 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         admin_route="/qr-generator",
         icon="qr-generator",
         capabilities=("read", "write"),
+        public=True,
+    ),
+    PlatformService(
+        slug="template-cards",
+        name="template cards",
+        category="utilities",
+        description="item-card dashboard with live calculator and QR generator",
+        api_prefix="/template-cards",
+        admin_route="/template-cards",
+        icon="template-cards",
+        capabilities=("read",),
         public=True,
     ),
     PlatformService(

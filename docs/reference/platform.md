@@ -20,7 +20,7 @@ Categories match [`registry.py`](../../server/app/platform/registry.py). Live sl
 |--------|------------------------------|
 | **Productivity** | Email, Expenses |
 | **Content** | Recipes, News, File share, URL shortener |
-| **Utilities** | Calculator, Password / QR generators, Weather, AI chat, Data extract, Health checker |
+| **Utilities** | Calculator, Password / QR generators, Template cards, Weather, AI chat, Data extract, Health checker |
 | **Operations** | Feedback, Audit, App logs, Search, API docs, DB maintenance |
 
 **Tasks** are not a platform-tool slug. Capture and reminders run through the Telegram todobot (and Calendar sync); there is no tasks admin HTTP API. See [Telegram + tasks + calendar sync](/guide/telegram-tasks-calendar).

@@ -115,12 +115,13 @@ describe("ToolsPage catalog", () => {
     expect(pills.text()).toContain("calculator");
     expect(pills.text()).toContain("password generator");
     expect(pills.text()).toContain("qr generator");
+    expect(pills.text()).toContain("template cards");
     expect(pills.text()).toContain("url shortener");
     expect(pills.text()).not.toContain("unit converter");
     expect(pills.text()).not.toContain("Coming soon");
     expect(pills.text()).not.toContain("demo");
-    // Guest hub: 5 live public tools.
-    expect(pills.findAll("li")).toHaveLength(5);
+    // Guest hub: 6 live public tools.
+    expect(pills.findAll("li")).toHaveLength(6);
     expect(tileTitleCount(wrapper, "url shortener")).toBe(0);
     expect(utils.text()).not.toContain("Video Downloader");
     expect(utils.text()).not.toContain("send email");
@@ -265,6 +266,7 @@ describe("tools page group order", () => {
       "calculator",
       "password-generator",
       "qr-generator",
+      "template-cards",
       "url-shortener",
     ]);
     expect(sections[1]?.services.map((tool) => tool.slug)).toEqual(["recipes"]);

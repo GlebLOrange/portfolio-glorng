@@ -24,6 +24,7 @@ import RecipesGlyph from "@/components/icons/glyphs/RecipesGlyph.vue";
 import SearchGlyph from "@/components/icons/glyphs/SearchGlyph.vue";
 import SettingsGlyph from "@/components/icons/glyphs/SettingsGlyph.vue";
 import SyncGlyph from "@/components/icons/glyphs/SyncGlyph.vue";
+import TemplateCardsGlyph from "@/components/icons/glyphs/TemplateCardsGlyph.vue";
 import ToolsGlyph from "@/components/icons/glyphs/ToolsGlyph.vue";
 import UnitConverterGlyph from "@/components/icons/glyphs/UnitConverterGlyph.vue";
 import UrlShortenerGlyph from "@/components/icons/glyphs/UrlShortenerGlyph.vue";
@@ -51,6 +52,7 @@ const GLYPH_BY_SLUG: Record<string, Component> = {
   calculator: CalculatorGlyph,
   "password-generator": PasswordGeneratorGlyph,
   "qr-generator": QrGeneratorGlyph,
+  "template-cards": TemplateCardsGlyph,
   "unit-converter": UnitConverterGlyph,
   weather: WeatherGlyph,
   "ai-chat": AiChatGlyph,
