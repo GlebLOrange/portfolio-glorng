@@ -63,6 +63,11 @@ describe("ResumeDocumentView", () => {
     expect(wrapper.text()).toContain("send inquiry");
     expect(wrapper.find('[data-testid="feedback-modal-stub"]').exists()).toBe(true);
     expect(wrapper.find('a[href^="mailto:"]').exists()).toBe(true);
+
+    const contact = wrapper.get("#contact");
+    const cluster = contact.get(".max-w-2xl");
+    expect(cluster.classes()).toEqual(expect.arrayContaining(["mx-auto", "items-center"]));
+    expect(cluster.get(".justify-center").classes()).toContain("sm:justify-between");
   });
 
   it("centers section links under the header in the content block", () => {

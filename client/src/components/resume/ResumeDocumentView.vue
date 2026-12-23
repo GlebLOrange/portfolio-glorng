@@ -280,27 +280,31 @@ const sectionLinks = computed(() => {
         class="scroll-mt-36 space-y-5 border-t border-surface-border pt-10"
       >
         <span id="contacts" class="sr-only" aria-hidden="true" />
-        <div>
-          <p class="font-mono text-sm uppercase tracking-wider text-surface-muted">Contact</p>
-          <h2 class="mt-1 text-xl font-semibold tracking-tight text-surface-light">
-            ready to discuss a backend role?
-          </h2>
-        </div>
+        <div class="mx-auto flex w-full max-w-2xl flex-col items-center gap-5 text-center">
+          <div>
+            <p class="font-mono text-sm uppercase tracking-wider text-surface-muted">Contact</p>
+            <h2 class="mt-1 text-xl font-semibold tracking-tight text-surface-light">
+              ready to discuss a backend role?
+            </h2>
+          </div>
 
-        <div class="flex w-fit max-w-full flex-wrap items-center gap-2">
-          <BaseButton
-            v-if="!isResumeSurface"
-            variant="hero"
-            size="sm"
-            :icon="false"
-            class="print:hidden"
-            @click="emit('open-inquiry')"
+          <div
+            class="flex w-full max-w-full flex-wrap items-center justify-center gap-2 sm:justify-between"
           >
-            <PaperPlaneIcon class-name="size-4 shrink-0" />
-            send inquiry
-          </BaseButton>
-          <ContactLinkChip v-if="emailContact" :link="emailContact" />
-          <ContactLinkChip v-for="link in otherContactLinks" :key="link.id" :link="link" />
+            <BaseButton
+              v-if="!isResumeSurface"
+              variant="hero"
+              size="sm"
+              :icon="false"
+              class="print:hidden"
+              @click="emit('open-inquiry')"
+            >
+              <PaperPlaneIcon class-name="size-4 shrink-0" />
+              send inquiry
+            </BaseButton>
+            <ContactLinkChip v-if="emailContact" :link="emailContact" />
+            <ContactLinkChip v-for="link in otherContactLinks" :key="link.id" :link="link" />
+          </div>
         </div>
       </section>
     </div>
