@@ -1,6 +1,6 @@
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ref } from "vue";
+import { nextTick, ref } from "vue";
 
 import { emptyForm, formFromArticle, useNewsAdmin } from "@/composables/useNewsAdmin";
 import { useAuthStore } from "@/stores/auth";
@@ -128,6 +128,8 @@ describe("useNewsAdmin", () => {
     expect(loadNews).toHaveBeenCalledWith({ admin: true, status: undefined });
 
     adminPage.value = 2;
+    await nextTick();
+    loadNews.mockClear();
     setStatusFilter("draft");
     expect(statusFilter.value).toBe("draft");
     expect(hasActiveFilters.value).toBe(true);

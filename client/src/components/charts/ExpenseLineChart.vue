@@ -38,7 +38,9 @@ const theme = computed(() => {
 });
 
 const chartLabel = computed(() =>
-  props.labels.length ? `Spending line chart across ${props.labels.length} points` : "Spending chart",
+  props.labels.length
+    ? `Spending line chart across ${props.labels.length} points`
+    : "Spending chart",
 );
 
 const chartData = computed(() => {

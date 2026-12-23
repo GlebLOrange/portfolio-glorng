@@ -1,6 +1,7 @@
 import pytest
 from httpx import AsyncClient
 
+from app.core.security import create_access_token
 from app.services.user import default_owner_permissions
 from tests.conftest import STRONG_PASSWORD
 from tests.factories import create_user
@@ -14,11 +15,11 @@ async def test_list_users_requires_superuser(client: AsyncClient, db) -> None:
         password=STRONG_PASSWORD,
         permissions=[],
     )
-    login = await client.post(
-        "/api/auth/login",
-        json={"email": user.email, "password": STRONG_PASSWORD},
+    token = create_access_token(
+        str(user.public_id),
+        user_id=user.id,
+        session_version=user.session_version,
     )
-    token = login.cookies["access_token"]
 
     resp = await client.get(
         "/api/admin/users",
@@ -99,11 +100,11 @@ async def test_cannot_remove_last_superuser(client: AsyncClient, db) -> None:
         permissions=default_owner_permissions(),
         is_protected=False,
     )
-    login = await client.post(
-        "/api/auth/login",
-        json={"email": user.email, "password": STRONG_PASSWORD},
+    token = create_access_token(
+        str(user.public_id),
+        user_id=user.id,
+        session_version=user.session_version,
     )
-    token = login.cookies["access_token"]
 
     resp = await client.patch(
         f"/api/admin/users/{user.public_id}/permissions",

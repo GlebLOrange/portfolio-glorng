@@ -102,7 +102,9 @@ function onAddBudgetLine(): void {
               data-budget-name
               label="name"
               tip="food, transport…"
-              @update:model-value="emit('update-row', { id: row.id, field: 'name', value: String($event ?? '') })"
+              @update:model-value="
+                emit('update-row', { id: row.id, field: 'name', value: String($event ?? '') })
+              "
             />
             <BaseInput
               :model-value="row.budget"
@@ -111,7 +113,9 @@ function onAddBudgetLine(): void {
               min="0"
               label="budget"
               tip="0.00"
-              @update:model-value="emit('update-row', { id: row.id, field: 'budget', value: String($event ?? '') })"
+              @update:model-value="
+                emit('update-row', { id: row.id, field: 'budget', value: String($event ?? '') })
+              "
             />
             <BaseInput
               :model-value="row.spent"
@@ -120,7 +124,9 @@ function onAddBudgetLine(): void {
               min="0"
               label="spent"
               tip="0.00"
-              @update:model-value="emit('update-row', { id: row.id, field: 'spent', value: String($event ?? '') })"
+              @update:model-value="
+                emit('update-row', { id: row.id, field: 'spent', value: String($event ?? '') })
+              "
             />
             <IconCloseButton
               :aria-label="`remove ${row.name || 'budget line'}`"

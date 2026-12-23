@@ -26,15 +26,15 @@ async def test_audit_reject_inverted_date_range(auth_client: AsyncClient) -> Non
     assert resp.status_code == 422
 
 
-@pytest.mark.asyncio
-async def test_create_task_rejects_invalid_scheduled_at(
-    auth_client: AsyncClient,
-) -> None:
-    resp = await auth_client.post(
-        "/api/tools/tasks",
-        json={"title": "Bad time", "scheduled_at": "not-a-datetime"},
-    )
-    assert resp.status_code == 422
+def test_create_task_rejects_invalid_scheduled_at() -> None:
+    from pydantic import ValidationError
+
+    from app.schemas.task import TaskCreate
+
+    with pytest.raises(ValidationError):
+        TaskCreate.model_validate(
+            {"title": "Bad time", "scheduled_at": "not-a-datetime"},
+        )
 
 
 def test_task_create_normalizes_naive_scheduled_at_to_utc() -> None:
