@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import PageShell from "@/components/layout/PageShell.vue";
-import ToolCard from "@/components/layout/ToolCard.vue";
 import ToolLayout from "@/components/layout/ToolLayout.vue";
 import EmailPanel from "@/components/tools/EmailPanel.vue";
+import ItemCard from "@/components/tools/ItemCard.vue";
 </script>
 
 <template>
@@ -13,9 +13,9 @@ import EmailPanel from "@/components/tools/EmailPanel.vue";
     body-width="column"
   >
     <ToolLayout>
-      <ToolCard align="stretch" size="lg">
+      <ItemCard size="lg">
         <EmailPanel />
-      </ToolCard>
+      </ItemCard>
     </ToolLayout>
   </PageShell>
 </template>

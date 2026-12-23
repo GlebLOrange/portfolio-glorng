@@ -78,6 +78,5 @@ export const TEXTAREA_CLASS =
   `min-h-11 w-full ${FIELD_SHELL_BG_CLASS} border border-surface-border rounded-lg px-3 py-2 text-surface-light text-sm ` +
   `${FIELD_FOCUS} transition-colors placeholder:text-surface-mid/85 resize-y disabled:opacity-60`;
 
-export const TEXTAREA_CLASS_COMPACT =
-  `min-h-11 w-full ${FIELD_SHELL_BG_CLASS} border border-surface-border rounded-lg px-3 py-2 text-surface-light text-sm ` +
-  `${FIELD_FOCUS} transition-colors placeholder:text-surface-mid/85 resize-y disabled:opacity-60`;
+/** Compact and default textarea chrome currently share the same classes. */
+export const TEXTAREA_CLASS_COMPACT = TEXTAREA_CLASS;

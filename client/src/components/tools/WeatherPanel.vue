@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import ToolLayout from "@/components/layout/ToolLayout.vue";
 import WeatherLocationForm from "@/components/weather/WeatherLocationForm.vue";
 import WeatherPinnedCitiesRow from "@/components/weather/WeatherPinnedCitiesRow.vue";
 import { useActiveWeatherQuery } from "@/composables/useActiveWeatherQuery";
@@ -35,10 +34,6 @@ async function handleRemove(id: number | string): Promise<void> {
   }
 }
 
-function handleSelect(query: string): void {
-  setActiveQuery(query);
-}
-
 function handlePin(query: string): void {
   if (isAuthenticated.value) {
     return;
@@ -49,9 +44,7 @@ function handlePin(query: string): void {
 </script>
 
 <template>
-  <ToolLayout>
-    <WeatherLocationForm :add-location="handleAdd" :disabled="!canAddLocation" />
-  </ToolLayout>
+  <WeatherLocationForm :add-location="handleAdd" :disabled="!canAddLocation" />
 
   <WeatherPinnedCitiesRow
     class="w-full self-stretch"
@@ -61,7 +54,7 @@ function handlePin(query: string): void {
     :seeding="seeding"
     :is-default-location="isDefaultLocation"
     :can-set-default="!isAuthenticated"
-    @select="handleSelect"
+    @select="setActiveQuery"
     @remove="handleRemove"
     @pin="handlePin"
   />
