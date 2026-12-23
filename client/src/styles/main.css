@@ -225,7 +225,7 @@ html[data-theme="dark"] {
   @apply mx-auto w-full max-w-5xl px-6;
   /* No min-width — phones stay fluid; grids collapse via media queries below. */
   /* Reserve an end lane until the action buttons can sit outside the header. */
-  @media (width < 1440px) {
+  @media (width < 1480px) {
     padding-right: calc(1.5rem + 2.75rem + 10px + env(safe-area-inset-right));
   }
   /* Compact tile unit: 3 cards/row at ≥420px each (+ 1rem gaps). */
@@ -252,16 +252,16 @@ html[data-theme="dark"] {
   }
 }
 
-/* 1440px fits a 72rem+20px header plus the 2.75rem action button and a side margin. */
-@media (width >= 1440px) {
+/* 1480px fits the calculated header plus the 2.75rem action button and a side margin. */
+@media (width >= 1480px) {
   .action-rail-outside,
   .action-rail-outside-header {
     position: absolute;
     right: auto;
-    /* Header is 20px wider than the 72rem body, so its right edge is 10px past the cards. */
+    /* Header clears the body by --portfolio-edge-gap; buttons start on that right edge. */
     left: min(
-      calc(50% + min(calc(72rem + 20px), 100%) / 2),
-      calc(100% - 2.75rem - 0.75rem - env(safe-area-inset-right))
+      calc(50% + min(var(--site-header-max), 100%) / 2),
+      calc(100% - var(--action-btn-size) - 0.75rem - env(safe-area-inset-right))
     );
   }
 
@@ -843,6 +843,11 @@ html {
   font-size: 112.5%;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Body is one action button narrower than 72rem; header clears it by 10px each side. */
+  --action-btn-size: 2.75rem;
+  --portfolio-edge-gap: 10px;
+  --portfolio-body-max: calc(72rem - var(--action-btn-size));
+  --site-header-max: calc(var(--portfolio-body-max) + 2 * var(--portfolio-edge-gap));
 }
 
 body {
@@ -937,7 +942,7 @@ label {
   .portfolio-cv {
     background-color: var(--color-surface-dark);
     /* Same end lane as page-shell so the scroll rail does not cover CV copy. */
-    @media (width < 1440px) {
+    @media (width < 1480px) {
       padding-right: calc(1.5rem + 2.75rem + 10px + env(safe-area-inset-right));
     }
   }
@@ -953,8 +958,21 @@ label {
 }
 
 .site-header-shell {
-  /* 20px wider than the 72rem portfolio body. Each side clears the cards by 10px. */
-  max-width: calc(72rem + 20px);
+  /* 20px wider than the body so the nav sits 10px outside the cards on each side. */
+  max-width: var(--site-header-max);
+}
+
+@media (width >= 1480px) {
+  header .site-header-shell {
+    /* Flush left so the logo gap matches the theme gap; 10px right keeps Tools off the theme button. */
+    padding-left: 0;
+    padding-right: 10px;
+  }
+
+  /* Theme button is out of flow; drop the reserved gap so Tools sits 10px before the shell edge. */
+  header .site-header-shell .ml-auto {
+    gap: 0;
+  }
 }
 
 .portfolio-cv--bento {
@@ -967,13 +985,13 @@ label {
 
 .portfolio-bento-shell {
   width: 100%;
-  /* 20px narrower than the header. Wide screens drop side padding so cards end 10px before the action column. */
-  max-width: 72rem;
+  /* One action button narrower than 72rem. Wide screens drop side padding so cards end 10px before the action column. */
+  max-width: var(--portfolio-body-max);
   margin-inline: auto;
   padding: 1.5rem 1.5rem 4rem;
 }
 
-@media (width >= 1440px) {
+@media (width >= 1480px) {
   .portfolio-bento-shell {
     padding-inline: 0;
   }
