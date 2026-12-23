@@ -6,6 +6,7 @@ import "@/styles/cookieconsent-theme.css";
 import { updateCookieConsentState } from "@/composables/useCookieConsentState";
 import { isFirebaseAnalyticsEnabled } from "@/constants/firebase";
 import { isSentryEnabled } from "@/constants/sentry";
+import { captureClientError } from "@/instrument";
 import router from "@/router";
 
 let hasLoadedFirebaseAnalytics = false;
@@ -58,12 +59,20 @@ function applyConsent(app: App | null): void {
     if (CookieConsent.acceptedCategory("monitoring")) {
       if (app) {
         hasLoadedSentry = true;
-        void import("@/instrument").then(({ initSentry }) => initSentry(app));
+        void import("@/instrument")
+          .then(({ initSentry }) => initSentry(app))
+          .catch((error: unknown) => {
+            captureClientError(error, { info: "sentry.init" });
+          });
       }
     } else {
       clearSentryReplaySession();
       if (hasLoadedSentry) {
-        void import("@/instrument").then(({ disableSentry }) => disableSentry());
+        void import("@/instrument")
+          .then(({ disableSentry }) => disableSentry())
+          .catch((error: unknown) => {
+            captureClientError(error, { info: "sentry.disable" });
+          });
       }
     }
   }
@@ -72,13 +81,17 @@ function applyConsent(app: App | null): void {
     // ponytail: Vite `development` skips the consent gate so localhost hits reach GA.
     if (isViteDev() || CookieConsent.acceptedCategory("analytics")) {
       hasLoadedFirebaseAnalytics = true;
-      void import("@/services/firebase").then(({ initFirebaseAnalytics }) =>
-        initFirebaseAnalytics(router),
-      );
+      void import("@/services/firebase")
+        .then(({ initFirebaseAnalytics }) => initFirebaseAnalytics(router))
+        .catch((error: unknown) => {
+          captureClientError(error, { info: "firebase.init" });
+        });
     } else if (hasLoadedFirebaseAnalytics) {
-      void import("@/services/firebase").then(({ disableFirebaseAnalytics }) =>
-        disableFirebaseAnalytics(),
-      );
+      void import("@/services/firebase")
+        .then(({ disableFirebaseAnalytics }) => disableFirebaseAnalytics())
+        .catch((error: unknown) => {
+          captureClientError(error, { info: "firebase.disable" });
+        });
     }
   }
 }

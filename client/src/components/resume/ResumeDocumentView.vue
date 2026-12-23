@@ -284,6 +284,24 @@ const sectionLinks = computed(() => {
           <ContactLinkChip v-for="link in otherContactLinks" :key="link.id" :link="link" />
         </div>
       </section>
+
+      <nav
+        aria-label="portfolio sections"
+        class="sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 hidden justify-end overflow-x-auto print:hidden md:flex"
+      >
+        <ul
+          class="m-0 flex min-w-max list-none items-center gap-1 rounded-full border border-surface-border bg-surface-card/90 p-1 shadow-sm backdrop-blur-md"
+        >
+          <li v-for="link in PORTFOLIO_SECTION_LINKS" :key="link.href">
+            <a
+              :href="link.href"
+              class="inline-flex min-h-9 items-center rounded-full px-3.5 py-1.5 text-sm font-medium text-surface-muted transition-colors hover:bg-page hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
+            >
+              {{ link.label }}
+            </a>
+          </li>
+        </ul>
+      </nav>
     </div>
 
     <FeedbackModal

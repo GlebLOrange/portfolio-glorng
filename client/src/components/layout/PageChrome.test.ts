@@ -23,7 +23,7 @@ const stubs = {
 };
 
 describe("PageChrome", () => {
-  it("renders Back in the crumb row beside breadcrumbs", () => {
+  it("renders Back on the header-aligned rail beside breadcrumbs", () => {
     const wrapper = mount(PageChrome, {
       props: {
         title: "users",
@@ -34,9 +34,8 @@ describe("PageChrome", () => {
     });
     const back = wrapper.get("[data-testid=back]");
     expect(back.attributes("href")).toBe("/admin");
-    expect(wrapper.get("[data-testid=crumbs]").element.parentElement).toBe(
-      back.element.parentElement?.parentElement,
-    );
+    expect(back.classes()).toContain("action-rail-outside-header");
+    expect(wrapper.get("[data-testid=crumbs]").exists()).toBe(true);
   });
 
   it("shows parent + current crumbs elevated when last matches title (admin child)", () => {

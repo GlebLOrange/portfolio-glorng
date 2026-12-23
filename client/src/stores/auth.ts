@@ -36,11 +36,15 @@ export const useAuthStore = defineStore("auth", () => {
     clearCachedApi();
     const myClearEpoch = ++catalogClearEpoch;
     // Platform catalog module imports axios + auth — load it only when clearing.
-    void import("@/composables/usePlatformCatalog").then(({ clearPlatformCatalog }) => {
-      if (myClearEpoch === catalogClearEpoch) {
-        clearPlatformCatalog();
-      }
-    });
+    void import("@/composables/usePlatformCatalog")
+      .then(({ clearPlatformCatalog }) => {
+        if (myClearEpoch === catalogClearEpoch) {
+          clearPlatformCatalog();
+        }
+      })
+      .catch(() => {
+        // Catalog reset is best-effort; a failed chunk must not toast on logout.
+      });
   }
 
   function logout(): void {

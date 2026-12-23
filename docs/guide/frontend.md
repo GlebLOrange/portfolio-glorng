@@ -63,6 +63,7 @@ Server flags are authoritative. Client `VITE_*` flags only hide UI:
 
 - [`client/src/utils/featureFlags.ts`](../../client/src/utils/featureFlags.ts)
 - AI chat/search, Firebase, Sentry toggles
+- Cookie consent loads after first paint. A blocked Firebase or Sentry chunk is logged and does not show the generic crash toast.
 
 ## API calls
 
@@ -87,7 +88,7 @@ Shared UI primitives live in `client/src/components/ui/` (`BaseButton`, `BaseInp
 
 **Visual language:** Zinc grayscale, self-hosted Inter, JetBrains Mono accents, and a light default theme (`glorng-color-theme`). Light tokens: page `#ffffff`, ink `#09090b`, muted `#71717a`, surface `#fafafa`, hairline `#e4e4e7`. Dark rebuild: page `#09090b`, card `#18181b`, hairline `#27272a`, text `#fafafa`, muted `#a1a1aa`.
 
-**Homepage hire path:** Public `/` section order is about → stack → projects → experience → contact ([`portfolioSections.ts`](../../client/src/constants/portfolioSections.ts)). In-page jumps use the pill section nav. Header chrome keeps News / Tools / Login plus Copy email and Download CV. The header stays visible on `/` only (hide-on-scroll remains elsewhere).
+**Homepage hire path:** Public `/` section order is about → stack → projects → experience → contact ([`portfolioSections.ts`](../../client/src/constants/portfolioSections.ts)). Desktop in-page jumps use the pill section nav at the bottom right inside the content block; the scroll-down control sits above that nav. From 1440px up, the header is 20px wider than the portfolio body, and the theme and scroll buttons sit on the header’s right edge, 10px past the card column. Mobile keeps section links in the menu. Header chrome keeps News / Tools / Login plus Copy email and Download CV. The header stays visible on `/` only (hide-on-scroll remains elsewhere).
 
 ## Local commands
 

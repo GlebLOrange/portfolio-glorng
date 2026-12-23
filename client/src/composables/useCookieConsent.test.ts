@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   initFirebaseAnalytics: vi.fn(),
   initSentry: vi.fn(),
   disableSentry: vi.fn(),
+  captureClientError: vi.fn(),
   run: vi.fn(),
   showPreferences: vi.fn(),
   router: { afterEach: vi.fn(), push: vi.fn() },
@@ -38,6 +39,7 @@ vi.mock("@/constants/sentry", () => ({
 vi.mock("@/instrument", () => ({
   initSentry: mocks.initSentry,
   disableSentry: mocks.disableSentry,
+  captureClientError: mocks.captureClientError,
 }));
 
 vi.mock("@/services/firebase", () => ({
@@ -136,5 +138,32 @@ describe("setupCookieConsent", () => {
     expect(cookieCopy).not.toContain("_gid");
     expect(cookieCopy).not.toContain("24h");
     expect(config.categories.analytics.autoClear.cookies).toEqual([{ name: /^_ga/ }]);
+  });
+
+  it("logs a rejected analytics startup instead of leaving it unhandled", async () => {
+    mocks.firebaseEnabled = true;
+    mocks.acceptedCategory.mockReturnValue(true);
+    mocks.initFirebaseAnalytics.mockRejectedValue(new Error("blocked"));
+
+    const seen: unknown[] = [];
+    const onReject = (event: PromiseRejectionEvent): void => {
+      seen.push(event.reason);
+      event.preventDefault();
+    };
+    window.addEventListener("unhandledrejection", onReject);
+
+    const { setupCookieConsent } = await import("@/composables/useCookieConsent");
+    setupCookieConsent({} as App);
+    const config = mocks.run.mock.calls[0]?.[0];
+    config.onConsent();
+
+    await vi.waitFor(() => expect(mocks.initFirebaseAnalytics).toHaveBeenCalledOnce());
+    await vi.waitFor(() =>
+      expect(mocks.captureClientError).toHaveBeenCalledWith(expect.any(Error), {
+        info: "firebase.init",
+      }),
+    );
+    window.removeEventListener("unhandledrejection", onReject);
+    expect(seen).toEqual([]);
   });
 });
