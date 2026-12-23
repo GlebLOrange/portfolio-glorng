@@ -12,6 +12,8 @@ const mocks = vi.hoisted(() => ({
   },
   restoreAuth: vi.fn(),
   installGlobalErrorHandlers: vi.fn(),
+  setupCookieConsent: vi.fn(),
+  captureClientError: vi.fn(),
 }));
 
 vi.mock("vue", async (importActual) => {
@@ -35,7 +37,11 @@ vi.mock("./router", () => ({
 }));
 
 vi.mock("@/composables/useCookieConsent", () => ({
-  setupCookieConsent: vi.fn(),
+  setupCookieConsent: mocks.setupCookieConsent,
+}));
+
+vi.mock("@/instrument", () => ({
+  captureClientError: mocks.captureClientError,
 }));
 
 describe("main", () => {
@@ -46,5 +52,19 @@ describe("main", () => {
     expect(mocks.installGlobalErrorHandlers).toHaveBeenCalledWith(mocks.app);
     expect(mocks.app.mount).toHaveBeenCalledWith("#app");
     expect(mocks.restoreAuth).toHaveBeenCalledOnce();
+  });
+
+  it("logs a cookie-consent startup failure", async () => {
+    vi.resetModules();
+    mocks.setupCookieConsent.mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    vi.useFakeTimers();
+    await import("@/main");
+    await vi.runAllTimersAsync();
+    expect(mocks.captureClientError).toHaveBeenCalledWith(expect.any(Error), {
+      info: "cookie_consent.load",
+    });
+    vi.useRealTimers();
   });
 });

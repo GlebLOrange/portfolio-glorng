@@ -4,6 +4,7 @@ import { createApp } from "vue";
 import App from "./App.vue";
 import BaseImage from "@/components/ui/BaseImage.vue";
 import { initColorTheme } from "@/composables/useColorTheme";
+import { captureClientError } from "@/instrument";
 import { restoreAuth } from "@/plugins/auth";
 import { installGlobalErrorHandlers } from "@/utils/globalErrorHandlers";
 import router from "./router";
@@ -26,7 +27,12 @@ app.mount("#app");
 void router.isReady().then(() => restoreAuth());
 
 globalThis.setTimeout(() => {
-  void import("./composables/useCookieConsent").then(({ setupCookieConsent }) => {
-    setupCookieConsent(app);
-  });
+  // Consent is optional. A blocked analytics chunk must not hit the crash toast.
+  void import("./composables/useCookieConsent")
+    .then(({ setupCookieConsent }) => {
+      setupCookieConsent(app);
+    })
+    .catch((error: unknown) => {
+      captureClientError(error, { info: "cookie_consent.load" });
+    });
 }, 0);

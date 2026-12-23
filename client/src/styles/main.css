@@ -221,12 +221,12 @@ html[data-theme="dark"] {
 }
 
 @utility page-shell {
-  /* Same width as nav / scroll rail (max-w-5xl) so shell-outside-end lines up with to-top. */
+  /* Tool pages stay max-w-5xl. Scroll and back controls align to the wider header shell. */
   @apply mx-auto w-full max-w-5xl px-6;
   /* No min-width — phones stay fluid; grids collapse via media queries below. */
-  /* Reserve an end lane for fixed scroll controls when the outside gutter is too narrow. */
-  @media (width < 1180px) {
-    padding-right: calc(3.5rem + env(safe-area-inset-right));
+  /* Reserve an end lane until the action buttons can sit outside the header. */
+  @media (width < 1440px) {
+    padding-right: calc(1.5rem + 2.75rem + 10px + env(safe-area-inset-right));
   }
   /* Compact tile unit: 3 cards/row at ≥420px each (+ 1rem gaps). */
   --tile-min: 768px;
@@ -244,20 +244,33 @@ html[data-theme="dark"] {
   max-width: calc(64rem - 20px);
 }
 
-/** Icon chrome parked in the gutter just past the content shell’s right edge.
-    Below 1180px it pins to the viewport edge, same as the scroll rail. */
-@utility shell-outside-end {
-  @apply fixed right-[calc(0.5rem+env(safe-area-inset-right))] z-10;
+/** Action buttons. Wide screens park them on the header’s right edge, 10px past the cards. */
+@utility scroll-rail-end {
+  @apply fixed right-6 z-10;
   @media (width >= 1180px) {
-    @apply absolute right-0 translate-x-[calc(100%+15px)] mr-[env(safe-area-inset-right)];
+    @apply absolute right-6;
   }
 }
 
-/** Scroll controls: outside gutter at ≥1180px; pinned to the viewport edge below (page-shell pads for them). */
-@utility scroll-rail-end {
-  @apply fixed right-[calc(0.5rem+env(safe-area-inset-right))] z-10;
-  @media (width >= 1180px) {
-    @apply absolute right-0 translate-x-[calc(100%+15px)] mr-[env(safe-area-inset-right)];
+/* 1440px fits a 72rem+20px header plus the 2.75rem action button and a side margin. */
+@media (width >= 1440px) {
+  .action-rail-outside,
+  .action-rail-outside-header {
+    position: absolute;
+    right: auto;
+    /* Header is 20px wider than the 72rem body, so its right edge is 10px past the cards. */
+    left: min(
+      calc(50% + min(calc(72rem + 20px), 100%) / 2),
+      calc(100% - 2.75rem - 0.75rem - env(safe-area-inset-right))
+    );
+  }
+
+  /* Theme button lives in the relative header shell; 100% is that shell’s right edge. */
+  .action-rail-header-out {
+    position: absolute;
+    top: 0.75rem;
+    right: auto;
+    left: 100%;
   }
 }
 
@@ -268,6 +281,13 @@ html[data-theme="dark"] {
 .scroll-rail-down {
   top: auto;
   bottom: max(1.5rem, env(safe-area-inset-bottom));
+}
+
+/* Desktop portfolio section nav sits at the bottom of the content block. */
+@media (width >= 768px) {
+  .scroll-rail-down-clear-dock {
+    bottom: max(5.5rem, calc(4.5rem + env(safe-area-inset-bottom)));
+  }
 }
 
 @utility page-body {
@@ -917,8 +937,8 @@ label {
   .portfolio-cv {
     background-color: var(--color-surface-dark);
     /* Same end lane as page-shell so the scroll rail does not cover CV copy. */
-    @media (width < 1180px) {
-      padding-right: calc(3.5rem + env(safe-area-inset-right));
+    @media (width < 1440px) {
+      padding-right: calc(1.5rem + 2.75rem + 10px + env(safe-area-inset-right));
     }
   }
 }
@@ -933,7 +953,8 @@ label {
 }
 
 .site-header-shell {
-  max-width: 72rem;
+  /* 20px wider than the 72rem portfolio body. Each side clears the cards by 10px. */
+  max-width: calc(72rem + 20px);
 }
 
 .portfolio-cv--bento {
@@ -946,9 +967,16 @@ label {
 
 .portfolio-bento-shell {
   width: 100%;
+  /* 20px narrower than the header. Wide screens drop side padding so cards end 10px before the action column. */
   max-width: 72rem;
   margin-inline: auto;
   padding: 1.5rem 1.5rem 4rem;
+}
+
+@media (width >= 1440px) {
+  .portfolio-bento-shell {
+    padding-inline: 0;
+  }
 }
 
 .bento-card {

@@ -104,4 +104,25 @@ describe("NavBar", () => {
     expect(wrapper.find('a[href="/admin"]').exists()).toBe(false);
     expect(wrapper.text()).not.toContain("admin");
   });
+
+  it("leaves portfolio section links out of the header", async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: "/", component: { template: "<div />" } }],
+    });
+    await router.push("/");
+    await router.isReady();
+
+    const wrapper = mount(NavBar, {
+      global: {
+        plugins: [router],
+        stubs: {
+          NavMobileMenu: true,
+          IconActionButton: true,
+        },
+      },
+    });
+
+    expect(wrapper.find('nav[aria-label="portfolio sections"]').exists()).toBe(false);
+  });
 });

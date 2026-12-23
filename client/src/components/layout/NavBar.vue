@@ -15,7 +15,6 @@ import { acquireInert, releaseInert } from "@/composables/useOverlayShell";
 import { useResumeCvActions } from "@/composables/useResumeCvActions";
 import { useScrollDirection } from "@/composables/useScrollDirection";
 import { iconActionClass } from "@/constants/httpStatusColors";
-import { PORTFOLIO_SECTION_LINKS } from "@/constants/portfolioSections";
 import { useAuthStore } from "@/stores/auth";
 import { goHome } from "@/utils/goHome";
 import { resolveNavSection } from "@/utils/navCurrent";
@@ -24,7 +23,7 @@ import { isResumeSurface } from "@/utils/publicSurface";
 const headerEl = ref<HTMLElement | null>(null);
 const menuToggleButton = ref<HTMLButtonElement | null>(null);
 /* Reserve chrome height before ResizeObserver to reduce CLS */
-const headerSpacerHeight = ref(112);
+const headerSpacerHeight = ref(78);
 let resizeObserver: ResizeObserver | null = null;
 
 const auth = useAuthStore();
@@ -34,12 +33,6 @@ const router = useRouter();
 const route = useRoute();
 const mobileOpen = ref(false);
 const navSection = computed(() => resolveNavSection(route.path));
-const isPortfolio = computed(
-  () =>
-    navSection.value === "portfolio" ||
-    route.path === "/profile" ||
-    route.path.startsWith("/profile/"),
-);
 const menuToggleClass = computed(() =>
   ["md:hidden self-center", iconActionClass("1xx", mobileOpen.value, { neutral: true })].join(" "),
 );
@@ -234,13 +227,14 @@ async function handleGoHome(): Promise<void> {
                 logout
               </button>
 
+              <!-- Wide screens park this on the header’s right edge, outside the shell. -->
               <IconActionButton
                 quiet
+                class="action-rail-header-out hidden md:inline-flex"
                 :aria-label="themeToggleLabel"
                 :title="themeToggleLabel"
                 @click="cyclePreference()"
               >
-                <!-- sun = light, moon = dark -->
                 <SunIcon v-if="colorThemePreference === 'light'" class-name="size-4" />
                 <MoonIcon v-else class-name="size-4" />
               </IconActionButton>
@@ -280,25 +274,6 @@ async function handleGoHome(): Promise<void> {
             </button>
           </div>
         </div>
-      </nav>
-
-      <nav
-        v-if="isPortfolio"
-        aria-label="portfolio sections"
-        class="site-header-shell mx-auto hidden w-full justify-center overflow-x-auto px-6 pb-3 md:flex print:hidden"
-      >
-        <ul
-          class="m-0 flex min-w-max list-none items-center gap-1 rounded-full border border-surface-border bg-surface-card p-1"
-        >
-          <li v-for="link in PORTFOLIO_SECTION_LINKS" :key="link.href">
-            <a
-              :href="link.href"
-              class="inline-flex min-h-9 items-center rounded-full px-3.5 py-1.5 text-sm font-medium text-surface-muted transition-colors hover:bg-page hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
-            >
-              {{ link.label }}
-            </a>
-          </li>
-        </ul>
       </nav>
 
       <NavMobileMenu :open="mobileOpen" @close="closeMobileMenu" @go-home="handleGoHome" />
