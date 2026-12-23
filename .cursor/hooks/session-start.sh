@@ -39,8 +39,6 @@ if host == "antigravity":
             }
         )
     )
-elif host == "claude":
-    print(json.dumps({"additionalContext": context, "env": env}))
 else:
     print(json.dumps({"additional_context": context, "env": env}))
 PY

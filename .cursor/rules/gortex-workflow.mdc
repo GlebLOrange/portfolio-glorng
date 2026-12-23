@@ -15,7 +15,7 @@ Use Gortex MCP tools for indexed code when they are available.
 
 If Gortex tools are missing or return `repo_not_tracked`: report once, then use Read/Grep/normal edits. Do not invent graph results. Do not run `gortex track` or start a daemon unless the user asks.
 
-Use `recall` before editing known code and `remember` for durable decisions.
+For bulky non-code I/O (logs, web fetches, JSON/API dumps, shell output > ~20 lines), use `context-mode` MCP. For durable memory, use the 2-home router (`saving-workspace-context` for public repo truth; `ai-memory` MCP for personal/private/cross-repo notes) instead of Gortex `recall`/`remember`.
 
 Code-area map: `analyze(operation:"communities")`, [`.cursor/references/gortex-communities.md`](../references/gortex-communities.md), or offloaded skills under [`.cursor/references/gortex-skills/`](../references/gortex-skills/).
 
