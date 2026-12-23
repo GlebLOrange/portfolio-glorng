@@ -1,0 +1,21 @@
+---
+description: Workspace boundaries — RW on portfolio-glorng, RO on ~/projects/config, no sibling repos or db
+alwaysApply: true
+---
+
+# Workspace permissions (portfolio-glorng)
+
+`~/projects/portfolio-glorng/` is scoped strictly to itself and read-only references in `~/projects/config/`:
+
+## Access matrix
+
+- **`~/projects/portfolio-glorng/` (self)**: Full read/write for application code, docs, tests, and local config.
+- **`~/projects/config/` (private settings source of truth)**: Read-only — inspect shared skills, templates, overlays, and docs, but never edit `~/projects/config/` from this checkout.
+- **Sibling repos under `~/projects/*`** (including `swarm-board` source): Out of scope. Runtime integration with `swarm-board` uses sanitized `GET /api/public/status` only.
+- **`~/projects/ai-memory/`**: Access via the `ai-memory` MCP server tools only (`memory_search`, `memory_read`, `memory_save`, `memory_list`, `memory_delete`, `memory_health`). No direct filesystem reads or writes.
+- **`~/projects/db/`**: Out of scope (managed via `swarm-board` only).
+
+## Secrets & auth files
+
+- `.env` / `.env.local` / `.env.production` / `.env.staging`: ask explicitly before reading; never write, print secret values, commit, or copy them. `.env.example` / `.env.production.example` are safe to edit.
+- Hard-denied everywhere: private keys (`~/.ssh/id_*`, `*.pem`, `*.key`), `~/.codex/auth.json`, `~/.config/gh/hosts.yml`, `~/.cursor/mcp.json`, and `~/.aws/*` credentials.

@@ -1,10 +1,13 @@
 ---
 description: >-
-  Creates a fresh local ai/<slug> branch for each task and keeps execution local;
-  prevents unrequested commits, pushes, PRs, cloud agents, and source uploads.
+  Local-only Git workflow (ai/* -> dev -> main): branch off dev, PRs target dev only,
+  never commit/push/PR/merge unless explicitly requested, no cloud agents.
 alwaysApply: true
 ---
 
-When this rule applies, follow the `agent-workflow` skill: read `.cursor/skills/agent-workflow/SKILL.md` and apply it.
+Follow `.cursor/skills/agent-workflow/SKILL.md`:
 
-Do not launch Bugbot, Security Review, or a cloud agent to fix tests or deploy. Cursor Bugbot is disabled; PR gates are `env-leak-guard` and `branch-policy` (`main-gate` on `main` merges).
+- **Branching:** `main` is production; `dev` is staging/working. Create a fresh local `ai/<short-kebab>` branch off `dev` (or default branch if no `dev`) for each task.
+- **PR flow:** Open feature/`ai/*` PRs with base `dev` only. Never open, retarget, or merge PRs into `main` (humans promote `dev` → `main`).
+- **Explicit Git actions only:** Never commit, push, merge, or perform PR/hosting actions unless the user explicitly asks for that exact action.
+- **Local-only:** Run all work locally; never launch cloud agents, Bugbot, Security Review bots, or upload repo source/secrets. PR gates are `env-leak-guard` and `branch-policy` (`main-gate` on `main` merges).

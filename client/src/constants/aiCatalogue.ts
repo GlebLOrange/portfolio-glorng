@@ -84,8 +84,7 @@ export const AI_CATALOGUE_ITEMS: readonly AiCatalogueItem[] = [
     id: "skill-saving-workspace-context",
     section: "skills",
     name: "saving-workspace-context",
-    description:
-      "saves a short active-task slice for the next session; durable facts stay elsewhere.",
+    description: "routes durable workspace decisions to the right repo home or shared ai-memory.",
     status: "on",
     tags: ["context"],
     source: ".cursor/skills/saving-workspace-context/SKILL.md",

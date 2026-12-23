@@ -21,12 +21,12 @@ session_id = str(payload.get("session_id") or "unknown")
 context = (
     "Branch guardrails: .cursor/skills/agent-workflow/SKILL.md. "
     "Shared context: docs/agent-context.md. "
-    "Resume: read only the Active task block of "
-    ".cursor/workspace-context/workspace_context.md "
-    "(+ <=3 hits: scripts/workspace_context_search.py <keywords>)."
+    "Local-only execution: never use cloud/remote agents or upload repository contents. "
+    "For each implementation task create a fresh ai/<short-kebab> branch and use /task-loop. "
+    "Do not commit, push, or perform PR actions unless the user explicitly requests that exact action."
 )
 
-env = {"PORTFOLIO_CTX_SESSION": session_id}
+env = {"WORKSPACE_CTX_SESSION": session_id}
 
 if host == "antigravity":
     print(
@@ -39,8 +39,6 @@ if host == "antigravity":
             }
         )
     )
-elif host == "claude":
-    print(json.dumps({"additionalContext": context, "env": env}))
 else:
     print(json.dumps({"additional_context": context, "env": env}))
 PY

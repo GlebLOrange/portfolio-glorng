@@ -26,7 +26,13 @@ function onlinePayload(): EcosystemStatusResponse {
     service_count: 2,
     counts: { up: 1, down: 1, unknown: 0, syncing: 0, error: 0 },
     services: [
-      { id: "portfolio-glorng", name: "Portfolio", desired: "running", probe: "up", sync: "synced" },
+      {
+        id: "portfolio-glorng",
+        name: "Portfolio",
+        desired: "running",
+        probe: "up",
+        sync: "synced",
+      },
       { id: "video-cdn", name: "Video CDN", desired: "running", probe: "down", sync: "syncing" },
     ],
   };
