@@ -7,7 +7,7 @@ import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
 import PageShell from "@/components/layout/PageShell.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
-import ListFilterToolbar from "@/components/ui/ListFilterToolbar.vue";
+import FilterBar from "@/components/ui/FilterBar.vue";
 import { Card } from "@/components/ui/card";
 import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
@@ -120,11 +120,10 @@ onUnmounted(() => {
     back-to="/tools"
     body-width="column"
   >
-    <ListFilterToolbar
+    <FilterBar
       :search="query"
       show-search
       :collapsible-search="false"
-      search-auto-width
       search-placeholder="search (admin content)"
       search-aria-label="search admin content"
       @update:search="onQueryChange"
@@ -146,7 +145,7 @@ onUnmounted(() => {
           />
         </template>
       </AdminFilterDropdown>
-    </ListFilterToolbar>
+    </FilterBar>
 
     <section v-if="loading" class="space-y-3" aria-busy="true" aria-label="searching">
       <Card v-for="i in 4" :key="i" class="h-20 animate-pulse" />

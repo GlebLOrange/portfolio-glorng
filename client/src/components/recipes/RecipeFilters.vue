@@ -3,7 +3,7 @@ import { computed } from "vue";
 
 import BaseDropdownMenu from "@/components/ui/BaseDropdownMenu.vue";
 import BaseDropdownMenuItem from "@/components/ui/BaseDropdownMenuItem.vue";
-import ListFilterToolbar from "@/components/ui/ListFilterToolbar.vue";
+import FilterBar from "@/components/ui/FilterBar.vue";
 import { RECIPE_SORT_OPTIONS } from "@/constants/recipes";
 import type { RecipeSort } from "@/types";
 
@@ -17,7 +17,7 @@ const currentSortLabel = computed(
 
 <template>
   <div class="mb-6">
-    <ListFilterToolbar
+    <FilterBar
       v-model:search="search"
       show-search
       search-placeholder="title, tag…"
@@ -45,7 +45,7 @@ const currentSortLabel = computed(
       <template v-if="$slots.actions" #actions>
         <slot name="actions" />
       </template>
-    </ListFilterToolbar>
+    </FilterBar>
     <slot />
   </div>
 </template>

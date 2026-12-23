@@ -74,6 +74,7 @@ describe("PageCataloguePage", () => {
     expect(wrapper.text()).toContain("no plugins yet.");
     expect(wrapper.text()).toContain("agent-workflow");
     expect(wrapper.text()).toContain("gortex");
+    expect(wrapper.get("#skills").classes()).not.toContain("w-max");
   });
 
   it("filters by search across sections and shows no-matches empty state", async () => {

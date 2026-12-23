@@ -38,6 +38,8 @@ const props = withDefaults(
     bare?: boolean;
     /** Lock panel width to the trigger (no content growth). Portal mode only. */
     matchTriggerWidth?: boolean;
+    /** Hug the visible label; do not reserve width for the longest option. */
+    compact?: boolean;
     /**
      * Panel placement:
      * - `portal` — teleported fixed panel (default; news/filters).
@@ -51,6 +53,7 @@ const props = withDefaults(
     showClear: true,
     bare: false,
     matchTriggerWidth: true,
+    compact: false,
     anchor: "portal",
   },
 );
@@ -91,7 +94,7 @@ const rootStyle = computed((): CSSProperties | undefined => {
 });
 
 const triggerStyle = computed((): CSSProperties | undefined => {
-  if (isLocalAnchor.value || contentMinWidthPx.value <= 0) return undefined;
+  if (props.compact || isLocalAnchor.value || contentMinWidthPx.value <= 0) return undefined;
   // ponytail: compact trigger — panel still floors width when matchTriggerWidth is false.
   if (!props.matchTriggerWidth) return undefined;
   return { minWidth: `${contentMinWidthPx.value}px` };
@@ -269,7 +272,13 @@ defineExpose({ close });
       <span class="inline-flex min-w-0 items-center gap-1.5">
         <FilterIcon v-if="showFilterIcon" class-name="size-3.5" />
         {{ label }}
-        <span v-if="sizingLabels.length" class="inline-grid justify-items-start">
+        <span
+          v-if="compact && activeLabel"
+          class="truncate whitespace-nowrap text-surface-muted"
+        >
+          · {{ activeLabel }}
+        </span>
+        <span v-else-if="!compact && sizingLabels.length" class="inline-grid justify-items-start">
           <span
             v-for="opt in sizingLabels"
             :key="opt"

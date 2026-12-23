@@ -18,7 +18,7 @@ withDefaults(
     viewBox="0 0 24 24"
     fill="currentColor"
     aria-hidden="true"
-    :class="className"
+    :class="[className, 'shrink-0']"
   >
     <text
       x="12"

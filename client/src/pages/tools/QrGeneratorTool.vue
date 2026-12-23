@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { useRoute } from "vue-router";
 
 import AdminDataTable from "@/components/admin/AdminDataTable.vue";
 import AdminListFooter from "@/components/admin/AdminListFooter.vue";
@@ -10,42 +9,32 @@ import QrLibraryListItem from "@/components/admin/QrLibraryListItem.vue";
 import PageShell from "@/components/layout/PageShell.vue";
 import ToolCard from "@/components/layout/ToolCard.vue";
 import ToolLayout from "@/components/layout/ToolLayout.vue";
-import DownloadIcon from "@/components/icons/DownloadIcon.vue";
-import RefreshIcon from "@/components/icons/RefreshIcon.vue";
-import BaseButton from "@/components/ui/BaseButton.vue";
-import BaseInput from "@/components/ui/BaseInput.vue";
-import BaseSelect from "@/components/ui/BaseSelect.vue";
+import QrGeneratorPanel from "@/components/tools/QrGeneratorPanel.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import { ADMIN_TH_CLASS } from "@/constants/adminDataTable";
-import { api } from "@/composables/useApi";
-import { useApiAction } from "@/composables/useApiAction";
 import { useClipboard } from "@/composables/useClipboard";
 import { useQrLibrary } from "@/composables/useQrLibrary";
-import type { QrErrorLevel, QrGenerateResponse, QrListItem, QrStoredItem } from "@/types";
-import { contentPreview } from "@/utils/guestQrLibrary";
+import type { QrListItem } from "@/types";
 
-const route = useRoute();
-const content = ref("");
-const label = ref("");
-const errorLevel = ref<QrErrorLevel>("M");
-const generated = ref<QrGenerateResponse | null>(null);
-const editingId = ref<number | null>(null);
+const panel = ref<{
+  openSaved: (id: number) => Promise<void>;
+  clearEditSession: () => void;
+  editingId: number | null;
+} | null>(null);
+
 const deletingId = ref<number | null>(null);
 
 const {
-  isLocalMode,
   canReadLibrary,
   canWriteLibrary,
   loadOne,
   loadList,
   remove,
-  saveLocal,
   items,
   page,
   total,
   totalPages,
   loading: listLoading,
-  detailLoading,
   deleting,
   hasNextPage,
   hasPreviousPage,
@@ -55,184 +44,10 @@ const {
 } = useQrLibrary();
 
 const updatedAriaSort = computed(() => (sort.value === "updated_asc" ? "ascending" : "descending"));
-
-const { loading: creating, run: runCreate } = useApiAction();
-const { loading: savingLibrary, lastError: saveLibraryError, run: runSaveLibrary } = useApiAction();
 const { copy } = useClipboard();
-const saveError = ref("");
-
-const canCreate = computed(() => Boolean(content.value.trim()) && !creating.value);
-const canSaveLibrary = computed(
-  () =>
-    canWriteLibrary.value &&
-    Boolean(content.value.trim()) &&
-    !savingLibrary.value &&
-    !creating.value,
-);
-const isEditing = computed(() => editingId.value != null);
-const pageDescription = computed(() => {
-  const base =
-    "Quick generate does not store anything on the server — download the SVG if you need it later.";
-  return canWriteLibrary.value
-    ? `${base} Save to your library to reuse codes (your list only).`
-    : base;
-});
-
-const downloadName = computed(() => {
-  const raw = (generated.value?.label || label.value || "qr-code").trim() || "qr-code";
-  const slug = raw
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 40);
-  return `${slug || "qr-code"}.svg`;
-});
-
-function payloadBody() {
-  return {
-    content: content.value.trim(),
-    label: label.value.trim() || null,
-    error_level: errorLevel.value,
-  };
-}
-
-function applyStored(item: QrStoredItem, svg?: string | null): void {
-  editingId.value = item.id;
-  content.value = item.content;
-  label.value = item.label ?? "";
-  errorLevel.value = item.error_level;
-  const resolvedSvg = svg ?? item.svg ?? null;
-  if (resolvedSvg) {
-    generated.value = {
-      content_preview: item.content_preview,
-      label: item.label,
-      error_level: item.error_level,
-      svg: resolvedSvg,
-    };
-  }
-}
-
-function clearEditSession(): void {
-  editingId.value = null;
-  content.value = "";
-  label.value = "";
-  errorLevel.value = "M";
-  generated.value = null;
-}
-
-function applyThisSitePreset(): void {
-  content.value = `${window.location.origin}/`;
-  label.value = "this site";
-}
-
-/** Prefer updating an existing row with the same payload instead of creating duplicates. */
-function findDuplicateLibraryId(trimmed: string, level: QrErrorLevel): number | null {
-  const preview = contentPreview(trimmed);
-  const match = items.value.find(
-    (item) => item.error_level === level && item.content_preview === preview,
-  );
-  return match?.id ?? null;
-}
-
-async function openSaved(id: number): Promise<void> {
-  if (!canReadLibrary.value) return;
-  const item = await loadOne(id);
-  if (!item) return;
-  applyStored(item);
-}
-
-async function loadSavedFromQuery(): Promise<void> {
-  const raw = route.query.saved;
-  const id = typeof raw === "string" ? Number.parseInt(raw, 10) : Number.NaN;
-  if (!Number.isFinite(id) || id < 1) return;
-  await openSaved(id);
-}
-
-async function createQr(): Promise<void> {
-  if (!content.value.trim()) return;
-  const result = await runCreate(
-    () => api.post<QrGenerateResponse>("/tools/qr-generator", payloadBody()),
-    { successMessage: "QR code generated", errorFallback: "Failed to generate QR code" },
-  );
-  if (result) {
-    generated.value = result.data;
-  }
-}
-
-async function ensureGeneratedSvg(): Promise<string | null> {
-  if (generated.value?.svg) {
-    return generated.value.svg;
-  }
-  if (!content.value.trim()) return null;
-  const result = await runCreate(
-    () => api.post<QrGenerateResponse>("/tools/qr-generator", payloadBody()),
-    { errorFallback: "Failed to generate QR code" },
-  );
-  if (!result) return null;
-  generated.value = result.data;
-  return result.data.svg;
-}
-
-async function saveToLibrary(): Promise<void> {
-  if (!canWriteLibrary.value || !content.value.trim()) return;
-  saveError.value = "";
-  const trimmed = content.value.trim();
-  const duplicateId = findDuplicateLibraryId(trimmed, errorLevel.value);
-  const targetId = editingId.value ?? duplicateId;
-  const isUpdate = targetId != null;
-
-  if (isLocalMode.value) {
-    const svg = await ensureGeneratedSvg();
-    if (!svg) {
-      saveError.value = "Generate a QR code before saving";
-      return;
-    }
-    const result = await runSaveLibrary(
-      async () => {
-        const local = saveLocal({
-          id: targetId,
-          content: trimmed,
-          label: label.value.trim() || null,
-          error_level: errorLevel.value,
-          svg,
-        });
-        if (!local.ok) {
-          throw new Error(local.error);
-        }
-        return { data: local.item };
-      },
-      {
-        successMessage: isUpdate ? "Saved QR updated" : "QR saved to library",
-        errorFallback: "Failed to save QR code",
-      },
-    );
-    if (result) {
-      applyStored(result.data, result.data.svg);
-    } else {
-      saveError.value = saveLibraryError.value ?? "Failed to save QR code";
-    }
-    return;
-  }
-
-  const result = await runSaveLibrary(
-    () =>
-      isUpdate
-        ? api.patch<QrStoredItem>(`/tools/qr-generator/library/${targetId}`, payloadBody())
-        : api.post<QrStoredItem>("/tools/qr-generator/library", payloadBody()),
-    {
-      successMessage: isUpdate ? "Saved QR updated" : "QR saved to library",
-      errorFallback: "Failed to save QR code",
-    },
-  );
-  if (result) {
-    applyStored(result.data, result.data.svg);
-    page.value = 1;
-    await loadList();
-  }
-}
 
 async function selectSaved(item: QrListItem): Promise<void> {
-  await openSaved(item.id);
+  await panel.value?.openSaved(item.id);
 }
 
 async function copySaved(item: QrListItem): Promise<void> {
@@ -246,36 +61,17 @@ async function deleteSaved(id: number): Promise<void> {
   const ok = await remove(id);
   deletingId.value = null;
   if (!ok) return;
-  if (editingId.value === id) clearEditSession();
+  if (panel.value?.editingId === id) panel.value.clearEditSession();
   await loadList();
 }
 
-/** data: URL — CSP img-src allows data:, not blob:. */
-const previewUrl = computed(() => {
-  const svg = generated.value?.svg;
-  if (!svg) return "";
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-});
-
-function downloadSvg(): void {
-  if (!previewUrl.value) return;
-  const anchor = document.createElement("a");
-  anchor.href = previewUrl.value;
-  anchor.download = downloadName.value;
-  anchor.click();
+async function onSaved(): Promise<void> {
+  page.value = 1;
+  await loadList();
 }
 
-const previewAlt = computed(
-  () => generated.value?.label || generated.value?.content_preview || "QR code preview",
-);
-
-onMounted(async () => {
+onMounted(() => {
   if (canReadLibrary.value) void loadList();
-  await loadSavedFromQuery();
-  if (editingId.value == null && !content.value.trim()) {
-    applyThisSitePreset();
-    void createQr();
-  }
 });
 </script>
 
@@ -288,137 +84,8 @@ onMounted(async () => {
   >
     <ToolLayout>
       <div class="flex w-full min-w-0 flex-col gap-6 self-stretch">
-        <ToolCard align="stretch">
-          <div class="flex w-full min-w-0 flex-col gap-5">
-            <p class="mx-auto max-w-xl text-center text-xs text-surface-mid">
-              {{ pageDescription }}
-            </p>
-            <div
-              class="grid w-full min-w-0 gap-6 md:grid-cols-[minmax(0,1fr)_14rem] md:items-start"
-            >
-              <form
-                id="qr-generator-form"
-                class="flex h-full min-h-0 flex-col gap-3"
-                @submit.prevent="createQr"
-              >
-                <BaseInput
-                  v-model="content"
-                  label="payload"
-                  tip="URL, text, Wi‑Fi string, etc."
-                  maxlength="2000"
-                  compact
-                  class="w-full"
-                  required
-                />
-
-                <div class="flex flex-wrap gap-2">
-                  <BaseInput
-                    v-model="label"
-                    label="label (optional)"
-                    tip="My link"
-                    class="min-w-0 flex-1 basis-40"
-                    maxlength="120"
-                    compact
-                  />
-                  <BaseSelect
-                    v-model="errorLevel"
-                    label="error correction"
-                    class="min-w-[10rem] w-auto shrink-0"
-                    compact
-                  >
-                    <option value="L">L (~7%)</option>
-                    <option value="M">M (~15%)</option>
-                    <option value="Q">Q (~25%)</option>
-                    <option value="H">H (~30%)</option>
-                  </BaseSelect>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2">
-                  <BaseButton
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    :icon="false"
-                    class="w-auto"
-                    @click="applyThisSitePreset"
-                  >
-                    use this site
-                  </BaseButton>
-                  <BaseButton
-                    v-if="isEditing"
-                    variant="cancel"
-                    type="button"
-                    size="sm"
-                    class="w-auto"
-                    @click="clearEditSession"
-                  >
-                    new / discard
-                  </BaseButton>
-                  <BaseButton
-                    variant="primary"
-                    type="submit"
-                    :icon="false"
-                    class="w-auto gap-1.5"
-                    :disabled="!canCreate"
-                  >
-                    <RefreshIcon class-name="size-4 shrink-0" />
-                    {{ creating ? "generating…" : "generate qr" }}
-                  </BaseButton>
-                </div>
-
-                <div
-                  v-if="canWriteLibrary"
-                  class="mt-auto flex flex-wrap items-center gap-2 border-t border-surface-border/60 pt-3"
-                >
-                  <BaseButton
-                    variant="save"
-                    type="button"
-                    class="w-auto"
-                    :disabled="!canSaveLibrary"
-                    @click="saveToLibrary"
-                  >
-                    {{
-                      savingLibrary ? "saving…" : isEditing ? "update saved qr" : "save to library"
-                    }}
-                  </BaseButton>
-                </div>
-
-                <p v-if="detailLoading" class="text-xs text-surface-mid">Loading saved code…</p>
-                <p v-if="saveError" class="text-xs text-status-error" role="alert">
-                  {{ saveError }}
-                </p>
-              </form>
-
-              <div class="mx-auto flex w-full max-w-[14rem] shrink-0 flex-col gap-3 md:mx-0">
-                <div
-                  class="flex aspect-square w-full items-center justify-center rounded-lg border border-surface-border bg-white p-4"
-                >
-                  <p v-if="!previewUrl" class="px-3 text-center text-sm text-surface-mid">
-                    Generate a code to preview it here.
-                  </p>
-                  <img
-                    v-else
-                    :src="previewUrl"
-                    :alt="previewAlt"
-                    width="256"
-                    height="256"
-                    class="h-full w-full object-contain"
-                  />
-                </div>
-                <BaseButton
-                  v-if="previewUrl"
-                  variant="secondary"
-                  type="button"
-                  class="w-full gap-1.5"
-                  :icon="false"
-                  @click="downloadSvg"
-                >
-                  <DownloadIcon class-name="size-4 shrink-0" />
-                  download SVG
-                </BaseButton>
-              </div>
-            </div>
-          </div>
+        <ToolCard align="stretch" size="lg">
+          <QrGeneratorPanel ref="panel" @saved="onSaved" />
         </ToolCard>
 
         <section

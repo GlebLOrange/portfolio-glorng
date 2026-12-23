@@ -65,12 +65,13 @@ describe("ResumeDocumentView", () => {
     expect(wrapper.find('a[href^="mailto:"]').exists()).toBe(true);
   });
 
-  it("parks section links at the bottom right of the content block", () => {
+  it("centers section links under the header in the content block", () => {
     const wrapper = mountDocument();
     const nav = wrapper.get('nav[aria-label="portfolio sections"]');
 
-    expect(nav.classes()).toEqual(expect.arrayContaining(["sticky", "justify-end"]));
+    expect(nav.classes()).toEqual(expect.arrayContaining(["sticky", "justify-center"]));
     expect(nav.element.parentElement?.classList.contains("portfolio-bento-shell")).toBe(true);
+    expect(nav.element.parentElement?.firstElementChild).toBe(nav.element);
     expect(nav.findAll("a").map((link) => link.text())).toEqual([
       "about",
       "stack",

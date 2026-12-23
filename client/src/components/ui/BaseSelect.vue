@@ -13,7 +13,9 @@ import {
   FIELD_HINT_TEXT_CLASS,
   FIELD_INLINE_END_LABEL_CLASS,
   FIELD_LABEL_TEXT_CLASS,
-  FIELD_STACK_LABEL_ROW_CLASS,
+  FIELD_NOTCH_BG_CLASS,
+  FIELD_NOTCH_PAD_CLASS,
+  FIELD_NOTCH_ROW_CLASS,
   FIELD_WRAPPER_CLASS,
   SELECT_CLASS,
   SELECT_CLASS_COMPACT,
@@ -35,7 +37,7 @@ const props = withDefaults(
     error?: string;
     compact?: boolean;
     /**
-     * `start` — stacked visible label above the control (default).
+     * `start` — visible label on the top border (default).
      * `end` — opt-out sr-only label for dense inline controls.
      */
     labelAlign?: "start" | "end";
@@ -52,9 +54,9 @@ const errorId = computed(() => `${selectId.value}-error`);
 const fieldCopy = computed(() => resolveFieldCopy(props.label));
 const isInlineEnd = computed(() => props.labelAlign === "end");
 const isRequired = computed(() => attrs.required === "" || attrs.required === true);
-const showStackedLabel = computed(() => Boolean(props.label) && !isInlineEnd.value);
-const showStackedLabelRow = computed(
-  () => showStackedLabel.value || (!isInlineEnd.value && Boolean(props.hint)),
+const showLabelNotch = computed(() => Boolean(props.label) && !isInlineEnd.value);
+const showNotchRow = computed(
+  () => showLabelNotch.value || (!isInlineEnd.value && Boolean(props.hint)),
 );
 /** End alignment: only reserve trailing chrome for FieldHelp (no visible field name). */
 const showInlineEndLabel = computed(() => isInlineEnd.value && Boolean(props.hint));
@@ -79,7 +81,7 @@ const selectClass = computed(() => {
 const ariaLabel = computed(() =>
   buildFieldAccessibleName({
     ariaLabel: attrs["aria-label"],
-    hasVisibleLabel: showStackedLabel.value || showSrOnlyLabel.value,
+    hasVisibleLabel: showLabelNotch.value || showSrOnlyLabel.value,
     label: props.label,
   }),
 );
@@ -93,26 +95,15 @@ const selectAttrs = computed(() => pickNativeAttrs(attrs, ["aria-describedby", "
 </script>
 
 <template>
-  <div :class="[FIELD_WRAPPER_CLASS, 'flex flex-col gap-1', attrs.class]" :style="attrs.style">
-    <div v-if="showStackedLabelRow" :class="FIELD_STACK_LABEL_ROW_CLASS">
-      <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
-      <label
-        v-if="showStackedLabel"
-        :for="selectId"
-        :class="['min-w-0 truncate', FIELD_LABEL_TEXT_CLASS]"
-      >
-        {{ label
-        }}<span v-if="isRequired" class="ml-0.5 text-status-error" aria-hidden="true">*</span>
-      </label>
-      <FieldHelp
-        v-if="hint"
-        size="sm"
-        align="end"
-        placement="top"
-        :text="hint"
-        :content-id="hintId"
-      />
-    </div>
+  <div
+    :class="[
+      FIELD_WRAPPER_CLASS,
+      'flex flex-col gap-1',
+      showNotchRow ? FIELD_NOTCH_PAD_CLASS : undefined,
+      attrs.class,
+    ]"
+    :style="attrs.style"
+  >
     <div class="relative min-w-0">
       <label v-if="showSrOnlyLabel" :for="selectId" class="sr-only">{{ label }}</label>
       <select
@@ -144,6 +135,19 @@ const selectAttrs = computed(() => pickNativeAttrs(attrs, ["aria-describedby", "
           />
         </span>
       </div>
+    </div>
+    <!-- Outside the control box so overflow parents cannot clip the notch. -->
+    <div v-if="showNotchRow" :class="[FIELD_NOTCH_ROW_CLASS, FIELD_NOTCH_BG_CLASS]">
+      <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
+      <label
+        v-if="showLabelNotch"
+        :for="selectId"
+        :class="['pointer-events-auto min-w-0 truncate', FIELD_LABEL_TEXT_CLASS]"
+      >
+        {{ label
+        }}<span v-if="isRequired" class="ml-0.5 text-status-error" aria-hidden="true">*</span>
+      </label>
+      <FieldHelp v-if="hint" size="sm" :align="helpAlign" :text="hint" :content-id="hintId" />
     </div>
     <p v-if="helper" :id="helperId" :class="FIELD_HINT_TEXT_CLASS">
       {{ helper }}

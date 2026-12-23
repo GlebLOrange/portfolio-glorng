@@ -69,7 +69,7 @@ const iconChipClass = computed(() => (props.density === "compact" ? "h-9 w-9" : 
 
 const tileTitleClass = computed(() =>
   isPublicPresentation.value
-    ? "m-0 min-w-0 font-semibold leading-snug break-words text-accent-coral"
+    ? "m-0 font-semibold leading-snug whitespace-nowrap text-accent-coral"
     : "text-sm font-semibold leading-snug break-words text-surface-light",
 );
 
@@ -159,8 +159,11 @@ function showAdminDemoChip(tool: PlatformService): boolean {
           >
             <ToolIcon :slug="tool.slug" class="h-5 w-5" />
           </span>
-          <span class="min-w-0 flex-1">
-            <span class="flex min-w-0 flex-wrap items-center gap-2">
+          <span :class="isPublicPresentation ? 'min-w-0' : 'min-w-0 flex-1'">
+            <span
+              class="flex items-center gap-2"
+              :class="isPublicPresentation ? 'flex-nowrap' : 'min-w-0 flex-wrap'"
+            >
               <component :is="tileTitleTag" :class="tileTitleClass">
                 {{ tool.name }}
                 <ExternalLinkIcon

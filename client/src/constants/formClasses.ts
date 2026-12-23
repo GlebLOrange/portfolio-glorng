@@ -33,10 +33,15 @@ const FIELD_FOCUS =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 focus-visible:border-accent-coral";
 
 export const FIELD_WRAPPER_CLASS = "relative min-w-0";
-/** Stacked label row rendered above form controls in default `labelAlign="start"` mode. */
-export const FIELD_STACK_LABEL_ROW_CLASS = "flex min-w-0 items-center justify-between gap-1.5";
-/** Field name above / inside controls — quieter than body text, AA legible. */
+/** Field name on notch / inside / trailing — quieter than body text, AA legible. */
 export const FIELD_LABEL_TEXT_CLASS = "text-xs font-medium leading-4 text-surface-muted";
+/** Chip fill so the notch breaks the field border against the parent surface. */
+export const FIELD_NOTCH_BG_CLASS = "bg-surface-card";
+/** Wrapper top pad so the part of the notch above the border is not clipped. */
+export const FIELD_NOTCH_PAD_CLASS = "pt-3";
+/** Notch row: 8px from the left, 4px into the field top border. */
+export const FIELD_NOTCH_ROW_CLASS =
+  "absolute left-[8px] top-3 z-20 flex max-w-[calc(100%-1rem)] -translate-y-[calc(100%-4px)] items-center gap-1";
 /** Persistent helper text rendered below form controls. */
 export const FIELD_HINT_TEXT_CLASS = "text-xs leading-4 text-surface-muted";
 /** Field validation error rendered below form controls (never replaces the label). */
@@ -54,7 +59,7 @@ export const SELECT_INLINE_END_PAD_CLASS = "!pr-36";
 export const SELECT_INLINE_END_PAD_COMPACT_CLASS = "!pr-32";
 
 export const FIELD_INPUT_CLASS =
-  `${CONTROL_SIZE} w-full ${FIELD_SHELL_BG_CLASS} border border-surface-border rounded-lg px-4 py-0 text-surface-light text-sm ` +
+  `${CONTROL_SIZE} w-full ${FIELD_SHELL_BG_CLASS} border border-surface-border rounded-lg px-3 py-0 text-surface-light text-sm ` +
   `${FIELD_FOCUS} transition-colors placeholder:text-surface-mid/85`;
 
 export const FIELD_INPUT_CLASS_COMPACT =
@@ -62,15 +67,15 @@ export const FIELD_INPUT_CLASS_COMPACT =
   `${FIELD_FOCUS} transition-colors placeholder:text-surface-mid/85`;
 
 export const SELECT_CLASS =
-  `field-select-chevron ${CONTROL_SIZE} w-full rounded-lg pl-4 pr-10 py-0 text-surface-light text-sm ` +
+  `field-select-chevron ${CONTROL_SIZE} w-full rounded-lg pl-3 pr-10 py-0 text-surface-light text-sm ` +
   `ring-1 ring-inset ring-surface-border focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 transition-colors`;
 
 export const SELECT_CLASS_COMPACT =
-  `field-select-chevron ${CONTROL_SIZE} rounded-lg pl-2 pr-8 py-0 text-surface-light text-xs ` +
+  `field-select-chevron ${CONTROL_SIZE} rounded-lg pl-2 pr-8 py-0 text-surface-light text-sm ` +
   "ring-1 ring-inset ring-surface-border focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 transition-colors min-w-[7.5rem]";
 
 export const TEXTAREA_CLASS =
-  `min-h-11 w-full ${FIELD_SHELL_BG_CLASS} border border-surface-border rounded-lg px-4 py-2 text-surface-light text-sm ` +
+  `min-h-11 w-full ${FIELD_SHELL_BG_CLASS} border border-surface-border rounded-lg px-3 py-2 text-surface-light text-sm ` +
   `${FIELD_FOCUS} transition-colors placeholder:text-surface-mid/85 resize-y disabled:opacity-60`;
 
 export const TEXTAREA_CLASS_COMPACT =

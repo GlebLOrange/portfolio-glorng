@@ -110,7 +110,8 @@ describe("ToolsPage catalog", () => {
     expect(utils.find("details").exists()).toBe(false);
     expect(wrapper.get("h1").text()).toMatch(/Tools\s*&\s*Services/i);
     const pills = utils.get('[aria-label="Utility tools"]');
-    expect(pills.get("li a").classes()).toContain("min-h-14");
+    expect(pills.classes()).toContain("flex-wrap");
+    expect(pills.get("li a").classes()).toEqual(expect.arrayContaining(["min-h-14", "w-max"]));
     expect(pills.text()).toContain("weather");
     expect(pills.text()).toContain("calculator");
     expect(pills.text()).toContain("password generator");

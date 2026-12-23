@@ -18,8 +18,10 @@ import {
   FIELD_INPUT_CLASS,
   FIELD_INPUT_CLASS_COMPACT,
   FIELD_LABEL_TEXT_CLASS,
+  FIELD_NOTCH_BG_CLASS,
+  FIELD_NOTCH_PAD_CLASS,
+  FIELD_NOTCH_ROW_CLASS,
   FIELD_SHELL_BG_CLASS,
-  FIELD_STACK_LABEL_ROW_CLASS,
   FIELD_WRAPPER_CLASS,
 } from "@/constants/formClasses";
 
@@ -47,10 +49,10 @@ const props = withDefaults(
     compact?: boolean;
     /** When false, hide the trailing clear control (default true). */
     clearable?: boolean;
-    /** Render the label inside the input bar instead of stacked above it. */
+    /** Render the label inside the input bar instead of on the top border. */
     labelInside?: boolean;
     /**
-     * `start` = stacked visible label above the control (default);
+     * `start` = visible label on the top border (default);
      * `end` = opt-out sr-only label for dense repeating rows.
      */
     labelAlign?: "start" | "end";
@@ -107,20 +109,20 @@ const showInsideLabel = computed(
 const showTip = computed(
   () => Boolean(fieldCopy.value.tip) && !hasTypedValue.value && !showInsideLabel.value,
 );
-/** Stacked visible label above the control; stays visible even when `error` is shown. */
-const showStackedLabel = computed(
+/** Border-notch visible label; stays visible even when `error` is shown. */
+const showLabelNotch = computed(
   () => Boolean(props.label) && !isInlineEnd.value && !props.labelInside,
 );
 const isRequired = computed(() => attrs.required === "" || attrs.required === true);
-/** Stacked / labelInside / end-mode sr-only — all count as a named control. */
+/** Notch / labelInside / end-mode sr-only — all count as a named control. */
 const hasVisibleLabel = computed(
   () =>
-    showStackedLabel.value ||
+    showLabelNotch.value ||
     Boolean(props.label && props.labelInside) ||
     (isInlineEnd.value && Boolean(props.label)),
 );
-const showStackedLabelRow = computed(
-  () => showStackedLabel.value || (!isInlineEnd.value && !props.labelInside && Boolean(props.hint)),
+const showNotchRow = computed(
+  () => showLabelNotch.value || (!isInlineEnd.value && !props.labelInside && Boolean(props.hint)),
 );
 /** End alignment: only reserve trailing chrome for FieldHelp (no visible field name). */
 const showInlineEndLabel = computed(() => isInlineEnd.value && Boolean(props.hint));
@@ -227,29 +229,15 @@ defineExpose({ focus });
 </script>
 
 <template>
-  <div :class="[FIELD_WRAPPER_CLASS, 'flex flex-col gap-1', $attrs.class]" :style="$attrs.style">
-    <!-- Placed before the control in DOM order for natural reading and AT association. -->
-    <div v-if="showStackedLabelRow" :class="FIELD_STACK_LABEL_ROW_CLASS">
-      <!-- associated via :for / :id; FieldHelp sits beside the label -->
-      <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
-      <label
-        v-if="showStackedLabel"
-        :for="inputId"
-        :class="['min-w-0 truncate', FIELD_LABEL_TEXT_CLASS]"
-      >
-        {{ label
-        }}<span v-if="isRequired" class="ml-0.5 text-status-error" aria-hidden="true">*</span>
-      </label>
-      <FieldHelp
-        v-if="hint"
-        size="sm"
-        align="end"
-        placement="top"
-        :text="hint"
-        :content-id="hintId"
-      />
-    </div>
-
+  <div
+    :class="[
+      FIELD_WRAPPER_CLASS,
+      'flex flex-col gap-1',
+      showNotchRow ? FIELD_NOTCH_PAD_CLASS : undefined,
+      $attrs.class,
+    ]"
+    :style="$attrs.style"
+  >
     <div v-if="useShell" :class="shellClass">
       <span v-if="prefix" class="relative z-10 shrink-0 pl-3 text-xs font-medium text-surface-mid">
         {{ prefix }}
@@ -294,7 +282,7 @@ defineExpose({ focus });
         class="pointer-events-none absolute inset-y-0 z-0 flex items-center"
         :class="tipInsetClass"
       >
-        <span class="min-w-0 flex-1 truncate text-left text-xs font-medium text-surface-muted">
+        <span class="min-w-0 flex-1 truncate text-left text-sm font-medium text-surface-muted">
           {{ label }}
         </span>
       </span>
@@ -305,7 +293,7 @@ defineExpose({ focus });
         :class="tipInsetClass"
         aria-hidden="true"
       >
-        <span class="min-w-0 flex-1 truncate text-left text-xs text-surface-mid/85">
+        <span class="min-w-0 flex-1 truncate text-left text-sm text-surface-mid/85">
           {{ fieldCopy.tip }}
         </span>
       </span>
@@ -364,6 +352,21 @@ defineExpose({ focus });
         :aria-describedby="describedBy"
         :class="bareInputClass"
       />
+    </div>
+
+    <!-- Outside the control box so overflow-hidden shells cannot clip the notch. -->
+    <div v-if="showNotchRow" :class="[FIELD_NOTCH_ROW_CLASS, FIELD_NOTCH_BG_CLASS]">
+      <!-- associated via :for / :id; FieldHelp sits beside the label -->
+      <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
+      <label
+        v-if="showLabelNotch"
+        :for="inputId"
+        :class="['pointer-events-auto min-w-0 truncate', FIELD_LABEL_TEXT_CLASS]"
+      >
+        {{ label
+        }}<span v-if="isRequired" class="ml-0.5 text-status-error" aria-hidden="true">*</span>
+      </label>
+      <FieldHelp v-if="hint" size="sm" :align="helpAlign" :text="hint" :content-id="hintId" />
     </div>
 
     <p v-if="helper" :id="helperId" :class="FIELD_HINT_TEXT_CLASS">

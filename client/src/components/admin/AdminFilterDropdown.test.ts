@@ -57,6 +57,26 @@ describe("AdminFilterDropdown", () => {
     wrapper.unmount();
   });
 
+  it("compact trigger hugs the label instead of the longest option", async () => {
+    const wrapper = mount(AdminFilterDropdown, {
+      props: {
+        compact: true,
+        matchTriggerWidth: false,
+        label: "status",
+        optionLabels: ["any", "on", "off", "error"],
+      },
+      attachTo: document.body,
+    });
+
+    await nextTick();
+    const trigger = wrapper.get('button[aria-haspopup="dialog"]');
+    expect(trigger.element.style.minWidth).toBe("");
+    expect(trigger.text()).toContain("status");
+    expect(trigger.text()).not.toContain("·");
+
+    wrapper.unmount();
+  });
+
   it("keeps a stable mid width open and closed", async () => {
     const wrapper = mount(AdminFilterDropdown, {
       props: { hasActiveFilters: true },

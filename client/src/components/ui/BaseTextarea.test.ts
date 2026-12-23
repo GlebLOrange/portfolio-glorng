@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import BaseTextarea from "@/components/ui/BaseTextarea.vue";
 
 describe("BaseTextarea", () => {
-  it("renders a visible stacked label by default", () => {
+  it("renders a visible notch label by default", () => {
     const wrapper = mount(BaseTextarea, {
       props: {
         id: "message",
@@ -18,6 +18,8 @@ describe("BaseTextarea", () => {
     expect(wrapper.get("textarea").attributes("id")).toBe("message");
     expect(wrapper.get("textarea").attributes("title")).toBe("Message");
     expect(wrapper.get("textarea").attributes("aria-label")).toBeUndefined();
+    expect(wrapper.classes()).toContain("pt-3");
+    expect(wrapper.get(".left-\\[8px\\]").classes()).toContain("-translate-y-[calc(100%-4px)]");
   });
 
   it("uses sr-only label when labelAlign is end", () => {

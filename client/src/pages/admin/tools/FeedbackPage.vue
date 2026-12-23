@@ -21,7 +21,7 @@ import ArchiveIcon from "@/components/icons/ArchiveIcon.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import IconActionButton from "@/components/ui/IconActionButton.vue";
-import ListFilterToolbar from "@/components/ui/ListFilterToolbar.vue";
+import FilterBar from "@/components/ui/FilterBar.vue";
 import StatusBadge from "@/components/ui/StatusBadge.vue";
 import { feedbackStatusClass } from "@/constants/filterColors";
 import { ADMIN_LIST_PAGE_SIZE } from "@/constants/pagination";
@@ -218,7 +218,7 @@ onMounted(load);
     back-to="/tools"
     body-width="column"
   >
-    <ListFilterToolbar>
+    <FilterBar>
       <AdminFilterDropdown
         ref="filterDropdown"
         :has-active-filters="hasActiveFilters"
@@ -237,7 +237,7 @@ onMounted(load);
           />
         </template>
       </AdminFilterDropdown>
-    </ListFilterToolbar>
+    </FilterBar>
 
     <AdminListSkeleton v-if="loading && items.length === 0" label="Loading feedback" />
 

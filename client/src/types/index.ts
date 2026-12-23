@@ -163,6 +163,32 @@ export interface UrlItem {
   created_at: string;
 }
 
+export type CalculatorOp = "+" | "-" | "*" | "/";
+
+export interface CalculatorRequest {
+  a: number;
+  b: number;
+  op: CalculatorOp;
+}
+
+export interface CalculatorResponse extends CalculatorRequest {
+  result: number;
+}
+
+export interface PasswordGeneratorRequest {
+  length: number;
+  uppercase: boolean;
+  lowercase: boolean;
+  digits: boolean;
+  symbols: boolean;
+  exclude_ambiguous: boolean;
+}
+
+export interface PasswordGeneratorResponse {
+  password: string;
+  length: number;
+}
+
 export type QrErrorLevel = "L" | "M" | "Q" | "H";
 
 /** Owner list row — preview only (no full payload). */

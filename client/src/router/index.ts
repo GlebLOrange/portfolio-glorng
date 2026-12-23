@@ -357,6 +357,17 @@ const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: "/template-chart",
+    name: "template-chart",
+    component: () => import("@/pages/tools/TemplateChartTool.vue"),
+    meta: {
+      title: "Template chart",
+      description: "Dashboard layout preview.",
+      noindex: true,
+      showDonations: true,
+    },
+  },
+  {
     path: "/callback",
     name: "oauth-callback",
     component: () => import("@/pages/CallbackPage.vue"),

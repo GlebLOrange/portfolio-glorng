@@ -11,14 +11,11 @@ const route = useRoute();
 const { showArrowDown, showToTop } = useScrollProgress();
 const { scrollToNextSection, scrollToTop } = useNextSectionScroll();
 
-/** Desktop portfolio parks section pills at the bottom right of the content block. */
-const clearSectionDock = computed(() => {
+/** Wide portfolio keeps the scroll buttons 10px past the card column. */
+const outsideCards = computed(() => {
   const path = route.path;
   return path === "/" || path === "/profile" || path.startsWith("/profile/");
 });
-
-/** Wide portfolio keeps the scroll buttons 10px past the card column. */
-const outsideCards = clearSectionDock;
 </script>
 
 <template>
@@ -43,7 +40,6 @@ const outsideCards = clearSectionDock;
         type="button"
         class="scroll-rail-end scroll-rail-down pointer-events-auto"
         :class="{
-          'scroll-rail-down-clear-dock': clearSectionDock,
           'action-rail-outside': outsideCards,
           'action-rail-outside-header': !outsideCards,
         }"

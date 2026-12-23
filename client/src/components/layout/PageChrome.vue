@@ -89,9 +89,10 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
+    <!-- Desktop only: the fixed rail sits on the hamburger column below md. -->
     <div
       v-if="backTo"
-      class="pointer-events-none fixed inset-x-0 z-20"
+      class="pointer-events-none fixed inset-x-0 z-20 hidden md:block"
       :style="{ top: `${backRailTop}px`, height: `${backRailHeight}px` }"
     >
       <div class="relative mx-auto h-full w-full">
