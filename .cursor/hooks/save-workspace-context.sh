@@ -51,12 +51,14 @@ path.parent.mkdir(parents=True, exist_ok=True)
 path.write_text(json.dumps({"edited": True, "prompted": True}) + "\n", encoding="utf-8")
 
 followup = (
-    "Micro-save only (saving-workspace-context). "
+    "Micro-save only (2-home memory router). "
     "Update the '## Active task' block in .cursor/workspace-context/workspace_context.md "
     "(Goal, Branch, Relevant files, Decisions, Open questions, Next action, Test command, "
     "Key symbols, TODOs, Summary): short fields only, 5-20 lines total, overwrite stale values. "
     "Optionally prepend one entry to .cursor/workspace-context/index.yaml. "
-    "Touch '## Durable project facts' only for a genuinely durable, non-obvious fact. "
+    "Touch '## Durable project facts' only for a genuinely durable public repo fact. "
+    "Route personal preferences, machine quirks, or private/cross-repo notes to ai-memory "
+    "(memory_save, mode='append'). "
     "Mention the path. Do not create skills or rules; do not commit or push; "
     "do not save secrets, logs, transcripts, or anything obvious from the code. "
     "If nothing session-worthy or durable, edit nothing and reply exactly: "
