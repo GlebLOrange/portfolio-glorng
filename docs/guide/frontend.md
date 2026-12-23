@@ -82,7 +82,7 @@ Server flags are authoritative. Client `VITE_*` flags only hide UI:
 
 Shared UI primitives live in `client/src/components/ui/` (`BaseButton`, `BaseInput`, `BaseDrawer`, …). Coding standards for Vue/TS: path-triggered stubs in [`.cursor/rules/`](../../.cursor/rules/) and full guidance in [`.cursor/skills/`](../../.cursor/skills/) (`vue` and `client-ui`).
 
-**Tool chrome:** `.page-tool-body` centers children; `CollapsibleUsageGuide` stays within `.page-tool-actions` width. URL shortener hides clicks in the UI only (server still increments). Sitewide: every button gets an action-matching SVG (including calculator keys and ghost chrome; already icon-only controls stay as-is); inputs use visible labels, not aria/placeholder-only names.
+**Tool chrome:** `.page-tool-body` centers children; `CollapsibleUsageGuide` stays within `.page-tool-actions` width. URL shortener hides clicks in the UI only (server still increments). Sitewide: every button gets an action-matching SVG (including calculator keys and ghost chrome; already icon-only controls stay as-is); inputs use visible labels, not aria/placeholder-only names. Default field labels sit on the top border, inset 8px from the left and overlapping 4px into the control.
 
 **Tools hub:** Category buckets (utils / content / server) on `/tools`. Utils open as standalone public `PageShell` pages (tools breadcrumb, back to `/tools`, `max-w-5xl`). Content and server stay card spoilers (`<details>`); admin/edit tiles only for a superuser. Route `meta.requiresAuth` for `/tools/send-email` is unchanged.
 

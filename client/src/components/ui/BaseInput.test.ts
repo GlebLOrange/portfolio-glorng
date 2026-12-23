@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import BaseInput from "@/components/ui/BaseInput.vue";
 
 describe("BaseInput", () => {
-  it("renders a visible stacked label by default", () => {
+  it("renders a visible notch label by default", () => {
     const wrapper = mount(BaseInput, {
       props: {
         id: "email",
@@ -16,6 +16,8 @@ describe("BaseInput", () => {
     expect(wrapper.get("label:not(.sr-only)").text()).toBe("Email");
     expect(wrapper.find("label.sr-only").exists()).toBe(false);
     expect(wrapper.get("input").attributes("id")).toBe("email");
+    expect(wrapper.classes()).toContain("pt-3");
+    expect(wrapper.get(".left-\\[8px\\]").classes()).toContain("-translate-y-[calc(100%-4px)]");
   });
 
   it("names the control with sr-only when labelAlign is end", () => {
@@ -32,7 +34,7 @@ describe("BaseInput", () => {
     expect(wrapper.find("label:not(.sr-only)").exists()).toBe(false);
   });
 
-  it("renders a stacked label above the input when labelAlign is start", () => {
+  it("renders a notch label on the input border when labelAlign is start", () => {
     const wrapper = mount(BaseInput, {
       props: {
         id: "email",
@@ -44,9 +46,9 @@ describe("BaseInput", () => {
     const label = wrapper.get("label:not(.sr-only)");
     expect(label.attributes("for")).toBe("email");
     expect(wrapper.find("span.text-surface-muted").exists()).toBe(false);
-    expect(label.element.compareDocumentPosition(wrapper.get("input").element)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
+    expect(label.classes()).toContain("truncate");
+    expect(wrapper.get(".left-\\[8px\\]").element.contains(label.element)).toBe(true);
+    expect(wrapper.get(".left-\\[8px\\]").classes()).toContain("absolute");
   });
 
   it("wires error text via aria-describedby and aria-invalid", () => {
@@ -229,7 +231,8 @@ describe("BaseInput", () => {
     expect(wrapper.get("span.text-surface-muted").classes()).toContain("truncate");
     // tip suppressed when labelInside is active
     expect(wrapper.find("#pw-tip").exists()).toBe(false);
-    expect(wrapper.find(".pt-2\\.5").exists()).toBe(false);
+    expect(wrapper.classes()).not.toContain("pt-3");
+    expect(wrapper.find(".left-\\[8px\\]").exists()).toBe(false);
     expect(wrapper.get("input").attributes("aria-label")).toBeUndefined();
     expect(wrapper.find('button[aria-label="clear"]').exists()).toBe(false);
   });
