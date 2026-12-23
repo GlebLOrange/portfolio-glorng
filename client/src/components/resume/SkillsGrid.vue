@@ -53,15 +53,15 @@ const visibleSkills = computed(() =>
     </dl>
   </Card>
 
-  <div v-else class="bento-card cv-print-entry min-w-0 p-6 sm:p-7">
-    <div class="mb-6">
+  <div v-else class="bento-card cv-print-entry min-w-0 p-4 sm:p-5">
+    <div class="mb-4">
       <h3 class="text-lg font-semibold tracking-tight text-surface-light">core tech stack</h3>
       <p class="mt-0.5 text-sm text-surface-muted">
         production-tested tools across backend, data, frontend, and infra.
       </p>
     </div>
 
-    <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+    <ul class="m-0 flex list-none flex-wrap gap-1.5 p-0">
       <li
         v-for="entry in visibleSkills"
         :key="`${entry.category}-${entry.item}`"

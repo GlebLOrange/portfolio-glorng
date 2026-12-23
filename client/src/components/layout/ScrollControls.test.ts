@@ -6,8 +6,9 @@ import { createMemoryHistory, createRouter } from "vue-router";
 import ScrollControls from "@/components/layout/ScrollControls.vue";
 
 const showArrowDown = ref(false);
+const showToTop = ref(false);
 vi.mock("@/composables/useScrollProgress", () => ({
-  useScrollProgress: () => ({ showArrowDown, showToTop: ref(false) }),
+  useScrollProgress: () => ({ showArrowDown, showToTop }),
 }));
 vi.mock("@/composables/useNextSectionScroll", () => ({
   useNextSectionScroll: () => ({ scrollToNextSection: vi.fn(), scrollToTop: vi.fn() }),
@@ -20,6 +21,7 @@ const stubs = {
 
 afterEach(() => {
   showArrowDown.value = false;
+  showToTop.value = false;
 });
 
 async function mountScrollControls(path = "/news"): Promise<ReturnType<typeof mount>> {
@@ -56,5 +58,12 @@ describe("ScrollControls", () => {
   it("hides scroll-to-next when there is no next section", async () => {
     const wrapper = await mountScrollControls();
     expect(wrapper.find('[aria-label="Scroll to next section"]').exists()).toBe(false);
+  });
+
+  it("keeps to-the-top on the scroll-rail-up hook", async () => {
+    showToTop.value = true;
+    const wrapper = await mountScrollControls("/");
+    const up = wrapper.get('[aria-label="To the top"]');
+    expect(up.classes()).toContain("scroll-rail-up");
   });
 });

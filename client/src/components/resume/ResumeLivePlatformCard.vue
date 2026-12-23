@@ -42,7 +42,7 @@ const PLATFORM_ENTRIES: readonly PlatformEntry[] = [
 
 <template>
   <Card as="aside" surface="card" padding="compact" bordered class="flex h-full flex-col">
-    <div class="mb-3 flex items-baseline justify-between gap-2">
+    <div class="mb-2 flex items-baseline justify-between gap-2">
       <h3 class="text-base font-semibold text-surface-light">live on this site</h3>
       <RouterLink
         to="/tools"
@@ -57,7 +57,7 @@ const PLATFORM_ENTRIES: readonly PlatformEntry[] = [
       <li v-for="entry in PLATFORM_ENTRIES" :key="entry.slug">
         <RouterLink
           :to="entry.to"
-          class="group flex min-h-14 items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-surface-grid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+          class="group flex min-h-11 items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-surface-grid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
         >
           <span
             class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-tertiary"

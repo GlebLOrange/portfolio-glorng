@@ -56,6 +56,7 @@ describe("CaseStudies", () => {
     const secondDiagram = second.get('svg[data-arch-diagram="ssrf-safe-fetch"]');
     expect(secondDiagram.get("title").text()).toBe("SSRF-safe outbound fetch");
     expect(second.text()).toContain("repository");
+    expect(second.get("a.text-link").classes()).toContain("text-xs");
     expect(second.text()).not.toContain(projects[1]!.url);
   });
 
