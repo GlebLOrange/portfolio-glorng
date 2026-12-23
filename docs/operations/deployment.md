@@ -189,6 +189,8 @@ Google Analytics is Firebase Analytics in this repo (no separate gtag.js / GTM s
 
 **Why:** Publish `/` (portfolio page + printable CV) behind Cloudflare without opening news, tools, auth, or media shares.
 
+**23.12.2026:** Public production stays on this cut. Local/dev remains the full site. Re-open a public tool only after `/tool-pass <slug>` cleanup; do not promote `make prod-cloudflare` as a batch.
+
 ```bash
 make prod-resume
 make prod-resume-cloudflare

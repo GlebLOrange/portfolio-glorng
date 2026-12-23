@@ -32,7 +32,7 @@
 
 - Deploy `swarm-board` loopback-only on the VPS and wire `SWARM_BOARD_STATUS_URL` over an internal Docker network / `host-gateway` for live `/api/status/ecosystem`.
 - Promote `make prod-resume-cloudflare` → `make prod-cloudflare` in controlled waves:
-  - **2a (public showcase):** `/news` (+ `/og/news/{slug}`), safe `/tools` utilities, feedback, opt-in Firebase Analytics after consent.
+  - **2a (public showcase):** `/news` (+ `/og/news/{slug}`), safe `/tools` utilities, feedback, opt-in Firebase Analytics after consent. Tools stay closed on the resume cut until each slug finishes `/tool-pass`.
   - **2b (personal ops):** admin panel, `todobot` + embedded scheduler (tasks, reminders, Google Calendar sync), expenses, production SMTP email, optional Groq AI search (`make reindex-search`).
 - Keep `UNTRUSTED_URL_TOOLS_ENABLED=false` on the public internet.
 - Execute P3 manual staging checks ([Deployment](/operations/deployment#staging-manual-checks-p3)): embedded scheduler firing, Telegram E2E, live Sentry, Stripe live mode.

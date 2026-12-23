@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import PageShell from "@/components/layout/PageShell.vue";
-import ToolCard from "@/components/layout/ToolCard.vue";
 import ToolLayout from "@/components/layout/ToolLayout.vue";
+import ItemCard from "@/components/tools/ItemCard.vue";
 import PasswordGeneratorPanel from "@/components/tools/PasswordGeneratorPanel.vue";
 </script>
 
@@ -13,9 +13,9 @@ import PasswordGeneratorPanel from "@/components/tools/PasswordGeneratorPanel.vu
     body-width="column"
   >
     <ToolLayout>
-      <ToolCard size="md">
+      <ItemCard size="md">
         <PasswordGeneratorPanel />
-      </ToolCard>
+      </ItemCard>
     </ToolLayout>
   </PageShell>
 </template>

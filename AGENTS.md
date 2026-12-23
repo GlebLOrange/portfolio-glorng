@@ -13,6 +13,7 @@ Shared entry for Cursor, Antigravity, Claude, and Gemini. Skills and rules stay 
 | Change Vue UI layout, styling, motion, forms, or accessibility | [`.cursor/skills/client-ui/SKILL.md`](.cursor/skills/client-ui/SKILL.md), [`.cursor/skills/vue/SKILL.md`](.cursor/skills/vue/SKILL.md) |
 | Set up env, run services, or run checks | [`docs/guide/getting-started.md`](docs/guide/getting-started.md), [`docs/guide/contributing.md`](docs/guide/contributing.md), [`README.md`](README.md); avoid routine test suites during development unless requested or risk/milestone warrants them |
 | Start a stack, back up, or maintain the DB | [`.cursor/commands/ops.md`](.cursor/commands/ops.md) (`/ops`); preflight [`.cursor/commands/maintain.md`](.cursor/commands/maintain.md) (`/maintain`) |
+| Clean one tool page before re-opening it | [`.cursor/commands/tool-pass.md`](.cursor/commands/tool-pass.md) (`/tool-pass`) |
 | Use Docker on a Cursor Cloud VM | [`docs/operations/cloud-vm.md`](docs/operations/cloud-vm.md) |
 
 Personas: [`.cursor/agents/README.md`](.cursor/agents/README.md). Orchestration: [`.cursor/commands/task-loop.md`](.cursor/commands/task-loop.md).

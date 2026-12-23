@@ -42,10 +42,6 @@ const serviceNames = computed(() => {
   return map;
 });
 
-function permissionTitle(permission: string): string {
-  return permission;
-}
-
 function permissionDisplay(permission: string): string {
   return formatPermissionLabel(permission, serviceNames.value);
 }
@@ -270,7 +266,7 @@ watch(
           v-for="perm in permissions"
           :key="perm"
           class="break-words rounded-full border border-surface-border px-2 py-0.5 text-xs text-surface-light"
-          :title="permissionTitle(perm)"
+          :title="perm"
         >
           {{ permissionDisplay(perm) }}
         </span>

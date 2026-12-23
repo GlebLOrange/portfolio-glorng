@@ -7,8 +7,8 @@ import AdminListSkeleton from "@/components/admin/AdminListSkeleton.vue";
 import AdminSortableTh from "@/components/admin/AdminSortableTh.vue";
 import QrLibraryListItem from "@/components/admin/QrLibraryListItem.vue";
 import PageShell from "@/components/layout/PageShell.vue";
-import ToolCard from "@/components/layout/ToolCard.vue";
 import ToolLayout from "@/components/layout/ToolLayout.vue";
+import ItemCard from "@/components/tools/ItemCard.vue";
 import QrGeneratorPanel from "@/components/tools/QrGeneratorPanel.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import { ADMIN_TH_CLASS } from "@/constants/adminDataTable";
@@ -84,9 +84,9 @@ onMounted(() => {
   >
     <ToolLayout>
       <div class="flex w-full min-w-0 flex-col gap-6 self-stretch">
-        <ToolCard align="stretch" size="lg">
+        <ItemCard size="lg">
           <QrGeneratorPanel ref="panel" @saved="onSaved" />
-        </ToolCard>
+        </ItemCard>
 
         <section
           v-if="canReadLibrary"

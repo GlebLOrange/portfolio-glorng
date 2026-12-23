@@ -3,38 +3,16 @@ import { computed } from "vue";
 
 import { Card } from "@/components/ui/card";
 
-export type DashboardSpan = 3 | 4 | 6 | 8 | 12;
 export type ToolCardSize = "sm" | "md" | "lg" | "full";
 
 const props = withDefaults(
   defineProps<{
-    span?: DashboardSpan;
-    /** Standalone tool-page width. Dashboard tiles keep using `span`. */
+    /** Standalone tool-page width. */
     size?: ToolCardSize;
     title?: string;
   }>(),
-  { span: undefined, size: undefined, title: undefined },
+  { size: undefined, title: undefined },
 );
-
-const spanClass = computed(() => {
-  if (props.span == null) return undefined;
-  switch (props.span) {
-    case 3:
-      return "lg:col-span-3";
-    case 4:
-      return "lg:col-span-4";
-    case 6:
-      return "lg:col-span-6";
-    case 8:
-      return "lg:col-span-8";
-    case 12:
-      return "lg:col-span-12";
-    default: {
-      const exhaustive: never = props.span;
-      return exhaustive;
-    }
-  }
-});
 
 const sizeClass = computed(() => {
   if (props.size == null) return undefined;
@@ -61,7 +39,7 @@ const sizeClass = computed(() => {
     surface="card"
     padding="compact"
     class="@container flex min-h-0 min-w-0 flex-col"
-    :class="[spanClass, sizeClass]"
+    :class="sizeClass"
     :bordered="size != null"
   >
     <header

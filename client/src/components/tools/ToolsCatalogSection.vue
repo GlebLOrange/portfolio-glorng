@@ -13,10 +13,8 @@ const props = withDefaults(
     countNoun?: string;
     /** When false, render a static section with a hub-style heading (tools page). */
     collapsible?: boolean;
-    /** Shrink the section to its content instead of stretching the column. */
-    hug?: boolean;
   }>(),
-  { countNoun: "tool", open: true, collapsible: true, hug: false },
+  { countNoun: "tool", open: true, collapsible: true },
 );
 
 const emit = defineEmits<{
@@ -64,7 +62,7 @@ function onToggle(event: Event): void {
     v-else
     :id="id"
     :open="open"
-    :class="[DETAILS_CLASS, hug && 'w-max max-w-full']"
+    :class="DETAILS_CLASS"
     @toggle="onToggle"
   >
     <summary :class="SUMMARY_CLASS">

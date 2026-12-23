@@ -6,4 +6,4 @@ Agents: open this file when a task needs prior decisions. Session-start only nam
 
 ## Notes
 
-- (empty)
+- 23.12.2026: Public production stays resume-only (`make prod-resume` / `VITE_PUBLIC_SURFACE=resume`). Local/dev keeps the full site. Re-open tools one slug at a time after `/tool-pass`.

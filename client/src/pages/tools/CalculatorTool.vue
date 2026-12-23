@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import PageShell from "@/components/layout/PageShell.vue";
-import ToolCard from "@/components/layout/ToolCard.vue";
-import ToolLayout from "@/components/layout/ToolLayout.vue";
 import CalculatorPanel from "@/components/tools/CalculatorPanel.vue";
+import ItemCard from "@/components/tools/ItemCard.vue";
 </script>
 
 <template>
@@ -12,10 +11,8 @@ import CalculatorPanel from "@/components/tools/CalculatorPanel.vue";
     back-to="/tools"
     body-width="column"
   >
-    <ToolLayout>
-      <ToolCard size="sm">
-        <CalculatorPanel />
-      </ToolCard>
-    </ToolLayout>
+    <ItemCard size="sm">
+      <CalculatorPanel />
+    </ItemCard>
   </PageShell>
 </template>
