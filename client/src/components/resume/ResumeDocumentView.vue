@@ -142,19 +142,19 @@ const sectionLinks = computed(() => {
           </div>
           <aside
             v-if="resume.hiring_note"
-            class="philosophy-tile cv-print-entry relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border p-6 sm:p-7 md:col-span-5"
+            class="philosophy-tile cv-print-entry relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border p-4 sm:p-5 md:col-span-5"
           >
             <div>
               <p
-                class="mb-6 inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-white/10 px-2.5 py-1 font-mono text-[11px] text-white/80"
+                class="mb-4 inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-white/10 px-2.5 py-1 font-mono text-[11px] text-white/80"
               >
                 hiring.note
                 <span class="size-1.5 rounded-full bg-status-success" aria-hidden="true" />
               </p>
-              <h3 class="mb-3 text-xl font-semibold tracking-tight">for recruiters</h3>
+              <h3 class="mb-2 text-xl font-semibold tracking-tight">for recruiters</h3>
               <p class="text-sm leading-relaxed text-white/80">{{ resume.hiring_note }}</p>
             </div>
-            <div class="mt-8 grid grid-cols-3 gap-2 border-t border-white/20 pt-5 text-sm">
+            <div class="mt-5 grid grid-cols-3 gap-2 border-t border-white/20 pt-4 text-sm">
               <div>
                 <div class="text-xs text-white/60">focus</div>
                 <div class="mt-0.5 font-medium">APIs & ops</div>
@@ -280,26 +280,31 @@ const sectionLinks = computed(() => {
         class="scroll-mt-36 space-y-5 border-t border-surface-border pt-10"
       >
         <span id="contacts" class="sr-only" aria-hidden="true" />
-        <div>
-          <p class="font-mono text-sm uppercase tracking-wider text-surface-muted">Contact</p>
-          <h2 class="mt-1 text-xl font-semibold tracking-tight text-surface-light">
-            ready to discuss a backend role?
-          </h2>
-        </div>
+        <div class="mx-auto flex w-full max-w-2xl flex-col items-center gap-5 text-center">
+          <div>
+            <p class="font-mono text-sm uppercase tracking-wider text-surface-muted">Contact</p>
+            <h2 class="mt-1 text-xl font-semibold tracking-tight text-surface-light">
+              ready to discuss a backend role?
+            </h2>
+          </div>
 
-        <div class="flex flex-wrap items-center gap-3">
-          <BaseButton
-            v-if="!isResumeSurface"
-            variant="hero"
-            :icon="false"
-            class="print:hidden"
-            @click="emit('open-inquiry')"
+          <div
+            class="flex w-full max-w-full flex-wrap items-center justify-center gap-2 sm:justify-between"
           >
-            <PaperPlaneIcon class-name="size-4 shrink-0" />
-            send inquiry
-          </BaseButton>
-          <ContactLinkChip v-if="emailContact" :link="emailContact" />
-          <ContactLinkChip v-for="link in otherContactLinks" :key="link.id" :link="link" />
+            <BaseButton
+              v-if="!isResumeSurface"
+              variant="hero"
+              size="sm"
+              :icon="false"
+              class="print:hidden"
+              @click="emit('open-inquiry')"
+            >
+              <PaperPlaneIcon class-name="size-4 shrink-0" />
+              send inquiry
+            </BaseButton>
+            <ContactLinkChip v-if="emailContact" :link="emailContact" />
+            <ContactLinkChip v-for="link in otherContactLinks" :key="link.id" :link="link" />
+          </div>
         </div>
       </section>
     </div>

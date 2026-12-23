@@ -61,7 +61,7 @@ async function copyEmail(): Promise<void> {
 
 <template>
   <header class="resume-hero pb-10 pt-10 sm:pt-16">
-    <div class="resume-hero-copy max-w-3xl space-y-6">
+    <div class="resume-hero-copy space-y-6">
       <p class="sr-only">{{ resume.name }}</p>
       <ul class="m-0 flex list-none flex-wrap items-center gap-2 p-0">
         <li
@@ -107,30 +107,31 @@ async function copyEmail(): Promise<void> {
         >
           {{ resume.title }}
         </h1>
-        <p v-if="subtitle" class="max-w-2xl text-lg leading-relaxed text-surface-muted sm:text-xl">
+        <p v-if="subtitle" class="text-lg leading-relaxed text-surface-muted sm:text-xl">
           {{ subtitle }}
         </p>
         <p
           v-if="resume.bio && resume.bio !== subtitle"
-          class="max-w-2xl text-base leading-relaxed text-surface-sage"
+          class="text-base leading-relaxed text-surface-sage"
         >
           {{ resume.bio }}
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-3 print:hidden">
+      <div class="flex w-fit max-w-full flex-wrap items-center gap-2 print:hidden">
         <a
           href="#projects"
           class="inline-flex h-11 min-h-11 items-center justify-center gap-2 rounded-xl border border-primary bg-primary px-5 text-sm font-medium text-on-primary transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
         >
           explore projects
         </a>
-        <BaseButton v-if="email" variant="outline" :icon="false" @click="copyEmail">
+        <BaseButton v-if="email" variant="outline" size="sm" :icon="false" @click="copyEmail">
           <CopyIcon class-name="size-4 shrink-0 text-surface-muted" />
           copy email
         </BaseButton>
         <BaseButton
           variant="hero"
+          size="sm"
           :icon="false"
           :disabled="isDownloadingCv"
           :loading="isDownloadingCv"

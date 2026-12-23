@@ -121,22 +121,22 @@ function closeProject(): void {
           </span>
         </div>
 
-        <p v-if="proj.url && safeProjectHref(proj.url)" class="mt-1" @click.stop>
+        <p v-if="proj.url && safeProjectHref(proj.url)" class="mt-0.5" @click.stop>
           <a
             v-if="isExternal(proj.url)"
             :href="safeProjectHref(proj.url) ?? undefined"
             target="_blank"
             rel="noopener noreferrer"
-            class="text-link inline-flex items-center gap-1 text-sm font-medium"
+            class="text-link inline-flex min-h-6 items-center gap-0.5 text-xs font-medium leading-none"
           >
             {{ linkLabel(proj.url) }}
-            <ExternalLinkIcon class-name="size-3.5 shrink-0" />
+            <ExternalLinkIcon class-name="size-3 shrink-0" />
             <span class="sr-only">(opens in new tab)</span>
           </a>
           <RouterLink
             v-else
             :to="safeProjectHref(proj.url)!"
-            class="text-link inline-flex items-center gap-1 text-sm font-medium"
+            class="text-link inline-flex min-h-6 items-center gap-0.5 text-xs font-medium leading-none"
           >
             {{ linkLabel(proj.url) }}
           </RouterLink>
