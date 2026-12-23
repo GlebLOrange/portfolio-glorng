@@ -9,7 +9,7 @@ import CatalogueItemRow from "@/components/catalogue/CatalogueItemRow.vue";
 import AdminPageLayout from "@/components/layout/AdminPageLayout.vue";
 import ToolsCatalogSection from "@/components/tools/ToolsCatalogSection.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
-import ListFilterToolbar from "@/components/ui/ListFilterToolbar.vue";
+import FilterBar from "@/components/ui/FilterBar.vue";
 import { useMediaQuery } from "@/composables/useMediaQuery";
 import {
   AI_CATALOGUE_ITEMS,
@@ -189,22 +189,24 @@ watch(filtering, (active, wasActive) => {
     title="catalogue"
     hub="admin"
     back-to="/admin"
-    body-width="content"
+    body-width="full"
     shell-class="page-shell-minus-20"
     description="skills, personas, mcp servers, plugins, and rules."
   >
-    <ListFilterToolbar
+    <FilterBar
       v-model:search="query"
       show-search
       :collapsible-search="false"
-      search-auto-width
       search-aria-label="search catalogue"
+      search-inline-label=""
       search-placeholder="name, description, or tag"
     >
       <AdminFilterDropdown
         label="status"
+        compact
         show-filter-icon
         show-clear
+        :match-trigger-width="false"
         :has-active-filters="hasActiveStatusFilter"
         :active-label="statusActiveLabel"
         :option-labels="STATUS_OPTIONS.map((option) => option.label)"
@@ -249,7 +251,7 @@ watch(filtering, (active, wasActive) => {
           </button>
         </div>
       </template>
-    </ListFilterToolbar>
+    </FilterBar>
 
     <p class="sr-only" role="status" aria-live="polite">{{ settledSummary }}</p>
 
@@ -266,7 +268,7 @@ watch(filtering, (active, wasActive) => {
       </template>
     </EmptyState>
 
-    <div v-else class="space-y-4">
+    <div v-else class="flex w-full flex-col gap-3 text-[14px] leading-5">
       <ToolsCatalogSection
         v-for="section in visibleSections"
         :id="section.meta.id"

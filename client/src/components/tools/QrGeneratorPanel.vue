@@ -50,11 +50,8 @@ const canSaveLibrary = computed(
 );
 const isEditing = computed(() => editingId.value != null);
 const pageDescription = computed(() => {
-  const base =
-    "Quick generate does not store anything on the server — download the SVG if you need it later.";
-  return canWriteLibrary.value
-    ? `${base} Save to your library to reuse codes (your list only).`
-    : base;
+  const base = "Not stored. Download the SVG to keep it.";
+  return canWriteLibrary.value ? `${base} Or save to your library.` : base;
 });
 
 const downloadName = computed(() => {
@@ -248,16 +245,16 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="flex w-full min-w-0 flex-col gap-5">
-    <p class="mx-auto max-w-xl text-center text-xs text-surface-mid">
+  <div class="flex w-full min-w-0 flex-col gap-2">
+    <p class="m-0 text-xs leading-5 text-surface-mid">
       {{ pageDescription }}
     </p>
     <div
-      class="grid w-full min-w-0 gap-6 @min-[32rem]:grid-cols-[minmax(0,1fr)_14rem] @min-[32rem]:items-start"
+      class="grid w-full min-w-0 gap-2 @min-[32rem]:grid-cols-[minmax(0,1fr)_11rem] @min-[32rem]:items-start"
     >
       <form
         id="qr-generator-form"
-        class="flex h-full min-h-0 flex-col gap-3"
+        class="flex h-full min-h-0 min-w-0 flex-col gap-2"
         @submit.prevent="createQr"
       >
         <BaseInput
@@ -270,35 +267,33 @@ onMounted(async () => {
           required
         />
 
-        <div class="flex flex-wrap gap-2">
-          <BaseInput
-            v-model="label"
-            label="label (optional)"
-            tip="My link"
-            class="min-w-0 flex-1 basis-40"
-            maxlength="120"
-            compact
-          />
-          <BaseSelect
-            v-model="errorLevel"
-            label="error correction"
-            class="min-w-[10rem] w-auto shrink-0"
-            compact
-          >
-            <option value="L">L (~7%)</option>
-            <option value="M">M (~15%)</option>
-            <option value="Q">Q (~25%)</option>
-            <option value="H">H (~30%)</option>
-          </BaseSelect>
-        </div>
+        <BaseInput
+          v-model="label"
+          label="label"
+          tip="optional"
+          class="w-full min-w-0"
+          maxlength="120"
+          compact
+        />
+        <BaseSelect
+          v-model="errorLevel"
+          label="error correction"
+          class="w-full min-w-0"
+          compact
+        >
+          <option value="L">L (~7%)</option>
+          <option value="M">M (~15%)</option>
+          <option value="Q">Q (~25%)</option>
+          <option value="H">H (~30%)</option>
+        </BaseSelect>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="grid grid-cols-2 gap-2 @min-[32rem]:flex @min-[32rem]:flex-wrap @min-[32rem]:items-center">
           <BaseButton
             type="button"
             variant="ghost"
             size="sm"
             :icon="false"
-            class="w-auto"
+            class="w-full min-w-0 @min-[32rem]:w-auto"
             @click="applyThisSitePreset"
           >
             use this site
@@ -308,7 +303,7 @@ onMounted(async () => {
             variant="cancel"
             type="button"
             size="sm"
-            class="w-auto"
+            class="w-full min-w-0 @min-[32rem]:w-auto"
             @click="clearEditSession"
           >
             new / discard
@@ -317,7 +312,7 @@ onMounted(async () => {
             variant="primary"
             type="submit"
             :icon="false"
-            class="w-auto gap-1.5"
+            class="w-full min-w-0 gap-1.5 @min-[32rem]:w-auto"
             :disabled="!canCreate"
           >
             <RefreshIcon class-name="size-4 shrink-0" />
@@ -327,12 +322,12 @@ onMounted(async () => {
 
         <div
           v-if="canWriteLibrary"
-          class="mt-auto flex flex-wrap items-center gap-2 border-t border-surface-border/60 pt-3"
+          class="mt-auto flex flex-wrap items-center gap-2 border-t border-surface-border/60 pt-2"
         >
           <BaseButton
             variant="save"
             type="button"
-            class="w-auto"
+            class="w-full min-w-0 @min-[32rem]:w-auto"
             :disabled="!canSaveLibrary"
             @click="saveToLibrary"
           >
@@ -346,9 +341,9 @@ onMounted(async () => {
         </p>
       </form>
 
-      <div class="mx-auto flex w-full max-w-[14rem] shrink-0 flex-col gap-3 @min-[32rem]:mx-0">
+      <div class="mx-auto flex w-full max-w-[11rem] shrink-0 flex-col gap-2 @min-[32rem]:mx-0 @min-[32rem]:max-w-none">
         <div
-          class="flex aspect-square w-full items-center justify-center rounded-lg border border-surface-border bg-white p-4"
+          class="flex aspect-square w-full items-center justify-center rounded-lg border border-surface-border bg-white p-2"
         >
           <p v-if="!previewUrl" class="px-3 text-center text-sm text-surface-mid">
             Generate a code to preview it here.

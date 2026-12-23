@@ -14,4 +14,14 @@ describe("ItemCard", () => {
     expect(wrapper.text()).toContain("keypad");
     expect(wrapper.classes()).toEqual(expect.arrayContaining(["lg:col-span-6"]));
   });
+
+  it("sizes a standalone tool card without a dashboard span", () => {
+    const wrapper = mount(ItemCard, {
+      props: { size: "sm" },
+      slots: { default: "keypad" },
+    });
+
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(["max-w-sm", "border-surface-border"]));
+    expect(wrapper.classes()).not.toContain("lg:col-span-6");
+  });
 });

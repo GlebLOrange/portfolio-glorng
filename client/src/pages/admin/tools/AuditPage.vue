@@ -12,7 +12,7 @@ import PageShell from "@/components/layout/PageShell.vue";
 import ChevronIcon from "@/components/icons/ChevronIcon.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
-import ListFilterToolbar from "@/components/ui/ListFilterToolbar.vue";
+import FilterBar from "@/components/ui/FilterBar.vue";
 import StatusBadge from "@/components/ui/StatusBadge.vue";
 import {
   ADMIN_TD_CLASS,
@@ -191,7 +191,7 @@ onMounted(load);
     />
 
     <template v-else>
-      <ListFilterToolbar>
+      <FilterBar>
         <AdminFilterDropdown
           ref="filterDropdown"
           :has-active-filters="hasActiveFilters"
@@ -221,7 +221,7 @@ onMounted(load);
             />
           </template>
         </AdminFilterDropdown>
-      </ListFilterToolbar>
+      </FilterBar>
 
       <ErrorState v-if="listError" class="mt-4" :message="listError" show-retry @retry="load" />
 

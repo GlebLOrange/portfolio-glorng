@@ -2,7 +2,6 @@
 import { computed } from "vue";
 
 import BaseButton from "@/components/ui/BaseButton.vue";
-import { Card, CardBody } from "@/components/ui/card";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseSelect from "@/components/ui/BaseSelect.vue";
 import { EXPENSE_CURRENCIES, type CurrencyCode } from "@/composables/useExpenseFilters";
@@ -54,48 +53,40 @@ const timezoneOptions = computed((): TimezoneOption[] => {
 </script>
 
 <template>
-  <Card variant="compact">
-    <CardBody>
-      <form class="space-y-3" @submit.prevent="emit('save')">
-        <div class="flex min-w-0 flex-wrap items-end gap-2">
-          <BaseInput
-            v-model="displayName"
-            name="display-name"
-            autocomplete="name"
-            label="display name"
-            tip="how your name appears"
-            compact
-            class="min-w-0 flex-1 basis-40"
-          />
-          <BaseSelect
-            v-model="timezone"
-            compact
-            label="timezone"
-            class="min-w-[7.5rem] w-auto shrink-0"
-          >
-            <option v-for="zone in timezoneOptions" :key="zone.value" :value="zone.value">
-              {{ zone.label }}
-            </option>
-          </BaseSelect>
-          <BaseSelect v-model="displayCurrency" compact label="currency" class="w-auto shrink-0">
-            <option v-for="code in EXPENSE_CURRENCIES" :key="code" :value="code">
-              {{ code }}
-            </option>
-          </BaseSelect>
-        </div>
-        <div class="flex justify-end border-t border-surface-border/60 pt-3">
-          <BaseButton
-            type="submit"
-            :variant="canSave ? 'save' : 'secondary'"
-            size="sm"
-            class="shrink-0"
-            :loading="saving"
-            :disabled="!canSave"
-          >
-            {{ saving ? "saving…" : "save" }}
-          </BaseButton>
-        </div>
-      </form>
-    </CardBody>
-  </Card>
+  <form class="flex min-w-0 flex-wrap items-end gap-2" @submit.prevent="emit('save')">
+    <BaseInput
+      v-model="displayName"
+      name="display-name"
+      autocomplete="name"
+      label="display name"
+      tip="how your name appears"
+      compact
+      class="min-w-0 flex-1 basis-36"
+    />
+    <BaseSelect
+      v-model="timezone"
+      compact
+      label="timezone"
+      class="min-w-[7.5rem] w-auto shrink-0"
+    >
+      <option v-for="zone in timezoneOptions" :key="zone.value" :value="zone.value">
+        {{ zone.label }}
+      </option>
+    </BaseSelect>
+    <BaseSelect v-model="displayCurrency" compact label="currency" class="w-auto shrink-0">
+      <option v-for="code in EXPENSE_CURRENCIES" :key="code" :value="code">
+        {{ code }}
+      </option>
+    </BaseSelect>
+    <BaseButton
+      type="submit"
+      :variant="canSave ? 'save' : 'secondary'"
+      size="sm"
+      class="ml-auto shrink-0"
+      :loading="saving"
+      :disabled="!canSave"
+    >
+      {{ saving ? "saving…" : "save" }}
+    </BaseButton>
+  </form>
 </template>

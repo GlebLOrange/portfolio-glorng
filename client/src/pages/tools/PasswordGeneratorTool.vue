@@ -13,7 +13,7 @@ import PasswordGeneratorPanel from "@/components/tools/PasswordGeneratorPanel.vu
     body-width="column"
   >
     <ToolLayout>
-      <ToolCard>
+      <ToolCard size="md">
         <PasswordGeneratorPanel />
       </ToolCard>
     </ToolLayout>

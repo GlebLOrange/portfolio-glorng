@@ -128,15 +128,15 @@ onMounted(() => {
 
 <template>
   <form
-    class="mx-auto flex w-full max-w-lg min-w-0 flex-col items-center gap-4"
+    class="flex w-full min-w-0 flex-col gap-3"
     @submit.prevent="generatePassword"
   >
-    <div class="flex w-full min-w-0 flex-wrap items-end justify-center gap-3">
+    <div class="flex w-full min-w-0 flex-wrap items-end gap-2">
       <fieldset class="min-w-0 border-0 p-0">
         <legend class="mb-1 text-xs font-medium leading-4 text-surface-muted">
           character sets
         </legend>
-        <div class="flex min-w-0 flex-wrap items-center justify-center gap-1.5">
+        <div class="flex min-w-0 flex-wrap items-center gap-1.5">
           <button
             v-for="chip in charsetChips"
             :key="chip.key"
@@ -168,48 +168,47 @@ onMounted(() => {
       />
     </div>
 
-    <div v-if="generated" class="w-full max-w-md min-w-0 space-y-1">
+    <div v-if="generated" class="flex w-full min-w-0 flex-col gap-2">
       <BaseInput
         :model-value="displayPassword"
         readonly
         compact
         label="generated password"
         placeholder="generated password"
-        class="w-full font-data"
+        class="w-full min-w-0 font-data"
         @update:model-value="onPasswordModelUpdate"
-      >
-        <template #suffix>
-          <IconActionButton
-            action="create"
-            size="field"
-            transparent-idle
-            :disabled="!generated"
-            :aria-label="showPassword ? 'hide password' : 'show password'"
-            @click="showPassword = !showPassword"
-          >
-            <EyeIcon :off="showPassword" class-name="size-4" />
-          </IconActionButton>
-          <IconActionButton
-            action="create"
-            size="field"
-            transparent-idle
-            :disabled="loading || !hasCharset"
-            aria-label="regenerate password"
-            title="regenerate"
-            @click="generatePassword"
-          >
-            <RefreshIcon class-name="size-4" />
-          </IconActionButton>
-          <IconCopyButton size="field" quiet :disabled="!generated" @click="copy(generated)" />
-        </template>
-      </BaseInput>
+      />
+      <div class="grid min-w-0 grid-cols-3 gap-1">
+        <IconActionButton
+          action="create"
+          transparent-idle
+          class="w-full"
+          :disabled="!generated"
+          :aria-label="showPassword ? 'hide password' : 'show password'"
+          @click="showPassword = !showPassword"
+        >
+          <EyeIcon :off="showPassword" class-name="size-4" />
+        </IconActionButton>
+        <IconActionButton
+          action="create"
+          transparent-idle
+          class="w-full"
+          :disabled="loading || !hasCharset"
+          aria-label="regenerate password"
+          title="regenerate"
+          @click="generatePassword"
+        >
+          <RefreshIcon class-name="size-4" />
+        </IconActionButton>
+        <IconCopyButton quiet class="w-full" :disabled="!generated" @click="copy(generated)" />
+      </div>
     </div>
 
     <BaseButton
       variant="primary"
       type="submit"
       :icon="false"
-      class="w-full max-w-md"
+      class="w-full"
       :disabled="loading || !hasCharset"
     >
       <span class="inline-grid justify-items-center">

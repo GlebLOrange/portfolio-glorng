@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import PageShell from "@/components/layout/PageShell.vue";
 import FileSharePanel from "@/components/tools/FileSharePanel.vue";
+import ItemCard from "@/components/tools/ItemCard.vue";
 </script>
 
 <template>
@@ -10,6 +11,8 @@ import FileSharePanel from "@/components/tools/FileSharePanel.vue";
     back-to="/tools"
     body-width="column"
   >
-    <FileSharePanel />
+    <ItemCard size="full">
+      <FileSharePanel />
+    </ItemCard>
   </PageShell>
 </template>

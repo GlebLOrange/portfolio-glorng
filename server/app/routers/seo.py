@@ -95,7 +95,6 @@ _ROBOTS_DISALLOW: tuple[str, ...] = (
     "/calculator",
     "/password-generator",
     "/qr-generator",
-    "/template-cards",
     "/weather",
     "/shortener",
     "/recipes",

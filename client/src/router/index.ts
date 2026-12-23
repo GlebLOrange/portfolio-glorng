@@ -368,17 +368,6 @@ const routes: RouteRecordRaw[] = [
     },
   },
   {
-    path: "/template-cards",
-    name: "template-cards",
-    component: () => import("@/pages/tools/TemplateCardsTool.vue"),
-    meta: {
-      title: "Template cards",
-      description: "Item-card dashboard with live calculator and QR generator.",
-      noindex: true,
-      showDonations: true,
-    },
-  },
-  {
     path: "/callback",
     name: "oauth-callback",
     component: () => import("@/pages/CallbackPage.vue"),

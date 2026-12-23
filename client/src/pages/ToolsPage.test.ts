@@ -110,18 +110,18 @@ describe("ToolsPage catalog", () => {
     expect(utils.find("details").exists()).toBe(false);
     expect(wrapper.get("h1").text()).toMatch(/Tools\s*&\s*Services/i);
     const pills = utils.get('[aria-label="Utility tools"]');
-    expect(pills.get("li a").classes()).toContain("min-h-14");
+    expect(pills.classes()).toContain("flex-wrap");
+    expect(pills.get("li a").classes()).toEqual(expect.arrayContaining(["min-h-14", "w-max"]));
     expect(pills.text()).toContain("weather");
     expect(pills.text()).toContain("calculator");
     expect(pills.text()).toContain("password generator");
     expect(pills.text()).toContain("qr generator");
-    expect(pills.text()).toContain("template cards");
     expect(pills.text()).toContain("url shortener");
     expect(pills.text()).not.toContain("unit converter");
     expect(pills.text()).not.toContain("Coming soon");
     expect(pills.text()).not.toContain("demo");
-    // Guest hub: 6 live public tools.
-    expect(pills.findAll("li")).toHaveLength(6);
+    // Guest hub: 5 live public tools.
+    expect(pills.findAll("li")).toHaveLength(5);
     expect(tileTitleCount(wrapper, "url shortener")).toBe(0);
     expect(utils.text()).not.toContain("Video Downloader");
     expect(utils.text()).not.toContain("send email");
@@ -266,7 +266,6 @@ describe("tools page group order", () => {
       "calculator",
       "password-generator",
       "qr-generator",
-      "template-cards",
       "url-shortener",
     ]);
     expect(sections[1]?.services.map((tool) => tool.slug)).toEqual(["recipes"]);

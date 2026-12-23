@@ -282,7 +282,7 @@ defineExpose({ focus });
         class="pointer-events-none absolute inset-y-0 z-0 flex items-center"
         :class="tipInsetClass"
       >
-        <span class="min-w-0 flex-1 truncate text-left text-xs font-medium text-surface-muted">
+        <span class="min-w-0 flex-1 truncate text-left text-sm font-medium text-surface-muted">
           {{ label }}
         </span>
       </span>
@@ -293,7 +293,7 @@ defineExpose({ focus });
         :class="tipInsetClass"
         aria-hidden="true"
       >
-        <span class="min-w-0 flex-1 truncate text-left text-xs text-surface-mid/85">
+        <span class="min-w-0 flex-1 truncate text-left text-sm text-surface-mid/85">
           {{ fieldCopy.tip }}
         </span>
       </span>

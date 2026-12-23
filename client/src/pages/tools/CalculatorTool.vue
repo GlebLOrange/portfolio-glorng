@@ -13,7 +13,7 @@ import CalculatorPanel from "@/components/tools/CalculatorPanel.vue";
     body-width="column"
   >
     <ToolLayout>
-      <ToolCard>
+      <ToolCard size="sm">
         <CalculatorPanel />
       </ToolCard>
     </ToolLayout>

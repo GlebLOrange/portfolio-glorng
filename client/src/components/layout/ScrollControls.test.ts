@@ -43,15 +43,13 @@ describe("ScrollControls", () => {
     const btn = wrapper.get('[aria-label="Scroll to next section"]');
     expect(btn.classes()).toContain("scroll-rail-down");
     expect(btn.classes()).toContain("action-rail-outside-header");
-    expect(btn.classes()).not.toContain("scroll-rail-down-clear-dock");
     expect(wrapper.find('[aria-label="back"]').exists()).toBe(false);
   });
 
-  it("lifts scroll-to-next above the portfolio section dock", async () => {
+  it("keeps portfolio scroll-to-next on the outside rail", async () => {
     showArrowDown.value = true;
     const wrapper = await mountScrollControls("/");
     const down = wrapper.get('[aria-label="Scroll to next section"]');
-    expect(down.classes()).toContain("scroll-rail-down-clear-dock");
     expect(down.classes()).toContain("action-rail-outside");
   });
 

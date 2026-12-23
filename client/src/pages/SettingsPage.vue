@@ -1,36 +1,22 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 
-import ChevronIcon from "@/components/icons/ChevronIcon.vue";
 import EyeIcon from "@/components/icons/EyeIcon.vue";
 import PageShell from "@/components/layout/PageShell.vue";
 import SettingsAccountSection from "@/components/settings/SettingsAccountSection.vue";
 import SettingsPreferencesSection from "@/components/settings/SettingsPreferencesSection.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import CookieConsentStatus from "@/components/ui/CookieConsentStatus.vue";
-import { Card, CardBody } from "@/components/ui/card";
 import { openCookiePreferences } from "@/composables/useCookieConsentState";
 import { useUserPreferences } from "@/composables/useUserPreferences";
 import { useApiAction } from "@/composables/useApiAction";
 import { usePermissions } from "@/composables/usePermissions";
-import { PLATFORM_SERVICES } from "@/platform/services";
 import { useAuthStore } from "@/stores/auth";
 import { passwordStrength } from "@/utils/passwordPolicy";
 
-// ponytail: badge pulls axios — keep it out of the production entry graph
-const DevApiStatusBadge = import.meta.env.DEV
-  ? defineAsyncComponent(() => import("@/components/dev/DevApiStatusBadge.vue"))
-  : null;
-
 const auth = useAuthStore();
-const { permissions, canAccess } = usePermissions();
+const { permissions } = usePermissions();
 const { displayCurrency, loadPreferences, saveDisplayCurrency } = useUserPreferences();
-
-const accessibleTools = computed(() =>
-  PLATFORM_SERVICES.filter(
-    (service) => Boolean(service.adminRoute) && !service.external && canAccess(service.slug),
-  ),
-);
 
 const displayName = ref("");
 const timezone = ref("UTC");
@@ -169,102 +155,71 @@ async function savePassword(): Promise<void> {
     back-to="/"
     body-width="column"
   >
-    <div class="page-tool-actions page-tool-actions-stack mx-auto w-full max-w-xl gap-6">
-      <section
-        id="profile"
-        class="scroll-mt-40 rounded-lg border border-surface-border bg-surface-card p-6 md:scroll-mt-44"
-        aria-labelledby="settings-profile-heading"
-      >
-        <h2
-          id="settings-profile-heading"
-          class="mb-2 text-xs font-semibold tracking-[0.24em] text-tertiary"
+    <div class="page-tool-actions page-tool-actions-stack mx-auto w-full max-w-xl">
+      <div class="overflow-hidden rounded-xl border border-surface-border bg-surface-card">
+        <section
+          id="profile"
+          class="scroll-mt-40 p-4 md:scroll-mt-44"
+          aria-labelledby="settings-profile-heading"
         >
-          profile
-        </h2>
-        <SettingsPreferencesSection
-          v-model:display-name="displayName"
-          v-model:timezone="timezone"
-          v-model:display-currency="currency"
-          :saving="savingProfile"
-          :can-save="canSaveProfile"
-          @save="saveProfile"
-        />
-      </section>
+          <h2
+            id="settings-profile-heading"
+            class="mb-3 text-xs font-semibold tracking-[0.24em] text-tertiary"
+          >
+            profile
+          </h2>
+          <SettingsPreferencesSection
+            v-model:display-name="displayName"
+            v-model:timezone="timezone"
+            v-model:display-currency="currency"
+            :saving="savingProfile"
+            :can-save="canSaveProfile"
+            @save="saveProfile"
+          />
+        </section>
 
-      <section
-        id="account"
-        class="scroll-mt-40 rounded-lg border border-surface-border bg-surface-card p-6 md:scroll-mt-44"
-        aria-labelledby="settings-account-heading"
-      >
-        <h2
-          id="settings-account-heading"
-          class="mb-2 text-xs font-semibold tracking-[0.24em] text-tertiary"
+        <section
+          id="account"
+          class="scroll-mt-40 border-t border-surface-border p-4 md:scroll-mt-44"
+          aria-labelledby="settings-account-heading"
         >
-          account
-        </h2>
-        <SettingsAccountSection
-          v-model:new-email="newEmail"
-          v-model:email-password="emailPassword"
-          v-model:current-password="currentPassword"
-          v-model:new-password="newPassword"
-          v-model:new-password-confirm="newPasswordConfirm"
-          :permissions="permissions"
-          :saving-email="savingEmail"
-          :can-save-email="canSaveEmail"
-          :saving-password="savingPassword"
-          :can-save-password="canSavePassword"
-          :new-password-error="newPasswordError"
-          :confirm-password-error="confirmPasswordError"
-          @save-email="saveEmail"
-          @save-password="savePassword"
-        />
-      </section>
+          <h2
+            id="settings-account-heading"
+            class="mb-3 text-xs font-semibold tracking-[0.24em] text-tertiary"
+          >
+            account
+          </h2>
+          <SettingsAccountSection
+            v-model:new-email="newEmail"
+            v-model:email-password="emailPassword"
+            v-model:current-password="currentPassword"
+            v-model:new-password="newPassword"
+            v-model:new-password-confirm="newPasswordConfirm"
+            :current-email="auth.user?.email ?? ''"
+            :permissions="permissions"
+            :saving-email="savingEmail"
+            :can-save-email="canSaveEmail"
+            :saving-password="savingPassword"
+            :can-save-password="canSavePassword"
+            :new-password-error="newPasswordError"
+            :confirm-password-error="confirmPasswordError"
+            @save-email="saveEmail"
+            @save-password="savePassword"
+          />
+        </section>
+      </div>
     </div>
 
     <template #footer>
-      <div class="mx-auto flex w-full max-w-xl flex-col gap-6 pt-6">
-        <Card v-if="accessibleTools.length" variant="compact" class="border border-surface-border">
-          <CardBody>
-            <details class="group">
-              <summary
-                class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-1 text-sm font-medium text-surface-light marker:content-none hover:bg-surface-grid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 group-open:bg-surface-grid [&::-webkit-details-marker]:hidden"
-              >
-                <span class="inline-flex items-center gap-2">
-                  <span>tools you can open</span>
-                  <span class="text-xs font-normal text-surface-mid group-open:hidden">closed</span>
-                  <span class="hidden text-xs font-normal text-surface-mid group-open:inline"
-                    >open</span
-                  >
-                </span>
-                <ChevronIcon
-                  class-name="size-3.5 shrink-0 text-surface-mid transition-transform group-open:rotate-180"
-                />
-              </summary>
-              <ul
-                class="mt-3 flex flex-wrap gap-x-3 gap-y-2 border-t border-surface-border pt-3"
-                aria-label="tools you can open"
-              >
-                <li v-for="tool in accessibleTools" :key="tool.slug">
-                  <RouterLink :to="tool.adminRoute" class="nav-link text-sm">
-                    {{ tool.name }}
-                  </RouterLink>
-                </li>
-              </ul>
-            </details>
-          </CardBody>
-        </Card>
-
+      <div class="mx-auto flex w-full max-w-xl flex-col pt-3">
         <section
           id="privacy"
-          class="scroll-mt-40 border-t border-surface-border pt-4 md:scroll-mt-44"
+          class="scroll-mt-40 md:scroll-mt-44"
           aria-labelledby="settings-privacy-heading"
         >
           <h2 id="settings-privacy-heading" class="sr-only">privacy</h2>
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-3">
-              <RouterLink to="/privacy" class="nav-link text-sm">privacy policy</RouterLink>
-              <CookieConsentStatus />
-            </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <CookieConsentStatus />
             <BaseButton
               type="button"
               variant="secondary"
@@ -278,14 +233,6 @@ async function savePassword(): Promise<void> {
             </BaseButton>
           </div>
         </section>
-
-        <div
-          v-if="DevApiStatusBadge"
-          class="flex flex-wrap items-center justify-between gap-2 border-t border-surface-border pt-4"
-        >
-          <p class="text-xs text-surface-mid">development API</p>
-          <component :is="DevApiStatusBadge" />
-        </div>
       </div>
     </template>
   </PageShell>

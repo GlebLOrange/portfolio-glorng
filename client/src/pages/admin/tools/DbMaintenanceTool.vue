@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import PageShell from "@/components/layout/PageShell.vue";
 import DbMaintenancePanel from "@/components/tools/DbMaintenancePanel.vue";
+import ItemCard from "@/components/tools/ItemCard.vue";
 </script>
 
 <template>
@@ -11,6 +12,8 @@ import DbMaintenancePanel from "@/components/tools/DbMaintenancePanel.vue";
     body-width="column"
     description="run backup, stale check, calendar sync, cleanup, or seed. each finished job emails the operator."
   >
-    <DbMaintenancePanel />
+    <ItemCard size="lg">
+      <DbMaintenancePanel />
+    </ItemCard>
   </PageShell>
 </template>

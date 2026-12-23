@@ -35,6 +35,8 @@ describe("PageChrome", () => {
     const back = wrapper.get("[data-testid=back]");
     expect(back.attributes("href")).toBe("/admin");
     expect(back.classes()).toContain("action-rail-outside-header");
+    expect(back.element.parentElement?.parentElement?.className).toContain("hidden");
+    expect(back.element.parentElement?.parentElement?.className).toContain("md:block");
     expect(wrapper.get("[data-testid=crumbs]").exists()).toBe(true);
   });
 

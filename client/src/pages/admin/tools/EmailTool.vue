@@ -13,7 +13,7 @@ import EmailPanel from "@/components/tools/EmailPanel.vue";
     body-width="column"
   >
     <ToolLayout>
-      <ToolCard align="stretch">
+      <ToolCard align="stretch" size="lg">
         <EmailPanel />
       </ToolCard>
     </ToolLayout>

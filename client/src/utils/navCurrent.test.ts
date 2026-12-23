@@ -16,7 +16,6 @@ describe("resolveNavSection", () => {
     expect(resolveNavSection("/tools")).toBe("tools");
     expect(resolveNavSection("/weather")).toBe("tools");
     expect(resolveNavSection("/calculator")).toBe("tools");
-    expect(resolveNavSection("/template-cards")).toBe("tools");
     expect(resolveNavSection("/expenses")).toBe("tools");
   });
 

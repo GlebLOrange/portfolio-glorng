@@ -19,7 +19,6 @@ export const SMALL_TOOL_TABS: readonly SmallToolTab[] = [
     name: "password-generator",
   },
   { id: "qr-generator", label: "qr generator", to: "/qr-generator", name: "qr-generator" },
-  { id: "template-cards", label: "template cards", to: "/template-cards", name: "template-cards" },
   { id: "url-shortener", label: "url shortener", to: "/shortener", name: "shortener" },
   { id: "file-share", label: "file share", to: "/file-share", name: "tool-file-share" },
   { id: "data-extract", label: "data extract", to: "/data-extract", name: "tool-data-extract" },
@@ -34,7 +33,6 @@ const PUBLIC_SMALL_TOOL_IDS = new Set([
   "calculator",
   "password-generator",
   "qr-generator",
-  "template-cards",
   "url-shortener",
 ]);
 

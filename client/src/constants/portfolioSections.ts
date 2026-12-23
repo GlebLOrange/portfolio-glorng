@@ -6,7 +6,7 @@ export type PortfolioSectionLink = {
 /** Neutral monochrome tech/skill chip class. */
 export const PORTFOLIO_CV_CHIP_CLASS = "portfolio-cv-chip";
 
-/** Portfolio CV section anchors — order matches ResumeDocumentView; used by the in-block section nav, profile anchor bar, and mobile nav. */
+/** Portfolio CV section anchors — order matches ResumeDocumentView; used by the centered section nav, profile anchor bar, and mobile nav. */
 export const PORTFOLIO_SECTION_LINKS: PortfolioSectionLink[] = [
   { href: "#about", label: "about" },
   { href: "#stack", label: "stack" },

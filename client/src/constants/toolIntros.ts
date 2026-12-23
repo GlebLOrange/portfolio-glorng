@@ -8,7 +8,6 @@ const TILE_HELP: Readonly<Record<string, string>> = {
   calculator: "quick math",
   "password-generator": "strong passwords",
   "qr-generator": "qr from a link",
-  "template-cards": "item-card dashboard",
   "url-shortener": "short links",
   recipes: "recipes and notes",
   tasks: "tasks and reminders",

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import PageShell from "@/components/layout/PageShell.vue";
 import ExpensesPanel from "@/components/tools/ExpensesPanel.vue";
+import ItemCard from "@/components/tools/ItemCard.vue";
 </script>
 
 <template>
@@ -10,6 +11,8 @@ import ExpensesPanel from "@/components/tools/ExpensesPanel.vue";
     back-to="/tools"
     body-width="column"
   >
-    <ExpensesPanel />
+    <ItemCard size="full">
+      <ExpensesPanel />
+    </ItemCard>
   </PageShell>
 </template>

@@ -21,7 +21,6 @@ describe("toolsPageGroups", () => {
       "calculator",
       "password-generator",
       "qr-generator",
-      "template-cards",
       "url-shortener",
     ]);
     expect(sections[1]?.services.map((t) => t.slug)).toEqual(["recipes"]);
@@ -42,7 +41,6 @@ describe("toolsPageGroups", () => {
       "calculator",
       "password-generator",
       "qr-generator",
-      "template-cards",
       "url-shortener",
       "file-share",
       "data-extract",

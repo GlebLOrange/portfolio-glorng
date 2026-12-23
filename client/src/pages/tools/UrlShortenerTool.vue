@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PageShell from "@/components/layout/PageShell.vue";
+import ItemCard from "@/components/tools/ItemCard.vue";
 import UrlShortenerPanel from "@/components/tools/UrlShortenerPanel.vue";
 </script>
 
@@ -10,6 +11,8 @@ import UrlShortenerPanel from "@/components/tools/UrlShortenerPanel.vue";
     back-to="/tools"
     body-width="column"
   >
-    <UrlShortenerPanel />
+    <ItemCard size="full">
+      <UrlShortenerPanel />
+    </ItemCard>
   </PageShell>
 </template>

@@ -84,7 +84,7 @@ onMounted(() => {
   >
     <ToolLayout>
       <div class="flex w-full min-w-0 flex-col gap-6 self-stretch">
-        <ToolCard align="stretch">
+        <ToolCard align="stretch" size="lg">
           <QrGeneratorPanel ref="panel" @saved="onSaved" />
         </ToolCard>
 

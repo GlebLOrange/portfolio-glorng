@@ -203,7 +203,7 @@ function clear(): void {
       <span
         v-if="showInsideLabel"
         aria-hidden="true"
-        class="pointer-events-none absolute top-2.5 z-0 text-left text-xs font-medium text-surface-muted"
+        class="pointer-events-none absolute top-2.5 z-0 text-left text-sm font-medium text-surface-muted"
         :class="tipInsetClass"
       >
         {{ label }}
@@ -211,7 +211,7 @@ function clear(): void {
       <span
         v-if="showTip"
         :id="tipId"
-        class="pointer-events-none absolute top-2.5 z-0 text-left text-xs text-surface-mid/85"
+        class="pointer-events-none absolute top-2.5 z-0 text-left text-sm text-surface-mid/85"
         :class="tipInsetClass"
         aria-hidden="true"
       >

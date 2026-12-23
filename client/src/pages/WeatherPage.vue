@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PageShell from "@/components/layout/PageShell.vue";
+import ItemCard from "@/components/tools/ItemCard.vue";
 import WeatherPanel from "@/components/tools/WeatherPanel.vue";
 </script>
 
@@ -10,6 +11,8 @@ import WeatherPanel from "@/components/tools/WeatherPanel.vue";
     back-to="/tools"
     body-width="column"
   >
-    <WeatherPanel />
+    <ItemCard size="full">
+      <WeatherPanel />
+    </ItemCard>
   </PageShell>
 </template>

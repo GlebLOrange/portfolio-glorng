@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PageShell from "@/components/layout/PageShell.vue";
+import ItemCard from "@/components/tools/ItemCard.vue";
 import RecipesPanel from "@/components/tools/RecipesPanel.vue";
 </script>
 
@@ -10,6 +11,8 @@ import RecipesPanel from "@/components/tools/RecipesPanel.vue";
     back-to="/tools"
     body-width="column"
   >
-    <RecipesPanel />
+    <ItemCard size="full">
+      <RecipesPanel />
+    </ItemCard>
   </PageShell>
 </template>

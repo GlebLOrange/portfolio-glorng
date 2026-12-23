@@ -13,7 +13,6 @@ const PINNED_TOOLS_ROUTE_NAMES = new Set<string>([
   "calculator",
   "password-generator",
   "qr-generator",
-  "template-cards",
   "recipes",
   "shortener",
   "tool-email",

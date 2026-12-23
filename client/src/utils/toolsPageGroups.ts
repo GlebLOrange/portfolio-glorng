@@ -27,7 +27,6 @@ const SLUG_TO_GROUP: Record<string, ToolsPageGroupId> = {
   calculator: "utils",
   "password-generator": "utils",
   "qr-generator": "utils",
-  "template-cards": "utils",
   "url-shortener": "utils",
   "file-share": "utils",
   "data-extract": "utils",

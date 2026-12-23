@@ -59,7 +59,7 @@ export const SELECT_INLINE_END_PAD_CLASS = "!pr-36";
 export const SELECT_INLINE_END_PAD_COMPACT_CLASS = "!pr-32";
 
 export const FIELD_INPUT_CLASS =
-  `${CONTROL_SIZE} w-full ${FIELD_SHELL_BG_CLASS} border border-surface-border rounded-lg px-4 py-0 text-surface-light text-sm ` +
+  `${CONTROL_SIZE} w-full ${FIELD_SHELL_BG_CLASS} border border-surface-border rounded-lg px-3 py-0 text-surface-light text-sm ` +
   `${FIELD_FOCUS} transition-colors placeholder:text-surface-mid/85`;
 
 export const FIELD_INPUT_CLASS_COMPACT =
@@ -67,15 +67,15 @@ export const FIELD_INPUT_CLASS_COMPACT =
   `${FIELD_FOCUS} transition-colors placeholder:text-surface-mid/85`;
 
 export const SELECT_CLASS =
-  `field-select-chevron ${CONTROL_SIZE} w-full rounded-lg pl-4 pr-10 py-0 text-surface-light text-sm ` +
+  `field-select-chevron ${CONTROL_SIZE} w-full rounded-lg pl-3 pr-10 py-0 text-surface-light text-sm ` +
   `ring-1 ring-inset ring-surface-border focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 transition-colors`;
 
 export const SELECT_CLASS_COMPACT =
-  `field-select-chevron ${CONTROL_SIZE} rounded-lg pl-2 pr-8 py-0 text-surface-light text-xs ` +
+  `field-select-chevron ${CONTROL_SIZE} rounded-lg pl-2 pr-8 py-0 text-surface-light text-sm ` +
   "ring-1 ring-inset ring-surface-border focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50 transition-colors min-w-[7.5rem]";
 
 export const TEXTAREA_CLASS =
-  `min-h-11 w-full ${FIELD_SHELL_BG_CLASS} border border-surface-border rounded-lg px-4 py-2 text-surface-light text-sm ` +
+  `min-h-11 w-full ${FIELD_SHELL_BG_CLASS} border border-surface-border rounded-lg px-3 py-2 text-surface-light text-sm ` +
   `${FIELD_FOCUS} transition-colors placeholder:text-surface-mid/85 resize-y disabled:opacity-60`;
 
 export const TEXTAREA_CLASS_COMPACT =

@@ -234,6 +234,8 @@ async function handleInput(val: string): Promise<void> {
   handleDigit(val);
 }
 
+const KEY_CLASS = "w-full min-w-0 !px-0 font-data";
+
 const OPERATOR_LABELS: Record<string, string> = {
   "/": "divide",
   "*": "multiply",
@@ -288,9 +290,9 @@ function onKeypadKeydown(event: KeyboardEvent): void {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-sm">
+  <div class="w-full min-w-0">
     <div
-      class="mb-3 rounded-lg bg-surface-dark px-3 py-2.5 text-right"
+      class="mb-2 rounded-lg bg-surface-dark px-3 py-2 text-right"
       role="status"
       aria-live="polite"
       aria-atomic="true"
@@ -317,7 +319,7 @@ function onKeypadKeydown(event: KeyboardEvent): void {
         variant="ghost"
         size="lg"
         type="button"
-        class="font-data"
+        :class="KEY_CLASS"
         aria-label="all clear"
         :icon="false"
         @click="clear"
@@ -328,7 +330,7 @@ function onKeypadKeydown(event: KeyboardEvent): void {
         variant="ghost"
         size="lg"
         type="button"
-        class="font-data"
+        :class="KEY_CLASS"
         aria-label="toggle sign"
         :icon="false"
         @click="toggleSign"
@@ -340,7 +342,7 @@ function onKeypadKeydown(event: KeyboardEvent): void {
         variant="ghost"
         size="lg"
         type="button"
-        class="col-span-2 font-data"
+        :class="[KEY_CLASS, 'col-span-2']"
         aria-label="delete"
         :icon="false"
         @click="backspace"
@@ -355,6 +357,7 @@ function onKeypadKeydown(event: KeyboardEvent): void {
           variant="secondary"
           size="lg"
           type="button"
+          :class="KEY_CLASS"
           :aria-label="digit"
           :icon="false"
           @click="handleInput(digit)"
@@ -366,6 +369,7 @@ function onKeypadKeydown(event: KeyboardEvent): void {
           variant="secondary"
           size="lg"
           type="button"
+          :class="KEY_CLASS"
           :disabled="loading"
           :aria-label="buttonAriaLabel(row.op)"
           :icon="false"
@@ -380,7 +384,7 @@ function onKeypadKeydown(event: KeyboardEvent): void {
         variant="secondary"
         size="lg"
         type="button"
-        class="col-span-2"
+        :class="[KEY_CLASS, 'col-span-2']"
         aria-label="0"
         :icon="false"
         @click="handleInput('0')"
@@ -392,6 +396,7 @@ function onKeypadKeydown(event: KeyboardEvent): void {
         variant="secondary"
         size="lg"
         type="button"
+        :class="KEY_CLASS"
         :aria-label="buttonAriaLabel('.')"
         :icon="false"
         @click="handleInput('.')"
@@ -403,6 +408,7 @@ function onKeypadKeydown(event: KeyboardEvent): void {
         variant="secondary"
         size="lg"
         type="button"
+        :class="KEY_CLASS"
         :disabled="loading"
         :aria-label="buttonAriaLabel('+')"
         :icon="false"
@@ -416,7 +422,7 @@ function onKeypadKeydown(event: KeyboardEvent): void {
         variant="primary"
         size="lg"
         type="button"
-        class="col-span-4"
+        :class="[KEY_CLASS, 'col-span-4']"
         :disabled="loading"
         :aria-label="buttonAriaLabel('=')"
         :icon="false"
