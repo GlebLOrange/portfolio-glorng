@@ -34,6 +34,7 @@ const tileClass = computed(() => [
       stroke="currentColor"
       stroke-linecap="round"
       stroke-linejoin="round"
+      aria-hidden="true"
       focusable="false"
       class="size-[62%]"
     >

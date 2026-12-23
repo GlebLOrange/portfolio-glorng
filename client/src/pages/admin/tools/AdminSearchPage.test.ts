@@ -80,7 +80,7 @@ describe("AdminSearchPage", () => {
       },
     });
 
-    await wrapper.get('input[aria-label="search admin content"]').setValue("safe");
+    await wrapper.get('input[type="search"]').setValue("safe");
     await vi.advanceTimersByTimeAsync(300);
     await flushPromises();
 
@@ -116,13 +116,13 @@ describe("AdminSearchPage", () => {
 
     expect(wrapper.find('button[type="submit"]').exists()).toBe(false);
 
-    await wrapper.get('input[aria-label="search admin content"]').setValue("ab");
+    await wrapper.get('input[type="search"]').setValue("ab");
     await vi.advanceTimersByTimeAsync(300);
     await flushPromises();
     expect(getMock).not.toHaveBeenCalled();
 
     getMock.mockResolvedValue({ data: { query: "abc", hits: [] } });
-    await wrapper.get('input[aria-label="search admin content"]').setValue("abc");
+    await wrapper.get('input[type="search"]').setValue("abc");
     await vi.advanceTimersByTimeAsync(300);
     await flushPromises();
     expect(getMock).toHaveBeenCalledWith(
@@ -164,7 +164,7 @@ describe("AdminSearchPage", () => {
     tasksChip!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await flushPromises();
 
-    await wrapper.get('input[aria-label="search admin content"]').setValue("milk");
+    await wrapper.get('input[type="search"]').setValue("milk");
     await vi.advanceTimersByTimeAsync(300);
     await flushPromises();
 

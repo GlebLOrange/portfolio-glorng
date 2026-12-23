@@ -94,8 +94,11 @@ jobs:
           cache-dependency-glob: "server/uv.lock"
       - uses: dtolnay/rust-toolchain@stable
       - run: uv sync --frozen
+      - name: Prepare test environment
+        run: uv run python tests/prepare_ci_env.py
       - name: Redis integration tests
         env:
+          GLORNG_ENV_FILE: ${{ github.workspace }}/server/tests/.env.test
           APP_ENV: test
           REDIS_URL: redis://127.0.0.1:6379/0
           JWT_SECRET: ci-jwt-secret-at-least-32-characters-long

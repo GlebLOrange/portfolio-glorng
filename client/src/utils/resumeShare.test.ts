@@ -33,6 +33,14 @@ vi.mock("@/composables/useClipboard", () => ({
   }),
 }));
 
+vi.mock("@/components/resume/ExperienceList.vue", () => ({
+  default: { name: "ExperienceList", props: ["experience"], template: "<div />" },
+}));
+
+vi.mock("@/components/resume/CaseStudies.vue", () => ({
+  default: { name: "CaseStudies", props: ["projects"], template: "<div />" },
+}));
+
 describe("resumeShare", () => {
   it("derives skill ids", () => {
     expect(skillId("Python")).toBe("python");

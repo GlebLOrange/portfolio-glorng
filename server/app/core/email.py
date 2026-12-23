@@ -89,7 +89,7 @@ class SMTPBackend:
 
         try:
             await asyncio.to_thread(self._send_sync, settings, to, msg)
-        except (smtplib.SMTPException, TimeoutError, OSError):
+        except smtplib.SMTPException, TimeoutError, OSError:
             logger.error(
                 "SMTP send failed",
                 context={"to": to, "subject": subject},

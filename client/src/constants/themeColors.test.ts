@@ -36,7 +36,7 @@ function mix(fg: string, bg: string, alpha: number): string {
   return `#${blend(1)}${blend(3)}${blend(5)}`;
 }
 
-const themes = { dark: block(":root,"), light: block('html[data-theme="light"] {') };
+const themes = { light: block(":root,"), dark: block('html[data-theme="dark"] {') };
 const surfaces = ["surface-dark", "surface-card", "surface-grid"] as const;
 const foregrounds = [
   "surface-light",
@@ -82,9 +82,9 @@ describe("theme tokens", () => {
     it(`${name}: field-select-chevron stroke matches surface-muted`, () => {
       const mutedEncoded = `%23${token(b, "surface-muted").slice(1).toLowerCase()}`;
       const chevronBlock =
-        name === "dark"
+        name === "light"
           ? block("@utility field-select-chevron {")
-          : block('html[data-theme="light"] .field-select-chevron {');
+          : block('html[data-theme="dark"] .field-select-chevron {');
       expect(chevronBlock).toContain(`stroke='${mutedEncoded}'`);
     });
 

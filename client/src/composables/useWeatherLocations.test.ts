@@ -2,7 +2,11 @@ import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api } from "@/composables/useApi";
-import { clearWeatherLocations, syncGuestWeatherLocations, useWeatherLocations } from "@/composables/useWeatherLocations";
+import {
+  clearWeatherLocations,
+  syncGuestWeatherLocations,
+  useWeatherLocations,
+} from "@/composables/useWeatherLocations";
 import { SAVED_LOCATIONS_STORAGE_KEY } from "@/constants/weather";
 import { useAuthStore } from "@/stores/auth";
 import type { UserResponse, WeatherLocation } from "@/types";
