@@ -86,7 +86,7 @@ async def test_csrf_allows_body_refresh_without_cookie_origin(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _enable_production(monkeypatch)
-    user = await create_user(registry, email="csrf-refresh@glorng.dev")
+    user = await create_user(registry, email=get_settings().ALLOWED_EMAIL)
     refresh_token = create_refresh_token(str(user.public_id))
 
     resp = await client.post(

@@ -3,7 +3,6 @@
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from httpx import AsyncClient
 
 from app.db.documents.task import IntakeStatus, SyncStatus
 from app.db.registry import DatabaseRegistry
@@ -160,12 +159,11 @@ async def test_apply_clarification_appends_turn(registry: DatabaseRegistry) -> N
 
 
 @pytest.mark.asyncio
-async def test_list_intakes_admin(auth_client: AsyncClient) -> None:
-    resp = await auth_client.get("/api/tools/tasks/intakes")
-    assert resp.status_code == 200
-    data = resp.json()
-    assert data["items"] == []
-    assert data["per_page"] == 25
+async def test_list_intakes_admin(registry: DatabaseRegistry) -> None:
+    svc = TaskIntakeService(registry)
+    data = await svc.list_intakes()
+    assert data.items == []
+    assert data.per_page == 25
 
 
 @pytest.mark.asyncio

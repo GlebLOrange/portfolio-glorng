@@ -16,9 +16,7 @@ const props = withDefaults(
 );
 
 const visibleSkills = computed(() =>
-  props.skills.flatMap((group) =>
-    group.items.map((item) => ({ item, category: group.category })),
-  ),
+  props.skills.flatMap((group) => group.items.map((item) => ({ item, category: group.category }))),
 );
 </script>
 

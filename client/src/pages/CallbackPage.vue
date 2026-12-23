@@ -55,10 +55,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <AuthPageShell
-    title="github connection"
-    :back-to="status === 'error' ? '/settings' : undefined"
-  >
+  <AuthPageShell title="github connection" :back-to="status === 'error' ? '/settings' : undefined">
     <div class="text-center">
       <div
         v-if="status === 'loading'"

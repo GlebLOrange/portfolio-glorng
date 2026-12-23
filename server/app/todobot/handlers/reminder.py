@@ -113,8 +113,7 @@ async def handle_reminder_action(
         await schedule_reminder(registry, reminder)
         await _strip_keyboard(callback)
         await callback.message.answer(
-            f'Snoozed! I\'ll remind you about "{task.title}" '
-            f"in {minutes} minutes.",
+            f'Snoozed! I\'ll remind you about "{task.title}" in {minutes} minutes.',
         )
         return
 

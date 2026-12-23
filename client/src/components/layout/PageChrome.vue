@@ -45,11 +45,7 @@ usePageChromeHeight(chromeRoot);
        and match BackLink control height so nothing clips at the top edge. -->
   <div ref="chromeRoot" class="relative -mx-6 mt-5 px-6">
     <div class="flex min-h-11 min-w-0 items-center justify-between gap-3 py-2">
-      <PageBreadcrumbs
-        :segments="displaySegments"
-        :elevated="true"
-        class="min-w-0 flex-1"
-      />
+      <PageBreadcrumbs :segments="displaySegments" :elevated="true" class="min-w-0 flex-1" />
       <!-- Help stays in the crumb row. Back sits in the same outside gutter as the scroll rail. -->
       <div class="flex shrink-0 items-center gap-2">
         <span

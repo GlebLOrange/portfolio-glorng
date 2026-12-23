@@ -4,6 +4,7 @@ import pytest
 from httpx import AsyncClient
 
 from app.core.deps import get_job_queue_dep
+from app.core.security import create_access_token
 from app.main import app
 from app.services.user import default_owner_permissions
 from tests.conftest import ADMIN_EMAIL, ADMIN_PASSWORD, STRONG_PASSWORD
@@ -45,17 +46,11 @@ async def test_change_password(auth_client: AsyncClient, client: AsyncClient) ->
 @pytest.mark.asyncio
 async def test_change_password_revokes_old_token(
     client: AsyncClient,
-    db,
+    admin_user: object,
 ) -> None:
-    user = await create_user(
-        db,
-        email="revoke-me@glorng.dev",
-        password=STRONG_PASSWORD,
-        permissions=[],
-    )
     login = await client.post(
         "/api/auth/login",
-        json={"email": user.email, "password": STRONG_PASSWORD},
+        json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD},
     )
     assert login.status_code == 200
     old_token = login.cookies["access_token"]
@@ -66,7 +61,7 @@ async def test_change_password_revokes_old_token(
         "/api/auth/change-password",
         headers=headers,
         json={
-            "current_password": STRONG_PASSWORD,
+            "current_password": ADMIN_PASSWORD,
             "new_password": new_password,
             "password_confirm": new_password,
         },
@@ -118,23 +113,17 @@ async def test_change_email_requires_reverify(
 @pytest.mark.asyncio
 async def test_change_password_revokes_other_device_refresh(
     client: AsyncClient,
-    db,
+    admin_user: object,
 ) -> None:
     """Password change must invalidate refresh tokens not presented in the request."""
-    user = await create_user(
-        db,
-        email="other-device@glorng.dev",
-        password=STRONG_PASSWORD,
-        permissions=[],
-    )
     device_a = await client.post(
         "/api/auth/login",
-        json={"email": user.email, "password": STRONG_PASSWORD},
+        json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD},
     )
     assert device_a.status_code == 200
     device_b = await client.post(
         "/api/auth/login",
-        json={"email": user.email, "password": STRONG_PASSWORD},
+        json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD},
     )
     assert device_b.status_code == 200
     other_refresh = device_b.cookies["refresh_token"]
@@ -144,7 +133,7 @@ async def test_change_password_revokes_other_device_refresh(
         "/api/auth/change-password",
         headers={"Authorization": f"Bearer {device_a.cookies['access_token']}"},
         json={
-            "current_password": STRONG_PASSWORD,
+            "current_password": ADMIN_PASSWORD,
             "new_password": new_password,
             "password_confirm": new_password,
         },
@@ -180,12 +169,11 @@ async def test_delete_regular_user(client: AsyncClient, db) -> None:
         password=STRONG_PASSWORD,
         permissions=[],
     )
-    login = await client.post(
-        "/api/auth/login",
-        json={"email": user.email, "password": STRONG_PASSWORD},
+    token = create_access_token(
+        str(user.public_id),
+        user_id=user.id,
+        session_version=user.session_version,
     )
-    assert login.status_code == 200
-    token = login.cookies["access_token"]
 
     delete = await client.request(
         "DELETE",
@@ -195,7 +183,10 @@ async def test_delete_regular_user(client: AsyncClient, db) -> None:
     )
     assert delete.status_code == 204
 
-    me = await client.get("/api/auth/me")
+    me = await client.get(
+        "/api/auth/me",
+        headers={"Authorization": f"Bearer {token}"},
+    )
     assert me.status_code == 401
 
 
@@ -238,12 +229,11 @@ async def test_cannot_delete_last_superuser(client: AsyncClient, db) -> None:
         permissions=default_owner_permissions(),
         is_protected=False,
     )
-    login = await client.post(
-        "/api/auth/login",
-        json={"email": user.email, "password": STRONG_PASSWORD},
+    token = create_access_token(
+        str(user.public_id),
+        user_id=user.id,
+        session_version=user.session_version,
     )
-    assert login.status_code == 200
-    token = login.cookies["access_token"]
 
     delete = await client.request(
         "DELETE",

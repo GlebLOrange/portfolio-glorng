@@ -68,7 +68,8 @@ export function useToolbarOptionsPopover(options: ToolbarOptionsPopoverOptions):
 
   watch(open, async (isOpen) => {
     if (isOpen) {
-      previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      previouslyFocused =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
       await nextTick();
       if (!open.value) return;
       const panel = panelRef.value;
