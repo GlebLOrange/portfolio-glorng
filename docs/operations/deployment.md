@@ -232,7 +232,9 @@ Use this checklist when provisioning the VPS and domain for the first CV-only cu
    SENTRY_ENABLED=false
    VITE_FIREBASE_ENABLED=false
    GITHUB_PUBLIC_USERNAME=GlebLOrange
-   # Leave SWARM_BOARD_STATUS_URL empty until swarm-board telemetry is deployed
+   # Leave SWARM_BOARD_STATUS_URL empty until swarm-board telemetry is wired.
+   # Note: inside the server container, 127.0.0.1 is the container itself, not the VPS host —
+   # use a shared internal Docker network (http://swarm-board:8787/api/public/status) or host-gateway.
    ```
 3. **Cloudflare DNS & Origin TLS:** Create proxied `A`/`AAAA` (`@`) and `CNAME` (`www`) records, set `SSL/TLS` mode to **`Full (strict)`**, generate a Cloudflare Origin Certificate, and save it on the host (`chmod 600 deploy/cloudflare/origin.pem deploy/cloudflare/origin.key`).
 4. **Boot & verify:**

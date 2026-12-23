@@ -124,9 +124,7 @@ onUnmounted(() => {
           @retry="loadResume"
         />
       </div>
-      <div
-        class="site-header-shell mx-auto flex w-full justify-end px-6 pt-2 empty:hidden print:hidden"
-      >
+      <div class="site-header-shell mx-auto flex w-full justify-end px-6 pt-2 empty:hidden print:hidden">
         <LiveEcosystemCard compact />
       </div>
     </template>

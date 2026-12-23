@@ -117,9 +117,7 @@ async def test_upstream_errors_degrade_gracefully() -> None:
 
     for handler in (handler_500, handler_bad_json, handler_timeout):
         reset_ecosystem_status_cache()
-        result = await get_ecosystem_status(
-            base, transport=httpx.MockTransport(handler)
-        )
+        result = await get_ecosystem_status(base, transport=httpx.MockTransport(handler))
         assert result.available is False
         assert result.service_count == 0
         assert result.services == []

@@ -15,11 +15,10 @@ withDefaults(
   { compact: false },
 );
 
-const {
-  data,
-  loading,
-  fetch: fetchStatus,
-} = useCachedApi<EcosystemStatusResponse>("/status/ecosystem", STATUS_TTL_MS);
+const { data, loading, fetch: fetchStatus } = useCachedApi<EcosystemStatusResponse>(
+  "/status/ecosystem",
+  STATUS_TTL_MS,
+);
 const failed = ref(false);
 
 const isAvailable = computed(() => !failed.value && data.value?.available === true);

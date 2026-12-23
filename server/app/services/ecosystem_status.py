@@ -45,9 +45,7 @@ async def fetch_ecosystem_status_raw(
     transport: httpx.AsyncBaseTransport | None = None,
 ) -> EcosystemStatusResponse:
     """Fetch and strictly sanitize swarm-board's public status payload."""
-    async with httpx.AsyncClient(
-        timeout=timeout_seconds, transport=transport
-    ) as client:
+    async with httpx.AsyncClient(timeout=timeout_seconds, transport=transport) as client:
         response = await client.get(url)
         response.raise_for_status()
         raw = response.json()
@@ -58,9 +56,7 @@ async def fetch_ecosystem_status_raw(
         "at": raw.get("at"),
         "service_count": raw.get("serviceCount", raw.get("service_count", 0)),
         "counts": raw.get("counts") if isinstance(raw.get("counts"), dict) else {},
-        "services": raw.get("services")
-        if isinstance(raw.get("services"), list)
-        else [],
+        "services": raw.get("services") if isinstance(raw.get("services"), list) else [],
     }
     return EcosystemStatusResponse.model_validate(normalized)
 
@@ -89,7 +85,7 @@ async def get_ecosystem_status(
             transport=transport,
         )
         cache_ttl = ttl
-    except httpx.HTTPError, ValueError, ValidationError:
+    except (httpx.HTTPError, ValueError, ValidationError):
         payload = _offline_response()
         cache_ttl = min(ttl, 5)
 
