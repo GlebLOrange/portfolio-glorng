@@ -25,6 +25,8 @@ def test_resume_document_validates_canonical_data() -> None:
     assert doc.projects[0].slug == "cookie-auth-csrf"
     assert doc.certifications == []
     assert doc.languages == []
+    assert "Public production is this CV." in (doc.hiring_note or "")
+    assert "handbook" in (doc.hiring_note or "")
 
 
 def test_skill_id_derivation() -> None:

@@ -136,3 +136,36 @@ export const PRIVACY_PAGE = {
     body: "Contact is how to ask for deletion or a change to feedback or account data.",
   },
 } as const;
+
+/** Resume-only public surface: visitors browse the CV without accounts or tools. */
+export const PRIVACY_PAGE_RESUME = {
+  ...PRIVACY_PAGE,
+  updatedDate: "23.12.2026",
+  intro: "This portfolio is run by one operator. Visitors browse the public CV without an account.",
+  browserRows: [
+    {
+      name: "cc_cookie",
+      purpose: "Stores your cookie consent preferences.",
+      category: "necessary",
+      duration: "about 6 months",
+    },
+    {
+      name: "theme",
+      purpose: "Remembers light or dark appearance in localStorage.",
+      category: "on device",
+      duration: "until you clear them",
+    },
+  ],
+  serverRows: [
+    {
+      name: "rate limits",
+      stored: "Client IP used as a Redis key to throttle abuse. Not a visitor profile.",
+      kept: "short windows (minutes to hours)",
+    },
+  ],
+  otherServices: [],
+  contact: {
+    heading: "ask for a change",
+    body: "Contact is how to ask for deletion or a change to data described on this page.",
+  },
+} as const;
