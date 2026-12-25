@@ -6,4 +6,4 @@ globs: ["src/**/*.ts", "src/**/*.vue", "client/src/**/*.ts", "client/src/**/*.vu
 alwaysApply: false
 ---
 
-When this rule applies, follow the `vue` (and `pinia` when touching stores) skills under `.cursor/skills/`.
+When this rule applies, follow the `vue` (and `pinia` when touching stores) skills under `~/.cursor/skills/`.
