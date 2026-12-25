@@ -434,6 +434,11 @@ class Settings(BaseSettings):
     SWARM_BOARD_STATUS_TTL_SECONDS: int = 15
     SWARM_BOARD_STATUS_TIMEOUT_SECONDS: float = 2.0
 
+    # Swarm Board portfolio demo-tools visibility (sanitized public endpoint)
+    SWARM_BOARD_TOOLS_URL: str = ""
+    SWARM_BOARD_TOOLS_TTL_SECONDS: int = 30
+    SWARM_BOARD_TOOLS_TIMEOUT_SECONDS: float = 2.0
+
     # Donations
     STRIPE_LINK: str = ""
     STRIPE_SECRET_KEY: str = ""

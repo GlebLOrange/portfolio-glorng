@@ -41,3 +41,29 @@ class EcosystemStatusResponse(BaseModel):
     service_count: int = 0
     counts: EcosystemStatusCounts = Field(default_factory=EcosystemStatusCounts)
     services: list[EcosystemServiceStatus] = Field(default_factory=list)
+
+
+PortfolioSurfaceMode = Literal["resume", "showcase"]
+PortfolioToolCategory = Literal["utility", "demo", "showcase"]
+
+
+class PortfolioToolItem(BaseModel):
+    """Allow-listed public demo tool entry returned by swarm-board."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    slug: str = Field(pattern=r"^[a-z][a-z0-9-]*$", min_length=2, max_length=64)
+    name: str = Field(min_length=1, max_length=120)
+    category: PortfolioToolCategory
+    enabled: bool = False
+    requires_auth: bool = False
+
+
+class PortfolioToolsResponse(BaseModel):
+    """Public response for GET /api/status/portfolio-tools."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    available: bool
+    surface: PortfolioSurfaceMode = "resume"
+    tools: list[PortfolioToolItem] = Field(default_factory=list)

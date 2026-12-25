@@ -13,6 +13,7 @@
 | Shared expense catalog & home JSON-LD | `shared/expense_catalog.json`, `client/src/utils/pageSeo.ts`, `useRouteSeo.ts` |
 | Resume-first production cut | `make prod-resume` / `make prod-resume-cloudflare`, `VITE_PUBLIC_SURFACE=resume`, `PUBLIC_SURFACE=resume` ([Deployment §8](/operations/deployment#8-resume-first-cut)) |
 | Sanitized ecosystem status endpoint | `GET /api/status/ecosystem` consuming `swarm-board` `/api/public/status` (degrades cleanly when unset) |
+| Sanitized portfolio-tools consumer (Phase 2 prep) | `GET /api/status/portfolio-tools` + `usePortfolioTools` consuming `SWARM_BOARD_TOOLS_URL` (`/api/public/portfolio-tools`, fails closed to `resume`) |
 
 ## Phases
 
@@ -22,17 +23,17 @@
 - Investigate and resolve any failing `Dependabot Updates` runs.
 - Prune merged local `ai/*` branches and stale git worktrees.
 
-### Phase 1 — V1 public launch (resume-first cut on VPS + Cloudflare)
+### Phase 1 — V1 public launch (resume-first cut on VPS + Cloudflare Tunnel)
 
-- Cut over `gleblorange.online` from temporary Caddy DNS-only to `make prod-resume-cloudflare` on Hetzner (`5.222.193.46`): Origin Cert in `deploy/cloudflare/`, Cloudflare Proxied + `Full (strict)` TLS + Cache Rules, and UFW Cloudflare-only origin allowlist ([Deployment §8](/operations/deployment#8-resume-first-cut), [Cloudflare](/operations/cloudflare)).
+- Cut over `gleblorange.online` from temporary Caddy DNS-only to `make prod-resume-tunnel` (`127.0.0.1:8080`) behind **`cloudflared`** on Hetzner (`5.222.193.46`): disable Caddy, close `:80`/`:443` in UFW (SSH from admin IP only), add tunnel Public Hostnames (`gleblorange.online`, `www` → `http://127.0.0.1:8080`) + Cache Rules ([Deployment §8](/operations/deployment#8-resume-first-cut), [Cloudflare](/operations/cloudflare#cloudflare-tunnel-cloudflared-multi-project-vps)).
 - Enable production Sentry (`SERVER_SENTRY_DSN`, `VITE_CLIENT_SENTRY_DSN`, `VITE_CLIENT_SENTRY_RELEASE`, and GitHub `SENTRY_*` secrets for [`sentry-release.yml`](../../.github/workflows/sentry-release.yml)) and Firebase Analytics (`VITE_FIREBASE_ENABLED=true` + `VITE_FIREBASE_*` build args, gated behind cookie consent).
-- Verify edge `200` / `404` checks (`cf-ray` present, no `via: 1.1 Caddy`, updated `hiring_note` and `/privacy` copy) and browser smoke.
+- Verify edge `200` / `404` checks (`cf-ray` present, no `via: 1.1 Caddy`, updated `hiring_note` and `/privacy` copy, direct VPS IP `:80`/`:443` blocked) and browser smoke.
 - Enable Day-2 ops before treating prod as live: offsite backups (`BACKUP_REQUIRE_OFFSITE=true`, `make backup-install`, `make restore-drill` — [Backup & restore](/operations/backup-restore)).
 
 ### Phase 2 — Ecosystem telemetry, tools control & boundary extraction (ADR 0003)
 
-- Deploy `swarm-board` loopback-only on the VPS and wire `SWARM_BOARD_STATUS_URL` (using shared internal Docker network or `http://host.docker.internal:8787/api/public/status` via `server.extra_hosts` in `docker-compose.prod.yml`) plus planned `SWARM_BOARD_TOOLS_URL` (`/api/public/portfolio-tools`).
-- **2a (public CV + demo tools showcase):** Govern surface mode (`resume | showcase`) and per-tool visibility from `config/catalog/portfolio-tools.yaml` via `swarm-board`. Demo tools (`calculator`, `password-generator`, `qr-generator`, `weather`, `url-shortener`, `recipes`, public `/news`) stay closed on the resume cut until each slug finishes `/tool-pass`.
+- Deploy `swarm-board` loopback-only on the VPS, implement `GET /api/public/portfolio-tools` in `swarm-board`, and wire `SWARM_BOARD_STATUS_URL` + `SWARM_BOARD_TOOLS_URL` (via shared internal Docker network or `http://host.docker.internal:8787/api/public/*` using `server.extra_hosts`).
+- **2a (public CV + demo tools showcase):** Govern surface mode (`resume | showcase`) and per-tool visibility from `config/catalog/portfolio-tools.yaml` via `swarm-board` → `GET /api/status/portfolio-tools`. Demo tools (`calculator`, `password-generator`, `qr-generator`, `weather`, `url-shortener`, `recipes`, public `/news`) stay closed on the resume cut until each slug finishes `/tool-pass`.
 - **2b (extract non-CV ops per [ADR 0003](/adr/0003-ecosystem-boundaries-cv-and-demo-tools)):** Move admin ops (`audit`, `app-logs`, `db-maintenance`, `feedback`/`news` admin), backup orchestration (`config/catalog/backups.yaml` + `~/projects/db`), and personal tasks/calendar into **`swarm-board`**; extract Telegram `todobot` + personal expenses into a standalone sibling bot repo (or retire them) and remove those deprecated modules from `portfolio-glorng`.
 - Keep `UNTRUSTED_URL_TOOLS_ENABLED=false` on the public internet.
 - Execute remaining manual staging checks ([Deployment](/operations/deployment#staging-manual-checks-p3)) relevant to the public CV and demo tools (live Sentry, Stripe live mode).

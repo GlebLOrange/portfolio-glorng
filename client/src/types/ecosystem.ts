@@ -25,3 +25,20 @@ export interface EcosystemStatusResponse {
   counts: EcosystemStatusCounts;
   services: EcosystemServiceStatus[];
 }
+
+export type PortfolioSurfaceMode = "resume" | "showcase";
+export type PortfolioToolCategory = "utility" | "demo" | "showcase";
+
+export interface PortfolioToolItem {
+  slug: string;
+  name: string;
+  category: PortfolioToolCategory;
+  enabled: boolean;
+  requires_auth: boolean;
+}
+
+export interface PortfolioToolsResponse {
+  available: boolean;
+  surface: PortfolioSurfaceMode;
+  tools: PortfolioToolItem[];
+}
