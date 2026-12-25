@@ -259,12 +259,7 @@ onMounted(async () => {
           class="min-w-[10rem] flex-1"
           required
         />
-        <BaseSelect
-          v-model="errorLevel"
-          label="error correction"
-          class="w-44 shrink-0"
-          compact
-        >
+        <BaseSelect v-model="errorLevel" label="error correction" class="w-44 shrink-0" compact>
           <option value="L">L (~7%)</option>
           <option value="M">M (~15%)</option>
           <option value="Q">Q (~25%)</option>

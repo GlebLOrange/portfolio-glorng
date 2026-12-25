@@ -7,10 +7,7 @@ import { describe, expect, it } from "vitest";
 import ExpenseLedgerHeader from "@/components/expenses/ExpenseLedgerHeader.vue";
 import type { ExpenseSummary } from "@/types";
 
-const expensesToolSource = readFileSync(
-  resolve(__dirname, "../../pages/admin/tools/ExpensesTool.vue"),
-  "utf8",
-);
+const expensesToolSource = readFileSync(resolve(__dirname, "../tools/ExpensesPanel.vue"), "utf8");
 
 const sampleSummary: ExpenseSummary = {
   total: "120.00",

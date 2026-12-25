@@ -233,12 +233,23 @@ Use this checklist when provisioning the VPS and domain for the first CV-only cu
    RUN_SEED=false
    UNTRUSTED_URL_TOOLS_ENABLED=false
    LOG_REQUEST_BODIES=false
-   SENTRY_ENABLED=false
-   VITE_FIREBASE_ENABLED=false
+   SENTRY_ENABLED=true
+   SERVER_SENTRY_DSN=https://<key>@<org>.ingest.sentry.io/<project>
+   SERVER_SENTRY_RELEASE=<git-sha-or-tag>
+   VITE_SENTRY_ENABLED=true
+   VITE_CLIENT_SENTRY_DSN=https://<key>@<org>.ingest.sentry.io/<project>
+   VITE_CLIENT_SENTRY_RELEASE=<git-sha-or-tag>
+   VITE_FIREBASE_ENABLED=true
+   VITE_FIREBASE_API_KEY=<firebase-api-key>
+   VITE_FIREBASE_AUTH_DOMAIN=<project>.firebaseapp.com
+   VITE_FIREBASE_PROJECT_ID=<project-id>
+   VITE_FIREBASE_APP_ID=<app-id>
+   VITE_FIREBASE_MEASUREMENT_ID=G-XXXXXXXXXX
    GITHUB_PUBLIC_USERNAME=GlebLOrange
-   # Leave SWARM_BOARD_STATUS_URL empty until swarm-board telemetry is wired.
-   # Note: inside the server container, 127.0.0.1 is the container itself, not the VPS host —
-   # use a shared internal Docker network (http://swarm-board:8787/api/public/status) or host-gateway.
+   # Phase 2 telemetry: docker-compose.prod.yml adds host.docker.internal:host-gateway on server.
+   # Use a shared internal Docker network (http://swarm-board:8787/api/public/status) or
+   # http://host.docker.internal:8787/api/public/status when swarm-board listens on the Docker bridge.
+   SWARM_BOARD_STATUS_URL=
    ```
 3. **Cloudflare DNS & Origin TLS:** Create proxied `A`/`AAAA` (`@`) and `CNAME` (`www`) records, set `SSL/TLS` mode to **`Full (strict)`**, generate a Cloudflare Origin Certificate, and save it on the host (`chmod 600 deploy/cloudflare/origin.pem deploy/cloudflare/origin.key`).
 4. **Boot & verify:**
@@ -304,7 +315,7 @@ Client sourcemap upload is gated on GitHub Actions secrets (workflow [`sentry-re
 | `SERVER_SENTRY_DSN` | Server/scheduler DSN on the API host |
 | `SERVER_SENTRY_RELEASE` / `VITE_CLIENT_SENTRY_RELEASE` | Same release string on client build and server so events group |
 
-The workflow is **disabled during development** (`if: false`, no `v*` tag trigger). Before production, restore the tag trigger and job `if` in [`sentry-release.yml`](../../.github/workflows/sentry-release.yml), then run **Actions → sentry-release → Run workflow** or push a `v*` tag. Without `SENTRY_AUTH_TOKEN`, the job stays skipped.
+The workflow triggers on `v*` tags and manual **Actions → sentry-release → Run workflow**, gated by `secrets.SENTRY_AUTH_TOKEN != ''`. Without `SENTRY_AUTH_TOKEN`, the job stays skipped cleanly. For runtime error capture on the VPS, `docker-compose.prod.yml` forwards `VITE_SENTRY_ENABLED`, `VITE_CLIENT_SENTRY_DSN`, and `VITE_CLIENT_SENTRY_RELEASE` into the `client` Docker build (gated behind the Analytics/Error cookie consent banner).
 
 ## Staging manual checks (P3)
 

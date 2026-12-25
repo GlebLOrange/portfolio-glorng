@@ -272,10 +272,7 @@ defineExpose({ close });
       <span class="inline-flex min-w-0 items-center gap-1.5">
         <FilterIcon v-if="showFilterIcon" class-name="size-3.5" />
         {{ label }}
-        <span
-          v-if="compact && activeLabel"
-          class="truncate whitespace-nowrap text-surface-muted"
-        >
+        <span v-if="compact && activeLabel" class="truncate whitespace-nowrap text-surface-muted">
           · {{ activeLabel }}
         </span>
         <span v-else-if="!compact && sizingLabels.length" class="inline-grid justify-items-start">
