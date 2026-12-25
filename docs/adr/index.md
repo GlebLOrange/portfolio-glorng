@@ -15,3 +15,4 @@ Then link the new file here and under the ADRs sidebar in [`docs/.vitepress/conf
 | [0000](./0000-template) | Template | — |
 | [0001](./0001-mongodb-primary-optional-postgres) | MongoDB primary with optional PostgreSQL | Accepted |
 | [0002](./0002-openapi-docs-development-only) | OpenAPI interactive docs only in development | Accepted |
+| [0003](./0003-ecosystem-boundaries-cv-and-demo-tools) | Ecosystem boundaries — CV website & demo tools only | Accepted |

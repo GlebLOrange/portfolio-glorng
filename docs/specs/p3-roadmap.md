@@ -28,14 +28,13 @@
 - Boot `make prod-resume-cloudflare` with `SWARM_BOARD_STATUS_URL` unset for V1; verify edge `200` / `404` checks and browser smoke.
 - Enable Day-2 ops before treating prod as live: offsite backups (`BACKUP_REQUIRE_OFFSITE=true`, `make backup-install`, `make restore-drill` — [Backup & restore](/operations/backup-restore)), plus optional Sentry release workflow ([DevOps checklist](/operations/devops-checklist)).
 
-### Phase 2 — Ecosystem telemetry & controlled full-stack rollout
+### Phase 2 — Ecosystem telemetry, tools control & boundary extraction (ADR 0003)
 
-- Deploy `swarm-board` loopback-only on the VPS and wire `SWARM_BOARD_STATUS_URL` over an internal Docker network / `host-gateway` for live `/api/status/ecosystem`.
-- Promote `make prod-resume-cloudflare` → `make prod-cloudflare` in controlled waves:
-  - **2a (public showcase):** `/news` (+ `/og/news/{slug}`), safe `/tools` utilities, feedback, opt-in Firebase Analytics after consent. Tools stay closed on the resume cut until each slug finishes `/tool-pass`.
-  - **2b (personal ops):** admin panel, `todobot` + embedded scheduler (tasks, reminders, Google Calendar sync), expenses, production SMTP email, optional Groq AI search (`make reindex-search`).
+- Deploy `swarm-board` loopback-only on the VPS and wire `SWARM_BOARD_STATUS_URL` (and planned `SWARM_BOARD_TOOLS_URL` / `/api/public/portfolio-tools`) over an internal Docker network / `host-gateway`.
+- **2a (public CV + demo tools showcase):** Govern surface mode (`resume | showcase`) and per-tool visibility from `config/catalog/portfolio-tools.yaml` via `swarm-board`. Demo tools (`calculator`, `password-generator`, `qr-generator`, `weather`, `url-shortener`, `recipes`, public `/news`) stay closed on the resume cut until each slug finishes `/tool-pass`.
+- **2b (extract non-CV ops per [ADR 0003](/adr/0003-ecosystem-boundaries-cv-and-demo-tools)):** Move admin ops (`audit`, `app-logs`, `db-maintenance`, `feedback`/`news` admin), backup orchestration (`config/catalog/backups.yaml` + `~/projects/db`), and personal tasks/calendar into **`swarm-board`**; extract Telegram `todobot` + personal expenses into a standalone sibling bot repo (or retire them) and remove those deprecated modules from `portfolio-glorng`.
 - Keep `UNTRUSTED_URL_TOOLS_ENABLED=false` on the public internet.
-- Execute P3 manual staging checks ([Deployment](/operations/deployment#staging-manual-checks-p3)): embedded scheduler firing, Telegram E2E, live Sentry, Stripe live mode.
+- Execute remaining manual staging checks ([Deployment](/operations/deployment#staging-manual-checks-p3)) relevant to the public CV and demo tools (live Sentry, Stripe live mode).
 
 ### Phase 3 — Hiring-signal polish & P3 backlog (measure-driven)
 
