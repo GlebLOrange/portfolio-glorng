@@ -98,7 +98,7 @@ VITE_PUBLIC_ORIGIN=https://your-domain.example npm run build:check
 
 Host Vite uses `client/.env.development` (`VITE_API_PROXY_TARGET=http://127.0.0.1:8000` by default) and also applies `VITE_*` from repo-root `.env`.
 
-- **Gortex MCP:** Cursor does not expand `${workspaceFolder}` in MCP `env` (literal string). Set `CURSOR_WORKSPACE` and `mcp --proxy --index` to the same absolute path for this checkout (`/Users/glorange/projects/portfolio-glorng`). Use [`.cursor/mcp.json.example`](../../.cursor/mcp.json.example) / local [`.cursor/mcp.json`](../../.cursor/mcp.json). Reconnect MCP after edits; do not `gortex track` `$HOME`.
+- **Gortex MCP:** Cursor does not expand `${workspaceFolder}` in MCP `env` (literal string). `.agents/mcp_config.json` (synced from `~/projects/config` and symlinked by `.mcp.json` and `.cursor/mcp.json`) launches `/usr/bin/env -C /Users/glorange/projects/portfolio-glorng /opt/homebrew/bin/gortex mcp --proxy --index /Users/glorange/projects/portfolio-glorng` with `CURSOR_WORKSPACE` set to the same absolute path. See [`.cursor/mcp.json.example`](../../.cursor/mcp.json.example). Reconnect MCP after edits; do not `gortex track` `$HOME`.
 - **Worktree UI checks:** Hit that worktree’s Vite (e.g. `:3001`) with API healthy on `:8000`; `http://localhost` nginx serves the primary checkout’s client, so `/api` 502 there is a down proxy target, not an app auth bug.
 
 ### Public route loading (perf / Lighthouse)
