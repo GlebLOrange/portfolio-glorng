@@ -49,10 +49,6 @@ const canSaveLibrary = computed(
     !creating.value,
 );
 const isEditing = computed(() => editingId.value != null);
-const pageDescription = computed(() => {
-  const base = "Not stored. Download the SVG to keep it.";
-  return canWriteLibrary.value ? `${base} Or save to your library.` : base;
-});
 
 const downloadName = computed(() => {
   const raw = (generated.value?.label || label.value || "qr-code").trim() || "qr-code";
@@ -245,91 +241,68 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="flex w-full min-w-0 flex-col gap-2">
-    <p class="m-0 text-[0.75rem] leading-4 text-surface-mid">
-      {{ pageDescription }}
-    </p>
-    <div
-      class="grid w-full min-w-0 grid-cols-2 gap-2 @min-[32rem]:grid-cols-[minmax(0,1fr)_16rem] @min-[32rem]:items-start"
+  <div
+    class="grid w-full min-w-0 grid-cols-2 gap-2 @min-[32rem]:grid-cols-[minmax(0,1fr)_16rem] @min-[32rem]:items-start"
+  >
+    <form
+      id="qr-generator-form"
+      class="col-span-2 flex min-h-0 min-w-0 flex-col gap-2 @min-[32rem]:col-span-1"
+      @submit.prevent="createQr"
     >
-      <form
-        id="qr-generator-form"
-        class="col-span-2 flex min-h-0 min-w-0 flex-col gap-2 @min-[32rem]:col-span-1"
-        @submit.prevent="createQr"
-      >
+      <div class="flex min-w-0 items-end gap-2">
         <BaseInput
           v-model="content"
           label="payload"
           tip="URL, text, Wi‑Fi string, etc."
           maxlength="2000"
           compact
-          class="w-full"
+          class="min-w-0 flex-1"
           required
         />
-
-        <div class="grid min-w-0 grid-cols-1 gap-2 @min-[32rem]:grid-cols-2">
-          <BaseInput
-            v-model="label"
-            label="label"
-            tip="optional"
-            class="w-full min-w-0"
-            maxlength="120"
-            compact
-          />
-          <BaseSelect
-            v-model="errorLevel"
-            label="error correction"
-            class="w-full min-w-0"
-            compact
-          >
-            <option value="L">L (~7%)</option>
-            <option value="M">M (~15%)</option>
-            <option value="Q">Q (~25%)</option>
-            <option value="H">H (~30%)</option>
-          </BaseSelect>
-        </div>
-
-        <p v-if="detailLoading" class="text-[0.75rem] leading-4 text-surface-mid">
-          Loading saved code…
-        </p>
-        <p v-if="saveError" class="text-[0.75rem] leading-4 text-status-error" role="alert">
-          {{ saveError }}
-        </p>
-      </form>
-
-      <div
-        class="col-span-2 mx-auto flex w-full max-w-[min(100%,16rem)] shrink-0 flex-col @min-[32rem]:col-span-1 @min-[32rem]:col-start-2 @min-[32rem]:mx-0 @min-[32rem]:max-w-none @min-[32rem]:pt-3"
-      >
-        <div
-          class="flex aspect-square w-full items-center justify-center rounded-lg border border-surface-border bg-white p-2"
-        >
-          <p v-if="!previewUrl" class="px-3 text-center text-sm text-surface-mid">
-            Generate a code to preview it here.
-          </p>
-          <img
-            v-else
-            :src="previewUrl"
-            :alt="previewAlt"
-            width="256"
-            height="256"
-            class="h-full w-full object-contain"
-          />
-        </div>
-      </div>
-
-      <div
-        class="col-span-2 grid grid-cols-2 gap-2 @min-[32rem]:flex @min-[32rem]:flex-wrap @min-[32rem]:items-center"
-      >
         <BaseButton
           type="button"
           variant="ghost"
           size="sm"
           :icon="false"
-          class="w-full min-w-0 @min-[32rem]:w-auto"
+          class="shrink-0"
           @click="applyThisSitePreset"
         >
           use this site
         </BaseButton>
+      </div>
+
+      <div class="grid min-w-0 grid-cols-1 gap-2 @min-[32rem]:grid-cols-2">
+        <BaseInput
+          v-model="label"
+          label="label"
+          tip="optional"
+          class="w-full min-w-0"
+          maxlength="120"
+          compact
+        />
+        <BaseSelect
+          v-model="errorLevel"
+          label="error correction"
+          class="w-full min-w-0"
+          compact
+        >
+          <option value="L">L (~7%)</option>
+          <option value="M">M (~15%)</option>
+          <option value="Q">Q (~25%)</option>
+          <option value="H">H (~30%)</option>
+        </BaseSelect>
+      </div>
+
+      <p v-if="detailLoading" class="text-[0.75rem] leading-4 text-surface-mid">
+        Loading saved code…
+      </p>
+      <p v-if="saveError" class="text-[0.75rem] leading-4 text-status-error" role="alert">
+        {{ saveError }}
+      </p>
+
+      <div
+        class="grid grid-cols-2 gap-2 @min-[32rem]:flex @min-[32rem]:flex-wrap @min-[32rem]:items-center"
+      >
         <BaseButton
           v-if="isEditing"
           variant="cancel"
@@ -343,7 +316,6 @@ onMounted(async () => {
         <BaseButton
           variant="primary"
           type="submit"
-          form="qr-generator-form"
           size="sm"
           :icon="false"
           class="w-full min-w-0 gap-1.5 @min-[32rem]:w-auto"
@@ -368,13 +340,33 @@ onMounted(async () => {
           variant="secondary"
           type="button"
           size="sm"
-          class="w-full min-w-0 gap-1.5 @min-[32rem]:ml-auto @min-[32rem]:w-auto"
+          class="w-full min-w-0 gap-1.5 @min-[32rem]:w-auto"
           :icon="false"
           @click="downloadSvg"
         >
           <DownloadIcon class-name="size-4 shrink-0" />
           download SVG
         </BaseButton>
+      </div>
+    </form>
+
+    <div
+      class="col-span-2 mx-auto flex w-full max-w-[min(100%,16rem)] shrink-0 flex-col @min-[32rem]:col-span-1 @min-[32rem]:col-start-2 @min-[32rem]:mx-0 @min-[32rem]:max-w-none @min-[32rem]:pt-3"
+    >
+      <div
+        class="flex aspect-square w-full items-center justify-center rounded-lg border border-surface-border bg-white p-2"
+      >
+        <p v-if="!previewUrl" class="px-3 text-center text-sm text-surface-mid">
+          Generate a code to preview it here.
+        </p>
+        <img
+          v-else
+          :src="previewUrl"
+          :alt="previewAlt"
+          width="256"
+          height="256"
+          class="h-full w-full object-contain"
+        />
       </div>
     </div>
   </div>
