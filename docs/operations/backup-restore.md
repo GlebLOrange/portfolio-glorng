@@ -2,6 +2,10 @@
 
 Automated backups and manual prod → dev restore.
 
+::: warning Transitional ownership (ADR 0003)
+Per [ADR 0003](/adr/0003-ecosystem-boundaries-cv-and-demo-tools), desired backup policy (`config/catalog/backups.yaml`) and Day-2 backup orchestration into `~/projects/db/` are moving to **`swarm-board`**. The repo-local script (`scripts/db_maintenance.sh`) and `/admin/db-maintenance` UI documented below remain operational during transition until Phase 2/3 migration completes.
+:::
+
 ## Daily backup script
 
 [`scripts/db_maintenance.sh`](../../scripts/db_maintenance.sh) backs up **MongoDB** (primary), Redis, and media, rotates old files, verifies dumps, optionally copies offsite, then runs migrations. Dumps run **before** migrate so a failed migrate still leaves a pre-change archive.

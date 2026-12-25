@@ -1,6 +1,10 @@
 # Architecture
 
-Gleb.Y is a **personal platform** where shared domain services power multiple channels.
+Gleb.Y is a **public developer portfolio / CV website with curated interactive demo tools**.
+
+::: info Ecosystem boundary & transitional modules (ADR 0003)
+Per [ADR 0003](/adr/0003-ecosystem-boundaries-cv-and-demo-tools), **`portfolio-glorng`** is narrowing strictly to the public CV and interactive demo tools. The legacy **admin panel** (`/admin/*`: audit logs, app logs, DB maintenance, feedback/news admin), **backup runner**, and **Telegram `todobot` / personal tasks & expenses** described below are **transitional/deprecated** and scheduled for migration to **`swarm-board`** (backed by `config/catalog/`) or a standalone bot service. Do not add new admin/ops or personal-bot features to this repo.
+:::
 
 ## Traffic flow
 
@@ -31,11 +35,11 @@ Public internet deploys should keep `UNTRUSTED_URL_TOOLS_ENABLED=false` so file-
 
 | Channel | Entry | Uses |
 |---------|-------|------|
-| Public web | `/` | Resume, donations, feedback, public tools (full stack). On the [resume-first cut](/operations/deployment#8-resume-first-cut), nginx only proxies resume/GitHub/ecosystem status/health/`robots.txt`; `POST /api/feedback` is 404 at the edge |
-| Admin panel | `/admin` | Ops hub via `/api/tools/*` and `/api/admin/*` |
-| Tools | `/tools`, `/expenses`, `/news`, … | Public + capability-gated tools |
-| Telegram bot & scheduler | `app.todobot.main` | Tasks, reminders, expense logging, Calendar OAuth, and embedded Mongo-polled asyncio scheduler |
-| In-process job queue | `app.workers.queue` | Fire-and-forget verification/reset emails and calendar sync kicks inside `server` |
+| Public web | `/` | Resume/CV and curated public demo tools (on the [resume-first cut](/operations/deployment#8-resume-first-cut), nginx only proxies resume/GitHub/ecosystem status/health/`robots.txt`; demo-tool visibility moves to `config/catalog/portfolio-tools.yaml` via `swarm-board` `/api/public/portfolio-tools`) |
+| Demo tools | `/tools`, `/calculator`, `/qr-generator`, `/recipes`, `/news`, … | Curated interactive demo tools |
+| Admin panel *(transitional → `swarm-board`)* | `/admin` | Legacy ops hub via `/api/tools/*` and `/api/admin/*` (deprecated per ADR 0003) |
+| Telegram bot & scheduler *(transitional → standalone / retire)* | `app.todobot.main` | Legacy tasks, reminders, expense logging, Calendar OAuth, and embedded scheduler (deprecated per ADR 0003) |
+| In-process job queue *(transitional)* | `app.workers.queue` | Fire-and-forget verification/reset emails and calendar sync kicks inside `server` |
 
 ## Data stores
 

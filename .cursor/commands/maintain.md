@@ -1,6 +1,6 @@
-# Maintain (preflight + admin jobs)
+# Maintain (repo preflight checklist)
 
-Run this checklist **before** kicking off maintenance jobs. Do **not** invent shell automation for DRY/sanitize/bugcheck. Host Docker jobs (`update`, `docker-maintain`, `logs-rotate`) stay Make-only — see `/ops`.
+Run this preflight checklist before maintenance work or releasing changes. Keep it repo-local and deterministic; do **not** invent ad-hoc shell automation. Fleet backups, cross-repo auditing, and log/service maintenance belong in `swarm-board` (`/ops`).
 
 User request (after the command):
 
@@ -11,13 +11,13 @@ $ARGUMENTS
 ## Rules
 
 - Work from the **repo root** only.
-- Do **not** commit, push, or open a PR unless the user already asked in this chat.
-- Do **not** seed production without an explicit yes.
-- Stop and report if a hard step fails (fetch/auth, red CI you cannot explain).
+- Do **not** commit, push, or open a PR unless the user explicitly asked in this chat.
+- Do **not** launch cloud/remote agents or upload repository source.
+- Stop and report if a hard step fails (fetch/auth error or unexplained red CI).
 
 ## Ordered steps
 
-### 1. Updated?
+### 1. Git freshness
 
 ```bash
 git fetch origin
@@ -26,9 +26,9 @@ git rev-list --left-right --count HEAD...origin/HEAD
 gh pr list --state open --label dependencies --limit 10
 ```
 
-Report how far behind/ahead of the remote default branch (`origin/dev` or `origin/main`) you are and any open Dependabot PRs. Do **not** auto-merge.
+Report how far behind/ahead of the remote default branch (`origin/dev` or `origin/main`) this checkout is, plus any open Dependabot PRs. Do **not** auto-merge.
 
-### 2. CI
+### 2. CI status
 
 If on a PR branch:
 
@@ -36,35 +36,17 @@ If on a PR branch:
 gh pr checks
 ```
 
-Otherwise summarize the latest Actions run on the branch. Call out red checks.
+Otherwise summarize the latest Actions run on the current branch and call out any failing checks.
 
-### 3. Plan
+### 3. Local code & security review
 
-List which admin jobs to run from `/admin/db-maintenance` (or Make aliases):
+If there are uncommitted changes or an open PR with code delta: run local lint/typecheck and security review checks on that diff. If there is no code delta: skip and note "no code delta".
 
-| Job | When |
-|-----|------|
-| `backup` | Host script ready (`DB_MAINTENANCE_*`); dump + migrate |
-| `stale` | Check `LAST_SUCCESS` freshness |
-| `sync` | Drain Google Calendar sync queue (one batch) |
-| `cleanup` | Old tasks, expired shares, health results |
-| `seed` | Non-prod (or `MAINTENANCE_SEED_ENABLED=true`) + user confirmed |
+### 4. Repo-specific hygiene & drift
 
-Ask once if seed is in the plan.
+Check the repository's `AGENTS.md` for repo-specific checks (for example docs build/freshness, schema validation, or `config` `sync-repo.sh --check` drift).
 
-### 4. Bugcheck / security
-
-If there are uncommitted changes or an open PR with code delta: run local code and security review checks on that diff (do not launch Cursor Bugbot). If no code delta: skip and note “no code delta”.
-
-### 5. Logs / DRY / sanitize
-
-Inspect using the seed map in [`docs/specs/manager-maintenance-themes.md`](../../docs/specs/manager-maintenance-themes.md) and [`docs/operations/logging.md`](../../docs/operations/logging.md). Recommend only real gaps. Do not invent scripts for DRY or sanitize.
-
-### 6. Maintain db
-
-Run or instruct the chosen jobs via the admin panel (Turnstile) or Make (`make backup`, `make maintenance`, `make sync`, `make cleanup`, `make seed-db`). Prefer admin when Turnstile is configured.
-
-After each admin job finishes, the API emails `ALLOWED_EMAIL` with what was done.
+For fleet-wide backups (`~/projects/db`), service health, log inspection, or catalog drift audits, switch to `swarm-board` and use its `/ops` workflow rather than running cross-repo ops from an app checkout.
 
 ## Final message
 
@@ -72,9 +54,7 @@ After each admin job finishes, the API emails `ALLOWED_EMAIL` with what was done
 ## Maintain result
 - Updated: …
 - CI: …
-- Plan: …
-- Bugcheck/security: ran | skipped (no code delta)
-- Logs/DRY/sanitize: …
-- Jobs: …
+- Review/security: ran | skipped (no code delta)
+- Hygiene/drift: …
 - Notes: …
 ```

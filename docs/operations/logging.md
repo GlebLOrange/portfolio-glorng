@@ -2,6 +2,10 @@
 
 Audit events and application logs are two different stores. Keep that split. See [Architecture — Observability](/guide/architecture#observability).
 
+::: warning Transitional UI ownership (ADR 0003)
+Per [ADR 0003](/adr/0003-ecosystem-boundaries-cv-and-demo-tools), fleet log viewing and auditing (`config/catalog/audit.yaml`) belong in **`swarm-board`**. The `/admin/app-logs` and `/admin/audit-logs` pages in `portfolio-glorng` are transitional and scheduled for removal once `swarm-board`'s auditor surface lands.
+:::
+
 ## App logs
 
 Structured logs go to stderr (`make logs`) and optionally to Mongo `app_logs` via [`app_log_persist.py`](../../server/app/core/app_log_persist.py).
