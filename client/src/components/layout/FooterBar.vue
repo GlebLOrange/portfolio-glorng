@@ -89,20 +89,6 @@ watch(
       aria-label="footer"
       class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 print:hidden"
     >
-      <router-link
-        v-if="!isResumeSurface"
-        to="/news"
-        class="nav-link-quiet inline-flex min-h-11 items-center px-1"
-      >
-        news
-      </router-link>
-      <router-link
-        v-if="!isResumeSurface"
-        to="/tools"
-        class="nav-link-quiet inline-flex min-h-11 items-center px-1"
-      >
-        tools
-      </router-link>
       <router-link to="/privacy" class="nav-link-quiet inline-flex min-h-11 items-center px-1">
         privacy policy
       </router-link>
