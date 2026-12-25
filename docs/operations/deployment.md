@@ -198,7 +198,7 @@ make prod-resume-cloudflare
 
 | Piece | Behavior |
 |-------|----------|
-| SPA | `VITE_PUBLIC_SURFACE=resume` — nav is portfolio only; router allows `/` and `/privacy`; other paths render the not-found page (Home + privacy only). Strictly read-only: `"send inquiry"` modal CTA and boot-time `/api/auth/me` session restore are disabled; direct contact chips remain |
+| SPA | `VITE_PUBLIC_SURFACE=resume` — nav is portfolio only; router allows `/` and `/privacy`; other paths render the not-found page (Home + privacy only). Strictly read-only: `"send inquiry"` modal CTA and boot-time `/api/auth/me` session restore are disabled; direct contact chips remain. `/privacy` uses the resume-only register (theme, consent cookie, rate-limit IP) |
 | Server SEO | `PUBLIC_SURFACE=resume` (set by `docker-compose.resume*.yml`) restricts `/sitemap.xml` to `/` and `/privacy` (skips news/tools/profile) and serves `/robots.txt` with `Disallow: /api` + `Sitemap: {BASE_URL}/sitemap.xml` without listing closed routes |
 | nginx | [`locations.resume.conf`](../../nginx/locations.resume.conf) proxies `GET`/`HEAD` `/api/resume`, `/api/github/repos`, `/api/status/ecosystem`, `/api/health`, `/robots.txt`, and `/sitemap.xml`. `/og/`, `/amp`, other `/api/*`, `/s/`, `/f/`, `/media/` → custom [`404.html`](../../client/public/404.html) with status 404 |
 | Headers | Still mounts [`security_headers.prod.conf`](../../nginx/security_headers.prod.conf) + HSTS (same as full prod) |

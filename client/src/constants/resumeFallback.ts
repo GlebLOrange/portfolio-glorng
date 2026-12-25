@@ -14,10 +14,9 @@ export const RESUME_FALLBACK: ResumeData = {
     " I own the Vue side end to end. Based in Wrocław; open to remote" +
     " full-time and contract.",
   hiring_note:
-    "This portfolio platform is an open-source FastAPI + Vue sample" +
-    " covering auth, jobs, search, OpenAPI, tests, and CI — inspect" +
-    " the architecture handbook and source on GitHub. Independent" +
-    " since 2017.",
+    "Public production is this CV. The architecture handbook and GitHub" +
+    " source document auth, jobs, search, OpenAPI, tests, and CI." +
+    " Independent since 2017.",
   skills: [
     {
       category: "Backend",
