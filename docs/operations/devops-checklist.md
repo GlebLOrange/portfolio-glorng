@@ -17,7 +17,7 @@ Tests, builds, and scans run **only** after a merge from protected `dev` into `m
 | **Docs Pages** [`docs-pages.yml`](../../.github/workflows/docs-pages.yml) | Same main-gate push, path-filtered. |
 | **Publish** [`publish.yml`](../../.github/workflows/publish.yml) | After a completed `ci` run on `main` only if job **`ci-ok`** conclusion is `success` (skipped gates do not publish). |
 | **ci-extended / pre-release** | `workflow_call` only; nothing calls them today (no Run button). |
-| **Sentry release** [`sentry-release.yml`](../../.github/workflows/sentry-release.yml) | **Disabled** (`if: false`). Before production: restore tag trigger + `if: secrets.SENTRY_AUTH_TOKEN != ''`. |
+| **Sentry release** [`sentry-release.yml`](../../.github/workflows/sentry-release.yml) | **Enabled** on `v*` tags + `workflow_dispatch`; gated on `secrets.SENTRY_AUTH_TOKEN != ''` (skips cleanly until repo secrets are set). |
 | **Dependabot** | Weekly PRs; review/merge regularly. |
 | **Actions token** | Prefer `default_workflow_permissions=read`; do not let Actions approve PRs. |
 | **Full CD to VPS** | Deferred — deploy remains operator-run (`make prod` / Cloudflare overlay). |
@@ -31,7 +31,7 @@ Workflow inventory and local test tiers: [Testing](/reference/testing). Deploy r
 | **nginx** | Reverse proxy, SPA, API locations, prod CSP/HSTS ([`nginx/`](../../nginx/)) | Reload after cert/conf changes | — |
 | **HTTPS** | Cloudflare overlay TLS ([`nginx.prod.cloudflare.conf`](../../nginx/nginx.prod.cloudflare.conf)); default prod is HTTP behind edge | Origin certs in `deploy/cloudflare/` | No certbot/ACME in-repo |
 | **Cloudflare** | Real-IP restore, runbook ([Cloudflare](/operations/cloudflare)) | DNS, Full (strict), cache rules, host firewall allowlist | WAF rules only if abuse |
-| **GitHub Actions** | CI/security/docs/OSSAR only after gated `dev` → `main` merge (see table above); optional Sentry upload still disabled | Repo secrets (`SENTRY_*`); enable ruleset before production | Full CD to VPS |
+| **GitHub Actions** | CI/security/docs/OSSAR only after gated `dev` → `main` merge (see table above); Sentry sourcemap upload enabled when `SENTRY_AUTH_TOKEN` secret is set | Repo secrets (`SENTRY_*`); enable ruleset before production | Full CD to VPS |
 | **Backups** | `make backup`, cron install (PATH/HOME), Mongo/Redis/media (+ optional Postgres), `BACKUP_OFFSITE_CMD` + `BACKUP_REQUIRE_OFFSITE`, `make restore-drill` (`glorng-drill`) | Cron on host, offsite target (no `rsync --delete`), restore drills | Managed object-storage product |
 | **Hand-run ops** | [`scripts/ops_job.sh`](../../scripts/ops_job.sh) via Make: `backup`, `maintenance` (stale check), `sync`, `cleanup`, `logs-rotate`, `docker-maintain`, `update` (`OPS_STACK=lite` or `prod`); `make ops-self-check` | Run by hand; confirm before `update` / `docker-maintain` | Host cron for non-backup jobs |
 | **Logging** | Quiet dev defaults (`LOG_REQUESTS=false`, persist `WARNING+`); prod request logs on; JSON Loguru stderr + optional Mongo/ES; prod `json-file` rotation; `make logs-rotate` truncates json-file logs | `docker logs` / host retention | Loki/Fluent Bit shipper |

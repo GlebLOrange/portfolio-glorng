@@ -63,12 +63,7 @@ const timezoneOptions = computed((): TimezoneOption[] => {
       compact
       class="min-w-0 flex-1 basis-36"
     />
-    <BaseSelect
-      v-model="timezone"
-      compact
-      label="timezone"
-      class="min-w-[7.5rem] w-auto shrink-0"
-    >
+    <BaseSelect v-model="timezone" compact label="timezone" class="min-w-[7.5rem] w-auto shrink-0">
       <option v-for="zone in timezoneOptions" :key="zone.value" :value="zone.value">
         {{ zone.label }}
       </option>
