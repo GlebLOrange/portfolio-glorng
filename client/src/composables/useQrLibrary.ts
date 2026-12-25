@@ -14,6 +14,7 @@ import {
   toGuestQrListItem,
   updateGuestQr,
 } from "@/utils/guestQrLibrary";
+import { readStorageJson } from "@/utils/safeStorage";
 
 export function useQrLibrary() {
   const { can } = usePermissions();
@@ -35,12 +36,17 @@ export function useQrLibrary() {
   const guestStored = useLocalStorage<unknown>(GUEST_QR_LIBRARY_KEY, []);
   const guestItems = ref<QrStoredItem[]>(sanitizeGuestQrLibrary(guestStored.value));
 
+  function persistGuestItems(next: QrStoredItem[]): void {
+    guestItems.value = next;
+    guestStored.value = next;
+  }
+
   watch(
     guestItems,
     (next) => {
       guestStored.value = next;
     },
-    { deep: true },
+    { deep: true, flush: "sync" },
   );
 
   const { loading, run: runList } = useApiAction();
@@ -72,7 +78,9 @@ export function useQrLibrary() {
 
   async function loadList(): Promise<void> {
     if (isLocalMode.value) {
-      guestItems.value = sanitizeGuestQrLibrary(guestStored.value);
+      persistGuestItems(
+        sanitizeGuestQrLibrary(readStorageJson("local", GUEST_QR_LIBRARY_KEY) ?? []),
+      );
       syncLocalPage();
       return;
     }
@@ -97,6 +105,9 @@ export function useQrLibrary() {
 
   async function loadOne(id: number): Promise<QrStoredItem | null> {
     if (isLocalMode.value) {
+      persistGuestItems(
+        sanitizeGuestQrLibrary(readStorageJson("local", GUEST_QR_LIBRARY_KEY) ?? []),
+      );
       return guestItems.value.find((item) => item.id === id) ?? null;
     }
     const data = await runDetail(() => api.get<QrStoredItem>(`/tools/qr-generator/library/${id}`), {
@@ -107,7 +118,7 @@ export function useQrLibrary() {
 
   async function remove(id: number): Promise<boolean> {
     if (isLocalMode.value) {
-      guestItems.value = deleteGuestQr(guestItems.value, id);
+      persistGuestItems(deleteGuestQr(guestItems.value, id));
       syncLocalPage();
       return true;
     }
@@ -138,7 +149,7 @@ export function useQrLibrary() {
     if (!result.ok) {
       return result;
     }
-    guestItems.value = result.next;
+    persistGuestItems(result.next);
     page.value = 1;
     syncLocalPage();
     return { ok: true, item: result.item };
