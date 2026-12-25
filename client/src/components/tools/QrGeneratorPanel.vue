@@ -246,15 +246,15 @@ onMounted(async () => {
 
 <template>
   <div class="flex w-full min-w-0 flex-col gap-2">
-    <p class="m-0 text-xs leading-5 text-surface-mid">
+    <p class="m-0 text-[0.75rem] leading-4 text-surface-mid">
       {{ pageDescription }}
     </p>
     <div
-      class="grid w-full min-w-0 gap-2 @min-[32rem]:grid-cols-[minmax(0,1fr)_11rem] @min-[32rem]:items-start"
+      class="grid w-full min-w-0 grid-cols-2 gap-2 @min-[32rem]:grid-cols-[minmax(0,1fr)_16rem] @min-[32rem]:items-start"
     >
       <form
         id="qr-generator-form"
-        class="flex h-full min-h-0 min-w-0 flex-col gap-2"
+        class="col-span-2 flex min-h-0 min-w-0 flex-col gap-2 @min-[32rem]:col-span-1"
         @submit.prevent="createQr"
       >
         <BaseInput
@@ -267,81 +267,39 @@ onMounted(async () => {
           required
         />
 
-        <BaseInput
-          v-model="label"
-          label="label"
-          tip="optional"
-          class="w-full min-w-0"
-          maxlength="120"
-          compact
-        />
-        <BaseSelect
-          v-model="errorLevel"
-          label="error correction"
-          class="w-full min-w-0"
-          compact
-        >
-          <option value="L">L (~7%)</option>
-          <option value="M">M (~15%)</option>
-          <option value="Q">Q (~25%)</option>
-          <option value="H">H (~30%)</option>
-        </BaseSelect>
-
-        <div class="grid grid-cols-2 gap-2 @min-[32rem]:flex @min-[32rem]:flex-wrap @min-[32rem]:items-center">
-          <BaseButton
-            type="button"
-            variant="ghost"
-            size="sm"
-            :icon="false"
-            class="w-full min-w-0 @min-[32rem]:w-auto"
-            @click="applyThisSitePreset"
+        <div class="grid min-w-0 grid-cols-1 gap-2 @min-[32rem]:grid-cols-2">
+          <BaseInput
+            v-model="label"
+            label="label"
+            tip="optional"
+            class="w-full min-w-0"
+            maxlength="120"
+            compact
+          />
+          <BaseSelect
+            v-model="errorLevel"
+            label="error correction"
+            class="w-full min-w-0"
+            compact
           >
-            use this site
-          </BaseButton>
-          <BaseButton
-            v-if="isEditing"
-            variant="cancel"
-            type="button"
-            size="sm"
-            class="w-full min-w-0 @min-[32rem]:w-auto"
-            @click="clearEditSession"
-          >
-            new / discard
-          </BaseButton>
-          <BaseButton
-            variant="primary"
-            type="submit"
-            :icon="false"
-            class="w-full min-w-0 gap-1.5 @min-[32rem]:w-auto"
-            :disabled="!canCreate"
-          >
-            <RefreshIcon class-name="size-4 shrink-0" />
-            {{ creating ? "generating…" : "generate qr" }}
-          </BaseButton>
+            <option value="L">L (~7%)</option>
+            <option value="M">M (~15%)</option>
+            <option value="Q">Q (~25%)</option>
+            <option value="H">H (~30%)</option>
+          </BaseSelect>
         </div>
 
-        <div
-          v-if="canWriteLibrary"
-          class="mt-auto flex flex-wrap items-center gap-2 border-t border-surface-border/60 pt-2"
-        >
-          <BaseButton
-            variant="save"
-            type="button"
-            class="w-full min-w-0 @min-[32rem]:w-auto"
-            :disabled="!canSaveLibrary"
-            @click="saveToLibrary"
-          >
-            {{ savingLibrary ? "saving…" : isEditing ? "update saved qr" : "save to library" }}
-          </BaseButton>
-        </div>
-
-        <p v-if="detailLoading" class="text-xs text-surface-mid">Loading saved code…</p>
-        <p v-if="saveError" class="text-xs text-status-error" role="alert">
+        <p v-if="detailLoading" class="text-[0.75rem] leading-4 text-surface-mid">
+          Loading saved code…
+        </p>
+        <p v-if="saveError" class="text-[0.75rem] leading-4 text-status-error" role="alert">
           {{ saveError }}
         </p>
       </form>
 
-      <div class="mx-auto flex w-full max-w-[11rem] shrink-0 flex-col gap-2 @min-[32rem]:mx-0 @min-[32rem]:max-w-none">
+      <div
+        class="col-span-2 mx-auto flex w-full max-w-[min(100%,16rem)] shrink-0 flex-col @min-[32rem]:col-span-1 @min-[32rem]:col-start-2 @min-[32rem]:mx-0 @min-[32rem]:max-w-none @min-[32rem]:pt-3"
+      >
         <div
           class="flex aspect-square w-full items-center justify-center rounded-lg border border-surface-border bg-white p-2"
         >
@@ -357,11 +315,60 @@ onMounted(async () => {
             class="h-full w-full object-contain"
           />
         </div>
+      </div>
+
+      <div
+        class="col-span-2 grid grid-cols-2 gap-2 @min-[32rem]:flex @min-[32rem]:flex-wrap @min-[32rem]:items-center"
+      >
+        <BaseButton
+          type="button"
+          variant="ghost"
+          size="sm"
+          :icon="false"
+          class="w-full min-w-0 @min-[32rem]:w-auto"
+          @click="applyThisSitePreset"
+        >
+          use this site
+        </BaseButton>
+        <BaseButton
+          v-if="isEditing"
+          variant="cancel"
+          type="button"
+          size="sm"
+          class="w-full min-w-0 @min-[32rem]:w-auto"
+          @click="clearEditSession"
+        >
+          new / discard
+        </BaseButton>
+        <BaseButton
+          variant="primary"
+          type="submit"
+          form="qr-generator-form"
+          size="sm"
+          :icon="false"
+          class="w-full min-w-0 gap-1.5 @min-[32rem]:w-auto"
+          :disabled="!canCreate"
+        >
+          <RefreshIcon class-name="size-4 shrink-0" />
+          {{ creating ? "generating…" : "generate qr" }}
+        </BaseButton>
+        <BaseButton
+          v-if="canWriteLibrary"
+          variant="save"
+          type="button"
+          size="sm"
+          class="w-full min-w-0 @min-[32rem]:w-auto"
+          :disabled="!canSaveLibrary"
+          @click="saveToLibrary"
+        >
+          {{ savingLibrary ? "saving…" : isEditing ? "update saved qr" : "save to library" }}
+        </BaseButton>
         <BaseButton
           v-if="previewUrl"
           variant="secondary"
           type="button"
-          class="w-full gap-1.5"
+          size="sm"
+          class="w-full min-w-0 gap-1.5 @min-[32rem]:ml-auto @min-[32rem]:w-auto"
           :icon="false"
           @click="downloadSvg"
         >
