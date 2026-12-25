@@ -3,7 +3,7 @@ import { computed, useTemplateRef } from "vue";
 
 import AdminFilterChip from "@/components/admin/AdminFilterChip.vue";
 import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
-import ListFilterToolbar from "@/components/ui/ListFilterToolbar.vue";
+import FilterBar from "@/components/ui/FilterBar.vue";
 import { userRoleClass, userStatusClass } from "@/constants/filterColors";
 
 export type RoleFilter = "all" | "superuser" | "custom";
@@ -54,7 +54,7 @@ function clearFilters(): void {
 </script>
 
 <template>
-  <ListFilterToolbar
+  <FilterBar
     v-model:search="searchQuery"
     show-search
     search-placeholder="name or email…"
@@ -94,5 +94,5 @@ function clearFilters(): void {
         />
       </div>
     </AdminFilterDropdown>
-  </ListFilterToolbar>
+  </FilterBar>
 </template>

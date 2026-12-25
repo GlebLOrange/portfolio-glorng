@@ -77,7 +77,7 @@ describe("ToolTileGrid", () => {
     expect(wrapper.text()).not.toContain("short description");
   });
 
-  it("public presentation keeps blurbs for assistive text and one full-row link", () => {
+  it("public presentation keeps blurbs for assistive text and name-width links", () => {
     const wrapper = mount(ToolTileGrid, {
       props: {
         presentation: "public",
@@ -105,6 +105,7 @@ describe("ToolTileGrid", () => {
     expect(wrapper.text()).toContain("quick math");
     expect(wrapper.find(".page-tile-chevron").exists()).toBe(false);
     expect(wrapper.get('[data-presentation="public"]').exists()).toBe(true);
+    expect(wrapper.get('[data-presentation="public"]').classes()).toContain("page-launcher-grid");
   });
 
   it("hides a one-tool h3 category heading under a parent section", () => {

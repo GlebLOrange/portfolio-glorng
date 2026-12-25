@@ -8,7 +8,7 @@ Production runbook for starting and operating the Docker Compose stack ([`docker
 2. [Env file](#2-env-file) — `.env` from [`.env.example`](../../.env.example)
 3. [Start stack](#3-start-stack) — `make prod-resume` / `make prod-resume-cloudflare` / `make prod`
 4. [First-boot extras](#4-first-boot-extras) — seed admin, reindex search
-5. [Verify](#5-verify) — `ps`, health, ready
+5. [Verify](#5-verify) — `ps`, liveness, readiness
 6. [Day-2 ops](#6-day-2-ops) — logs, stop, rebuild (prod compose file)
 7. [Optional add-ons](#7-optional-add-ons) — AI search, Firebase Analytics, Cloudflare
 8. [Resume-first cut](#8-resume-first-cut) — public CV only; later tools on GitHub Project
@@ -115,7 +115,9 @@ Resume chunks upsert on API startup when `AI_SEARCH_ENABLED=true`. Other sources
 docker compose -f docker-compose.prod.yml ps
 
 curl -sf http://127.0.0.1/api/health
-curl -sf http://127.0.0.1/api/ready
+# Readiness is not published on the resume-first edge. Probe the API process:
+docker compose -f docker-compose.prod.yml exec -T server \
+  wget -qO- http://127.0.0.1:8000/api/ready
 # or, with a public domain / Cloudflare:
 curl -sf https://your-domain/api/health
 curl -sf https://your-domain/api/resume
@@ -124,8 +126,8 @@ curl -sf https://your-domain/api/status/ecosystem
 
 | Endpoint | Purpose |
 |----------|---------|
-| `GET /api/health` | Liveness |
-| `GET /api/ready` | MongoDB and Redis readiness; Redis memory warnings (full prod) |
+| `GET /api/health` | Liveness (public on resume-first and full prod) |
+| `GET /api/ready` | MongoDB and Redis readiness; Redis memory warnings. In-container on both cuts. Public only on full `make prod`; resume-first nginx returns 404 |
 
 Success: long-running services `running` / healthy (`mongodb`, `redis`, `server`, `nginx` on `prod-resume`); `migrate` and `client` exited 0; health checks return HTTP 200.
 
@@ -187,6 +189,8 @@ Google Analytics is Firebase Analytics in this repo (no separate gtag.js / GTM s
 
 **Why:** Publish `/` (portfolio page + printable CV) behind Cloudflare without opening news, tools, auth, or media shares.
 
+**23.12.2026:** Public production stays on this cut. Local/dev remains the full site. Re-open a public tool only after `/tool-pass <slug>` cleanup; do not promote `make prod-cloudflare` as a batch.
+
 ```bash
 make prod-resume
 make prod-resume-cloudflare
@@ -194,7 +198,7 @@ make prod-resume-cloudflare
 
 | Piece | Behavior |
 |-------|----------|
-| SPA | `VITE_PUBLIC_SURFACE=resume` — nav is portfolio only; router allows `/` and `/privacy`; other paths render the not-found page (Home + privacy only). Strictly read-only: `"send inquiry"` modal CTA and boot-time `/api/auth/me` session restore are disabled; direct contact chips remain |
+| SPA | `VITE_PUBLIC_SURFACE=resume` — nav is portfolio only; router allows `/` and `/privacy`; other paths render the not-found page (Home + privacy only). Strictly read-only: `"send inquiry"` modal CTA and boot-time `/api/auth/me` session restore are disabled; direct contact chips remain. `/privacy` uses the resume-only register (theme, consent cookie, rate-limit IP) |
 | Server SEO | `PUBLIC_SURFACE=resume` (set by `docker-compose.resume*.yml`) restricts `/sitemap.xml` to `/` and `/privacy` (skips news/tools/profile) and serves `/robots.txt` with `Disallow: /api` + `Sitemap: {BASE_URL}/sitemap.xml` without listing closed routes |
 | nginx | [`locations.resume.conf`](../../nginx/locations.resume.conf) proxies `GET`/`HEAD` `/api/resume`, `/api/github/repos`, `/api/status/ecosystem`, `/api/health`, `/robots.txt`, and `/sitemap.xml`. `/og/`, `/amp`, other `/api/*`, `/s/`, `/f/`, `/media/` → custom [`404.html`](../../client/public/404.html) with status 404 |
 | Headers | Still mounts [`security_headers.prod.conf`](../../nginx/security_headers.prod.conf) + HSTS (same as full prod) |

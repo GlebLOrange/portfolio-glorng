@@ -18,7 +18,7 @@ withDefaults(
 
 const attrs = useAttrs();
 
-const rootClass = computed(() => ["spoiler", attrs.class]);
+const rootClass = computed(() => ["spoiler", "w-full", attrs.class]);
 
 const rootAttrs = computed(() => pickNativeAttrs(attrs));
 </script>
@@ -37,10 +37,12 @@ const rootAttrs = computed(() => pickNativeAttrs(attrs));
 
 <style scoped>
 .spoiler {
+  width: 100%;
   border-radius: 0.5rem;
   border: 1px solid var(--color-surface-border);
-  padding: 0.25rem 0.75rem;
+  padding: 0 0.5rem;
   font-size: var(--text-sm, 0.875rem);
+  line-height: 1;
   background-color: color-mix(in srgb, var(--color-surface-light) 8%, var(--color-surface-card));
 }
 
@@ -80,6 +82,7 @@ const rootAttrs = computed(() => pickNativeAttrs(attrs));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1;
 }
 
 .spoiler__chevron {

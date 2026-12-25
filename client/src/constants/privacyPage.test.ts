@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { PRIVACY_PAGE } from "@/constants/privacyPage";
+import { PRIVACY_PAGE, PRIVACY_PAGE_RESUME } from "@/constants/privacyPage";
 
 const REQUIRED_BROWSER_NAMES = ["access_token", "cc_cookie"] as const;
 const REQUIRED_SECTION_HEADINGS = ["this browser", "this server", "other services"] as const;
@@ -27,5 +27,26 @@ describe("privacyPage fixture", () => {
       PRIVACY_PAGE.sections.other,
     ];
     expect(headings).toEqual([...REQUIRED_SECTION_HEADINGS]);
+  });
+
+  it("keeps resume-surface copy free of accounts, tools, and donations", () => {
+    const blob = JSON.stringify(PRIVACY_PAGE_RESUME).toLowerCase();
+    expect(PRIVACY_PAGE_RESUME.updatedDate).toBe("23.12.2026");
+    expect(PRIVACY_PAGE_RESUME.browserRows.map((row) => row.name)).toEqual(["cc_cookie", "theme"]);
+    expect(PRIVACY_PAGE_RESUME.serverRows.map((row) => row.name)).toEqual(["rate limits"]);
+    expect(PRIVACY_PAGE_RESUME.otherServices).toEqual([]);
+    for (const banned of [
+      "jwt",
+      "access_token",
+      "refresh_token",
+      "feedback",
+      "weather",
+      "qr",
+      "short link",
+      "donation",
+      "stripe",
+    ]) {
+      expect(blob).not.toContain(banned);
+    }
   });
 });

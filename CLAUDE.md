@@ -1,4 +1,1 @@
-@AGENTS.md
-@.cursor/rules/project-context.mdc
-@.cursor/rules/gortex-workflow.mdc
-@.cursor/rules/agent-workflow.mdc
+Use [`AGENTS.md`](AGENTS.md) for the agent entry map.

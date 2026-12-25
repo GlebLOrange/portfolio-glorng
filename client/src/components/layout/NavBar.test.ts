@@ -104,4 +104,49 @@ describe("NavBar", () => {
     expect(wrapper.find('a[href="/admin"]').exists()).toBe(false);
     expect(wrapper.text()).not.toContain("admin");
   });
+
+  it("parks the desktop theme toggle on the outside header rail", async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: "/", component: { template: "<div />" } }],
+    });
+    await router.push("/");
+    await router.isReady();
+
+    const wrapper = mount(NavBar, {
+      global: {
+        plugins: [router],
+        stubs: { NavMobileMenu: true },
+      },
+    });
+
+    const themes = wrapper.findAll('button[aria-label^="Color theme"]');
+    expect(themes.length).toBeGreaterThanOrEqual(1);
+    const desktop = themes.find((btn) => btn.classes().includes("action-rail-header-out"));
+    expect(desktop).toBeTruthy();
+    expect(desktop?.classes()).toContain("hidden");
+    expect(desktop?.classes()).toContain("md:inline-flex");
+    expect(wrapper.find("header > .action-rail-header-out").exists()).toBe(false);
+  });
+
+  it("leaves portfolio section links out of the header", async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: "/", component: { template: "<div />" } }],
+    });
+    await router.push("/");
+    await router.isReady();
+
+    const wrapper = mount(NavBar, {
+      global: {
+        plugins: [router],
+        stubs: {
+          NavMobileMenu: true,
+          IconActionButton: true,
+        },
+      },
+    });
+
+    expect(wrapper.find('nav[aria-label="portfolio sections"]').exists()).toBe(false);
+  });
 });

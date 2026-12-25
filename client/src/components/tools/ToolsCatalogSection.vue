@@ -58,11 +58,19 @@ function onToggle(event: Event): void {
     </div>
   </section>
 
-  <details v-else :id="id" :open="open" :class="DETAILS_CLASS" @toggle="onToggle">
+  <details
+    v-else
+    :id="id"
+    :open="open"
+    :class="DETAILS_CLASS"
+    @toggle="onToggle"
+  >
     <summary :class="SUMMARY_CLASS">
       <ChevronIcon direction="right" :open="open" class-name="size-3.5 text-surface-mid" />
       <!-- No heading inside <summary> (AT drops/duplicates it); label once, count in the name. -->
-      <span class="text-sm font-semibold text-surface-light" data-section-label>{{ label }}</span>
+      <span class="text-[14px] font-semibold leading-5 text-surface-light" data-section-label>{{
+        label
+      }}</span>
       <span class="ml-auto text-xs font-medium text-text-muted" aria-hidden="true">{{
         count
       }}</span>

@@ -1,4 +1,4 @@
-FROM node:26.14.0-alpine AS build
+FROM node:26.15.1-alpine AS build
 
 WORKDIR /app
 
@@ -26,7 +26,7 @@ ENV VITE_PUBLIC_ORIGIN=$VITE_PUBLIC_ORIGIN \
     VITE_FIREBASE_MEASUREMENT_ID=$VITE_FIREBASE_MEASUREMENT_ID
 RUN npm run build
 
-FROM nginx:1.31.10-alpine
+FROM nginx:1.31.11-alpine
 RUN adduser -D appuser \
     && mkdir -p /usr/share/nginx/html \
     && chown -R appuser:appuser /usr/share/nginx/html

@@ -5,7 +5,7 @@ description: >-
 alwaysApply: true
 ---
 
-Follow `.cursor/skills/agent-workflow/SKILL.md`:
+Follow `~/.cursor/skills/agent-workflow/SKILL.md`:
 
 - **Branching:** `main` is production; `dev` is staging/working. Create a fresh local `ai/<short-kebab>` branch off `dev` (or default branch if no `dev`) for each task.
 - **PR flow:** Open feature/`ai/*` PRs with base `dev` only. Never open, retarget, or merge PRs into `main` (humans promote `dev` → `main`).

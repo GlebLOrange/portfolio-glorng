@@ -1,0 +1,64 @@
+<script setup lang="ts">
+import { computed } from "vue";
+
+import { Card } from "@/components/ui/card";
+
+export type ToolCardSize = "sm" | "md" | "lg" | "full";
+
+const props = withDefaults(
+  defineProps<{
+    /** Standalone tool-page width. */
+    size?: ToolCardSize;
+    title?: string;
+  }>(),
+  { size: undefined, title: undefined },
+);
+
+const sizeClass = computed(() => {
+  if (props.size == null) return undefined;
+  switch (props.size) {
+    case "sm":
+      return "mx-auto w-full max-w-sm";
+    case "md":
+      return "mx-auto w-full max-w-lg";
+    case "lg":
+      return "mx-auto w-full max-w-2xl";
+    case "full":
+      return "w-full max-w-none";
+    default: {
+      const exhaustive: never = props.size;
+      return exhaustive;
+    }
+  }
+});
+</script>
+
+<template>
+  <Card
+    as="article"
+    surface="card"
+    padding="compact"
+    class="@container flex min-h-0 min-w-0 flex-col"
+    :class="sizeClass"
+    :bordered="size != null"
+  >
+    <header
+      v-if="title || $slots.header || $slots.actions"
+      class="mb-3 flex flex-wrap items-baseline justify-between gap-2"
+    >
+      <div class="min-w-0">
+        <h2 v-if="title" class="m-0 text-sm font-semibold text-surface-light">{{ title }}</h2>
+        <slot name="header" />
+      </div>
+      <div v-if="$slots.actions" class="flex shrink-0 items-center gap-2">
+        <slot name="actions" />
+      </div>
+    </header>
+    <div class="min-w-0 flex-1">
+      <slot />
+    </div>
+    <footer v-if="$slots.footer" class="mt-3">
+      <slot name="footer" />
+    </footer>
+  </Card>
+</template>

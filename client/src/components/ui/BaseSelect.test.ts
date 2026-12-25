@@ -8,7 +8,7 @@ const options = {
 };
 
 describe("BaseSelect", () => {
-  it("renders a visible stacked label by default and omits hint chrome when no hint is provided", () => {
+  it("renders a visible notch label by default and omits hint chrome when no hint is provided", () => {
     const wrapper = mount(BaseSelect, {
       props: { id: "language", label: "Language" },
       slots: options,
@@ -19,6 +19,8 @@ describe("BaseSelect", () => {
     expect(wrapper.find('button[aria-label="help"]').exists()).toBe(false);
     expect(wrapper.get("label:not(.sr-only)").text()).toBe("Language");
     expect(wrapper.find("label.sr-only").exists()).toBe(false);
+    expect(wrapper.classes()).toContain("pt-3");
+    expect(wrapper.get(".left-\\[8px\\]").classes()).toContain("-translate-y-[calc(100%-4px)]");
   });
 
   it("renders the hint popover and describedby when a hint is provided", () => {

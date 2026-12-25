@@ -1,10 +1,16 @@
 ---
-description: Portfolio/CV product context, hiring goal, real stack, and change guardrails
+description: Portfolio/CV + demo tools product context, ecosystem boundaries, and change guardrails
 alwaysApply: true
 ---
 
 # Project context
 
-Personal portfolio/CV site (Gleb.Y) aimed at IT / Python / backend interviews.
+Personal developer portfolio / CV website (Gleb.Y) with curated interactive demo tools, aimed at IT / Python / backend interviews.
+
+## Ecosystem boundary guardrails (ADR 0003)
+
+- **This repo owns:** Public CV/resume and curated interactive demo tools only.
+- **Do not add here:** New admin ops panels, audit log viewers, app log viewers, DB backup/maintenance orchestration, demo-tool flag management, or personal bot/task/expense features. Those belong in `swarm-board` (backed by `~/projects/config/catalog/`) or a standalone bot service.
+- **Tool visibility:** Desired surface (`resume | showcase`) and demo-tool enablement flags live in `~/projects/config/catalog/portfolio-tools.yaml` and flow through `swarm-board`'s sanitized `/api/public/*` surface (`VITE_PUBLIC_SURFACE=resume` remains the transitional build/runtime fallback until Phase 2 wiring lands).
 
 Stack and checks: [`CODING_STANDARDS.md`](../../CODING_STANDARDS.md). Setup: [`docs/guide/getting-started.md`](../../docs/guide/getting-started.md). Agent map: [`AGENTS.md`](../../AGENTS.md).

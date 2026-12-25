@@ -18,7 +18,7 @@ import EmptyState from "@/components/ui/EmptyState.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
 import IconCloseButton from "@/components/ui/IconCloseButton.vue";
 import IconEditButton from "@/components/ui/IconEditButton.vue";
-import ListFilterToolbar from "@/components/ui/ListFilterToolbar.vue";
+import FilterBar from "@/components/ui/FilterBar.vue";
 import StatusBadge from "@/components/ui/StatusBadge.vue";
 import StatusIcon from "@/components/icons/StatusIcon.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
@@ -74,7 +74,7 @@ const {
     back-to="/tools"
     body-width="column"
   >
-    <ListFilterToolbar>
+    <FilterBar>
       <AdminFilterDropdown
         ref="filterDropdown"
         :has-active-filters="hasActiveFilters"
@@ -110,7 +110,7 @@ const {
           source
         </ToolbarPillButton>
       </template>
-    </ListFilterToolbar>
+    </FilterBar>
 
     <div class="w-full min-w-0 self-stretch">
       <AdminListSkeleton v-if="loading" label="Loading sources" />

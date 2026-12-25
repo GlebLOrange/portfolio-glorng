@@ -93,6 +93,24 @@ const sectionLinks = computed(() => {
     <slot name="banners" />
 
     <div class="portfolio-bento-shell space-y-12">
+      <nav
+        aria-label="portfolio sections"
+        class="sticky top-[calc(4.875rem+0.5rem)] z-20 hidden justify-center overflow-x-auto print:hidden md:flex"
+      >
+        <ul
+          class="m-0 flex min-w-max list-none items-center gap-1 rounded-full border border-surface-border bg-surface-card/90 p-1 shadow-sm backdrop-blur-md"
+        >
+          <li v-for="link in PORTFOLIO_SECTION_LINKS" :key="link.href">
+            <a
+              :href="link.href"
+              class="inline-flex min-h-9 items-center rounded-full px-3.5 py-1.5 text-sm font-medium text-surface-muted transition-colors hover:bg-page hover:text-surface-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral"
+            >
+              {{ link.label }}
+            </a>
+          </li>
+        </ul>
+      </nav>
+
       <section id="about" class="scroll-mt-36">
         <ResumeHero
           :resume="resume"
@@ -124,19 +142,19 @@ const sectionLinks = computed(() => {
           </div>
           <aside
             v-if="resume.hiring_note"
-            class="philosophy-tile cv-print-entry relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border p-6 sm:p-7 md:col-span-5"
+            class="philosophy-tile cv-print-entry relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border p-4 sm:p-5 md:col-span-5"
           >
             <div>
               <p
-                class="mb-6 inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-white/10 px-2.5 py-1 font-mono text-[11px] text-white/80"
+                class="mb-4 inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-white/10 px-2.5 py-1 font-mono text-[11px] text-white/80"
               >
                 hiring.note
                 <span class="size-1.5 rounded-full bg-status-success" aria-hidden="true" />
               </p>
-              <h3 class="mb-3 text-xl font-semibold tracking-tight">for recruiters</h3>
+              <h3 class="mb-2 text-xl font-semibold tracking-tight">for recruiters</h3>
               <p class="text-sm leading-relaxed text-white/80">{{ resume.hiring_note }}</p>
             </div>
-            <div class="mt-8 grid grid-cols-3 gap-2 border-t border-white/20 pt-5 text-sm">
+            <div class="mt-5 grid grid-cols-3 gap-2 border-t border-white/20 pt-4 text-sm">
               <div>
                 <div class="text-xs text-white/60">focus</div>
                 <div class="mt-0.5 font-medium">APIs & ops</div>
@@ -262,26 +280,32 @@ const sectionLinks = computed(() => {
         class="scroll-mt-36 space-y-5 border-t border-surface-border pt-10"
       >
         <span id="contacts" class="sr-only" aria-hidden="true" />
-        <div>
-          <p class="font-mono text-sm uppercase tracking-wider text-surface-muted">Contact</p>
-          <h2 class="mt-1 text-xl font-semibold tracking-tight text-surface-light">
-            ready to discuss a backend role?
-          </h2>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3">
-          <BaseButton
-            v-if="!isResumeSurface"
-            variant="hero"
-            :icon="false"
-            class="print:hidden"
-            @click="emit('open-inquiry')"
-          >
-            <PaperPlaneIcon class-name="size-4 shrink-0" />
-            send inquiry
-          </BaseButton>
-          <ContactLinkChip v-if="emailContact" :link="emailContact" />
-          <ContactLinkChip v-for="link in otherContactLinks" :key="link.id" :link="link" />
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-baseline md:gap-8">
+          <div class="md:col-span-4">
+            <h2 class="font-mono text-sm uppercase tracking-wider text-surface-muted">
+              Contact
+            </h2>
+          </div>
+          <div class="space-y-4 md:col-span-8">
+            <p class="text-xl font-semibold tracking-tight text-surface-light">
+              ready to discuss a backend role?
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <BaseButton
+                v-if="!isResumeSurface"
+                variant="hero"
+                size="sm"
+                :icon="false"
+                class="print:hidden"
+                @click="emit('open-inquiry')"
+              >
+                <PaperPlaneIcon class-name="size-4 shrink-0" />
+                send inquiry
+              </BaseButton>
+              <ContactLinkChip v-if="emailContact" :link="emailContact" />
+              <ContactLinkChip v-for="link in otherContactLinks" :key="link.id" :link="link" />
+            </div>
+          </div>
         </div>
       </section>
     </div>

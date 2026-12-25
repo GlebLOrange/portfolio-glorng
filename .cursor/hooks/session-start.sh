@@ -19,7 +19,7 @@ except json.JSONDecodeError:
 
 session_id = str(payload.get("session_id") or "unknown")
 context = (
-    "Branch guardrails: .cursor/skills/agent-workflow/SKILL.md. "
+    "Branch guardrails: ~/.cursor/skills/agent-workflow/SKILL.md. "
     "Shared context: docs/agent-context.md. "
     "Local-only execution: never use cloud/remote agents or upload repository contents. "
     "For each implementation task create a fresh ai/<short-kebab> branch and use /task-loop. "

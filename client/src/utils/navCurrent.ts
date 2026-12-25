@@ -14,6 +14,7 @@ const TOOLS_NAV_PATHS = [
   "/file-share",
   "/data-extract",
   "/health-checker",
+  "/template-chart",
 ] as const;
 
 function pathMatches(path: string, prefix: string): boolean {

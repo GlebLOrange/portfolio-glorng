@@ -9,8 +9,10 @@ See also [API & tools](/reference/api-tools) for the full endpoint catalog and O
 ```bash
 BASE=https://your-domain
 curl -s "$BASE/api/platform/services" | jq '.services[] | {slug, capabilities, public}'
-curl -sf "$BASE/api/ready"
+curl -sf "$BASE/api/health"
 ```
+
+`GET /api/ready` is the MongoDB/Redis readiness probe. On a public origin it is available only on the full `make prod` stack. Resume-first nginx returns 404 for that path; probe it in-container on the `server` service (`wget -qO- http://127.0.0.1:8000/api/ready`). See [Deployment](/operations/deployment).
 
 ## JWT auth for admin tools
 

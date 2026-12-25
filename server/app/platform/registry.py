@@ -23,6 +23,7 @@ ServiceSlug = Literal[
     "app-logs",
     "search",
     "api-docs",
+    "db-maintenance",
 ]
 
 Capability = Literal["read", "write", "schedule"]

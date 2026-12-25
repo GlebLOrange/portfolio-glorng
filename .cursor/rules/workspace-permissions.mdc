@@ -5,15 +5,15 @@ alwaysApply: true
 
 # Workspace permissions (portfolio-glorng)
 
-`~/projects/portfolio-glorng/` is scoped strictly to itself and read-only references in `~/projects/config/`:
+`~/projects/portfolio-glorng/` (public CV website + curated demo tools) is scoped strictly to itself and read-only references in `~/projects/config/`:
 
 ## Access matrix
 
 - **`~/projects/portfolio-glorng/` (self)**: Full read/write for application code, docs, tests, and local config.
-- **`~/projects/config/` (private settings source of truth)**: Read-only — inspect shared skills, templates, overlays, and docs, but never edit `~/projects/config/` from this checkout.
-- **Sibling repos under `~/projects/*`** (including `swarm-board` source): Out of scope. Runtime integration with `swarm-board` uses sanitized `GET /api/public/status` only.
+- **`~/projects/config/` (private settings source of truth)**: Read-only — inspect shared skills, templates, overlays, catalog schemas (`portfolio-tools.yaml`), and docs, but never edit `~/projects/config/` from this checkout.
+- **Sibling repos under `~/projects/*`** (including `swarm-board` source): Out of scope. Runtime integration with `swarm-board` uses sanitized read-only `GET /api/public/*` only (`/api/public/status` and planned `/api/public/portfolio-tools`).
 - **`~/projects/ai-memory/`**: Access via the `ai-memory` MCP server tools only (`memory_search`, `memory_read`, `memory_save`, `memory_list`, `memory_delete`, `memory_health`). No direct filesystem reads or writes.
-- **`~/projects/db/`**: Out of scope (managed via `swarm-board` only).
+- **`~/projects/db/`**: Out of scope (backups and DB artifacts are managed via `swarm-board` only).
 
 ## Secrets & auth files
 

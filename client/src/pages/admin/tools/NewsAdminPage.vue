@@ -7,7 +7,7 @@ import NewsAdminArticleList from "@/components/news/NewsAdminArticleList.vue";
 import NewsArticleDrawer from "@/components/news/NewsArticleDrawer.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
-import ListFilterToolbar from "@/components/ui/ListFilterToolbar.vue";
+import FilterBar from "@/components/ui/FilterBar.vue";
 import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
 import { Card } from "@/components/ui/card";
 import { newsStatusClass } from "@/constants/filterColors";
@@ -56,7 +56,7 @@ const {
     back-to="/tools"
     body-width="column"
   >
-    <ListFilterToolbar v-if="!listLoading && !listError">
+    <FilterBar v-if="!listLoading && !listError">
       <AdminFilterDropdown
         ref="filterDropdown"
         :has-active-filters="hasActiveFilters"
@@ -94,7 +94,7 @@ const {
           article
         </ToolbarPillButton>
       </template>
-    </ListFilterToolbar>
+    </FilterBar>
 
     <section
       v-if="listLoading"

@@ -14,8 +14,10 @@ import {
   FIELD_ERROR_TEXT_CLASS,
   FIELD_HINT_TEXT_CLASS,
   FIELD_LABEL_TEXT_CLASS,
+  FIELD_NOTCH_BG_CLASS,
+  FIELD_NOTCH_PAD_CLASS,
+  FIELD_NOTCH_ROW_CLASS,
   FIELD_SHELL_BG_CLASS,
-  FIELD_STACK_LABEL_ROW_CLASS,
   FIELD_WRAPPER_CLASS,
   TEXTAREA_CLASS,
   TEXTAREA_CLASS_COMPACT,
@@ -41,10 +43,10 @@ const props = withDefaults(
     error?: string;
     rows?: number;
     compact?: boolean;
-    /** Render the label inside the control instead of stacked above it. */
+    /** Render the label inside the control instead of on the top border. */
     labelInside?: boolean;
     /**
-     * `start` = stacked visible label above the control (default);
+     * `start` = visible label on the top border (default);
      * `end` = opt-out sr-only label for dense repeating rows.
      */
     labelAlign?: "start" | "end";
@@ -94,18 +96,18 @@ const tipInsetClass = computed(() => [
   reserveClear.value || isInlineEnd.value ? "right-10" : "right-3",
 ]);
 const isRequired = computed(() => attrs.required === "" || attrs.required === true);
-const showStackedLabel = computed(
+const showLabelNotch = computed(
   () => Boolean(props.label) && !isInlineEnd.value && !props.labelInside,
 );
-/** Stacked / labelInside / end-mode sr-only — all count as a named control. */
+/** Notch / labelInside / end-mode sr-only — all count as a named control. */
 const hasVisibleLabel = computed(
   () =>
-    showStackedLabel.value ||
+    showLabelNotch.value ||
     Boolean(props.label && props.labelInside) ||
     (isInlineEnd.value && Boolean(props.label)),
 );
-const showStackedLabelRow = computed(
-  () => showStackedLabel.value || (!isInlineEnd.value && !props.labelInside && Boolean(props.hint)),
+const showNotchRow = computed(
+  () => showLabelNotch.value || (!isInlineEnd.value && !props.labelInside && Boolean(props.hint)),
 );
 /** End alignment: only reserve trailing chrome for FieldHelp (no visible field name). */
 const showInlineEndLabel = computed(() => isInlineEnd.value && Boolean(props.hint));
@@ -169,26 +171,15 @@ function clear(): void {
 </script>
 
 <template>
-  <div :class="[FIELD_WRAPPER_CLASS, 'flex flex-col gap-1', $attrs.class]" :style="$attrs.style">
-    <div v-if="showStackedLabelRow" :class="FIELD_STACK_LABEL_ROW_CLASS">
-      <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
-      <label
-        v-if="showStackedLabel"
-        :for="textareaId"
-        :class="['min-w-0 truncate', FIELD_LABEL_TEXT_CLASS]"
-      >
-        {{ label
-        }}<span v-if="isRequired" class="ml-0.5 text-status-error" aria-hidden="true">*</span>
-      </label>
-      <FieldHelp
-        v-if="hint"
-        size="sm"
-        align="end"
-        placement="top"
-        :text="hint"
-        :content-id="hintId"
-      />
-    </div>
+  <div
+    :class="[
+      FIELD_WRAPPER_CLASS,
+      'flex flex-col gap-1',
+      showNotchRow ? FIELD_NOTCH_PAD_CLASS : undefined,
+      $attrs.class,
+    ]"
+    :style="$attrs.style"
+  >
     <div v-if="useShell" :class="shellClass">
       <span
         v-if="prefix"
@@ -212,7 +203,7 @@ function clear(): void {
       <span
         v-if="showInsideLabel"
         aria-hidden="true"
-        class="pointer-events-none absolute top-2.5 z-0 text-left text-xs font-medium text-surface-muted"
+        class="pointer-events-none absolute top-2.5 z-0 text-left text-sm font-medium text-surface-muted"
         :class="tipInsetClass"
       >
         {{ label }}
@@ -220,7 +211,7 @@ function clear(): void {
       <span
         v-if="showTip"
         :id="tipId"
-        class="pointer-events-none absolute top-2.5 z-0 text-left text-xs text-surface-mid/85"
+        class="pointer-events-none absolute top-2.5 z-0 text-left text-sm text-surface-mid/85"
         :class="tipInsetClass"
         aria-hidden="true"
       >
@@ -267,6 +258,20 @@ function clear(): void {
         :aria-describedby="describedBy"
         :class="bareClass"
       />
+    </div>
+
+    <!-- Outside the control box so overflow-hidden shells cannot clip the notch. -->
+    <div v-if="showNotchRow" :class="[FIELD_NOTCH_ROW_CLASS, FIELD_NOTCH_BG_CLASS]">
+      <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
+      <label
+        v-if="showLabelNotch"
+        :for="textareaId"
+        :class="['pointer-events-auto min-w-0 truncate', FIELD_LABEL_TEXT_CLASS]"
+      >
+        {{ label
+        }}<span v-if="isRequired" class="ml-0.5 text-status-error" aria-hidden="true">*</span>
+      </label>
+      <FieldHelp v-if="hint" size="sm" :align="helpAlign" :text="hint" :content-id="hintId" />
     </div>
 
     <p v-if="helper" :id="helperId" :class="FIELD_HINT_TEXT_CLASS">

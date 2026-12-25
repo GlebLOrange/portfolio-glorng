@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 
 import BackLink from "@/components/ui/BackLink.vue";
@@ -37,16 +37,47 @@ const displaySegments = computed((): BreadcrumbSegment[] => {
 
 /** Root box → `--page-chrome-h` (sticky offsets, page-body min-height). */
 const chromeRoot = ref<HTMLElement | null>(null);
+const crumbRow = ref<HTMLElement | null>(null);
+const backRailTop = ref(0);
+const backRailHeight = ref(0);
 usePageChromeHeight(chromeRoot);
+
+/** Keep the fixed back rail on the crumb row while the page scrolls. */
+function syncBackRail(): void {
+  const row = crumbRow.value;
+  if (!row) return;
+  const rect = row.getBoundingClientRect();
+  backRailTop.value = rect.top;
+  backRailHeight.value = rect.height;
+}
+
+let crumbObserver: ResizeObserver | null = null;
+
+onMounted(() => {
+  syncBackRail();
+  window.addEventListener("scroll", syncBackRail, { passive: true });
+  window.addEventListener("resize", syncBackRail);
+  if (typeof ResizeObserver === "function" && crumbRow.value) {
+    crumbObserver = new ResizeObserver(syncBackRail);
+    crumbObserver.observe(crumbRow.value);
+  }
+});
+
+onBeforeUnmount(() => {
+  crumbObserver?.disconnect();
+  crumbObserver = null;
+  window.removeEventListener("scroll", syncBackRail);
+  window.removeEventListener("resize", syncBackRail);
+});
 </script>
 
 <template>
   <!-- Transparent crumb row under nav; mt + min-h-11 keep crumbs clear of the fixed header
        and match BackLink control height so nothing clips at the top edge. -->
   <div ref="chromeRoot" class="relative -mx-6 mt-5 px-6">
-    <div class="flex min-h-11 min-w-0 items-center justify-between gap-3 py-2">
+    <div ref="crumbRow" class="flex min-h-11 min-w-0 items-center justify-between gap-3 py-2">
       <PageBreadcrumbs :segments="displaySegments" :elevated="true" class="min-w-0 flex-1" />
-      <!-- Help stays in the crumb row. Back sits in the same outside gutter as the scroll rail. -->
+      <!-- Help stays in the crumb row. Back shares the header theme button’s column. -->
       <div class="flex shrink-0 items-center gap-2">
         <span
           v-if="description && !visibleHeading"
@@ -55,7 +86,20 @@ usePageChromeHeight(chromeRoot);
         >
           <FieldHelp size="sm" align="end" placement="top" :text="description" />
         </span>
-        <BackLink v-if="backTo" :to="backTo" class="shell-outside-end" />
+      </div>
+    </div>
+
+    <!-- Desktop only: the fixed rail sits on the hamburger column below md. -->
+    <div
+      v-if="backTo"
+      class="pointer-events-none fixed inset-x-0 z-20 hidden md:block"
+      :style="{ top: `${backRailTop}px`, height: `${backRailHeight}px` }"
+    >
+      <div class="relative mx-auto h-full w-full">
+        <BackLink
+          :to="backTo"
+          class="action-rail-outside-header pointer-events-auto absolute top-1/2 right-6 -translate-y-1/2"
+        />
       </div>
     </div>
 

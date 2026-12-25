@@ -4,7 +4,7 @@
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { PRIVACY_PAGE } from "@/constants/privacyPage";
+import { PRIVACY_PAGE, PRIVACY_PAGE_RESUME } from "@/constants/privacyPage";
 import PrivacyPage from "@/pages/PrivacyPage.vue";
 
 const openCookiePreferences = vi.fn();
@@ -19,6 +19,17 @@ vi.mock("@/composables/useCookieConsentState", async (importActual) => {
 
 const firebaseFlags = vi.hoisted(() => ({
   analyticsEnabled: false,
+}));
+
+const resumeFlags = vi.hoisted(() => ({
+  enabled: false,
+}));
+
+vi.mock("@/utils/publicSurface", () => ({
+  get isResumeSurface() {
+    return resumeFlags.enabled;
+  },
+  isResumeAllowedPath: (path: string) => path === "/" || path === "/privacy",
 }));
 
 vi.mock("@/constants/firebase", () => ({
@@ -39,6 +50,7 @@ const pageShellStub = {
 describe("PrivacyPage", () => {
   beforeEach(() => {
     firebaseFlags.analyticsEnabled = false;
+    resumeFlags.enabled = false;
   });
 
   it("shows the three-group register, monitoring label, and JWT site defaults", async () => {
@@ -120,5 +132,38 @@ describe("PrivacyPage", () => {
     expect(wrapper.text()).toContain(PRIVACY_PAGE.analyticsRow.duration);
     expect(wrapper.text()).not.toContain("_gid");
     expect(wrapper.text()).not.toContain("24 hours");
+  });
+
+  it("omits accounts, tools, and donations on the resume surface", () => {
+    resumeFlags.enabled = true;
+    const wrapper = mount(PrivacyPage, {
+      global: {
+        stubs: {
+          PageShell: pageShellStub,
+          ContactLinkChip: {
+            props: ["link"],
+            template: '<a data-testid="contact-chip">{{ link.label }}</a>',
+          },
+          ToolbarPillButton: {
+            template: '<button type="button"><slot /></button>',
+          },
+        },
+      },
+    });
+
+    const text = wrapper.text().toLowerCase();
+    expect(wrapper.get("h1").text()).toBe(PRIVACY_PAGE_RESUME.title);
+    expect(wrapper.text()).toContain("cc_cookie");
+    expect(wrapper.text()).toContain("theme");
+    expect(wrapper.text()).toContain("rate limits");
+    expect(text).not.toContain("jwt");
+    expect(text).not.toContain("access_token");
+    expect(text).not.toContain("refresh_token");
+    expect(text).not.toContain("feedback");
+    expect(text).not.toContain("weather");
+    expect(text).not.toContain("qr");
+    expect(text).not.toContain("short link");
+    expect(text).not.toContain("donation");
+    expect(text).not.toContain("stripe");
   });
 });

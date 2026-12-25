@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import SearchInput from "@/components/ui/SearchInput.vue";
+import {
+  FILTER_BAR_ACTIONS_CLASS,
+  FILTER_BAR_ROW_CLASS,
+  FILTER_BAR_SEARCH_FILL_CLASS,
+} from "@/constants/filterBar";
 
 withDefaults(
   defineProps<{
@@ -13,8 +18,6 @@ withDefaults(
     showSearch?: boolean;
     /** Collapse search to an icon button that expands on click. */
     collapsibleSearch?: boolean;
-    /** Shrink non-collapsible search to content instead of filling the row. */
-    searchAutoWidth?: boolean;
     /** Accessible label for the trailing actions toolbar region. */
     actionsAriaLabel?: string;
   }>(),
@@ -24,7 +27,6 @@ withDefaults(
     searchInlineLabel: "search",
     showSearch: false,
     collapsibleSearch: true,
-    searchAutoWidth: false,
     actionsAriaLabel: "list actions",
   },
 );
@@ -34,21 +36,21 @@ const search = defineModel<string>("search", { default: "" });
 
 <template>
   <div class="page-tool-actions mb-0">
-    <div class="mb-4 flex w-full min-w-0 flex-wrap items-center gap-2">
+    <div :class="FILTER_BAR_ROW_CLASS">
       <slot />
       <SearchInput
         v-if="showSearch"
         v-model="search"
         :collapsible="collapsibleSearch"
-        :auto-width="searchAutoWidth"
+        :auto-width="!collapsibleSearch"
         :inline-label="searchInlineLabel"
-        class="min-w-0"
+        :class="collapsibleSearch ? 'min-w-0' : FILTER_BAR_SEARCH_FILL_CLASS"
         :placeholder="searchPlaceholder"
         :aria-label="searchAriaLabel"
       />
       <div
         v-if="$slots.actions"
-        class="ml-auto flex w-auto shrink-0 flex-wrap items-center justify-end gap-2"
+        :class="FILTER_BAR_ACTIONS_CLASS"
         role="toolbar"
         :aria-label="actionsAriaLabel"
       >

@@ -1,11 +1,11 @@
-# Gleb.Y — Developer Portfolio & Personal Platform
+# Gleb.Y — Developer Portfolio & Demo Tools
 
 [![CI](https://github.com/GlebLOrange/portfolio-glorng/actions/workflows/ci.yml/badge.svg)](https://github.com/GlebLOrange/portfolio-glorng/actions/workflows/ci.yml)
 [![Docs Pages](https://github.com/GlebLOrange/portfolio-glorng/actions/workflows/docs-pages.yml/badge.svg)](https://github.com/GlebLOrange/portfolio-glorng/actions/workflows/docs-pages.yml)
 [![Security](https://github.com/GlebLOrange/portfolio-glorng/actions/workflows/security.yml/badge.svg)](https://github.com/GlebLOrange/portfolio-glorng/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Minimal developer portfolio (Inter + zinc bento) built with FastAPI + Vue 3 + MongoDB + Redis, fully containerized with Docker. The same domain services power the public site, admin panel, Telegram todobot, and background workers.
+Minimal developer portfolio / CV website with curated interactive demo tools (Inter + zinc bento), built with FastAPI + Vue 3 + MongoDB + Redis and containerized with Docker. Per [ADR 0003](docs/adr/0003-ecosystem-boundaries-cv-and-demo-tools.md), legacy admin ops, DB backup UI, and Telegram `todobot` modules are transitional and scheduled for extraction to `swarm-board` / standalone services.
 
 **Live handbook:** [gleblorange.github.io/portfolio-glorng](https://gleblorange.github.io/portfolio-glorng/)  
 **Source:** [github.com/GlebLOrange/portfolio-glorng](https://github.com/GlebLOrange/portfolio-glorng)
@@ -67,9 +67,9 @@ deploy/    Production deployment assets (Cloudflare origin TLS mounts)
 
 | Repo | Role |
 | --- | --- |
-| **This repo** | Public site, admin panel, Telegram todobot, and background workers. |
-| **config** (`~/projects/config`) | Machine settings and agent templates (synced here via `config`'s `scripts/sync-repo.sh`). Desired run state for this service is a row in `config/catalog/services.yaml`, not a handbook document. |
-| **swarm-board** (`~/projects/swarm-board`) | Control-center UI. This site surfaces only sanitized live ecosystem status (`/api/status/ecosystem`) — never internal hostnames, private probes, or action history. |
+| **This repo** | Public CV / resume website and curated interactive demo tools only ([ADR 0003](docs/adr/0003-ecosystem-boundaries-cv-and-demo-tools.md)). Legacy admin panel, DB maintenance UI, and Telegram `todobot` are transitional/deprecated pending extraction. |
+| **config** (`~/projects/config`) | Private settings source of truth: machine settings, agent templates/overlays (`scripts/sync-repo.sh`), and desired fleet catalogs (`catalog/{services.yaml,monitoring.json,portfolio-tools.yaml,backups.yaml,audit.yaml}`). |
+| **swarm-board** (`~/projects/swarm-board`) | Private loopback-only control center, auditor, log viewer, portfolio tools control, backup orchestrator (`~/projects/db`), and personal tasks/calendar. This site consumes only sanitized read-only `GET /api/public/*` (`/api/public/status` and planned `/api/public/portfolio-tools`) — never internal hostnames, private probes, or action history. |
 
 ## Branches
 

@@ -5,7 +5,7 @@ const base = process.env.CI ? "/portfolio-glorng/" : "/";
 
 export default defineConfig({
   title: "Gleb.Y",
-  description: "Developer portfolio and personal platform documentation",
+  description: "Developer portfolio and demo tools documentation",
   base,
   // Local Gortex export dumps + agent context bus — not handbook pages.
   srcExclude: ["architecture/**", "agent-context.md"],
@@ -125,6 +125,10 @@ export default defineConfig({
             {
               text: "0002 OpenAPI in development",
               link: "/adr/0002-openapi-docs-development-only",
+            },
+            {
+              text: "0003 Ecosystem boundaries",
+              link: "/adr/0003-ecosystem-boundaries-cv-and-demo-tools",
             },
           ],
         },
