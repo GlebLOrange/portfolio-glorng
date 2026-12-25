@@ -57,6 +57,7 @@ Process env overrides dotenv when you inject secrets without editing `.env`. Ful
 **Why:** One Make target builds images, runs MongoDB schema setup, builds the SPA into a volume, then brings nginx + API (+ `todobot` on full prod) up detached.
 
 ```bash
+make prod-resume-tunnel       # CV-only loopback (127.0.0.1:8080) behind cloudflared (no open 80/443)
 make prod-resume              # CV-only: mongodb, redis, migrate, server, client, nginx (no todobot)
 make prod-resume-cloudflare   # resume cut + :443 Cloudflare origin TLS
 make prod                     # full stack: docker-compose.prod.yml + cache overlay
@@ -192,6 +193,7 @@ Google Analytics is Firebase Analytics in this repo (no separate gtag.js / GTM s
 **23.12.2026:** Public production stays on this cut. Local/dev remains the full site. Re-open a public tool only after `/tool-pass <slug>` cleanup; do not promote `make prod-cloudflare` as a batch.
 
 ```bash
+make prod-resume-tunnel       # recommended multi-project VPS (behind cloudflared on 127.0.0.1:8080)
 make prod-resume
 make prod-resume-cloudflare
 ```
@@ -200,7 +202,7 @@ make prod-resume-cloudflare
 |-------|----------|
 | SPA | `VITE_PUBLIC_SURFACE=resume` — nav is portfolio only; router allows `/` and `/privacy`; other paths render the not-found page (Home + privacy only). Strictly read-only: `"send inquiry"` modal CTA and boot-time `/api/auth/me` session restore are disabled; direct contact chips remain. `/privacy` uses the resume-only register (theme, consent cookie, rate-limit IP) |
 | Server SEO | `PUBLIC_SURFACE=resume` (set by `docker-compose.resume*.yml`) restricts `/sitemap.xml` to `/` and `/privacy` (skips news/tools/profile) and serves `/robots.txt` with `Disallow: /api` + `Sitemap: {BASE_URL}/sitemap.xml` without listing closed routes |
-| nginx | [`locations.resume.conf`](../../nginx/locations.resume.conf) proxies `GET`/`HEAD` `/api/resume`, `/api/github/repos`, `/api/status/ecosystem`, `/api/health`, `/robots.txt`, and `/sitemap.xml`. `/og/`, `/amp`, other `/api/*`, `/s/`, `/f/`, `/media/` → custom [`404.html`](../../client/public/404.html) with status 404 |
+| nginx | [`locations.resume.conf`](../../nginx/locations.resume.conf) proxies `GET`/`HEAD` `/api/resume`, `/api/github/repos`, `/api/status/ecosystem`, `/api/status/portfolio-tools`, `/api/health`, `/robots.txt`, and `/sitemap.xml`. `/og/`, `/amp`, other `/api/*`, `/s/`, `/f/`, `/media/` → custom [`404.html`](../../client/public/404.html) with status 404 |
 | Headers | Still mounts [`security_headers.prod.conf`](../../nginx/security_headers.prod.conf) + HSTS (same as full prod) |
 | Services | `mongodb`, `redis`, `migrate`, `server`, `client`, `nginx` — 4 long-running containers, no `todobot` |
 | Database | MongoDB (`PRIMARY_DATABASE=mongodb`) |
@@ -246,10 +248,11 @@ Use this checklist when provisioning the VPS and domain for the first CV-only cu
    VITE_FIREBASE_APP_ID=<app-id>
    VITE_FIREBASE_MEASUREMENT_ID=G-XXXXXXXXXX
    GITHUB_PUBLIC_USERNAME=GlebLOrange
-   # Phase 2 telemetry: docker-compose.prod.yml adds host.docker.internal:host-gateway on server.
-   # Use a shared internal Docker network (http://swarm-board:8787/api/public/status) or
-   # http://host.docker.internal:8787/api/public/status when swarm-board listens on the Docker bridge.
+   # Phase 2 telemetry & tools control: docker-compose.prod.yml adds host.docker.internal:host-gateway on server.
+   # Use a shared internal Docker network (http://swarm-board:8787/api/public/...) or
+   # http://host.docker.internal:8787/api/public/... when swarm-board listens on the Docker bridge.
    SWARM_BOARD_STATUS_URL=
+   SWARM_BOARD_TOOLS_URL=
    ```
 3. **Cloudflare DNS & Origin TLS:** Create proxied `A`/`AAAA` (`@`) and `CNAME` (`www`) records, set `SSL/TLS` mode to **`Full (strict)`**, generate a Cloudflare Origin Certificate, and save it on the host (`chmod 600 deploy/cloudflare/origin.pem deploy/cloudflare/origin.key`).
 4. **Boot & verify:**

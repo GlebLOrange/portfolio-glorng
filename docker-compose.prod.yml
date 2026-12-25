@@ -186,7 +186,7 @@ services:
     restart: unless-stopped
     mem_limit: ${NGINX_MEM_LIMIT:-128m}
     ports:
-      - "80:80"
+      - "${NGINX_HTTP_BIND:-80}:80"
     volumes:
       - ./nginx/nginx.prod.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/http_common.conf:/etc/nginx/http_common.conf:ro
