@@ -16,7 +16,26 @@ Create these proxied records when the VPS and domain are ready (SKU and DNS are 
 
 Leave mail records DNS-only if you add email later. Host firewall: SSH from your admin IP only; 80/443 only from Cloudflare ranges (see [Origin allowlist](#origin-allowlist-host-firewall)).
 
-## Origin TLS
+## Cloudflare Tunnel (`cloudflared`, multi-project VPS)
+
+Prefer **Cloudflare Tunnel** when one VPS hosts `portfolio-glorng` alongside personal/internal apps:
+
+- **Zero open web ports in UFW:** Keep ports `80` and `443` closed on the VPS (allow only SSH from your admin IP). No Origin Certificate files or cert rotation are needed.
+- **Loopback-only portfolio origin:** Run `make prod-resume-tunnel` (mounts [`docker-compose.resume-tunnel.yml`](../../docker-compose.resume-tunnel.yml) and binds nginx strictly to `127.0.0.1:8080:80`, overridable via `TUNNEL_HTTP_BIND`).
+- **Real visitor IP & HTTPS scheme:** [`nginx.prod.resume.tunnel.conf`](../../nginx/nginx.prod.resume.tunnel.conf) restores `$remote_addr` from `CF-Connecting-IP` over loopback/Docker bridge CIDRs ([`cloudflare_tunnel_real_ip.conf`](../../nginx/cloudflare_tunnel_real_ip.conf)) and preserves `X-Forwarded-Proto` from `cloudflared` ([`proxy_params.tunnel.conf`](../../nginx/proxy_params.tunnel.conf)). Never expose the tunnel nginx config on public `:80`.
+- **Stop Caddy if present:** `sudo systemctl disable --now caddy` so no redundant reverse proxy sits in front of nginx.
+
+### Tunnel setup (VPS + Zero Trust dashboard)
+
+1. In Cloudflare Zero Trust → **Networks → Tunnels → Create a tunnel** (`Cloudflared`), install the `cloudflared` systemd service on the VPS with the generated token.
+2. Add **Published application routes** (Public Hostnames) in the tunnel:
+   - `gleblorange.online` → `http://127.0.0.1:8080`
+   - `www.gleblorange.online` → `http://127.0.0.1:8080`
+   - *(Optional personal apps later)* e.g. `board.gleblorange.online` → `http://127.0.0.1:8787`, protected by a **Cloudflare Access** Zero Trust policy (email OTP / GitHub login).
+3. Remove any old direct `A`/`AAAA` DNS records pointing to the VPS IP once the tunnel `CNAME` records are live.
+4. Keep the conservative [Cache Rules](#cache-rules) below and verify `cf-ray` is present, `via: 1.1 Caddy` is gone, and direct `http(s)://<vps-ip>` times out.
+
+## Origin TLS (direct-origin alternative)
 
 Cloudflare SSL/TLS mode should be `Full (strict)`. The origin must present a valid certificate, either Let's Encrypt or a Cloudflare Origin Certificate.
 

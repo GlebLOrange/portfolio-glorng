@@ -225,6 +225,19 @@ Used by [`scripts/restore_drill.sh`](../../scripts/restore_drill.sh) (`make rest
 | `RESTORE_DRILL_MEDIA_PATH` | `BACKUP_DIR` latest media archive | Explicit media `.tar.gz`; wins over fetch and `BACKUP_DIR` defaults |
 | `RESTORE_DRILL_MEDIA_DIR` | `/tmp/glorng-media-drill` | Spare extract directory; must not be live `MEDIA_DIR` |
 
+## Swarm Board integration (optional)
+
+Sanitized read-only proxies for `swarm-board`'s `/api/public/*` endpoints. Both fail closed when unset or unreachable (`available: false`, and `surface: "resume"` for portfolio tools).
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `SWARM_BOARD_STATUS_URL` | _(empty)_ | Upstream `GET /api/public/status` URL (e.g. `http://host.docker.internal:8787/api/public/status` or `http://swarm-board:8787/api/public/status`) |
+| `SWARM_BOARD_STATUS_TTL_SECONDS` | `15` | In-memory cache TTL for `/api/status/ecosystem` |
+| `SWARM_BOARD_STATUS_TIMEOUT_SECONDS` | `2.0` | Upstream HTTP timeout for status proxy |
+| `SWARM_BOARD_TOOLS_URL` | _(empty)_ | Upstream `GET /api/public/portfolio-tools` URL (driven by `config/catalog/portfolio-tools.yaml`) |
+| `SWARM_BOARD_TOOLS_TTL_SECONDS` | `30` | In-memory cache TTL for `/api/status/portfolio-tools` |
+| `SWARM_BOARD_TOOLS_TIMEOUT_SECONDS` | `2.0` | Upstream HTTP timeout for portfolio-tools proxy |
+
 ## Related
 
 - [Security](/reference/security) — secret strength and production validation

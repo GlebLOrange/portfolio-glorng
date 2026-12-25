@@ -1,6 +1,6 @@
 .PHONY: dev rebuild dev-lite dev-lite-client dev-docker docs-dev docs-build docs-generate adr-new
 .PHONY: dev-ultra-lite-infra dev-ultra-lite-server dev-bot dev-full
-.PHONY: prod prod-cloudflare prod-resume prod-resume-cloudflare prod-resume-nginx-test test lint lint-check type-check check check-symlinks check-communities-drift migrate db-init db-init-ultra-lite db-reset seed-db seed-db-ultra-lite reindex-search backup backup-install down logs bot-logs
+.PHONY: prod prod-cloudflare prod-resume prod-resume-cloudflare prod-resume-tunnel prod-resume-nginx-test test lint lint-check type-check check check-symlinks check-communities-drift migrate db-init db-init-ultra-lite db-reset seed-db seed-db-ultra-lite reindex-search backup backup-install down logs bot-logs
 .PHONY: maintenance sync cleanup logs-rotate docker-maintain update ops-self-check restore-drill
 .PHONY: update-deps
 
@@ -56,6 +56,8 @@ dev-full:
 RESUME_SERVICES = mongodb redis migrate server client nginx
 COMPOSE_RESUME = -f docker-compose.prod.yml $(COMPOSE_CACHE) -f docker-compose.resume.yml
 COMPOSE_RESUME_CF = -f docker-compose.prod.yml -f docker-compose.cloudflare.yml $(COMPOSE_CACHE) -f docker-compose.resume-cloudflare.yml
+COMPOSE_RESUME_TUNNEL = -f docker-compose.prod.yml $(COMPOSE_CACHE) -f docker-compose.resume-tunnel.yml
+TUNNEL_HTTP_BIND ?= 127.0.0.1:8080
 
 prod:
 	$(DOCKER_BUILD) docker compose -f docker-compose.prod.yml $(COMPOSE_CACHE) up --build -d
@@ -75,8 +77,15 @@ prod-resume-cloudflare:
 	@echo ""
 	$(DOCKER_BUILD) docker compose $(COMPOSE_RESUME_CF) up --build -d $(RESUME_SERVICES)
 
+prod-resume-tunnel:
+	@echo ""
+	@echo "prod-resume-tunnel: CV-only loopback ($(TUNNEL_HTTP_BIND)) behind cloudflared (no todobot)."
+	@echo ""
+	NGINX_HTTP_BIND=$(TUNNEL_HTTP_BIND) $(DOCKER_BUILD) docker compose $(COMPOSE_RESUME_TUNNEL) up --build -d $(RESUME_SERVICES)
+
 prod-resume-nginx-test:
 	$(DOCKER_BUILD) docker compose $(COMPOSE_RESUME) run --rm --no-deps nginx nginx -t
+	NGINX_HTTP_BIND=$(TUNNEL_HTTP_BIND) $(DOCKER_BUILD) docker compose $(COMPOSE_RESUME_TUNNEL) run --rm --no-deps nginx nginx -t
 	@if [ -f deploy/cloudflare/origin.pem ] && [ -f deploy/cloudflare/origin.key ]; then \
 		$(DOCKER_BUILD) docker compose $(COMPOSE_RESUME_CF) run --rm --no-deps nginx nginx -t; \
 	else \

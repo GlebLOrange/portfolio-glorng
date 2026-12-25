@@ -4560,6 +4560,80 @@
         "title": "PlatformServiceResponse",
         "type": "object"
       },
+      "PortfolioToolItem": {
+        "description": "Allow-listed public demo tool entry returned by swarm-board.",
+        "properties": {
+          "category": {
+            "enum": [
+              "utility",
+              "demo",
+              "showcase"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "enabled": {
+            "default": false,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "requires_auth": {
+            "default": false,
+            "title": "Requires Auth",
+            "type": "boolean"
+          },
+          "slug": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "category"
+        ],
+        "title": "PortfolioToolItem",
+        "type": "object"
+      },
+      "PortfolioToolsResponse": {
+        "description": "Public response for GET /api/status/portfolio-tools.",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "surface": {
+            "default": "resume",
+            "enum": [
+              "resume",
+              "showcase"
+            ],
+            "title": "Surface",
+            "type": "string"
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/PortfolioToolItem"
+            },
+            "title": "Tools",
+            "type": "array"
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "title": "PortfolioToolsResponse",
+        "type": "object"
+      },
       "PromoteBatchResponse": {
         "properties": {
           "batch_id": {
@@ -10281,6 +10355,78 @@
           }
         },
         "summary": "Live ecosystem service status",
+        "tags": [
+          "status"
+        ]
+      }
+    },
+    "/api/status/portfolio-tools": {
+      "get": {
+        "description": "Sanitized, cached proxy of swarm-board's GET /api/public/portfolio-tools. Fails closed to available=false and surface=resume when unconfigured or unreachable.",
+        "operationId": "portfolio_tools_visibility_api_status_portfolio_tools_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioToolsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Public portfolio demo-tools visibility",
         "tags": [
           "status"
         ]
