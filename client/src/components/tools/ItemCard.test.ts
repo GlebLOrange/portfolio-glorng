@@ -20,6 +20,8 @@ describe("ItemCard", () => {
       slots: { default: "keypad" },
     });
 
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(["max-w-sm", "border-surface-border"]));
+    expect(wrapper.classes()).toEqual(
+      expect.arrayContaining(["max-w-sm", "border-surface-border"]),
+    );
   });
 });

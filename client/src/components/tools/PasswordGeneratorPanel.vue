@@ -127,10 +127,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <form
-    class="flex w-full min-w-0 flex-col gap-3"
-    @submit.prevent="generatePassword"
-  >
+  <form class="flex w-full min-w-0 flex-col gap-3" @submit.prevent="generatePassword">
     <div class="flex w-full min-w-0 flex-wrap items-end gap-2">
       <fieldset class="min-w-0 border-0 p-0">
         <legend class="mb-1 text-xs font-medium leading-4 text-surface-muted">

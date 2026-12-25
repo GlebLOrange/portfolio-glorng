@@ -282,9 +282,7 @@ const sectionLinks = computed(() => {
         <span id="contacts" class="sr-only" aria-hidden="true" />
         <div class="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-baseline md:gap-8">
           <div class="md:col-span-4">
-            <h2 class="font-mono text-sm uppercase tracking-wider text-surface-muted">
-              Contact
-            </h2>
+            <h2 class="font-mono text-sm uppercase tracking-wider text-surface-muted">Contact</h2>
           </div>
           <div class="space-y-4 md:col-span-8">
             <p class="text-xl font-semibold tracking-tight text-surface-light">

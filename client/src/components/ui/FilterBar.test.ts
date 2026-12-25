@@ -15,7 +15,9 @@ describe("FilterBar", () => {
     });
 
     const search = wrapper.get(".flex-1");
-    expect(search.classes()).toEqual(expect.arrayContaining(FILTER_BAR_SEARCH_FILL_CLASS.split(" ")));
+    expect(search.classes()).toEqual(
+      expect.arrayContaining(FILTER_BAR_SEARCH_FILL_CLASS.split(" ")),
+    );
     wrapper.unmount();
   });
 });
