@@ -26,15 +26,18 @@ def _init_sentry() -> None:
     if not settings.sentry_enabled():
         return
 
-    sentry_sdk.init(  # type: ignore[call-arg]
+    sentry_sdk.init(
         dsn=settings.SERVER_SENTRY_DSN,
         environment=settings.APP_ENV,
         release=settings.SERVER_SENTRY_RELEASE or None,
-        send_default_pii=False,
+        data_collection={
+            "user_info": False,
+            "cookies": {"mode": "off"},
+            "http_bodies": [],
+        },
         traces_sample_rate=0.2,
         profile_session_sample_rate=0.2 if settings.APP_ENV == "production" else 0.0,
         profile_lifecycle="trace",
-        enable_logs=True,
     )
     logger.info("Sentry initialized", context={"env": settings.APP_ENV})
 

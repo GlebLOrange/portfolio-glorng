@@ -133,7 +133,51 @@ def test_todobot_sentry_init_guarded_by_setting(
             dsn=_DSN,
             environment="staging",
             release="abc123",
-            send_default_pii=False,
+            data_collection={
+                "user_info": False,
+                "cookies": {"mode": "off"},
+                "http_bodies": [],
+            },
         )
+        from sentry_sdk.client import get_options
+
+        resolved = get_options(**init_mock.call_args.kwargs)
+        assert resolved["data_collection"]["user_info"] is False
+        assert resolved["data_collection"]["cookies"] == {"mode": "off"}
+        assert resolved["data_collection"]["http_bodies"] == []
+    finally:
+        get_settings.cache_clear()
+
+
+def test_api_sentry_init_options_valid_for_sdk(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """FastAPI _init_sentry passes only options accepted by the installed sentry-sdk."""
+    from sentry_sdk.client import get_options
+
+    from app.main import _init_sentry
+
+    activate_env_file(
+        monkeypatch,
+        scenario_env(
+            tmp_path,
+            APP_ENV="staging",
+            SERVER_SENTRY_DSN=_DSN,
+            SERVER_SENTRY_RELEASE="portfolio-glorng-test",
+            UNTRUSTED_URL_TOOLS_ENABLED="false",
+        ),
+    )
+    try:
+        with patch("app.main.sentry_sdk.init") as init_mock:
+            _init_sentry()
+        init_mock.assert_called_once()
+        resolved = get_options(**init_mock.call_args.kwargs)
+        assert resolved["dsn"] == _DSN
+        assert resolved["environment"] == "staging"
+        assert resolved["release"] == "portfolio-glorng-test"
+        assert resolved["data_collection"]["user_info"] is False
+        assert resolved["data_collection"]["cookies"] == {"mode": "off"}
+        assert resolved["data_collection"]["http_bodies"] == []
     finally:
         get_settings.cache_clear()
