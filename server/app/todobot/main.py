@@ -59,7 +59,11 @@ def _init_todobot_sentry() -> None:
         dsn=settings.SERVER_SENTRY_DSN,
         environment=settings.APP_ENV,
         release=settings.SERVER_SENTRY_RELEASE or None,
-        send_default_pii=False,
+        data_collection={
+            "user_info": False,
+            "cookies": {"mode": "off"},
+            "http_bodies": [],
+        },
     )
     logger.info("Sentry initialized", context={"env": settings.APP_ENV})
 
