@@ -43,12 +43,14 @@ export const PRIVACY_PAGE = {
     {
       id: "accounts",
       label: "no tracking by default",
-      detail: "Visitors browse without an account. Optional analytics and browser error tracking stay off unless you opt in.",
+      detail:
+        "Visitors browse without an account. Optional analytics and browser error tracking stay off unless you opt in.",
     },
     {
       id: "hosting",
       label: "EU-hosted, single operator",
-      detail: "Hosted on Hetzner in the EU behind Cloudflare. Data is never sold or shared with ad networks.",
+      detail:
+        "Hosted on Hetzner in the EU behind Cloudflare. Data is never sold or shared with ad networks.",
     },
     {
       id: "controls",
@@ -207,12 +209,14 @@ export const PRIVACY_PAGE_RESUME = {
     {
       id: "accounts",
       label: "no accounts, no ads",
-      detail: "Browse the public CV with zero sign-up. Optional analytics and browser error tracking stay off unless you opt in.",
+      detail:
+        "Browse the public CV with zero sign-up. Optional analytics and browser error tracking stay off unless you opt in.",
     },
     {
       id: "hosting",
       label: "EU-hosted, single operator",
-      detail: "Hosted on Hetzner in the EU behind Cloudflare. Visitor data is never sold or profiled.",
+      detail:
+        "Hosted on Hetzner in the EU behind Cloudflare. Visitor data is never sold or profiled.",
     },
     {
       id: "controls",

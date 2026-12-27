@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-go/refs/heads/main/schema/compose-spec.json
+# Optional overlay attaching portfolio-glorng server to the shared internal
+# ecosystem Docker network for sanitized swarm-board /api/public/* reads.
+# Create once on host: docker network create ecosystem-internal
+services:
+  server:
+    networks:
+      - backend
+      - ecosystem-internal
+
+networks:
+  ecosystem-internal:
+    name: ${ECOSYSTEM_NETWORK:-ecosystem-internal}
+    external: true

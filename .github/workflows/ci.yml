@@ -4,41 +4,81 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - dev
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.sha }}
-  cancel-in-progress: false
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-permissions:
-  contents: read
-  actions: write
-  pull-requests: read
+permissions: {}
 
-# Runs only after the main gate allows it (protected dev → main merge,
-# or any main push when `dev` is missing / unprotected).
-# Lint / typecheck / build here; unit + redis via nightly.yml (workflow_call).
-# Playwright API / docs freshness: ci-extended.yml (workflow_call only).
+# Pull requests into `dev` run fast path-filtered checks (drift + touched
+# backend/frontend lint/format/typecheck/build) so regressions are caught before
+# merge. Pushes to `main` run the full suite (including Docker build + unit/redis
+# via nightly.yml) only after main-gate confirms a dev -> main merge PR.
 jobs:
   gate:
+    if: github.event_name == 'push'
     uses: ./.github/workflows/main-gate.yml
     permissions:
       contents: read
       pull-requests: read
 
-  drift:
-    needs: gate
-    if: needs.gate.outputs.run == 'true'
+  changes:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            backend:
+              - 'server/**'
+              - '.github/workflows/ci.yml'
+            frontend:
+              - 'client/**'
+              - 'shared/**'
+              - '.github/workflows/ci.yml'
+
+  drift:
+    needs: [gate]
+    if: >-
+      always() && !cancelled() && (
+        github.event_name == 'pull_request' ||
+        github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'push' && needs.gate.result == 'success' && needs.gate.outputs.run == 'true')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
       - name: Communities drift guard
         run: bash scripts/check_communities_drift.sh
 
   backend:
-    needs: gate
-    if: needs.gate.outputs.run == 'true'
+    needs: [gate, changes]
+    if: >-
+      always() && !cancelled() && (
+        (github.event_name == 'pull_request' && needs.changes.result == 'success' && needs.changes.outputs.backend == 'true') ||
+        github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'push' && needs.gate.result == 'success' && needs.gate.outputs.run == 'true')
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
     defaults:
       run:
         working-directory: server
@@ -63,10 +103,17 @@ jobs:
         run: uv run mypy app
 
   frontend:
-    needs: gate
-    if: needs.gate.outputs.run == 'true'
+    needs: [gate, changes]
+    if: >-
+      always() && !cancelled() && (
+        (github.event_name == 'pull_request' && needs.changes.result == 'success' && needs.changes.outputs.frontend == 'true') ||
+        github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'push' && needs.gate.result == 'success' && needs.gate.outputs.run == 'true')
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    permissions:
+      contents: read
     env:
       # Production vite build rejects localhost/missing origin (OG tags in index.html).
       VITE_PUBLIC_ORIGIN: https://ci.example.test
@@ -91,10 +138,16 @@ jobs:
       - run: npm run build:check
 
   docker-build:
-    needs: gate
-    if: needs.gate.outputs.run == 'true'
+    needs: [gate]
+    if: >-
+      always() && !cancelled() && (
+        github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'push' && needs.gate.result == 'success' && needs.gate.outputs.run == 'true')
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
@@ -108,9 +161,7 @@ jobs:
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
-              echo "::warning::Docker Hub publishing skipped; configure DOCKERHUB_USERNAME and DOCKERHUB_TOKEN to publish images."
-            fi
+            echo "Docker Hub push skipped (GHCR publish runs via publish.yml when ci-ok succeeds)."
           fi
       - name: Log in to Docker Hub
         if: steps.publish.outputs.enabled == 'true'
@@ -145,22 +196,35 @@ jobs:
           cache-to: type=gha,scope=client-production,mode=max
 
   unit-suite:
-    needs: gate
-    if: needs.gate.outputs.run == 'true'
+    needs: [gate]
+    if: >-
+      always() && !cancelled() && (
+        github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'push' && needs.gate.result == 'success' && needs.gate.outputs.run == 'true')
+      )
     uses: ./.github/workflows/nightly.yml
     permissions:
       contents: read
-      actions: write
 
   ci-ok:
-    # Skipped when the gate says not to run — a fully skipped workflow must not
-    # look like a successful build to publish.yml.
-    if: always() && needs.gate.result == 'success' && needs.gate.outputs.run == 'true'
-    needs: [gate, drift, backend, frontend, docker-build, unit-suite]
+    # Skipped when the main gate says not to run — a fully skipped workflow must
+    # not look like a successful build to publish.yml.
+    if: >-
+      always() && !cancelled() && (
+        github.event_name == 'pull_request' ||
+        github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'push' && needs.gate.result == 'success' && needs.gate.outputs.run == 'true')
+      )
+    needs: [gate, changes, drift, backend, frontend, docker-build, unit-suite]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Verify selected jobs
         env:
+          EVENT_NAME: ${{ github.event_name }}
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          CHANGES_BACKEND: ${{ needs.changes.outputs.backend }}
+          CHANGES_FRONTEND: ${{ needs.changes.outputs.frontend }}
           DRIFT: ${{ needs.drift.result }}
           BACKEND: ${{ needs.backend.result }}
           FRONTEND: ${{ needs.frontend.result }}
@@ -168,16 +232,34 @@ jobs:
           UNIT: ${{ needs.unit-suite.result }}
         run: |
           fail=0
-          check() {
+          check_required() {
             local name="$1" result="$2"
             echo "$name: $result"
             if [ "$result" != "success" ]; then
               fail=1
             fi
           }
-          check drift "$DRIFT"
-          check backend "$BACKEND"
-          check frontend "$FRONTEND"
-          check docker-build "$DOCKER"
-          check unit-suite "$UNIT"
+          check_optional() {
+            local name="$1" enabled="$2" result="$3"
+            echo "$name (enabled=${enabled:-false}): $result"
+            if [ "$enabled" = "true" ]; then
+              if [ "$result" != "success" ]; then
+                fail=1
+              fi
+            elif [ "$result" != "skipped" ] && [ "$result" != "success" ]; then
+              fail=1
+            fi
+          }
+
+          check_required drift "$DRIFT"
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            check_required changes "$CHANGES_RESULT"
+            check_optional backend "$CHANGES_BACKEND" "$BACKEND"
+            check_optional frontend "$CHANGES_FRONTEND" "$FRONTEND"
+          else
+            check_required backend "$BACKEND"
+            check_required frontend "$FRONTEND"
+            check_required docker-build "$DOCKER"
+            check_required unit-suite "$UNIT"
+          fi
           exit "$fail"
