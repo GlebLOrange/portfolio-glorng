@@ -6,13 +6,14 @@ import CloseIcon from "@/components/icons/CloseIcon.vue";
 import CopyIcon from "@/components/icons/CopyIcon.vue";
 import DownloadIcon from "@/components/icons/DownloadIcon.vue";
 import { useClipboard } from "@/composables/useClipboard";
+import { usePortfolioTools } from "@/composables/usePortfolioTools";
 import { useResumeCvActions } from "@/composables/useResumeCvActions";
 import { useScrollLock } from "@/composables/useScrollLock";
 import { PORTFOLIO_SECTION_LINKS } from "@/constants/portfolioSections";
 import { RESUME_FALLBACK } from "@/constants/resumeFallback";
 import { useAuthStore } from "@/stores/auth";
 import { resolveNavSection } from "@/utils/navCurrent";
-import { isResumeSurface } from "@/utils/publicSurface";
+import { isConstrainedSurface } from "@/utils/publicSurface";
 
 const props = defineProps<{
   open: boolean;
@@ -21,6 +22,7 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; "go-home": [] }>();
 
 const auth = useAuthStore();
+const portfolioTools = usePortfolioTools();
 const route = useRoute();
 const router = useRouter();
 const menuRoot = ref<HTMLElement | null>(null);
@@ -29,6 +31,9 @@ const { downloadCv, isDownloadingCv } = useResumeCvActions();
 const contactEmail = RESUME_FALLBACK.links.email?.trim() ?? "";
 
 const navSection = computed(() => resolveNavSection(route.path));
+const showToolsNav = computed(() => !isConstrainedSurface || portfolioTools.hasEnabledTools.value);
+const showNewsNav = computed(() => !isConstrainedSurface || portfolioTools.isToolEnabled("news"));
+const showAccountNav = computed(() => !isConstrainedSurface);
 const isPortfolio = computed(
   () =>
     navSection.value === "portfolio" ||
@@ -134,38 +139,38 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         portfolio
       </RouterLink>
 
-      <template v-if="!isResumeSurface">
-        <RouterLink
-          to="/news"
-          class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
-          :class="{ 'text-surface-light nav-current': navSection === 'news' }"
-          :aria-current="navSection === 'news' ? 'page' : undefined"
-          @click="emit('close')"
-        >
-          news
-        </RouterLink>
+      <RouterLink
+        v-if="showNewsNav"
+        to="/news"
+        class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
+        :class="{ 'text-surface-light nav-current': navSection === 'news' }"
+        :aria-current="navSection === 'news' ? 'page' : undefined"
+        @click="emit('close')"
+      >
+        news
+      </RouterLink>
 
-        <RouterLink
-          to="/tools"
-          class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
-          :class="{ 'text-surface-light nav-current': navSection === 'tools' }"
-          :aria-current="navSection === 'tools' ? 'page' : undefined"
-          @click="emit('close')"
-        >
-          tools
-        </RouterLink>
+      <RouterLink
+        v-if="showToolsNav"
+        to="/tools"
+        class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
+        :class="{ 'text-surface-light nav-current': navSection === 'tools' }"
+        :aria-current="navSection === 'tools' ? 'page' : undefined"
+        @click="emit('close')"
+      >
+        tools
+      </RouterLink>
 
-        <RouterLink
-          v-if="!auth.isAuthenticated"
-          to="/login"
-          class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
-          :class="{ 'text-surface-light nav-current': navSection === 'login' }"
-          :aria-current="navSection === 'login' ? 'page' : undefined"
-          @click="emit('close')"
-        >
-          login
-        </RouterLink>
-      </template>
+      <RouterLink
+        v-if="showAccountNav && !auth.isAuthenticated"
+        to="/login"
+        class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
+        :class="{ 'text-surface-light nav-current': navSection === 'login' }"
+        :aria-current="navSection === 'login' ? 'page' : undefined"
+        @click="emit('close')"
+      >
+        login
+      </RouterLink>
 
       <template v-if="isPortfolio">
         <div class="border-t border-surface-border my-2" />
@@ -201,7 +206,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         {{ isDownloadingCv ? "downloading…" : "download cv" }}
       </button>
 
-      <template v-if="!isResumeSurface && auth.isAuthenticated">
+      <template v-if="showAccountNav && auth.isAuthenticated">
         <div class="border-t border-surface-border my-2" />
 
         <RouterLink

@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Query
 
 from app.core.deps import AuthorizedUser, RecipeServiceDep, require_capability
 from app.core.rate_limit import rate_limit_api
+from app.core.tool_visibility import require_public_tool_enabled
 from app.core.utils import DEFAULT_PER_PAGE
 from app.openapi import requires_capability
 from app.schemas.recipe import (
@@ -16,7 +17,11 @@ from app.schemas.recipe import (
     RecipeUpdate,
 )
 
-router = APIRouter(prefix="/recipes", tags=["recipes"])
+router = APIRouter(
+    prefix="/recipes",
+    tags=["recipes"],
+    dependencies=[Depends(require_public_tool_enabled("recipes"))],
+)
 
 
 @router.get(

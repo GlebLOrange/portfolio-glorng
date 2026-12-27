@@ -3,13 +3,15 @@
 from html import escape
 from typing import Annotated
 
-from fastapi import APIRouter, Path, Query
+from fastapi import APIRouter, Depends, Path, Query
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 
 from app.core.deps import AppSettings
 from app.core.exceptions import NotFoundError
+from app.core.tool_visibility import require_public_tool_enabled
 from app.db.deps import DbRegistry
 from app.services.news.og_html import render_news_og_html
+from app.services.portfolio_tools import get_portfolio_tools
 from app.services.profile_og_html import render_profile_og_html
 from app.services.resume_export import build_share_query, parse_csv_ids, select_resume
 
@@ -57,11 +59,26 @@ def _url_entry(loc: str, changefreq: str, lastmod: str | None = None) -> str:
 )
 async def sitemap_xml(registry: DbRegistry, settings: AppSettings) -> Response:
     base = settings.BASE_URL.rstrip("/")
-    is_resume = settings.is_resume_surface()
-    paths = _RESUME_PUBLIC_PATHS if is_resume else _public_paths()
+    include_news = False
+    if settings.is_resume_surface():
+        paths: list[tuple[str, str]] = list(_RESUME_PUBLIC_PATHS)
+    elif settings.is_managed_surface():
+        paths = list(_RESUME_PUBLIC_PATHS)
+        visibility = await get_portfolio_tools(settings)
+        if visibility.available and visibility.surface == "showcase":
+            enabled_slugs = {t.slug for t in visibility.tools if t.enabled}
+            if enabled_slugs:
+                paths.append(("/tools", "weekly"))
+            if "news" in enabled_slugs:
+                paths.append(("/news", "daily"))
+                include_news = True
+    else:
+        paths = list(_public_paths())
+        include_news = True
+
     static_urls = [_url_entry(f"{base}{path}", freq) for path, freq in paths]
     news_urls: list[str] = []
-    if not is_resume and registry.news is not None:
+    if include_news and registry.news is not None:
         articles = await registry.news.list_articles(status="published", limit=1_000)
         news_urls = [
             _url_entry(
@@ -105,6 +122,7 @@ _ROBOTS_DISALLOW: tuple[str, ...] = (
     "/og/news/{slug}",
     response_class=HTMLResponse,
     include_in_schema=True,
+    dependencies=[Depends(require_public_tool_enabled("news"))],
     summary="News article Open Graph HTML",
     description=(
         "Static HTML with OG/Twitter meta for link previews. "
@@ -163,9 +181,18 @@ async def profile_og_html(
 )
 async def robots_txt(settings: AppSettings) -> PlainTextResponse:
     base = settings.BASE_URL.rstrip("/")
-    disallow = (
-        _RESUME_ROBOTS_DISALLOW if settings.is_resume_surface() else _ROBOTS_DISALLOW
-    )
+    if settings.is_resume_surface():
+        disallow = _RESUME_ROBOTS_DISALLOW
+    elif settings.is_managed_surface():
+        visibility = await get_portfolio_tools(settings)
+        has_showcase = (
+            visibility.available
+            and visibility.surface == "showcase"
+            and any(t.enabled for t in visibility.tools)
+        )
+        disallow = _ROBOTS_DISALLOW if has_showcase else _RESUME_ROBOTS_DISALLOW
+    else:
+        disallow = _ROBOTS_DISALLOW
     lines = [
         "User-agent: *",
         "Allow: /",

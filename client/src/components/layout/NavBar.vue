@@ -12,13 +12,14 @@ import NavMobileMenu from "@/components/layout/NavMobileMenu.vue";
 import IconActionButton from "@/components/ui/IconActionButton.vue";
 import { useColorTheme } from "@/composables/useColorTheme";
 import { acquireInert, releaseInert } from "@/composables/useOverlayShell";
+import { usePortfolioTools } from "@/composables/usePortfolioTools";
 import { useResumeCvActions } from "@/composables/useResumeCvActions";
 import { useScrollDirection } from "@/composables/useScrollDirection";
 import { iconActionClass } from "@/constants/httpStatusColors";
 import { useAuthStore } from "@/stores/auth";
 import { goHome } from "@/utils/goHome";
 import { resolveNavSection } from "@/utils/navCurrent";
-import { isResumeSurface } from "@/utils/publicSurface";
+import { isConstrainedSurface, isManagedSurface } from "@/utils/publicSurface";
 
 const headerEl = ref<HTMLElement | null>(null);
 const menuToggleButton = ref<HTMLButtonElement | null>(null);
@@ -27,12 +28,16 @@ const headerSpacerHeight = ref(78);
 let resizeObserver: ResizeObserver | null = null;
 
 const auth = useAuthStore();
+const portfolioTools = usePortfolioTools();
 const { preference: colorThemePreference, cyclePreference } = useColorTheme();
 const { downloadCv, isDownloadingCv } = useResumeCvActions();
 const router = useRouter();
 const route = useRoute();
 const mobileOpen = ref(false);
 const navSection = computed(() => resolveNavSection(route.path));
+const showToolsNav = computed(() => !isConstrainedSurface || portfolioTools.hasEnabledTools.value);
+const showNewsNav = computed(() => !isConstrainedSurface || portfolioTools.isToolEnabled("news"));
+const showAccountNav = computed(() => !isConstrainedSurface);
 const menuToggleClass = computed(() =>
   ["md:hidden self-center", iconActionClass("1xx", mobileOpen.value, { neutral: true })].join(" "),
 );
@@ -95,6 +100,9 @@ watch(mobileOpen, async (open) => {
 });
 
 onMounted(() => {
+  if (isManagedSurface) {
+    void portfolioTools.load();
+  }
   if (typeof ResizeObserver !== "undefined") {
     resizeObserver = new ResizeObserver(() => {
       headerSpacerHeight.value = headerEl.value?.offsetHeight ?? 0;
@@ -173,46 +181,46 @@ async function handleGoHome(): Promise<void> {
                 portfolio
               </RouterLink>
 
-              <template v-if="!isResumeSurface">
+              <RouterLink
+                v-if="showNewsNav"
+                to="/news"
+                class="nav-link-quiet nav-item"
+                :class="{ 'text-surface-light nav-current': navSection === 'news' }"
+                :aria-current="navSection === 'news' ? 'page' : undefined"
+              >
+                news
+              </RouterLink>
+
+              <RouterLink
+                v-if="showToolsNav"
+                to="/tools"
+                class="nav-link-quiet nav-item"
+                :class="{ 'text-surface-light nav-current': navSection === 'tools' }"
+                :aria-current="navSection === 'tools' ? 'page' : undefined"
+              >
+                tools
+              </RouterLink>
+
+              <template v-if="showAccountNav && auth.isAuthenticated">
+                <span class="mx-1 h-4 w-px bg-surface-border" aria-hidden="true" />
+
                 <RouterLink
-                  to="/news"
+                  to="/admin"
                   class="nav-link-quiet nav-item"
-                  :class="{ 'text-surface-light nav-current': navSection === 'news' }"
-                  :aria-current="navSection === 'news' ? 'page' : undefined"
+                  :class="{ 'text-surface-light nav-current': navSection === 'admin' }"
+                  :aria-current="navSection === 'admin' ? 'page' : undefined"
                 >
-                  news
+                  admin
                 </RouterLink>
 
                 <RouterLink
-                  to="/tools"
+                  to="/settings"
                   class="nav-link-quiet nav-item"
-                  :class="{ 'text-surface-light nav-current': navSection === 'tools' }"
-                  :aria-current="navSection === 'tools' ? 'page' : undefined"
+                  :class="{ 'text-surface-light nav-current': navSection === 'settings' }"
+                  :aria-current="navSection === 'settings' ? 'page' : undefined"
                 >
-                  tools
+                  settings
                 </RouterLink>
-
-                <template v-if="auth.isAuthenticated">
-                  <span class="mx-1 h-4 w-px bg-surface-border" aria-hidden="true" />
-
-                  <RouterLink
-                    to="/admin"
-                    class="nav-link-quiet nav-item"
-                    :class="{ 'text-surface-light nav-current': navSection === 'admin' }"
-                    :aria-current="navSection === 'admin' ? 'page' : undefined"
-                  >
-                    admin
-                  </RouterLink>
-
-                  <RouterLink
-                    to="/settings"
-                    class="nav-link-quiet nav-item"
-                    :class="{ 'text-surface-light nav-current': navSection === 'settings' }"
-                    :aria-current="navSection === 'settings' ? 'page' : undefined"
-                  >
-                    settings
-                  </RouterLink>
-                </template>
               </template>
             </div>
 

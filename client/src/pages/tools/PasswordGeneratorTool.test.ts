@@ -69,7 +69,7 @@ describe("PasswordGeneratorTool", () => {
     expect(wrapper.find('[role="status"]').exists()).toBe(false);
   });
 
-  it("regenerates from the output-bar refresh control", async () => {
+  it("regenerates from the primary generate submit control", async () => {
     const wrapper = mount(PasswordGeneratorTool, mountOptions);
 
     await vi.waitFor(() =>
@@ -77,8 +77,8 @@ describe("PasswordGeneratorTool", () => {
     );
     vi.mocked(api.post).mockClear();
 
-    const regenerate = wrapper.get('button[aria-label="regenerate password"]');
-    await regenerate.trigger("click");
+    expect(wrapper.find('button[aria-label="regenerate password"]').exists()).toBe(true);
+    await wrapper.get("form").trigger("submit");
     await vi.waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
   });
 
@@ -128,5 +128,40 @@ describe("PasswordGeneratorTool", () => {
     expect(upperAfter?.attributes("aria-pressed")).toBe("false");
 
     wrapper.unmount();
+  });
+
+  it("shows entropy readout, supports length presets, and warns when all charsets are off", async () => {
+    const wrapper = mount(PasswordGeneratorTool, mountOptions);
+
+    await vi.waitFor(() =>
+      expect(wrapper.findAllComponents({ name: "BaseInput" })).toHaveLength(2),
+    );
+
+    expect(wrapper.text()).toContain("bits");
+    const preset32 = wrapper
+      .get('[aria-label="length presets"]')
+      .findAll("button")
+      .find((btn) => btn.text() === "32");
+    expect(preset32).toBeTruthy();
+    await preset32!.trigger("click");
+    await nextTick();
+    expect(preset32!.attributes("aria-pressed")).toBe("true");
+
+    const charsetButtons = wrapper.get("fieldset").findAll("button[aria-pressed]");
+    for (const label of [
+      "uppercase (A-Z)",
+      "lowercase (a-z)",
+      "numbers (0-9)",
+      "symbols (!@#…)",
+      "symbols (!@#$…)",
+    ]) {
+      const btn = charsetButtons.find((item) => item.attributes("aria-label") === label);
+      if (btn && btn.attributes("aria-pressed") === "true") {
+        await btn.trigger("click");
+      }
+    }
+    await nextTick();
+
+    expect(wrapper.get('[role="status"]').text()).toContain("select at least one character set");
   });
 });

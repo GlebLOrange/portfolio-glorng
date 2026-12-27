@@ -101,7 +101,7 @@ describe("ToolsPage catalog", () => {
     return wrapper.findAll("h3, h4").filter((heading) => heading.text().trim() === name).length;
   }
 
-  it("shows hub cards and a static content section for guests", async () => {
+  it("shows unified bento sections for utilities and content for guests", async () => {
     const wrapper = mountPage();
     await flushPromises();
 
@@ -109,20 +109,19 @@ describe("ToolsPage catalog", () => {
     expect(utils.element.tagName.toLowerCase()).toBe("section");
     expect(utils.find("details").exists()).toBe(false);
     expect(wrapper.get("h1").text()).toMatch(/Tools\s*&\s*Services/i);
-    const pills = utils.get('[aria-label="Utility tools"]');
-    expect(pills.classes()).toContain("flex-wrap");
-    expect(pills.get("li a").classes()).toEqual(expect.arrayContaining(["min-h-14", "w-max"]));
-    expect(pills.text()).toContain("weather");
-    expect(pills.text()).toContain("calculator");
-    expect(pills.text()).toContain("password generator");
-    expect(pills.text()).toContain("qr generator");
-    expect(pills.text()).toContain("url shortener");
-    expect(pills.text()).not.toContain("unit converter");
-    expect(pills.text()).not.toContain("Coming soon");
-    expect(pills.text()).not.toContain("demo");
-    // Guest hub: 5 live public tools.
-    expect(pills.findAll("li")).toHaveLength(5);
-    expect(tileTitleCount(wrapper, "url shortener")).toBe(0);
+    expect(utils.get("#utils-heading").text()).toBe("utilities");
+    const grid = utils.get('[data-presentation="public"]');
+    expect(grid.classes()).toContain("page-launcher-grid");
+    expect(utils.text()).toContain("weather");
+    expect(utils.text()).toContain("calculator");
+    expect(utils.text()).toContain("password generator");
+    expect(utils.text()).toContain("qr generator");
+    expect(utils.text()).toContain("url shortener");
+    expect(utils.text()).toContain("quick math");
+    expect(utils.text()).not.toContain("unit converter");
+    expect(utils.text()).not.toContain("Coming soon");
+    expect(utils.findAll("a.page-tile")).toHaveLength(5);
+    expect(tileTitleCount(wrapper, "url shortener")).toBe(1);
     expect(utils.text()).not.toContain("Video Downloader");
     expect(utils.text()).not.toContain("send email");
     expect(wrapper.text()).not.toContain("health");
@@ -133,7 +132,7 @@ describe("ToolsPage catalog", () => {
     expect(content.get("#content-heading").text()).toBe("content");
     expect(content.text()).toContain("recipes");
     expect(tileTitleCount(wrapper, "recipes")).toBe(1);
-    expect(content.text()).toContain("demo");
+    expect(content.text()).not.toContain("demo");
     expect(content.text()).not.toContain("url shortener");
     expect(wrapper.text()).not.toContain("server");
     expect(wrapper.text()).not.toContain("expenses");
@@ -141,19 +140,19 @@ describe("ToolsPage catalog", () => {
     expect(wrapper.get('[data-testid="crumbs"]').text()).toBe("tools");
   });
 
-  it("shows file share and data extract in the hub and yours on content cards", async () => {
+  it("shows file share and data extract in utilities and yours on capability cards", async () => {
     canAccessMock.mockImplementation((slug: string) =>
       ["expenses", "file-share", "data-extract"].includes(slug),
     );
     const wrapper = mountPage();
     await flushPromises();
 
-    const pills = wrapper.get("#utils").get('[aria-label="Utility tools"]');
-    expect(pills.text()).toMatch(/file share/i);
-    expect(pills.text()).toMatch(/data extract/i);
+    const utils = wrapper.get("#utils");
+    expect(utils.text()).toMatch(/file share/i);
+    expect(utils.text()).toMatch(/data extract/i);
+    expect(utils.text()).toContain("yours");
     expect(wrapper.get("#content").text()).toContain("yours");
     expect(wrapper.get("#content").text()).toContain("track spending");
-    expect(wrapper.get("#utils").text()).not.toContain("yours");
     expect(wrapper.find("#server").exists()).toBe(false);
   });
 
@@ -190,7 +189,7 @@ describe("ToolsPage catalog", () => {
     expect(wrapper.text()).not.toContain("audit logs");
   });
 
-  it("shows server section for superusers; hub stays without tile dupes", async () => {
+  it("shows server section for superusers without duplicate tiles", async () => {
     isSuperuserRef.value = true;
     canAccessMock.mockImplementation(() => true);
 
@@ -199,18 +198,17 @@ describe("ToolsPage catalog", () => {
 
     expect(wrapper.get("#server-heading").text()).toBe("server");
     expect(wrapper.text()).toContain("audit logs");
-    const pills = wrapper.get("#utils").get('[aria-label="Utility tools"]');
-    expect(pills.text()).toMatch(/AI Chat/i);
-    expect(pills.text()).toMatch(/email|send/i);
+    const utils = wrapper.get("#utils");
+    expect(utils.text()).toMatch(/AI Chat/i);
+    expect(utils.text()).toMatch(/email/i);
     expect(wrapper.get("#server").element.tagName.toLowerCase()).toBe("section");
     expect(wrapper.get("#server").find("details").exists()).toBe(false);
     expect(wrapper.get("#server").text()).toContain("health");
-    expect(wrapper.get("#utils").text()).toContain("weather");
-    expect(tileTitleCount(wrapper, "weather")).toBe(0);
-    expect(tileTitleCount(wrapper, "url shortener")).toBe(0);
-    expect(tileTitleCount(wrapper, "ai chat")).toBe(0);
-    expect(tileTitleCount(wrapper, "email")).toBe(0);
-    expect(wrapper.get("#utils").text()).toContain("url shortener");
+    expect(utils.text()).toContain("weather");
+    expect(tileTitleCount(wrapper, "weather")).toBe(1);
+    expect(tileTitleCount(wrapper, "url shortener")).toBe(1);
+    expect(tileTitleCount(wrapper, "ai chat")).toBe(1);
+    expect(tileTitleCount(wrapper, "email")).toBe(1);
     expect(tileTitleCount(wrapper, "recipes")).toBe(1);
     expect(tileTitleCount(wrapper, "expenses")).toBe(1);
   });
@@ -258,14 +256,14 @@ describe("ToolsPage catalog", () => {
 });
 
 describe("tools page group order", () => {
-  it("lists utils tab peers and url-shortener then content recipes", () => {
+  it("lists utilities in rollout priority order then content recipes", () => {
     const sections = groupServicesForToolsPage(publicToolsAsServices());
-    expect(sections.map((s) => s.label)).toEqual(["utils", "content"]);
+    expect(sections.map((s) => s.label)).toEqual(["utilities", "content"]);
     expect(sections[0]?.services.map((tool) => tool.slug)).toEqual([
-      "weather",
       "calculator",
       "password-generator",
       "qr-generator",
+      "weather",
       "url-shortener",
     ]);
     expect(sections[1]?.services.map((tool) => tool.slug)).toEqual(["recipes"]);

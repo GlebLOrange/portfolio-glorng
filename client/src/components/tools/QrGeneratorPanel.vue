@@ -2,16 +2,22 @@
 import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 
+import CopyIcon from "@/components/icons/CopyIcon.vue";
 import DownloadIcon from "@/components/icons/DownloadIcon.vue";
+import ExternalLinkIcon from "@/components/icons/ExternalLinkIcon.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseSelect from "@/components/ui/BaseSelect.vue";
 import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
+import { useClipboard } from "@/composables/useClipboard";
+import { useNotify } from "@/composables/useNotify";
 import { useQrLibrary } from "@/composables/useQrLibrary";
 import type { QrErrorLevel, QrGenerateResponse, QrStoredItem } from "@/types";
 import { contentPreview } from "@/utils/guestQrLibrary";
+
+const PNG_EXPORT_SIZE = 512;
 
 const emit = defineEmits<{
   saved: [];
@@ -22,7 +28,9 @@ const content = ref("");
 const label = ref("");
 const errorLevel = ref<QrErrorLevel>("M");
 const generated = ref<QrGenerateResponse | null>(null);
+const lastGeneratedSignature = ref<string | null>(null);
 const editingId = ref<number | null>(null);
+const exportingPng = ref(false);
 
 const {
   isLocalMode,
@@ -38,7 +46,14 @@ const {
 
 const { loading: creating, run: runCreate } = useApiAction();
 const { loading: savingLibrary, lastError: saveLibraryError, run: runSaveLibrary } = useApiAction();
+const { copy } = useClipboard();
+const { toast } = useNotify();
 const saveError = ref("");
+
+const currentSignature = computed(() => `${content.value.trim()}|${errorLevel.value}`);
+const isStale = computed(
+  () => Boolean(generated.value) && lastGeneratedSignature.value !== currentSignature.value,
+);
 
 const canCreate = computed(() => Boolean(content.value.trim()) && !creating.value);
 const canSaveLibrary = computed(
@@ -50,14 +65,14 @@ const canSaveLibrary = computed(
 );
 const isEditing = computed(() => editingId.value != null);
 
-const downloadName = computed(() => {
+const downloadStem = computed(() => {
   const raw = (generated.value?.label || label.value || "qr-code").trim() || "qr-code";
   const slug = raw
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 40);
-  return `${slug || "qr-code"}.svg`;
+  return slug || "qr-code";
 });
 
 function payloadBody() {
@@ -81,6 +96,7 @@ function applyStored(item: QrStoredItem, svg?: string | null): void {
       error_level: item.error_level,
       svg: resolvedSvg,
     };
+    lastGeneratedSignature.value = `${item.content.trim()}|${item.error_level}`;
   }
 }
 
@@ -90,6 +106,7 @@ function clearEditSession(): void {
   label.value = "";
   errorLevel.value = "M";
   generated.value = null;
+  lastGeneratedSignature.value = null;
 }
 
 function applyThisSitePreset(): void {
@@ -122,26 +139,30 @@ async function loadSavedFromQuery(): Promise<void> {
 
 async function createQr(): Promise<void> {
   if (!content.value.trim()) return;
+  const sig = currentSignature.value;
   const result = await runCreate(
     () => api.post<QrGenerateResponse>("/tools/qr-generator", payloadBody()),
     { successMessage: "QR code generated", errorFallback: "Failed to generate QR code" },
   );
   if (result) {
     generated.value = result.data;
+    lastGeneratedSignature.value = sig;
   }
 }
 
 async function ensureGeneratedSvg(): Promise<string | null> {
-  if (generated.value?.svg) {
+  if (generated.value?.svg && !isStale.value) {
     return generated.value.svg;
   }
   if (!content.value.trim()) return null;
+  const sig = currentSignature.value;
   const result = await runCreate(
     () => api.post<QrGenerateResponse>("/tools/qr-generator", payloadBody()),
     { errorFallback: "Failed to generate QR code" },
   );
   if (!result) return null;
   generated.value = result.data;
+  lastGeneratedSignature.value = sig;
   return result.data.svg;
 }
 
@@ -216,8 +237,47 @@ function downloadSvg(): void {
   if (!previewUrl.value) return;
   const anchor = document.createElement("a");
   anchor.href = previewUrl.value;
-  anchor.download = downloadName.value;
+  anchor.download = `${downloadStem.value}.svg`;
   anchor.click();
+}
+
+async function copySvg(): Promise<void> {
+  const svg = generated.value?.svg;
+  if (!svg) return;
+  await copy(svg);
+}
+
+async function downloadPng(): Promise<void> {
+  if (!previewUrl.value || exportingPng.value) return;
+  exportingPng.value = true;
+  try {
+    const img = new Image();
+    img.decoding = "async";
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("Could not load QR SVG"));
+      img.src = previewUrl.value;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = PNG_EXPORT_SIZE;
+    canvas.height = PNG_EXPORT_SIZE;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("Canvas unavailable");
+    }
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, PNG_EXPORT_SIZE, PNG_EXPORT_SIZE);
+    ctx.drawImage(img, 0, 0, PNG_EXPORT_SIZE, PNG_EXPORT_SIZE);
+    const pngUrl = canvas.toDataURL("image/png");
+    const anchor = document.createElement("a");
+    anchor.href = pngUrl;
+    anchor.download = `${downloadStem.value}.png`;
+    anchor.click();
+  } catch {
+    toast("Failed to export PNG", "error");
+  } finally {
+    exportingPng.value = false;
+  }
 }
 
 const previewAlt = computed(
@@ -242,11 +302,11 @@ onMounted(async () => {
 
 <template>
   <div
-    class="grid h-full w-full min-w-0 grid-cols-2 gap-2 @min-[32rem]:grid-cols-[minmax(0,1fr)_16rem] @min-[32rem]:items-stretch"
+    class="grid h-full w-full min-w-0 grid-cols-2 gap-3 @min-[32rem]:grid-cols-[minmax(0,1fr)_16rem] @min-[32rem]:items-stretch"
   >
     <form
       id="qr-generator-form"
-      class="col-span-2 flex min-h-0 min-w-0 flex-col justify-between gap-2 @min-[32rem]:col-span-1 @min-[32rem]:h-full"
+      class="col-span-2 flex min-h-0 min-w-0 flex-col justify-between gap-2.5 @min-[32rem]:col-span-1 @min-[32rem]:h-full"
       @submit.prevent="createQr"
     >
       <div class="flex min-w-0 flex-wrap items-end gap-2">
@@ -281,17 +341,16 @@ onMounted(async () => {
           variant="ghost"
           size="sm"
           :icon="false"
-          class="shrink-0"
+          class="shrink-0 gap-1.5"
           @click="applyThisSitePreset"
         >
+          <ExternalLinkIcon class-name="size-3.5 shrink-0" />
           use this site
         </BaseButton>
       </div>
 
-      <p v-if="detailLoading" class="text-[0.75rem] leading-4 text-surface-mid">
-        Loading saved code…
-      </p>
-      <p v-if="saveError" class="text-[0.75rem] leading-4 text-status-error" role="alert">
+      <p v-if="detailLoading" class="text-xs leading-4 text-surface-mid">Loading saved code…</p>
+      <p v-if="saveError" class="text-xs leading-4 text-status-error" role="alert">
         {{ saveError }}
       </p>
 
@@ -340,16 +399,42 @@ onMounted(async () => {
           @click="downloadSvg"
         >
           <DownloadIcon class-name="size-4 shrink-0" />
-          download SVG
+          SVG
+        </BaseButton>
+        <BaseButton
+          v-if="previewUrl"
+          variant="secondary"
+          type="button"
+          size="sm"
+          class="w-full min-w-0 gap-1.5 @min-[32rem]:w-auto"
+          :icon="false"
+          :disabled="exportingPng"
+          @click="downloadPng"
+        >
+          <DownloadIcon class-name="size-4 shrink-0" />
+          {{ exportingPng ? "exporting…" : "PNG" }}
+        </BaseButton>
+        <BaseButton
+          v-if="previewUrl"
+          variant="ghost"
+          type="button"
+          size="sm"
+          class="w-full min-w-0 gap-1.5 @min-[32rem]:w-auto"
+          :icon="false"
+          @click="copySvg"
+        >
+          <CopyIcon class-name="size-4 shrink-0" />
+          copy SVG
         </BaseButton>
       </div>
     </form>
 
     <div
-      class="col-span-2 mx-auto flex w-full max-w-[min(100%,16rem)] shrink-0 flex-col @min-[32rem]:col-span-1 @min-[32rem]:col-start-2 @min-[32rem]:mx-0 @min-[32rem]:h-full @min-[32rem]:max-w-none @min-[32rem]:pt-3"
+      class="col-span-2 mx-auto flex w-full max-w-[min(100%,16rem)] shrink-0 flex-col gap-1.5 @min-[32rem]:col-span-1 @min-[32rem]:col-start-2 @min-[32rem]:mx-0 @min-[32rem]:h-full @min-[32rem]:max-w-none @min-[32rem]:pt-3"
     >
       <div
-        class="flex aspect-square w-full items-center justify-center rounded-lg border border-surface-border bg-white p-2"
+        class="flex aspect-square w-full items-center justify-center rounded-lg border border-surface-border bg-white p-2 transition-opacity"
+        :class="isStale ? 'opacity-75' : 'opacity-100'"
       >
         <p v-if="!previewUrl" class="px-3 text-center text-sm text-surface-mid">
           Generate a code to preview it here.
@@ -363,6 +448,9 @@ onMounted(async () => {
           class="h-full w-full object-contain"
         />
       </div>
+      <p v-if="isStale" class="text-center text-xs text-surface-muted" role="status">
+        payload changed — regenerate to update
+      </p>
     </div>
   </div>
 </template>

@@ -6,6 +6,17 @@ import { isResumeSurface } from "@/utils/publicSurface";
 
 const PORTFOLIO_TOOLS_TTL_MS = 30_000;
 
+const sharedData = ref<PortfolioToolsResponse | null>(null);
+const sharedLoading = ref(false);
+const sharedFailed = ref(false);
+
+/** Reset shared reactive state between unit tests. */
+export function resetPortfolioToolsState(): void {
+  sharedData.value = null;
+  sharedLoading.value = false;
+  sharedFailed.value = false;
+}
+
 /**
  * Consumes sanitized demo-tool visibility from GET /api/status/portfolio-tools
  * (proxied from swarm-board's GET /api/public/portfolio-tools).
@@ -14,24 +25,22 @@ const PORTFOLIO_TOOLS_TTL_MS = 30_000;
  * is unconfigured, unreachable, or locked by a VITE_PUBLIC_SURFACE=resume build.
  */
 export function usePortfolioTools() {
-  const {
-    data,
-    loading,
-    fetch: fetchTools,
-  } = useCachedApi<PortfolioToolsResponse>("/status/portfolio-tools", PORTFOLIO_TOOLS_TTL_MS);
-  const failed = ref(false);
+  const { data: cachedData, fetch: fetchTools } = useCachedApi<PortfolioToolsResponse>(
+    "/status/portfolio-tools",
+    PORTFOLIO_TOOLS_TTL_MS,
+  );
 
-  const available = computed(() => !failed.value && data.value?.available === true);
+  const available = computed(() => !sharedFailed.value && sharedData.value?.available === true);
 
   const surface = computed<PortfolioSurfaceMode>(() => {
     if (isResumeSurface || !available.value) {
       return "resume";
     }
-    return data.value?.surface === "showcase" ? "showcase" : "resume";
+    return sharedData.value?.surface === "showcase" ? "showcase" : "resume";
   });
 
   const tools = computed<PortfolioToolItem[]>(() =>
-    available.value ? (data.value?.tools ?? []) : [],
+    available.value ? (sharedData.value?.tools ?? []) : [],
   );
 
   const enabledToolSlugs = computed<ReadonlySet<string>>(() => {
@@ -41,30 +50,38 @@ export function usePortfolioTools() {
     return new Set(tools.value.filter((tool) => tool.enabled).map((tool) => tool.slug));
   });
 
+  const hasEnabledTools = computed(() => enabledToolSlugs.value.size > 0);
+
   function isToolEnabled(slug: string): boolean {
     return enabledToolSlugs.value.has(slug);
   }
 
   async function load(): Promise<void> {
     if (isResumeSurface) {
-      loading.value = false;
+      sharedLoading.value = false;
       return;
     }
-    failed.value = false;
+    sharedLoading.value = true;
+    sharedFailed.value = false;
     try {
       await fetchTools();
+      sharedData.value = cachedData.value;
     } catch {
-      failed.value = true;
+      sharedData.value = null;
+      sharedFailed.value = true;
+    } finally {
+      sharedLoading.value = false;
     }
   }
 
   return {
-    data,
-    loading,
+    data: sharedData,
+    loading: sharedLoading,
     available,
     surface,
     tools,
     enabledToolSlugs,
+    hasEnabledTools,
     isToolEnabled,
     load,
   };

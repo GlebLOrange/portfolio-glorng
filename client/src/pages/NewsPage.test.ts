@@ -11,7 +11,8 @@ const listError = ref<string | null>(null);
 const page = ref(1);
 const total = ref(0);
 const totalPages = ref(0);
-const loadNews = vi.fn(async () => undefined);
+const loadNews = vi.fn(async (_opts?: Record<string, unknown>) => undefined);
+const loadNewsTags = vi.fn(async () => ["python", "fastapi"]);
 const goToPage = vi.fn();
 
 vi.mock("@/composables/useNews", () => ({
@@ -26,6 +27,7 @@ vi.mock("@/composables/useNews", () => ({
     listError,
     hasNextPage: computed(() => page.value < totalPages.value),
     loadNews,
+    loadNewsTags,
     goToPage,
   }),
 }));
@@ -92,6 +94,8 @@ describe("NewsPage card order", () => {
     total.value = 0;
     totalPages.value = 0;
     loadNews.mockClear();
+    loadNewsTags.mockClear();
+    loadNewsTags.mockResolvedValue(["python", "fastapi"]);
     goToPage.mockClear();
     routerPush.mockClear();
   });
@@ -153,5 +157,29 @@ describe("NewsPage card order", () => {
     wrapper = mountPage();
     await flushPromises();
     expect(wrapper.text().toLowerCase()).toContain("no news yet");
+    expect(wrapper.text()).toContain("No articles published yet");
+  });
+
+  it("renders tag filter chips, filters by tag, and offers clear-filter on empty results", async () => {
+    articles.value = [];
+    const wrapper = mountPage();
+    await flushPromises();
+
+    const tagButtons = wrapper.get('[aria-label="filter news by tag"]').findAll("button");
+    expect(tagButtons.map((btn) => btn.text().trim())).toEqual(["all", "#python", "#fastapi"]);
+
+    const pythonBtn = tagButtons.find((btn) => btn.text().trim() === "#python");
+    await pythonBtn!.trigger("click");
+    await flushPromises();
+
+    expect(loadNews).toHaveBeenLastCalledWith({ tag: "python" });
+    expect(wrapper.text()).toContain("No articles match #python.");
+
+    const clearBtn = wrapper.findAll("button").find((btn) => btn.text().includes("clear filter"));
+    expect(clearBtn).toBeTruthy();
+    await clearBtn!.trigger("click");
+    await flushPromises();
+
+    expect(loadNews).toHaveBeenLastCalledWith({});
   });
 });

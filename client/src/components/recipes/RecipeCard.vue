@@ -100,8 +100,8 @@ const hasMeta = computed(() => Boolean(recipeMetaTitle.value));
       </div>
       <template v-else>—</template>
     </td>
-    <td :class="ADMIN_TD_ACTIONS_CLASS" @click.stop @keydown.stop>
-      <div v-if="canWrite" class="flex w-full items-center justify-end gap-0.5">
+    <td v-if="canWrite" :class="ADMIN_TD_ACTIONS_CLASS" @click.stop @keydown.stop>
+      <div class="flex w-full items-center justify-end gap-0.5">
         <IconEditButton aria-label="edit recipe" @click="emit('edit', recipe)" />
         <IconCloseButton aria-label="delete recipe" @click="emit('delete', recipe)" />
       </div>

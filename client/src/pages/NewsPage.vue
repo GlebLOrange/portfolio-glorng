@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { onMounted, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
+import CloseIcon from "@/components/icons/CloseIcon.vue";
 import PageShell from "@/components/layout/PageShell.vue";
+import BaseButton from "@/components/ui/BaseButton.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
 import ListPaginationFooter from "@/components/ui/ListPaginationFooter.vue";
@@ -10,6 +12,7 @@ import ListSkeleton from "@/components/ui/ListSkeleton.vue";
 import { Card } from "@/components/ui/card";
 import { formatNewsDate, newsArticleDisplayDate, useNews } from "@/composables/useNews";
 import { useScrollListFingerprint } from "@/composables/useScrollListFingerprint";
+import { FOCUS_RING_DEFAULT } from "@/constants/httpStatusColors";
 import type { NewsArticle } from "@/types";
 
 const router = useRouter();
@@ -23,10 +26,22 @@ const {
   listError,
   hasNextPage,
   loadNews,
+  loadNewsTags,
   goToPage,
 } = useNews();
 
-useScrollListFingerprint(() => `${page.value}:${total.value}:${articles.value[0]?.id ?? ""}`);
+const tags = ref<string[]>([]);
+const selectedTag = ref("");
+
+useScrollListFingerprint(
+  () => `${selectedTag.value}:${page.value}:${total.value}:${articles.value[0]?.id ?? ""}`,
+);
+
+const emptyDescription = computed(() =>
+  selectedTag.value
+    ? `No articles match #${selectedTag.value}.`
+    : "No articles published yet. Check back shortly.",
+);
 
 function articleHref(slug: string): string {
   return router.resolve({ name: "news-article", params: { slug } }).href;
@@ -44,12 +59,41 @@ function onArticleClick(event: MouseEvent, slug: string): void {
   void router.push({ name: "news-article", params: { slug } });
 }
 
+async function loadCurrentNews(): Promise<void> {
+  await loadNews(selectedTag.value ? { tag: selectedTag.value } : {});
+}
+
+function selectTag(nextTag: string): void {
+  const normalized = selectedTag.value === nextTag ? "" : nextTag;
+  selectedTag.value = normalized;
+  if (page.value !== 1) {
+    page.value = 1;
+    return;
+  }
+  void loadCurrentNews();
+}
+
+function clearTagFilter(): void {
+  if (!selectedTag.value) return;
+  selectedTag.value = "";
+  if (page.value !== 1) {
+    page.value = 1;
+    return;
+  }
+  void loadCurrentNews();
+}
+
 onMounted(async () => {
-  await loadNews();
+  if (typeof loadNewsTags === "function") {
+    void loadNewsTags().then((loaded) => {
+      tags.value = loaded;
+    });
+  }
+  await loadCurrentNews();
 });
 
 watch(page, () => {
-  void loadNews();
+  void loadCurrentNews();
 });
 </script>
 
@@ -63,6 +107,46 @@ watch(page, () => {
     visible-heading
     description="Curated worldwide tech and industry headlines ingested automatically on a scheduled pipeline."
   >
+    <div
+      v-if="tags.length > 0"
+      class="mb-6 flex flex-wrap items-center gap-1.5"
+      role="group"
+      aria-label="filter news by tag"
+    >
+      <button
+        type="button"
+        :aria-pressed="selectedTag === ''"
+        :class="[
+          'inline-flex h-9 shrink-0 items-center rounded-lg border px-2.5 font-data text-xs font-medium transition-colors',
+          'focus-visible:outline-none focus-visible:ring-2',
+          FOCUS_RING_DEFAULT,
+          selectedTag === ''
+            ? 'border-accent-coral bg-accent-coral/10 text-surface-light'
+            : 'border-transparent bg-surface-card text-surface-mid hover:border-surface-border hover:text-surface-light',
+        ]"
+        @click="clearTagFilter"
+      >
+        all
+      </button>
+      <button
+        v-for="tag in tags"
+        :key="tag"
+        type="button"
+        :aria-pressed="selectedTag === tag"
+        :class="[
+          'inline-flex h-9 shrink-0 items-center rounded-lg border px-2.5 font-data text-xs font-medium transition-colors',
+          'focus-visible:outline-none focus-visible:ring-2',
+          FOCUS_RING_DEFAULT,
+          selectedTag === tag
+            ? 'border-accent-coral bg-accent-coral/10 text-surface-light'
+            : 'border-transparent bg-surface-card text-surface-mid hover:border-surface-border hover:text-surface-light',
+        ]"
+        @click="selectTag(tag)"
+      >
+        #{{ tag }}
+      </button>
+    </div>
+
     <ListSkeleton
       v-if="listLoading"
       :rows="5"
@@ -71,7 +155,7 @@ watch(page, () => {
       gap-class="space-y-4"
     />
 
-    <ErrorState v-else-if="listError" :message="listError" show-retry @retry="loadNews" />
+    <ErrorState v-else-if="listError" :message="listError" show-retry @retry="loadCurrentNews" />
 
     <section v-else-if="articles.length" class="min-w-0 space-y-4">
       <Card
@@ -113,11 +197,14 @@ watch(page, () => {
       </Card>
     </section>
 
-    <EmptyState
-      v-else
-      title="no news yet"
-      description="No articles match the current filter. Try clearing your filter or check back shortly."
-    />
+    <EmptyState v-else title="no news yet" :description="emptyDescription">
+      <template v-if="selectedTag" #action>
+        <BaseButton variant="ghost" size="sm" :icon="false" class="gap-1.5" @click="clearTagFilter">
+          <CloseIcon class-name="size-4 shrink-0" />
+          clear filter
+        </BaseButton>
+      </template>
+    </EmptyState>
 
     <template #footer>
       <ListPaginationFooter

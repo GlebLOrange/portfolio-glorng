@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 
 import BaseInput from "@/components/ui/BaseInput.vue";
 import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
-import { SEARCH_MIN_QUERY_LENGTH } from "@/constants/search";
+import { MIN_WEATHER_QUERY_LENGTH } from "@/constants/weather";
 
 const props = defineProps<{
   addLocation: (query: string) => Promise<void>;
@@ -15,13 +15,13 @@ const error = ref<string | null>(null);
 const saving = ref(false);
 
 const canSubmit = computed(
-  () => city.value.trim().length >= SEARCH_MIN_QUERY_LENGTH && !saving.value && !props.disabled,
+  () => city.value.trim().length >= MIN_WEATHER_QUERY_LENGTH && !saving.value && !props.disabled,
 );
 
 async function submit(): Promise<void> {
   const trimmed = city.value.trim();
-  if (trimmed.length < SEARCH_MIN_QUERY_LENGTH) {
-    error.value = `Enter at least ${SEARCH_MIN_QUERY_LENGTH} characters`;
+  if (trimmed.length < MIN_WEATHER_QUERY_LENGTH) {
+    error.value = `Enter at least ${MIN_WEATHER_QUERY_LENGTH} characters`;
     return;
   }
   saving.value = true;
@@ -44,7 +44,7 @@ function clearDraft(): void {
 
 <template>
   <form
-    class="mx-auto flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-center"
+    class="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-start"
     @submit.prevent="submit"
   >
     <BaseInput
@@ -52,16 +52,16 @@ function clearDraft(): void {
       v-model="city"
       compact
       label="location"
-      helper="3+ chars"
-      class="w-full min-w-0 sm:w-64"
-      :minlength="SEARCH_MIN_QUERY_LENGTH"
+      tip="city or lat,lon"
+      class="w-full min-w-0 sm:max-w-xs"
+      :minlength="MIN_WEATHER_QUERY_LENGTH"
       :error="error ?? undefined"
       @keydown.esc.prevent="clearDraft"
     />
     <ToolbarPillButton
       type="submit"
       action="create"
-      class="w-full shrink-0 sm:mt-5 sm:w-auto"
+      class="w-full shrink-0 sm:w-auto"
       aria-label="add location"
       :disabled="!canSubmit"
     >

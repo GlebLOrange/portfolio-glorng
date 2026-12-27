@@ -6,12 +6,16 @@ from fastapi import APIRouter, Depends
 
 from app.core.exceptions import ValidationError
 from app.core.rate_limit import rate_limit_api
+from app.core.tool_visibility import require_public_tool_enabled
 from app.schemas.calculator import CalculatorOp, CalculatorRequest, CalculatorResponse
 
 router = APIRouter(
     prefix="/calculator",
     tags=["calculator"],
-    dependencies=[Depends(rate_limit_api)],
+    dependencies=[
+        Depends(require_public_tool_enabled("calculator")),
+        Depends(rate_limit_api),
+    ],
 )
 
 _MAX_FLOAT = 1e15

@@ -6,6 +6,8 @@ withDefaults(
   defineProps<{
     /** Accessible name for the icon-only control. */
     ariaLabel?: string;
+    /** Optional native tooltip. */
+    title?: string;
     disabled?: boolean;
     /** field = in-shell (same h-11 square); default chrome (h-11). */
     size?: "md" | "field";
@@ -29,6 +31,7 @@ defineEmits<{ click: [MouseEvent] }>();
     action="create"
     :size="size"
     :aria-label="ariaLabel"
+    :title="title"
     :disabled="disabled"
     @click="$emit('click', $event)"
   >

@@ -7,7 +7,7 @@ import { useCachedApi } from "@/composables/useCachedApi";
 import { useAuthStore } from "@/stores/auth";
 import type { DonationsConfig } from "@/types";
 import { consumeQueryParams } from "@/utils/consumeQueryParams";
-import { isResumeSurface } from "@/utils/publicSurface";
+import { isConstrainedSurface } from "@/utils/publicSurface";
 
 const DonationsBlock = defineAsyncComponent(
   () => import("@/components/donations/DonationsBlock.vue"),
@@ -18,8 +18,8 @@ const route = useRoute();
 const router = useRouter();
 const showDonationThanks = ref(false);
 
-/** Only show support strip on public utility/content pages opting in via route meta. */
-const showDonations = computed(() => route.meta.showDonations === true);
+/** Only show support strip on public utility/content pages opting in via route meta (disabled on constrained surfaces). */
+const showDonations = computed(() => !isConstrainedSurface && route.meta.showDonations === true);
 
 const {
   data: donations,
@@ -93,7 +93,7 @@ watch(
         privacy policy
       </router-link>
       <router-link
-        v-if="!isResumeSurface && !auth.isAuthenticated"
+        v-if="!isConstrainedSurface && !auth.isAuthenticated"
         to="/login"
         class="nav-link-quiet inline-flex min-h-11 items-center px-1"
       >
