@@ -248,9 +248,9 @@ Use this checklist when provisioning the VPS and domain for the first CV-only cu
    VITE_FIREBASE_APP_ID=<app-id>
    VITE_FIREBASE_MEASUREMENT_ID=G-XXXXXXXXXX
    GITHUB_PUBLIC_USERNAME=GlebLOrange
-   # Phase 2 telemetry & tools control: docker-compose.prod.yml adds host.docker.internal:host-gateway on server.
-   # Use a shared internal Docker network (http://swarm-board:8787/api/public/...) or
-   # http://host.docker.internal:8787/api/public/... when swarm-board listens on the Docker bridge.
+   # Phase 2 telemetry & tools control: attach server to external `ecosystem-internal` via
+   # `-f docker-compose.ecosystem.yml` (recommended) -> http://swarm-board:8787/api/public/...,
+   # or use http://host.docker.internal:8787/api/public/... via server.extra_hosts.
    SWARM_BOARD_STATUS_URL=
    SWARM_BOARD_TOOLS_URL=
    ```
