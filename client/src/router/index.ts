@@ -2,8 +2,14 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router"
 
 import { WEATHER_ROUTE_NAME } from "@/constants/weather";
 import { usePermissions } from "@/composables/usePermissions";
+import { usePortfolioTools } from "@/composables/usePortfolioTools";
 import { isAiChatEnabled, isExpensesEnabled } from "@/utils/featureFlags";
-import { isResumeAllowedPath, isResumeSurface } from "@/utils/publicSurface";
+import {
+  isManagedSurface,
+  isResumeAllowedPath,
+  isResumeSurface,
+  managedRouteToolSlug,
+} from "@/utils/publicSurface";
 import { installScrollRestore, resolveScrollBehavior } from "@/utils/scrollRestore";
 import { applyRouteSeo } from "@/composables/useRouteSeo";
 import { safeRedirectPath } from "@/utils/safeUrl";
@@ -437,6 +443,24 @@ router.beforeEach(async (to, _from) => {
       hash: to.hash,
       replace: true,
     };
+  }
+  if (isManagedSurface && !isResumeAllowedPath(to.path)) {
+    const portfolioTools = usePortfolioTools();
+    await portfolioTools.load();
+    const isToolsHub = to.path === "/tools";
+    const toolSlug = managedRouteToolSlug(to.path);
+    const allowed =
+      (isToolsHub && portfolioTools.hasEnabledTools.value) ||
+      (toolSlug !== null && portfolioTools.isToolEnabled(toolSlug));
+    if (!allowed) {
+      return {
+        name: "not-found",
+        params: { pathMatch: to.path.split("/").filter(Boolean) },
+        query: to.query,
+        hash: to.hash,
+        replace: true,
+      };
+    }
   }
   if (to.name === "news" && String(to.query.manage ?? "") === "1") {
     return { name: "admin-news", replace: true };

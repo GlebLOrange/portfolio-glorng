@@ -10,6 +10,7 @@ from app.core.deps import (
 )
 from app.core.exceptions import ApiError
 from app.core.rate_limit import rate_limit_api
+from app.core.tool_visibility import require_public_tool_enabled
 from app.schemas.weather import (
     WeatherLocationCreate,
     WeatherLocationReorder,
@@ -17,7 +18,12 @@ from app.schemas.weather import (
 )
 from app.schemas.world_time import WorldTimeResponse
 
-routes = APIRouter(dependencies=[Depends(rate_limit_api)])
+routes = APIRouter(
+    dependencies=[
+        Depends(require_public_tool_enabled("weather")),
+        Depends(rate_limit_api),
+    ]
+)
 
 
 @routes.get("/config")

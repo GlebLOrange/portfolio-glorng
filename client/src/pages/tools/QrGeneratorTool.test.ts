@@ -108,4 +108,27 @@ describe("QrGeneratorTool copySaved", () => {
     expect(mockCopy).toHaveBeenCalledWith(fullPayload);
     expect(mockCopy).not.toHaveBeenCalledWith(previewPayload);
   });
+
+  it("copies SVG markup and flags stale preview after editing payload", async () => {
+    const wrapper = mount(QrGeneratorTool, {
+      global: {
+        stubs: {
+          PageShell: { template: "<div><slot /><slot name='footer' /></div>" },
+          RouterLink: true,
+        },
+      },
+    });
+    await flushPromises();
+
+    const copySvgBtn = wrapper.findAll("button").find((btn) => btn.text().trim() === "copy SVG");
+    expect(copySvgBtn).toBeTruthy();
+    await copySvgBtn!.trigger("click");
+    expect(mockCopy).toHaveBeenCalledWith("<svg></svg>");
+
+    const payloadInput = wrapper.findAllComponents({ name: "BaseInput" })[0];
+    await payloadInput!.vm.$emit("update:modelValue", "https://changed.example/");
+    await flushPromises();
+
+    expect(wrapper.text()).toContain("payload changed");
+  });
 });

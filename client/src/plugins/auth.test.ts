@@ -12,6 +12,9 @@ vi.mock("@/utils/publicSurface", () => ({
   get isResumeSurface() {
     return mocks.isResumeSurface;
   },
+  get isConstrainedSurface() {
+    return mocks.isResumeSurface;
+  },
 }));
 
 vi.mock("@/stores/auth", () => ({

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isResumeAllowedPath } from "@/utils/publicSurface";
+import { isResumeAllowedPath, managedRouteToolSlug } from "@/utils/publicSurface";
 
 describe("isResumeAllowedPath", () => {
   it("allows home and privacy only", () => {
@@ -9,5 +9,29 @@ describe("isResumeAllowedPath", () => {
     expect(isResumeAllowedPath("/news")).toBe(false);
     expect(isResumeAllowedPath("/tools")).toBe(false);
     expect(isResumeAllowedPath("/login")).toBe(false);
+  });
+});
+
+describe("managedRouteToolSlug", () => {
+  it("maps public demo tool routes to their catalog slugs", () => {
+    expect(managedRouteToolSlug("/calculator")).toBe("calculator");
+    expect(managedRouteToolSlug("/tools/calculator")).toBe("calculator");
+    expect(managedRouteToolSlug("/password-generator")).toBe("password-generator");
+    expect(managedRouteToolSlug("/qr-generator")).toBe("qr-generator");
+    expect(managedRouteToolSlug("/weather")).toBe("weather");
+    expect(managedRouteToolSlug("/clocks")).toBe("weather");
+    expect(managedRouteToolSlug("/shortener")).toBe("url-shortener");
+    expect(managedRouteToolSlug("/recipes")).toBe("recipes");
+    expect(managedRouteToolSlug("/news")).toBe("news");
+    expect(managedRouteToolSlug("/news/sample-article")).toBe("news");
+  });
+
+  it("returns null for non-demo or admin paths", () => {
+    expect(managedRouteToolSlug("/")).toBeNull();
+    expect(managedRouteToolSlug("/tools")).toBeNull();
+    expect(managedRouteToolSlug("/admin")).toBeNull();
+    expect(managedRouteToolSlug("/admin/audit-logs")).toBeNull();
+    expect(managedRouteToolSlug("/login")).toBeNull();
+    expect(managedRouteToolSlug("/expenses")).toBeNull();
   });
 });

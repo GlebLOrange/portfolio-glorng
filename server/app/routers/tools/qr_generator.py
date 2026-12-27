@@ -8,6 +8,7 @@ from fastapi.responses import Response
 from app.core.deps import AuthorizedUser, QrLibraryServiceDep, require_capability
 from app.core.permissions import SUPERUSER_PERMISSION, user_has_permission
 from app.core.rate_limit import rate_limit_api
+from app.core.tool_visibility import require_public_tool_enabled
 from app.core.utils import DEFAULT_PER_PAGE
 from app.openapi import requires_capability
 from app.schemas.qr_generator import (
@@ -22,7 +23,10 @@ from app.services.qr_generator import generate_qr
 router = APIRouter(
     prefix="/qr-generator",
     tags=["qr-generator"],
-    dependencies=[Depends(rate_limit_api)],
+    dependencies=[
+        Depends(require_public_tool_enabled("qr-generator")),
+        Depends(rate_limit_api),
+    ],
 )
 
 

@@ -531,6 +531,10 @@ class Settings(BaseSettings):
         """Whether public SEO surface is restricted to the CV-only cut."""
         return self.PUBLIC_SURFACE.strip().lower() == "resume"
 
+    def is_managed_surface(self) -> bool:
+        """Whether public tool exposure is governed dynamically via swarm-board."""
+        return self.PUBLIC_SURFACE.strip().lower() == "managed"
+
     def stripe_checkout_enabled(self) -> bool:
         """Whether Stripe Checkout sessions can be created."""
         return bool(self.STRIPE_SECRET_KEY)

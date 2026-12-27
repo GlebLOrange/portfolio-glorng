@@ -10,6 +10,7 @@ import ToolsHubBoard from "@/components/tools/ToolsHubBoard.vue";
 import ToolTileGrid from "@/components/tools/ToolTileGrid.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import { usePermissions } from "@/composables/usePermissions";
+import { usePortfolioTools } from "@/composables/usePortfolioTools";
 import { visibleSmallToolTabs } from "@/constants/smallToolTabs";
 import { FOCUS_RING_DEFAULT } from "@/constants/httpStatusColors";
 import {
@@ -21,6 +22,7 @@ import {
   type PlatformService,
 } from "@/platform/services";
 import { isAiChatEnabled, isExpensesEnabled } from "@/utils/featureFlags";
+import { isManagedSurface } from "@/utils/publicSurface";
 import {
   groupServicesForToolsPage,
   toolsPageChipForSlug,
@@ -31,6 +33,7 @@ import {
 const route = useRoute();
 const router = useRouter();
 const { can, canAccess, isSuperuser } = usePermissions();
+const portfolioTools = usePortfolioTools();
 
 type NoticeKey = "expenses" | "aichat" | "access";
 
@@ -61,7 +64,12 @@ const visibleTools = computed((): PlatformService[] => {
 
   for (const tool of publicToolsAsServices()) {
     if (tool.slug === "expenses" && !isExpensesEnabled()) continue;
+    if (isManagedSurface && !portfolioTools.isToolEnabled(tool.slug)) continue;
     bySlug.set(tool.slug, tool);
+  }
+
+  if (isManagedSurface) {
+    return [...bySlug.values()];
   }
 
   for (const tool of PLATFORM_SERVICES) {
@@ -98,13 +106,15 @@ const tileSections = computed(() =>
 );
 
 /** Utils for the hub board — public tools plus capability extras the visitor can open. */
-const hubTools = computed(() =>
-  visibleSmallToolTabs({
+const hubTools = computed(() => {
+  const tabs = visibleSmallToolTabs({
     canAccess,
-    isSuperuser: isSuperuser.value,
-    aiChatEnabled: isAiChatEnabled(),
-  }),
-);
+    isSuperuser: isManagedSurface ? false : isSuperuser.value,
+    aiChatEnabled: isManagedSurface ? false : isAiChatEnabled(),
+  });
+  if (!isManagedSurface) return tabs;
+  return tabs.filter((tab) => portfolioTools.isToolEnabled(tab.id));
+});
 
 const showHub = computed(() => hubTools.value.length > 0);
 
@@ -136,6 +146,9 @@ function hashSectionId(hash: string | undefined): string {
 }
 
 onMounted(() => {
+  if (isManagedSurface) {
+    void portfolioTools.load();
+  }
   const id = hashSectionId(route.hash);
   if (id) jumpToSection(id);
 });

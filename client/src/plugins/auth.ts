@@ -1,7 +1,7 @@
-import { isResumeSurface } from "@/utils/publicSurface";
+import { isConstrainedSurface } from "@/utils/publicSurface";
 
 export async function restoreAuth(): Promise<void> {
-  if (isResumeSurface) return;
+  if (isConstrainedSurface) return;
   const { useAuthStore } = await import("@/stores/auth");
   const auth = useAuthStore();
   if (auth.sessionResolved) return;

@@ -10,10 +10,12 @@ import {
   notFoundContextForSegment,
   type NotFoundPathContext,
 } from "@/constants/notFoundPage";
-import { isResumeSurface } from "@/utils/publicSurface";
+import { usePortfolioTools } from "@/composables/usePortfolioTools";
+import { isConstrainedSurface } from "@/utils/publicSurface";
 
 const route = useRoute();
 const router = useRouter();
+const portfolioTools = usePortfolioTools();
 
 /** Warm copy for intentional public-surface gaps (pricing / terms / signup). */
 function contextForPath(fullPath: string): NotFoundPathContext | null {
@@ -34,7 +36,13 @@ const parentPath = computed((): string | null => {
 const pathStartsWithPrivacy = computed(() => route.path.toLowerCase().startsWith("/privacy"));
 
 const showPrivacyLink = computed(
-  () => isResumeSurface || Boolean(context.value?.showPrivacy) || pathStartsWithPrivacy.value,
+  () => isConstrainedSurface || Boolean(context.value?.showPrivacy) || pathStartsWithPrivacy.value,
+);
+const showToolsRecovery = computed(
+  () => !isConstrainedSurface || portfolioTools.hasEnabledTools.value,
+);
+const showNewsRecovery = computed(
+  () => !isConstrainedSurface || portfolioTools.isToolEnabled("news"),
 );
 
 /** Parent recovery when it isn't already covered by privacy / tools / news links. */
@@ -97,26 +105,27 @@ function goBack(): void {
         >
           {{ parentRecovery.label }}
         </RouterLink>
-        <template v-if="!isResumeSurface">
-          <RouterLink
-            to="/#experience"
-            class="nav-link inline-flex min-h-11 items-center px-0.5 text-sm underline-offset-4 hover:underline"
-          >
-            {{ NOT_FOUND_RECOVERY.experience }}
-          </RouterLink>
-          <RouterLink
-            to="/tools"
-            class="nav-link inline-flex min-h-11 items-center px-0.5 text-sm underline-offset-4 hover:underline"
-          >
-            {{ NOT_FOUND_RECOVERY.tools }}
-          </RouterLink>
-          <RouterLink
-            to="/news"
-            class="nav-link inline-flex min-h-11 items-center px-0.5 text-sm underline-offset-4 hover:underline"
-          >
-            {{ NOT_FOUND_RECOVERY.news }}
-          </RouterLink>
-        </template>
+        <RouterLink
+          v-if="!isConstrainedSurface"
+          to="/#experience"
+          class="nav-link inline-flex min-h-11 items-center px-0.5 text-sm underline-offset-4 hover:underline"
+        >
+          {{ NOT_FOUND_RECOVERY.experience }}
+        </RouterLink>
+        <RouterLink
+          v-if="showToolsRecovery"
+          to="/tools"
+          class="nav-link inline-flex min-h-11 items-center px-0.5 text-sm underline-offset-4 hover:underline"
+        >
+          {{ NOT_FOUND_RECOVERY.tools }}
+        </RouterLink>
+        <RouterLink
+          v-if="showNewsRecovery"
+          to="/news"
+          class="nav-link inline-flex min-h-11 items-center px-0.5 text-sm underline-offset-4 hover:underline"
+        >
+          {{ NOT_FOUND_RECOVERY.news }}
+        </RouterLink>
       </nav>
     </div>
   </div>

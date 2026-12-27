@@ -16,11 +16,16 @@ from app.core.permissions import (
     user_has_permission,
 )
 from app.core.rate_limit import rate_limit_api, rate_limit_shortener_create
+from app.core.tool_visibility import require_public_tool_enabled
 from app.core.utils import DEFAULT_PER_PAGE
 from app.openapi import requires_capability
 from app.schemas.url import UrlCreate, UrlListResponse, UrlResponse
 
-router = APIRouter(prefix="/url-shortener", tags=["url-shortener"])
+router = APIRouter(
+    prefix="/url-shortener",
+    tags=["url-shortener"],
+    dependencies=[Depends(require_public_tool_enabled("url-shortener"))],
+)
 
 
 @router.post(
@@ -90,7 +95,10 @@ redirect_router = APIRouter()
 @redirect_router.get(
     "/s/{code}",
     include_in_schema=False,
-    dependencies=[Depends(rate_limit_api)],
+    dependencies=[
+        Depends(require_public_tool_enabled("url-shortener")),
+        Depends(rate_limit_api),
+    ],
 )
 async def redirect_short_url(
     svc: UrlServiceDep,

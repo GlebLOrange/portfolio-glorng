@@ -13,6 +13,7 @@ from app.core.deps import (
 from app.core.exceptions import ForbiddenError
 from app.core.permissions import permission_key, user_has_permission
 from app.core.rate_limit import rate_limit_api
+from app.core.tool_visibility import require_public_tool_enabled
 from app.core.utils import DEFAULT_PER_PAGE
 from app.db.documents.news import NewsStatus
 from app.openapi import requires_capability
@@ -30,7 +31,11 @@ from app.schemas.news import (
     NewsTag,
 )
 
-router = APIRouter(prefix="/news", tags=["news"])
+router = APIRouter(
+    prefix="/news",
+    tags=["news"],
+    dependencies=[Depends(require_public_tool_enabled("news"))],
+)
 router.include_router(news_sources_router)
 
 

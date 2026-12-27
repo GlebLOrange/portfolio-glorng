@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { clearCachedApi } from "@/composables/useCachedApi";
-import { usePortfolioTools } from "@/composables/usePortfolioTools";
+import { resetPortfolioToolsState, usePortfolioTools } from "@/composables/usePortfolioTools";
 import type { PortfolioToolsResponse } from "@/types";
 
 const mockGet = vi.fn();
@@ -15,6 +15,7 @@ vi.mock("@/composables/useApi", () => ({
 describe("usePortfolioTools", () => {
   beforeEach(() => {
     clearCachedApi();
+    resetPortfolioToolsState();
     mockGet.mockReset();
   });
 
@@ -32,10 +33,11 @@ describe("usePortfolioTools", () => {
     expect(mockGet).toHaveBeenCalledWith("/status/portfolio-tools");
     expect(state.available.value).toBe(false);
     expect(state.surface.value).toBe("resume");
+    expect(state.hasEnabledTools.value).toBe(false);
     expect(state.isToolEnabled("calculator")).toBe(false);
   });
 
-  it("exposes enabled tool slugs only when surface is showcase", async () => {
+  it("exposes enabled tool slugs across consumers when surface is showcase", async () => {
     const payload: PortfolioToolsResponse = {
       available: true,
       surface: "showcase",
@@ -58,13 +60,18 @@ describe("usePortfolioTools", () => {
     };
     mockGet.mockResolvedValueOnce({ data: payload });
 
-    const state = usePortfolioTools();
-    await state.load();
+    const consumerA = usePortfolioTools();
+    const consumerB = usePortfolioTools();
+    await consumerA.load();
 
-    expect(state.available.value).toBe(true);
-    expect(state.surface.value).toBe("showcase");
-    expect(state.isToolEnabled("calculator")).toBe(true);
-    expect(state.isToolEnabled("qr-generator")).toBe(false);
+    expect(consumerA.available.value).toBe(true);
+    expect(consumerA.surface.value).toBe("showcase");
+    expect(consumerA.hasEnabledTools.value).toBe(true);
+    expect(consumerA.isToolEnabled("calculator")).toBe(true);
+    expect(consumerA.isToolEnabled("qr-generator")).toBe(false);
+    // Shared reactive state updates sibling consumers automatically.
+    expect(consumerB.hasEnabledTools.value).toBe(true);
+    expect(consumerB.isToolEnabled("calculator")).toBe(true);
   });
 
   it("keeps tools disabled when upstream surface is resume", async () => {
@@ -88,6 +95,7 @@ describe("usePortfolioTools", () => {
 
     expect(state.available.value).toBe(true);
     expect(state.surface.value).toBe("resume");
+    expect(state.hasEnabledTools.value).toBe(false);
     expect(state.enabledToolSlugs.value.size).toBe(0);
     expect(state.isToolEnabled("calculator")).toBe(false);
   });
@@ -100,6 +108,7 @@ describe("usePortfolioTools", () => {
 
     expect(state.available.value).toBe(false);
     expect(state.surface.value).toBe("resume");
+    expect(state.hasEnabledTools.value).toBe(false);
     expect(state.tools.value).toEqual([]);
     expect(state.isToolEnabled("calculator")).toBe(false);
   });
