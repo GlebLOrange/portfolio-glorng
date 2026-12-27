@@ -7,7 +7,6 @@ import IconCopyButton from "@/components/ui/IconCopyButton.vue";
 import {
   ADMIN_ACTIONS_CLASS,
   ADMIN_TD_ACTIONS_CLASS,
-  ADMIN_TD_MUTED_CLASS,
   ADMIN_TH_ROW_CLASS,
   ADMIN_TR_CLASS,
 } from "@/constants/adminDataTable";
@@ -64,7 +63,7 @@ function confirmDelete(): void {
           {{ url.code }}
         </span>
         <span v-if="localRow" class="text-[0.65rem] font-normal tracking-wide text-surface-mid">
-          only on this browser
+          local preview — no /s/ redirect
         </span>
         <a
           :href="url.original_url"
@@ -77,12 +76,9 @@ function confirmDelete(): void {
         </a>
       </div>
     </th>
-    <td v-if="!localRow" :class="[ADMIN_TD_MUTED_CLASS, 'w-px text-right tabular-nums']">
-      {{ url.clicks }}
-    </td>
     <td :class="ADMIN_TD_ACTIONS_CLASS" data-admin-row-stop @click.stop @keydown.stop>
       <div :class="ADMIN_ACTIONS_CLASS">
-        <IconCopyButton :aria-label="copyAriaLabel" @click="emit('copy')" />
+        <IconCopyButton :aria-label="copyAriaLabel" :title="copyAriaLabel" @click="emit('copy')" />
         <IconCloseButton
           v-if="canWrite"
           aria-label="delete short URL"

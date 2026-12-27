@@ -2,12 +2,12 @@
 import { computed, onMounted, ref, watch } from "vue";
 
 import AdminDataTable from "@/components/admin/AdminDataTable.vue";
-import AdminListSkeleton from "@/components/admin/AdminListSkeleton.vue";
-import AdminListFooter from "@/components/admin/AdminListFooter.vue";
 import { urlSlugTitle } from "@/utils/urlSlugTitle";
 import UrlShortenerListItem from "@/components/admin/UrlShortenerListItem.vue";
 import { ADMIN_TH_CLASS } from "@/constants/adminDataTable";
 import BaseInput from "@/components/ui/BaseInput.vue";
+import ListPaginationFooter from "@/components/ui/ListPaginationFooter.vue";
+import ListSkeleton from "@/components/ui/ListSkeleton.vue";
 import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import { ADMIN_LIST_PAGE_SIZE } from "@/constants/pagination";
@@ -194,10 +194,10 @@ async function deleteUrl(id: number): Promise<void> {
 
 function onCopy(url: UrlItem): void {
   if (isLocalMode.value) {
-    void copy(url.original_url);
+    void copy(url.original_url, "Copied original URL");
     return;
   }
-  void copy(publicUrl("s", url.code));
+  void copy(publicUrl("s", url.code), "Copied short link");
 }
 
 onMounted(() => {
@@ -209,6 +209,22 @@ onMounted(() => {
 </script>
 
 <template>
+  <div
+    v-if="isLocalMode"
+    role="note"
+    class="flex w-full min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-surface-border bg-surface-card/60 px-3 py-2 text-xs text-surface-mid"
+  >
+    <span class="min-w-0">
+      Local preview — codes stay in this browser and do not redirect via
+      <code class="font-data text-surface-light">/s/</code>. Sign in for live short links.
+    </span>
+    <span
+      class="shrink-0 rounded-md bg-surface-dark/60 px-2 py-0.5 font-data text-[11px] text-surface-muted"
+    >
+      saved in this browser
+    </span>
+  </div>
+
   <div class="page-tool-actions">
     <form
       class="mx-auto flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-center"
@@ -233,7 +249,7 @@ onMounted(() => {
       <ToolbarPillButton
         action="create"
         type="submit"
-        class="w-full shrink-0 sm:mt-5 sm:w-auto"
+        class="w-full shrink-0 sm:w-auto"
         :disabled="!canShorten"
       >
         {{ loading ? "creating…" : "shorten" }}
@@ -242,15 +258,19 @@ onMounted(() => {
   </div>
 
   <div class="w-full min-w-0 self-stretch">
-    <AdminListSkeleton v-if="listLoading && !isLocalMode" label="loading shortened URLs" />
+    <ListSkeleton
+      v-if="listLoading && !isLocalMode"
+      :rows="4"
+      label="loading shortened URLs"
+      row-class="h-14"
+    />
 
     <template v-else>
       <div v-if="urls.length > 0" class="min-w-0">
         <AdminDataTable table-label="shortened URLs">
           <template #header>
-            <th :class="ADMIN_TH_CLASS" scope="col">short link</th>
-            <th v-if="!isLocalMode" :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">
-              clicks
+            <th :class="ADMIN_TH_CLASS" scope="col">
+              {{ isLocalMode ? "preview link" : "short link" }}
             </th>
             <th :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">actions</th>
           </template>
@@ -271,7 +291,7 @@ onMounted(() => {
       <EmptyState v-else>no shortened URLs yet. create one above.</EmptyState>
     </template>
   </div>
-  <AdminListFooter
+  <ListPaginationFooter
     v-if="!(listLoading && !isLocalMode) && urls.length > 0"
     :total="total"
     :page="page"

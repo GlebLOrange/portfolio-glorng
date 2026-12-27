@@ -41,16 +41,17 @@ function onToggle(event: Event): void {
 </script>
 
 <template>
-  <!-- Same visual weight as ToolsHubBoard h2; page h1 lives in PageChrome. -->
+  <!-- Static section heading for /tools; page h1 lives in PageChrome. -->
   <section v-if="!collapsible" :id="id" :class="SECTION_CLASS" :aria-labelledby="`${id}-heading`">
-    <div class="flex items-center gap-3 sm:gap-4">
+    <div class="flex items-baseline justify-between gap-3">
       <h2
         :id="`${id}-heading`"
         tabindex="-1"
-        class="min-w-0 flex-1 truncate text-sm font-semibold text-surface-sage outline-none"
+        class="min-w-0 truncate text-sm font-semibold text-surface-sage outline-none"
       >
         {{ label }}
       </h2>
+      <span class="shrink-0 font-data text-xs text-text-muted" aria-hidden="true">{{ count }}</span>
       <span class="sr-only">, {{ countLabel(count) }}</span>
     </div>
     <div>

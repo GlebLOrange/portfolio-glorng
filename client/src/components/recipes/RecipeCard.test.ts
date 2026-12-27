@@ -51,7 +51,7 @@ describe("RecipeCard", () => {
     await wrapper.trigger("click");
     expect(wrapper.emitted("select")).toEqual([[42]]);
 
-    expect(wrapper.findAll("td").length + wrapper.findAll("th").length).toBe(3);
+    expect(wrapper.findAll("td").length + wrapper.findAll("th").length).toBe(2);
     expect(wrapper.text()).toContain("Tomato Soup");
 
     const prepChip = wrapper.get('[aria-label="Prep time: 10m"]');
@@ -112,6 +112,7 @@ describe("RecipeCard", () => {
       },
     });
 
+    expect(wrapper.findAll("td").length + wrapper.findAll("th").length).toBe(3);
     expect(wrapper.find('[aria-label="edit recipe"]').exists()).toBe(true);
     expect(wrapper.find('[aria-label="delete recipe"]').exists()).toBe(true);
 
