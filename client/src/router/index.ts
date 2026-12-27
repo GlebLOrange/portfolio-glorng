@@ -435,7 +435,7 @@ const router = createRouter({
 installScrollRestore(router);
 
 router.beforeEach(async (to, _from) => {
-  if (isResumeSurface && !isResumeAllowedPath(to.path)) {
+  if (isResumeSurface && to.name !== "not-found" && !isResumeAllowedPath(to.path)) {
     return {
       name: "not-found",
       params: { pathMatch: to.path.split("/").filter(Boolean) },
@@ -444,7 +444,7 @@ router.beforeEach(async (to, _from) => {
       replace: true,
     };
   }
-  if (isManagedSurface && !isResumeAllowedPath(to.path)) {
+  if (isManagedSurface && to.name !== "not-found" && !isResumeAllowedPath(to.path)) {
     const portfolioTools = usePortfolioTools();
     await portfolioTools.load();
     const isToolsHub = to.path === "/tools";
