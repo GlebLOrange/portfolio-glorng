@@ -91,6 +91,7 @@ gunzip -c backups/mongodb/proj_portfolio_mongo_latest.archive.gz \
       --username "$MONGODB_USER" \
       --password "$MONGODB_PASSWORD" \
       --authenticationDatabase admin \
+      --nsInclude="${MONGODB_DB:-db_mongodb}.*" \
       --archive \
       --drop
 ```
@@ -127,7 +128,7 @@ Skip Redis restore unless you need blacklist/rate-limit replay from that point i
 3. Confirm login + one domain read (e.g. recipes or tasks), or `mongosh` spot-check, and inspect the spare media extract.
 4. Record date and outcome below (and in the deploy notes / PR that changes backup tooling).
 
-**Last restore drill:** _yyyy-mm-dd — operator fills after drill_
+**Last restore drill:** `2026-12-27` — passed on Hetzner VPS (`glorng-drill` on `172.29.0.0/24`, `29` collections + `3` docs + all indexes restored via `--nsInclude="db_mongodb.*"`, media archive extracted cleanly, throwaway stack torn down).
 
 ## Pull prod backup to local dev
 

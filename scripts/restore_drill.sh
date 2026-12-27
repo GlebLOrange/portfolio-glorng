@@ -33,6 +33,7 @@ apply_restore_defaults() {
   BACKUP_DIR="${BACKUP_DIR:-./backups}"
   RESTORE_DRILL_FETCH_DIR="${RESTORE_DRILL_FETCH_DIR:-/tmp/glorng-restore-drill-fetch}"
   RESTORE_DRILL_MEDIA_DIR="${RESTORE_DRILL_MEDIA_DIR:-/tmp/glorng-media-drill}"
+  DRILL_BACKEND_SUBNET="${RESTORE_DRILL_BACKEND_SUBNET:-172.29.0.0/24}"
 }
 
 realpath_of() {
@@ -75,7 +76,8 @@ assert_drill_isolation() {
 
 compose() {
   assert_drill_isolation
-  docker compose -f "$DRILL_COMPOSE_FILE" -p "$DRILL_PROJECT" "$@"
+  DOCKER_BACKEND_SUBNET="${DRILL_BACKEND_SUBNET:-172.29.0.0/24}" \
+    docker compose -f "$DRILL_COMPOSE_FILE" -p "$DRILL_PROJECT" "$@"
 }
 
 require_nonempty() {
@@ -201,12 +203,15 @@ assert_running_drill_project() {
 
 restore_mongo() {
   local dump_path="$1"
-  log "Restoring Mongo into ${DRILL_PROJECT} from $dump_path"
+  local db_name="${MONGODB_DB:-db_mongodb}"
+  log "Restoring Mongo (${db_name}.*) into ${DRILL_PROJECT} from $dump_path"
   # --drop is scoped to the throwaway glorng-drill project only.
+  # --nsInclude skips admin.system.users so MongoDB 8 auth stays valid during createIndexes.
   gunzip -c "$dump_path" | compose exec -T mongodb mongorestore \
     --username "$MONGODB_USER" \
     --password "$MONGODB_PASSWORD" \
     --authenticationDatabase admin \
+    --nsInclude="${db_name}.*" \
     --archive \
     --drop
 }
@@ -293,7 +298,7 @@ run_drill() {
   extract_media "$media_path" "$RESTORE_DRILL_MEDIA_DIR"
 
   log "Restore drill completed. Spot-check glorng-drill Mongo and $RESTORE_DRILL_MEDIA_DIR"
-  log "Tear down: docker compose -f docker-compose.prod.yml -p glorng-drill down -v"
+  log "Tear down: DOCKER_BACKEND_SUBNET=${DRILL_BACKEND_SUBNET:-172.29.0.0/24} docker compose -f docker-compose.prod.yml -p glorng-drill down -v"
 }
 
 main() {
