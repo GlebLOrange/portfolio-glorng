@@ -77,7 +77,7 @@ describe("ToolTileGrid", () => {
     expect(wrapper.text()).not.toContain("short description");
   });
 
-  it("public presentation keeps blurbs for assistive text and name-width links", () => {
+  it("public presentation renders bento tiles with visible 1-line blurbs and trailing chevron", () => {
     const wrapper = mount(ToolTileGrid, {
       props: {
         presentation: "public",
@@ -101,9 +101,13 @@ describe("ToolTileGrid", () => {
 
     const links = wrapper.findAll("a.page-tile");
     expect(links).toHaveLength(2);
-    expect(wrapper.text()).toContain("local weather and time");
-    expect(wrapper.text()).toContain("quick math");
-    expect(wrapper.find(".page-tile-chevron").exists()).toBe(false);
+    const blurbs = wrapper.findAll("a.page-tile p");
+    expect(blurbs).toHaveLength(2);
+    expect(blurbs[0].classes()).toContain("line-clamp-1");
+    expect(blurbs[0].classes()).not.toContain("sr-only");
+    expect(blurbs[0].text()).toBe("local weather and time");
+    expect(blurbs[1].text()).toBe("quick math");
+    expect(wrapper.find(".page-tile-chevron").exists()).toBe(true);
     expect(wrapper.get('[data-presentation="public"]').exists()).toBe(true);
     expect(wrapper.get('[data-presentation="public"]').classes()).toContain("page-launcher-grid");
   });
