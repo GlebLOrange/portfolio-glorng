@@ -53,8 +53,7 @@ export default defineConfig(({ mode }) => {
   const env = applyRepoRootViteEnv(mode);
   const apiProxyTarget =
     env.VITE_API_PROXY_TARGET || process.env.VITE_API_PROXY_TARGET || "http://127.0.0.1:8000";
-  const behindNginx =
-    env.VITE_BEHIND_NGINX === "true" || process.env.VITE_BEHIND_NGINX === "true";
+  const behindNginx = env.VITE_BEHIND_NGINX === "true" || process.env.VITE_BEHIND_NGINX === "true";
   const sentryEnabled = Boolean(process.env.SENTRY_AUTH_TOKEN || env.SENTRY_AUTH_TOKEN);
   const analyzeBundle = process.env.ANALYZE === "true" || env.ANALYZE === "true";
 
@@ -105,6 +104,7 @@ export default defineConfig(({ mode }) => {
         },
       },
       sentryVitePlugin({
+        url: process.env.SENTRY_URL || env.SENTRY_URL || undefined,
         org: process.env.SENTRY_ORG || env.SENTRY_ORG,
         project: process.env.SENTRY_PROJECT || env.SENTRY_PROJECT,
         authToken: process.env.SENTRY_AUTH_TOKEN || env.SENTRY_AUTH_TOKEN,
