@@ -19,21 +19,37 @@ permissions:
 
 jobs:
   client-sourcemaps:
-    if: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
       run:
         working-directory: client
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - name: Check Sentry token configured
+        id: check
+        working-directory: .
+        shell: bash
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        run: |
+          if [ -n "$SENTRY_AUTH_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "SENTRY_AUTH_TOKEN is unset; skipping sourcemap upload."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.check.outputs.enabled == 'true'
+        uses: actions/checkout@v7
+      - if: steps.check.outputs.enabled == 'true'
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
           cache-dependency-path: client/package-lock.json
-      - run: npm ci
-      - name: Build client with Sentry upload
+      - if: steps.check.outputs.enabled == 'true'
+        run: npm ci
+      - if: steps.check.outputs.enabled == 'true'
+        name: Build client with Sentry upload
         env:
           VITE_PUBLIC_ORIGIN: ${{ vars.VITE_PUBLIC_ORIGIN || 'https://gleblorange.online' }}
           VITE_PUBLIC_SURFACE: ${{ vars.VITE_PUBLIC_SURFACE || 'resume' }}

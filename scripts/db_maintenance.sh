@@ -219,7 +219,7 @@ rotate_dated_backups() {
   shopt -s nullglob
   for file in "$dir"/$glob_pattern; do
     [[ "$(basename "$file")" == "$latest_name" ]] && continue
-    age_days=$(( ( $(date +%s) - $(stat -f %m "$file" 2>/dev/null || stat -c %Y "$file") ) / 86400 ))
+    age_days=$(( ( $(date +%s) - $(stat -c %Y "$file" 2>/dev/null || stat -f %m "$file") ) / 86400 ))
     if (( age_days <= keep_days )); then
       continue
     fi
@@ -301,7 +301,7 @@ rotate_backup_log() {
   if [[ ! -f "$log_path" ]]; then
     return 0
   fi
-  size="$(stat -f %z "$log_path" 2>/dev/null || stat -c %s "$log_path" 2>/dev/null || echo 0)"
+  size="$(stat -c %s "$log_path" 2>/dev/null || stat -f %z "$log_path" 2>/dev/null || echo 0)"
   if (( size <= BACKUP_LOG_MAX_BYTES )); then
     return 0
   fi
