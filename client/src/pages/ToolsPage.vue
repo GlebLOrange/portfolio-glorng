@@ -84,6 +84,12 @@ const visibleTools = computed((): PlatformService[] => {
         });
       }
     }
+    if (portfolioTools.isToolEnabled("send-email") && canAccess("email") && !bySlug.has("email")) {
+      const emailSvc = PLATFORM_SERVICES.find((tool) => tool.slug === "email");
+      if (emailSvc) {
+        bySlug.set("email", emailSvc);
+      }
+    }
     return [...bySlug.values()];
   }
 

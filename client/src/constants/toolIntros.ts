@@ -10,6 +10,7 @@ const TILE_HELP: Readonly<Record<string, string>> = {
   "qr-generator": "qr from a link",
   "url-shortener": "short links",
   recipes: "recipes and notes",
+  reviews: "visitor reviews & notes",
   tasks: "tasks and reminders",
   expenses: "track spending",
   "file-share": "share files",

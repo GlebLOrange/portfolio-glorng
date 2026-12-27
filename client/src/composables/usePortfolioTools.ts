@@ -52,6 +52,12 @@ export function usePortfolioTools() {
 
   const hasEnabledTools = computed(() => enabledToolSlugs.value.size > 0);
 
+  const hasAuthGatedTools = computed(
+    () =>
+      surface.value === "showcase" &&
+      tools.value.some((tool) => tool.enabled && tool.requires_auth),
+  );
+
   function isToolEnabled(slug: string): boolean {
     return enabledToolSlugs.value.has(slug);
   }
@@ -82,6 +88,7 @@ export function usePortfolioTools() {
     tools,
     enabledToolSlugs,
     hasEnabledTools,
+    hasAuthGatedTools,
     isToolEnabled,
     load,
   };

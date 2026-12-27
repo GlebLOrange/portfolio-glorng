@@ -10,8 +10,15 @@ from tests.factories import create_feedback
 
 @pytest.fixture
 def mock_notify():
-    with patch("app.routers.feedback.notify_admin", new_callable=AsyncMock) as m:
-        yield m
+    with (
+        patch("app.routers.feedback.notify_admin", new_callable=AsyncMock) as tg_mock,
+        patch(
+            "app.services.feedback.get_email_backend",
+            return_value=AsyncMock(send=AsyncMock()),
+        ) as backend_mock,
+    ):
+        tg_mock.email_backend = backend_mock.return_value
+        yield tg_mock
 
 
 class TestCreateFeedback:
@@ -80,6 +87,123 @@ class TestCreateFeedback:
         assert data["theme"] == "Hello world"
         assert data["message"] == "Great site!"
         mock_notify.assert_called_once()
+
+    async def test_create_feedback_with_author_and_rating_notifies_email_and_telegram(
+        self, client: AsyncClient, mock_notify: AsyncMock
+    ):
+        resp = await client.post(
+            "/api/feedback",
+            json={
+                "author_name": "Elena K.",
+                "email": "elena@example.com",
+                "theme": "Portfolio & Tools",
+                "rating": 5,
+                "message": "Clean layout and fast utilities.",
+            },
+        )
+        assert resp.status_code == 201
+        data = resp.json()
+        assert data["author_name"] == "Elena K."
+        assert data["rating"] == 5
+        assert data["is_public"] is False
+        mock_notify.assert_called_once()
+        tg_text = mock_notify.call_args.args[0]
+        assert "Elena K." in tg_text
+        assert "5/5" in tg_text
+        assert f"/tools/send-email?feedback_id={data['id']}" in tg_text
+        assert f"/admin/feedback?focus={data['id']}" in tg_text
+
+        email_send = mock_notify.email_backend.send
+        email_send.assert_called_once()
+        send_args = email_send.call_args
+        assert "Portfolio & Tools" in send_args.args[1]
+        assert f"/tools/send-email?feedback_id={data['id']}" in send_args.args[2]
+        assert send_args.kwargs["reply_to"] == "elena@example.com"
+
+
+class TestPublicReviewsAndModeration:
+    async def test_public_reviews_returns_preloaded_without_emails(
+        self, client: AsyncClient
+    ):
+        resp = await client.get("/api/feedback/public")
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["preloaded"] is True
+        assert data["total"] >= 4
+        assert data["average_rating"] is not None
+        for item in data["items"]:
+            assert "email" not in item
+            assert "status" not in item
+
+    async def test_publish_review_surfaces_it_publicly_without_email(
+        self,
+        client: AsyncClient,
+        auth_client: AsyncClient,
+        registry: DatabaseRegistry,
+    ):
+        fb = await create_feedback(
+            registry,
+            author_name="Alex V.",
+            email="private-alex@example.com",
+            theme="Weather Tool",
+            message="Open-Meteo lookup works great.",
+            rating=5,
+            is_public=False,
+        )
+        # Private review does not appear before moderation.
+        before = await client.get("/api/feedback/public")
+        assert before.json()["preloaded"] is True
+
+        publish = await auth_client.patch(
+            f"/api/feedback/{fb.id}/visibility",
+            json={"is_public": True},
+        )
+        assert publish.status_code == 200
+        assert publish.json()["is_public"] is True
+
+        after = await client.get("/api/feedback/public")
+        assert after.status_code == 200
+        payload = after.json()
+        assert payload["preloaded"] is False
+        assert payload["total"] == 1
+        assert payload["items"][0]["author_name"] == "Alex V."
+        assert payload["items"][0]["rating"] == 5
+        assert "email" not in payload["items"][0]
+
+    async def test_get_feedback_by_id_requires_auth(
+        self,
+        client: AsyncClient,
+        registry: DatabaseRegistry,
+    ):
+        fb = await create_feedback(
+            registry,
+            author_name="Dana",
+            email="dana@example.com",
+            theme="API Design",
+            message="Crisp endpoints.",
+            rating=4,
+        )
+        unauth = await client.get(f"/api/feedback/{fb.id}")
+        assert unauth.status_code == 401
+
+    async def test_get_feedback_by_id_returns_item_for_admin(
+        self,
+        auth_client: AsyncClient,
+        registry: DatabaseRegistry,
+    ):
+        fb = await create_feedback(
+            registry,
+            author_name="Dana",
+            email="dana@example.com",
+            theme="API Design",
+            message="Crisp endpoints.",
+            rating=4,
+        )
+        authed = await auth_client.get(f"/api/feedback/{fb.id}")
+        assert authed.status_code == 200
+        assert authed.json()["email"] == "dana@example.com"
+        assert authed.json()["author_name"] == "Dana"
+        assert authed.json()["rating"] == 4
 
 
 class TestListFeedback:

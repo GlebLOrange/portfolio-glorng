@@ -5,7 +5,7 @@
 
 Auto-generated from the FastAPI OpenAPI schema (`create_app().openapi()`). Download the raw schema: [openapi.json](/openapi.json).
 
-**141** operations.
+**144** operations.
 
 | Method | Path | Tags | Summary |
 |--------|------|------|---------|
@@ -41,8 +41,11 @@ Auto-generated from the FastAPI OpenAPI schema (`create_app().openapi()`). Downl
 | `GET` | `/api/donations/config` | donations | Get donation config |
 | `POST` | `/api/donations/webhook` | donations | Stripe webhook |
 | `GET` | `/api/feedback` | feedback | List feedback |
-| `POST` | `/api/feedback` | feedback | Submit feedback |
+| `POST` | `/api/feedback` | feedback | Submit review or feedback |
+| `GET` | `/api/feedback/public` | feedback | List public reviews |
+| `GET` | `/api/feedback/{feedback_id}` | feedback | Get feedback by ID |
 | `PATCH` | `/api/feedback/{feedback_id}/status` | feedback | Update feedback status |
+| `PATCH` | `/api/feedback/{feedback_id}/visibility` | feedback | Publish or hide review on /reviews |
 | `GET` | `/api/github/repos` | github | Public GitHub repositories |
 | `GET` | `/api/health` | health | Health check |
 | `GET` | `/api/platform/catalog` | platform | Platform catalog |

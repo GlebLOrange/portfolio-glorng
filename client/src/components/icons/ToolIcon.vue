@@ -21,6 +21,7 @@ import NewsSourcesGlyph from "@/components/icons/glyphs/NewsSourcesGlyph.vue";
 import PasswordGeneratorGlyph from "@/components/icons/glyphs/PasswordGeneratorGlyph.vue";
 import QrGeneratorGlyph from "@/components/icons/glyphs/QrGeneratorGlyph.vue";
 import RecipesGlyph from "@/components/icons/glyphs/RecipesGlyph.vue";
+import ReviewsGlyph from "@/components/icons/glyphs/ReviewsGlyph.vue";
 import SearchGlyph from "@/components/icons/glyphs/SearchGlyph.vue";
 import SettingsGlyph from "@/components/icons/glyphs/SettingsGlyph.vue";
 import SyncGlyph from "@/components/icons/glyphs/SyncGlyph.vue";
@@ -45,6 +46,7 @@ const GLYPH_BY_SLUG: Record<string, Component> = {
   email: EmailGlyph,
   expenses: ExpensesGlyph,
   recipes: RecipesGlyph,
+  reviews: ReviewsGlyph,
   news: NewsGlyph,
   "file-share": FileShareGlyph,
   "url-shortener": UrlShortenerGlyph,

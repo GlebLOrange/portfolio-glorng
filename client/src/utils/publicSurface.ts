@@ -22,6 +22,9 @@ const MANAGED_TOOL_PATH_PREFIXES: readonly { prefix: string; slug: string; exact
   { prefix: "/clocks", slug: "weather", exact: true },
   { prefix: "/shortener", slug: "url-shortener", exact: true },
   { prefix: "/recipes", slug: "recipes", exact: true },
+  { prefix: "/reviews", slug: "reviews", exact: true },
+  { prefix: "/feedback", slug: "reviews", exact: true },
+  { prefix: "/tools/send-email", slug: "send-email", exact: true },
   { prefix: "/news", slug: "news" },
 ];
 

@@ -23,6 +23,7 @@ Auto-generated from [`server/app/platform/registry.py`](../../server/app/platfor
 | data-extract | utilities | `/data-extract` | `/data-extract` | no | — | read, write |
 | health-checker | utilities | `/health-checker` | `/health-checker` | no | — | read, write |
 | feedback | operations | `/feedback` | `/admin/feedback` | no | — | read, write |
+| reviews | content | `/feedback/public` | `/reviews` | yes | — | read |
 | news-sources | content | `/tools/news/sources` | `/admin/news/sources` | no | — | read, write |
 | audit | operations | `/audit` | `/admin/audit-logs` | no | — | read |
 | app-logs | operations | `/app-logs` | `/admin/app-logs` | no | — | read |

@@ -346,6 +346,20 @@ const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: "/reviews",
+    name: "reviews",
+    component: () => import("@/pages/tools/ReviewsPage.vue"),
+    meta: {
+      title: "Reviews",
+      description: "Visitor reviews and feedback for Gleb.Y portfolio and tools.",
+      showDonations: true,
+    },
+  },
+  {
+    path: "/feedback",
+    redirect: { name: "reviews" },
+  },
+  {
     path: "/expenses",
     name: "tool-expenses",
     component: () => import("@/pages/admin/tools/ExpensesTool.vue"),
@@ -448,8 +462,11 @@ router.beforeEach(async (to, _from) => {
     const portfolioTools = usePortfolioTools();
     await portfolioTools.load();
     const isToolsHub = to.path === "/tools";
+    const isSingleOwnerAuth =
+      (to.path === "/login" || to.path === "/settings") && portfolioTools.hasAuthGatedTools.value;
     const toolSlug = managedRouteToolSlug(to.path);
     const allowed =
+      isSingleOwnerAuth ||
       (isToolsHub && portfolioTools.hasEnabledTools.value) ||
       (toolSlug !== null && portfolioTools.isToolEnabled(toolSlug));
     if (!allowed) {

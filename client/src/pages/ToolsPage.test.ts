@@ -256,7 +256,7 @@ describe("ToolsPage catalog", () => {
 });
 
 describe("tools page group order", () => {
-  it("lists utilities in rollout priority order then content recipes", () => {
+  it("lists utilities in rollout priority order then content showcases", () => {
     const sections = groupServicesForToolsPage(publicToolsAsServices());
     expect(sections.map((s) => s.label)).toEqual(["utilities", "content"]);
     expect(sections[0]?.services.map((tool) => tool.slug)).toEqual([
@@ -266,7 +266,7 @@ describe("tools page group order", () => {
       "weather",
       "url-shortener",
     ]);
-    expect(sections[1]?.services.map((tool) => tool.slug)).toEqual(["recipes"]);
+    expect(sections[1]?.services.map((tool) => tool.slug)).toEqual(["recipes", "reviews"]);
   });
 
   it("excludes health-checker and expenses from the guest public catalog", () => {

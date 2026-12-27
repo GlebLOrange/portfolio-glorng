@@ -22,6 +22,9 @@ describe("managedRouteToolSlug", () => {
     expect(managedRouteToolSlug("/clocks")).toBe("weather");
     expect(managedRouteToolSlug("/shortener")).toBe("url-shortener");
     expect(managedRouteToolSlug("/recipes")).toBe("recipes");
+    expect(managedRouteToolSlug("/reviews")).toBe("reviews");
+    expect(managedRouteToolSlug("/feedback")).toBe("reviews");
+    expect(managedRouteToolSlug("/tools/send-email")).toBe("send-email");
     expect(managedRouteToolSlug("/news")).toBe("news");
     expect(managedRouteToolSlug("/news/sample-article")).toBe("news");
   });

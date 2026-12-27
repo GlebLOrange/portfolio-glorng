@@ -303,6 +303,33 @@ async def test_forgot_password_nonexistent(client: AsyncClient) -> None:
 
 
 @pytest.mark.asyncio
+async def test_forgot_password_ignores_non_owner_user(
+    client: AsyncClient,
+    registry: DatabaseRegistry,
+) -> None:
+    """Single-owner auth never queues password reset emails for non-owner accounts."""
+    await create_user(
+        registry,
+        email="other@glorng.dev",
+        password=STRONG_PASSWORD,
+        permissions=[],
+        is_verified=True,
+    )
+    mock_queue = AsyncMock()
+    mock_queue.enqueue = AsyncMock(return_value="job-reset")
+    app.dependency_overrides[get_job_queue_dep] = lambda: mock_queue
+    try:
+        resp = await client.post(
+            "/api/auth/forgot-password",
+            json={"email": "other@glorng.dev"},
+        )
+        assert resp.status_code == 200
+        mock_queue.enqueue.assert_not_awaited()
+    finally:
+        app.dependency_overrides.pop(get_job_queue_dep, None)
+
+
+@pytest.mark.asyncio
 async def test_reset_password_invalid_token(client: AsyncClient) -> None:
     resp = await client.post(
         "/api/auth/reset-password",

@@ -6,6 +6,7 @@ import CloseIcon from "@/components/icons/CloseIcon.vue";
 import CopyIcon from "@/components/icons/CopyIcon.vue";
 import DownloadIcon from "@/components/icons/DownloadIcon.vue";
 import { useClipboard } from "@/composables/useClipboard";
+import { useNotify } from "@/composables/useNotify";
 import { usePortfolioTools } from "@/composables/usePortfolioTools";
 import { useResumeCvActions } from "@/composables/useResumeCvActions";
 import { useScrollLock } from "@/composables/useScrollLock";
@@ -13,7 +14,7 @@ import { PORTFOLIO_SECTION_LINKS } from "@/constants/portfolioSections";
 import { RESUME_FALLBACK } from "@/constants/resumeFallback";
 import { useAuthStore } from "@/stores/auth";
 import { resolveNavSection } from "@/utils/navCurrent";
-import { isConstrainedSurface } from "@/utils/publicSurface";
+import { isConstrainedSurface, isManagedSurface } from "@/utils/publicSurface";
 
 const props = defineProps<{
   open: boolean;
@@ -22,6 +23,7 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; "go-home": [] }>();
 
 const auth = useAuthStore();
+const { toast } = useNotify();
 const portfolioTools = usePortfolioTools();
 const route = useRoute();
 const router = useRouter();
@@ -33,7 +35,11 @@ const contactEmail = RESUME_FALLBACK.links.email?.trim() ?? "";
 const navSection = computed(() => resolveNavSection(route.path));
 const showToolsNav = computed(() => !isConstrainedSurface || portfolioTools.hasEnabledTools.value);
 const showNewsNav = computed(() => !isConstrainedSurface || portfolioTools.isToolEnabled("news"));
-const showAccountNav = computed(() => !isConstrainedSurface);
+const showAdminNav = computed(() => !isConstrainedSurface);
+const showSettingsNav = computed(() => !isConstrainedSurface || isManagedSurface);
+const showLoginNav = computed(
+  () => !isConstrainedSurface || (isManagedSurface && portfolioTools.hasAuthGatedTools.value),
+);
 const isPortfolio = computed(
   () =>
     navSection.value === "portfolio" ||
@@ -84,6 +90,7 @@ function handleSectionClick(): void {
 
 function handleLogout(): void {
   auth.logout();
+  toast("Signed out", "info");
   emit("close");
   void router.push("/");
 }
@@ -162,7 +169,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
       </RouterLink>
 
       <RouterLink
-        v-if="showAccountNav && !auth.isAuthenticated"
+        v-if="showLoginNav && !auth.isAuthenticated"
         to="/login"
         class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
         :class="{ 'text-surface-light nav-current': navSection === 'login' }"
@@ -206,10 +213,11 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
         {{ isDownloadingCv ? "downloading…" : "download cv" }}
       </button>
 
-      <template v-if="showAccountNav && auth.isAuthenticated">
+      <template v-if="showSettingsNav && auth.isAuthenticated">
         <div class="border-t border-surface-border my-2" />
 
         <RouterLink
+          v-if="showAdminNav"
           to="/admin"
           class="nav-link-quiet nav-item text-base hover:bg-surface-grid"
           :class="{ 'text-surface-light nav-current': navSection === 'admin' }"

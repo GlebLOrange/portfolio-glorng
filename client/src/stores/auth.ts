@@ -107,6 +107,8 @@ export const useAuthStore = defineStore("auth", () => {
       new_password: newPassword,
       password_confirm: passwordConfirm,
     });
+    // Server bumps session_version and clears auth cookies — drop client session immediately.
+    clearUser();
   }
 
   async function fetchPreferences(): Promise<UserPreferences> {

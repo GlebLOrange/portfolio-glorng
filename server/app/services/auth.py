@@ -255,7 +255,12 @@ async def request_password_reset(
     audit: AuditService,
     email: str,
 ) -> str | None:
-    user = await get_user_by_email(registry, email.strip().lower())
+    normalized = email.strip().lower()
+    owner = get_settings().ALLOWED_EMAIL.strip().lower()
+    if normalized != owner:
+        return None
+
+    user = await get_user_by_email(registry, normalized)
     if not user:
         return None
 

@@ -23,7 +23,7 @@ describe("toolsPageGroups", () => {
       "weather",
       "url-shortener",
     ]);
-    expect(sections[1]?.services.map((t) => t.slug)).toEqual(["recipes"]);
+    expect(sections[1]?.services.map((t) => t.slug)).toEqual(["recipes", "reviews"]);
   });
 
   it("places extras and admin hub tools into utils / content / server", () => {
@@ -49,6 +49,7 @@ describe("toolsPageGroups", () => {
     expect(sections.find((s) => s.category === "content")?.services.map((t) => t.slug)).toEqual([
       "recipes",
       "news",
+      "reviews",
       "expenses",
       "news-sources",
     ]);
