@@ -5,16 +5,21 @@ import EmptyState from "@/components/ui/EmptyState.vue";
 import { Card } from "@/components/ui/card";
 import WeatherCityTile from "@/components/weather/WeatherCityTile.vue";
 import type { GuestWeatherLocation } from "@/composables/useWeatherLocations";
+import type { WeatherTempUnit } from "@/constants/weather";
 import type { WeatherLocation } from "@/types";
 
-const props = defineProps<{
-  locations: Array<WeatherLocation | GuestWeatherLocation>;
-  activeQuery: string;
-  loading?: boolean;
-  seeding?: boolean;
-  isDefaultLocation: (loc: WeatherLocation | GuestWeatherLocation) => boolean;
-  canSetDefault?: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    locations: Array<WeatherLocation | GuestWeatherLocation>;
+    activeQuery: string;
+    unit?: WeatherTempUnit;
+    loading?: boolean;
+    seeding?: boolean;
+    isDefaultLocation: (loc: WeatherLocation | GuestWeatherLocation) => boolean;
+    canSetDefault?: boolean;
+  }>(),
+  { unit: "C" },
+);
 
 const emit = defineEmits<{
   select: [query: string];
@@ -58,6 +63,7 @@ function isActive(query: string): boolean {
         v-for="loc in locations"
         :key="loc.id"
         :query="loc.query"
+        :unit="unit"
         :active="isActive(loc.query)"
         :is-default="isDefaultLocation(loc)"
         :removable="!isDefaultLocation(loc)"

@@ -1,3 +1,4 @@
+import type { WeatherTempUnit } from "@/constants/weather";
 import type { WeatherData } from "@/types";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
@@ -39,6 +40,20 @@ export function formatTempC(value: string | undefined): string {
     return "0";
   }
   return value;
+}
+
+/** Format Celsius temperature in either °C or °F (rounded integer in °F). */
+export function formatTemp(value: string | undefined, unit: WeatherTempUnit = "C"): string {
+  const normalized = formatTempC(value);
+  if (normalized === "—" || unit === "C") {
+    return normalized;
+  }
+  const parsed = Number(normalized);
+  if (!Number.isFinite(parsed)) {
+    return normalized;
+  }
+  const fahrenheit = Math.round((parsed * 9) / 5 + 32);
+  return fahrenheit === 0 ? "0" : String(fahrenheit);
 }
 
 /** Resolved location label from wttr.in payload. */
@@ -333,8 +348,38 @@ export function isoDateFromUnix(unixtime: number, offsetHours: number): string {
 export type WeatherConditionKind =
   "clear" | "partly" | "cloud" | "fog" | "rain" | "snow" | "storm" | "unknown";
 
-// ponytail: coarse wttr code buckets; extend map if a code renders wrong often.
+// Open-Meteo WMO codes (0–99) + legacy wttr.in codes (113–395).
 const WEATHER_CODE_KIND: Record<number, WeatherConditionKind> = {
+  // Open-Meteo WMO codes
+  0: "clear",
+  1: "clear",
+  2: "partly",
+  3: "cloud",
+  45: "fog",
+  48: "fog",
+  51: "rain",
+  53: "rain",
+  55: "rain",
+  56: "rain",
+  57: "rain",
+  61: "rain",
+  63: "rain",
+  65: "rain",
+  66: "rain",
+  67: "rain",
+  71: "snow",
+  73: "snow",
+  75: "snow",
+  77: "snow",
+  80: "rain",
+  81: "rain",
+  82: "rain",
+  85: "snow",
+  86: "snow",
+  95: "storm",
+  96: "storm",
+  99: "storm",
+  // Legacy wttr.in codes
   113: "clear",
   116: "partly",
   119: "cloud",

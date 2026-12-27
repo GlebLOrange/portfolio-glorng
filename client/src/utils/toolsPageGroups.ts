@@ -1,5 +1,4 @@
 import type { PlatformService } from "@/platform/services";
-import { SMALL_TOOL_TABS, SMALL_TOOL_TAB_SLUGS } from "@/constants/smallToolTabs";
 
 /** Tools-page-only section ids — not PlatformService.category. */
 export const TOOLS_PAGE_GROUP_ORDER = ["utils", "content", "server"] as const;
@@ -7,53 +6,55 @@ export const TOOLS_PAGE_GROUP_ORDER = ["utils", "content", "server"] as const;
 export type ToolsPageGroupId = (typeof TOOLS_PAGE_GROUP_ORDER)[number];
 
 export const TOOLS_PAGE_GROUP_LABELS: Record<ToolsPageGroupId, string> = {
-  utils: "utils",
+  utils: "utilities",
   content: "content",
   server: "server",
 };
 
-/** Demo chip targets for catalog *tiles* only (utils pills never show chips). */
-export const TOOLS_PAGE_DEMO_SLUGS = new Set(["recipes"]);
-
-/** Capability extras that show a "yours" chip when listed as tiles. */
+/** Capability extras that show a "yours" chip on /tools. */
 const YOURS_CHIP_SLUGS = new Set(["expenses", "file-share", "data-extract"]);
 
 /**
- * Utils tools open as standalone PageShell pages. Content and server stay catalog cards.
- * Pinned slugs lead each group; the rest keep their previous relative order.
+ * Group mapping for /tools sections.
+ * Public utilities, content showcases, and (superuser-only) server tools.
  */
 const SLUG_TO_GROUP: Record<string, ToolsPageGroupId> = {
-  weather: "utils",
   calculator: "utils",
   "password-generator": "utils",
   "qr-generator": "utils",
+  weather: "utils",
   "url-shortener": "utils",
   "file-share": "utils",
   "data-extract": "utils",
   email: "utils",
   "ai-chat": "utils",
   recipes: "content",
-  expenses: "content",
   news: "content",
+  expenses: "content",
   "news-sources": "content",
-  feedback: "server",
+  "health-checker": "server",
+  "db-maintenance": "server",
   search: "server",
+  feedback: "server",
   "api-docs": "server",
   audit: "server",
   "app-logs": "server",
-  "db-maintenance": "server",
-  "health-checker": "server",
 };
 
-/**
- * Stable order within each tools-page group. Utils order comes from SMALL_TOOL_TABS
- * (single source of truth for the pills); content/server are listed here.
- */
+/** Stable order within each tools-page section (matches Wave 1 → 4 rollout priority). */
 const SLUG_ORDER: Record<string, number> = {
-  ...Object.fromEntries(SMALL_TOOL_TABS.map((tab, index) => [tab.id, index])),
-  expenses: 0,
-  recipes: 1,
-  news: 2,
+  calculator: 0,
+  "password-generator": 1,
+  "qr-generator": 2,
+  weather: 3,
+  "url-shortener": 4,
+  "file-share": 5,
+  "data-extract": 6,
+  email: 7,
+  "ai-chat": 8,
+  recipes: 0,
+  news: 1,
+  expenses: 2,
   "news-sources": 3,
   "health-checker": 0,
   "db-maintenance": 1,
@@ -74,16 +75,8 @@ export function toolsPageGroupForSlug(slug: string): ToolsPageGroupId | undefine
   return SLUG_TO_GROUP[slug];
 }
 
-/** Drop utils-tab peers so they never also appear as content/server tiles. */
-export function withoutUtilsTabPeers(services: PlatformService[]): PlatformService[] {
-  return services.filter((svc) => !SMALL_TOOL_TAB_SLUGS.has(svc.slug));
-}
-
-/** demo = public six; yours = capability extras (expenses, file-share, …). */
-export function toolsPageChipForSlug(slug: string): "demo" | "yours" | undefined {
-  // Utils spoiler uses tab pills — chips only apply to tile sections.
-  if (SMALL_TOOL_TAB_SLUGS.has(slug)) return undefined;
-  if (TOOLS_PAGE_DEMO_SLUGS.has(slug)) return "demo";
+/** Private capability extras get a subtle "yours" badge; public showcase tools need no redundant chip. */
+export function toolsPageChipForSlug(slug: string): "yours" | undefined {
   if (YOURS_CHIP_SLUGS.has(slug)) return "yours";
   return undefined;
 }
@@ -100,8 +93,6 @@ export function groupServicesForToolsPage(services: PlatformService[]): ToolsPag
     seen.add(svc.slug);
     const group = SLUG_TO_GROUP[svc.slug];
     if (!group) continue;
-    // Utils-tab peers belong only in the utils group (pills), never content/server tiles.
-    if (group !== "utils" && SMALL_TOOL_TAB_SLUGS.has(svc.slug)) continue;
     const list = grouped.get(group) ?? [];
     list.push(svc);
     grouped.set(group, list);

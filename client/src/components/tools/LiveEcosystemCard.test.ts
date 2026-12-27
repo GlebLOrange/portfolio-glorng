@@ -78,6 +78,26 @@ describe("LiveEcosystemCard", () => {
     expect(wrapper.find("ul").exists()).toBe(false);
   });
 
+  it("hides completely when offline and hideWhenOffline is set", async () => {
+    mockGet.mockResolvedValueOnce({
+      data: {
+        available: false,
+        at: null,
+        service_count: 0,
+        counts: { up: 0, down: 0, unknown: 0, syncing: 0, error: 0 },
+        services: [],
+      } satisfies EcosystemStatusResponse,
+    });
+
+    const wrapper = mount(LiveEcosystemCard, {
+      props: { hideWhenOffline: true },
+      global: { stubs: { RouterLink: routerLinkStub } },
+    });
+    await flushPromises();
+
+    expect(wrapper.find('[data-testid="ecosystem-card"]').exists()).toBe(false);
+  });
+
   it("renders compact strip only when online", async () => {
     mockGet.mockResolvedValueOnce({ data: onlinePayload() });
 

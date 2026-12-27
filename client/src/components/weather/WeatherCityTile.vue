@@ -6,10 +6,12 @@ import { Card } from "@/components/ui/card";
 import IconActionButton from "@/components/ui/IconActionButton.vue";
 import IconCloseButton from "@/components/ui/IconCloseButton.vue";
 import WeatherSummaryContent from "@/components/weather/WeatherSummaryContent.vue";
+import type { WeatherTempUnit } from "@/constants/weather";
 
 const props = withDefaults(
   defineProps<{
     query: string;
+    unit?: WeatherTempUnit;
     removable?: boolean;
     active?: boolean;
     isDefault?: boolean;
@@ -17,6 +19,7 @@ const props = withDefaults(
     canSetDefault?: boolean;
   }>(),
   {
+    unit: "C",
     removable: false,
     active: false,
     isDefault: false,
@@ -74,7 +77,13 @@ function handlePin(event: MouseEvent): void {
       @click="emit('select')"
     >
       <Card variant="compact" :hoverable="!props.active" :class="cardClass">
-        <WeatherSummaryContent :query="query" align="left" dense :interactive="!props.active" />
+        <WeatherSummaryContent
+          :query="query"
+          :unit="unit"
+          align="left"
+          dense
+          :interactive="!props.active"
+        />
       </Card>
     </button>
     <div class="absolute right-1 top-1 z-10 flex items-center gap-2">
