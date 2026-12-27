@@ -6,12 +6,11 @@ import CloseIcon from "@/components/icons/CloseIcon.vue";
 import PageShell from "@/components/layout/PageShell.vue";
 import LiveEcosystemCard from "@/components/tools/LiveEcosystemCard.vue";
 import ToolsCatalogSection from "@/components/tools/ToolsCatalogSection.vue";
-import ToolsHubBoard from "@/components/tools/ToolsHubBoard.vue";
 import ToolTileGrid from "@/components/tools/ToolTileGrid.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
+import ListSkeleton from "@/components/ui/ListSkeleton.vue";
 import { usePermissions } from "@/composables/usePermissions";
 import { usePortfolioTools } from "@/composables/usePortfolioTools";
-import { visibleSmallToolTabs } from "@/constants/smallToolTabs";
 import { FOCUS_RING_DEFAULT } from "@/constants/httpStatusColors";
 import {
   ADMIN_HUB_SERVICE_SLUGS,
@@ -23,10 +22,10 @@ import {
 } from "@/platform/services";
 import { isAiChatEnabled, isExpensesEnabled } from "@/utils/featureFlags";
 import { isManagedSurface } from "@/utils/publicSurface";
+import { prefetchRoute } from "@/utils/routePrefetch";
 import {
   groupServicesForToolsPage,
   toolsPageChipForSlug,
-  withoutUtilsTabPeers,
   type ToolsPageSection,
 } from "@/utils/toolsPageGroups";
 
@@ -58,7 +57,11 @@ function dismissNotice(key: NoticeKey): void {
   void router.replace({ query });
 }
 
-/** Public + capability extras + (superuser-only) admin hub tiles — one list, slug-deduped. */
+const isLoadingCatalog = computed(
+  () => isManagedSurface && portfolioTools.loading.value && !portfolioTools.data.value,
+);
+
+/** Single unified tool list: public tools + capability extras + (superuser-only) admin hub tiles. */
 const visibleTools = computed((): PlatformService[] => {
   const bySlug = new Map<string, PlatformService>();
 
@@ -69,6 +72,18 @@ const visibleTools = computed((): PlatformService[] => {
   }
 
   if (isManagedSurface) {
+    if (portfolioTools.isToolEnabled("news") && !bySlug.has("news")) {
+      const newsSvc = PLATFORM_SERVICES.find((tool) => tool.slug === "news");
+      if (newsSvc) {
+        bySlug.set("news", {
+          ...newsSvc,
+          name: "news digest",
+          public: true,
+          publicRoute: "/news",
+          adminRoute: "/news",
+        });
+      }
+    }
     return [...bySlug.values()];
   }
 
@@ -92,52 +107,22 @@ const visibleTools = computed((): PlatformService[] => {
   return [...bySlug.values()];
 });
 
-const sections = computed(() => groupServicesForToolsPage(visibleTools.value));
-
-const tileSections = computed(() =>
-  sections.value
-    .filter((section) => section.category !== "utils")
-    .map((section) => ({
-      ...section,
-      // Duplicate remover: utils hub cards must not also appear as content/server tiles.
-      services: withoutUtilsTabPeers(section.services),
-    }))
-    .filter((section) => section.services.length > 0),
+const sections = computed((): ToolsPageSection[] =>
+  groupServicesForToolsPage(visibleTools.value).filter((section) => section.services.length > 0),
 );
 
-/** Utils for the hub board — public tools plus capability extras the visitor can open. */
-const hubTools = computed(() => {
-  const tabs = visibleSmallToolTabs({
-    canAccess,
-    isSuperuser: isManagedSurface ? false : isSuperuser.value,
-    aiChatEnabled: isManagedSurface ? false : isAiChatEnabled(),
-  });
-  if (!isManagedSurface) return tabs;
-  return tabs.filter((tab) => portfolioTools.isToolEnabled(tab.id));
-});
+const hasAnyTools = computed(() => sections.value.length > 0);
 
-const showHub = computed(() => hubTools.value.length > 0);
-
-const hasAnyTools = computed(
-  () => showHub.value || tileSections.value.some((section) => section.services.length > 0),
-);
-
-/** Rendered section ids (hub as utils + catalog) — used to validate #hash jumps. */
-const sectionIds = computed((): string[] => [
-  ...(showHub.value ? ["utils"] : []),
-  ...tileSections.value.map((section) => section.category),
-]);
+const sectionIds = computed((): string[] => sections.value.map((section) => section.category));
 
 function jumpToSection(id: string): void {
-  if (!sectionIds.value.includes(id)) return;
+  if (!sectionIds.value.includes(id) && id !== "live-systems") return;
   void nextTick(() => {
     const el = document.getElementById(id);
     if (!el) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     el.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    if (id !== "utils") {
-      document.getElementById(`${id}-heading`)?.focus({ preventScroll: true });
-    }
+    document.getElementById(`${id}-heading`)?.focus({ preventScroll: true });
   });
 }
 
@@ -153,7 +138,6 @@ onMounted(() => {
   if (id) jumpToSection(id);
 });
 
-/** External hash navigation (link click / back-forward) — toggles never write the hash. */
 watch(
   () => route.hash,
   (hash) => {
@@ -163,11 +147,16 @@ watch(
 );
 
 function toolRoute(tool: PlatformService): string {
+  if (isManagedSurface && tool.publicRoute) return tool.publicRoute;
   return resolveToolRoute(tool, can);
 }
 
 function sectionCount(section: ToolsPageSection): number {
   return section.services.length;
+}
+
+function onTileIntent(to: string): void {
+  prefetchRoute(router, to);
 }
 </script>
 
@@ -176,15 +165,15 @@ function sectionCount(section: ToolsPageSection): number {
     title="tools & services"
     :breadcrumbs="[{ label: 'tools', to: '/tools' }]"
     back-to="/"
-    body-width="column"
+    body-width="full"
     surface="editorial"
     visible-heading
-    description="Live public utilities running on this FastAPI + Vue stack."
+    description="Interactive utilities and content showcases running on this FastAPI + Vue stack."
   >
     <div
       v-for="notice in activeNotices"
       :key="notice.key"
-      class="mb-4 flex items-start gap-2 rounded-xl border border-transparent bg-surface-card px-3 py-2 text-sm text-surface-sage"
+      class="mb-6 flex items-start gap-2 rounded-xl border border-transparent bg-surface-card px-4 py-2.5 text-sm text-surface-sage"
       role="status"
       :data-notice="notice.key"
     >
@@ -200,7 +189,15 @@ function sectionCount(section: ToolsPageSection): number {
       </button>
     </div>
 
-    <EmptyState v-if="!hasAnyTools" description="no tools available right now.">
+    <ListSkeleton
+      v-if="isLoadingCatalog"
+      :rows="3"
+      label="Loading tools"
+      row-class="h-16"
+      gap-class="space-y-3"
+    />
+
+    <EmptyState v-else-if="!hasAnyTools" description="no tools available right now.">
       <template #action>
         <RouterLink
           to="/"
@@ -210,11 +207,10 @@ function sectionCount(section: ToolsPageSection): number {
         >
       </template>
     </EmptyState>
-    <div v-else class="space-y-6">
-      <LiveEcosystemCard id="live-systems" />
-      <ToolsHubBoard v-if="showHub" :tools="hubTools" />
+
+    <div v-else class="space-y-8">
       <ToolsCatalogSection
-        v-for="section in tileSections"
+        v-for="section in sections"
         :id="section.category"
         :key="section.category"
         :label="section.label"
@@ -228,8 +224,11 @@ function sectionCount(section: ToolsPageSection): number {
           :section-ids="false"
           :resolve-route="toolRoute"
           :tile-chip="toolsPageChipForSlug"
+          @intent="onTileIntent"
         />
       </ToolsCatalogSection>
+
+      <LiveEcosystemCard id="live-systems" hide-when-offline />
     </div>
   </PageShell>
 </template>

@@ -18,11 +18,11 @@ export function useClipboard() {
     onScopeDispose(clearResetTimer);
   }
 
-  async function copy(text: string): Promise<void> {
+  async function copy(text: string, successMessage = "Copied to clipboard"): Promise<void> {
     try {
       await navigator.clipboard.writeText(text);
       copied.value = true;
-      toast("Copied to clipboard", "success");
+      toast(successMessage, "success");
       clearResetTimer();
       resetTimer = setTimeout(() => {
         copied.value = false;

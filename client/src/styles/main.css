@@ -413,35 +413,7 @@ html[data-theme="dark"] {
   }
 }
 
-/* Guest Tools catalog — hug the tool name; wrap instead of stretching the column.
-   Inside utilities so this beats page-tile-card's !p-4 (layered !important wins over unlayered). */
-@layer utilities {
-  .page-launcher-grid[data-presentation="public"] {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-  }
-
-  .page-launcher-grid[data-presentation="public"] > .page-tile,
-  .page-launcher-grid[data-presentation="public"] .page-tile-card {
-    width: max-content;
-    max-width: 100%;
-  }
-
-  .page-launcher-grid[data-presentation="public"] .page-tile-card {
-    min-height: 3.5rem;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem !important;
-    border-radius: 0.75rem;
-  }
-}
-
 @layer components {
-  .page-launcher-grid[data-presentation="public"] .page-tile-card:hover {
-    border-color: color-mix(in srgb, var(--color-accent-coral) 40%, transparent);
-    background-color: var(--color-surface-grid);
-  }
-
   @keyframes page-tile-enter {
     from {
       opacity: 0;
@@ -536,46 +508,42 @@ html[data-theme="dark"] {
     }
   }
 
-  /* Admin hub launcher: 1 col, 2 from sm (40rem), 3 from lg (64rem).
+  /* Public & admin bento launcher: 1 col, 2 from sm (40rem), 3 from lg (64rem).
      Overrides .page-shell / .page-tile-scope grids, including their :has() spans. */
-  .page-shell .page-launcher-grid[data-presentation="admin"],
-  .page-tile-scope .page-launcher-grid[data-presentation="admin"] {
+  :is(.page-shell, .page-tile-scope)
+    .page-launcher-grid:is([data-presentation="public"], [data-presentation="admin"]) {
     align-items: stretch;
     grid-template-columns: minmax(0, 1fr);
     max-width: none;
   }
 
-  .page-launcher-grid[data-presentation="admin"] > .page-tile {
+  .page-launcher-grid:is([data-presentation="public"], [data-presentation="admin"]) > .page-tile {
     grid-column: auto;
     height: 100%;
     max-width: none;
   }
 
   @media (min-width: 40rem) {
-    .page-shell .page-launcher-grid[data-presentation="admin"],
-    .page-tile-scope .page-launcher-grid[data-presentation="admin"],
-    .page-shell .page-launcher-grid[data-presentation="admin"]:has(> :only-child),
-    .page-tile-scope .page-launcher-grid[data-presentation="admin"]:has(> :only-child),
-    .page-shell .page-launcher-grid[data-presentation="admin"]:has(> :nth-child(2):last-child),
-    .page-tile-scope .page-launcher-grid[data-presentation="admin"]:has(> :nth-child(2):last-child),
-    .page-shell .page-launcher-grid[data-presentation="admin"]:has(> :nth-child(4):last-child),
-    .page-tile-scope
-      .page-launcher-grid[data-presentation="admin"]:has(> :nth-child(4):last-child) {
+    :is(.page-shell, .page-tile-scope)
+      .page-launcher-grid:is([data-presentation="public"], [data-presentation="admin"]):is(
+        *,
+        :has(> :only-child),
+        :has(> :nth-child(2):last-child),
+        :has(> :nth-child(4):last-child)
+      ) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       max-width: none;
     }
   }
 
   @media (min-width: 64rem) {
-    .page-shell .page-launcher-grid[data-presentation="admin"],
-    .page-tile-scope .page-launcher-grid[data-presentation="admin"],
-    .page-shell .page-launcher-grid[data-presentation="admin"]:has(> :only-child),
-    .page-tile-scope .page-launcher-grid[data-presentation="admin"]:has(> :only-child),
-    .page-shell .page-launcher-grid[data-presentation="admin"]:has(> :nth-child(2):last-child),
-    .page-tile-scope .page-launcher-grid[data-presentation="admin"]:has(> :nth-child(2):last-child),
-    .page-shell .page-launcher-grid[data-presentation="admin"]:has(> :nth-child(4):last-child),
-    .page-tile-scope
-      .page-launcher-grid[data-presentation="admin"]:has(> :nth-child(4):last-child) {
+    :is(.page-shell, .page-tile-scope)
+      .page-launcher-grid:is([data-presentation="public"], [data-presentation="admin"]):is(
+        *,
+        :has(> :only-child),
+        :has(> :nth-child(2):last-child),
+        :has(> :nth-child(4):last-child)
+      ) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       max-width: none;
     }

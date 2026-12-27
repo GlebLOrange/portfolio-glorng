@@ -4,23 +4,23 @@ Inspection snapshot of edge, CI, backups, logging, and observability for this re
 
 ## GitHub / CI/CD triggers
 
-Tests, builds, and scans run **only** after a merge from protected `dev` into `main` (fallback: any push to `main` if `dev` is missing or unprotected). Other branches have no Actions automation for those jobs. See [`.github/scripts/main_gate.sh`](../../.github/scripts/main_gate.sh).
+Pull requests into `dev` run `branch-policy`, `env-leak-guard`, and fast path-filtered checks in [`ci.yml`](../../.github/workflows/ci.yml) (`drift`, plus `backend` ruff/mypy and `frontend` lint/format/`build:check` when those paths change). Heavy builds, unit/Redis suites, security scans, OSSAR, and Docs Pages run **only** after a merge from `dev` into `main` (fallback: any push to `main` if `dev` is missing). See [`.github/scripts/main_gate.sh`](../../.github/scripts/main_gate.sh).
 
 | Area | Current posture |
 |------|-----------------|
-| **PR into `main`** | Requires head branch **`dev`** via [`branch-policy`](../../.github/workflows/branch-policy.yml) (ruleset `main-2`). No lint/test/build on the PR. |
-| **Ruleset** `main-protection` | **Active**: PR required, no force-push/delete. Does **not** require `gitleaks` or `ci-ok` on the PR (those run after merge). |
-| **Rulesets** `dev-1` / `dev-2` | **Active**: protect `dev` from deletion and force-push. |
-| **CI** [`ci.yml`](../../.github/workflows/ci.yml) | Push to `main` + main gate → lint, unit, build, redis (`nightly` via `workflow_call`), aggregator **`ci-ok`**. |
+| **PR into `dev`** | Runs [`branch-policy`](../../.github/workflows/branch-policy.yml), [`env-leak-guard`](../../.github/workflows/env-leak-guard.yml), and fast path-filtered [`ci.yml`](../../.github/workflows/ci.yml) (`ci-ok`). |
+| **PR into `main`** | Requires head branch **`dev`** via [`branch-policy`](../../.github/workflows/branch-policy.yml) and `env-leak-guard` (ruleset `main`). |
+| **Rulesets** `dev` / `main` | **Active** (declared in `config/catalog/github-policies.json`): PR required, no deletion/force-push on `main`, `env-leak-guard` + `branch-policy` required. |
+| **CI** [`ci.yml`](../../.github/workflows/ci.yml) | PR → `dev` (fast path-filtered lint/format/build) + push to `main` (post `main-gate`) / `workflow_dispatch` → full lint, build, Docker build, unit + redis (`nightly` via `workflow_call`), aggregator **`ci-ok`**. |
 | **Security** [`security.yml`](../../.github/workflows/security.yml) | Same main-gate push: gitleaks always; pip/npm audit when lockfiles change. |
 | **OSSAR** [`ossar.yml`](../../.github/workflows/ossar.yml) | Same main-gate push. |
 | **Docs Pages** [`docs-pages.yml`](../../.github/workflows/docs-pages.yml) | Same main-gate push, path-filtered. |
 | **Publish** [`publish.yml`](../../.github/workflows/publish.yml) | After a completed `ci` run on `main` only if job **`ci-ok`** conclusion is `success` (skipped gates do not publish). |
 | **ci-extended / pre-release** | `workflow_call` only; nothing calls them today (no Run button). |
-| **Sentry release** [`sentry-release.yml`](../../.github/workflows/sentry-release.yml) | **Enabled** on `v*` tags + `workflow_dispatch`; gated on `secrets.SENTRY_AUTH_TOKEN != ''` (skips cleanly until repo secrets are set). |
-| **Dependabot** | Weekly PRs; review/merge regularly. |
-| **Actions token** | Prefer `default_workflow_permissions=read`; do not let Actions approve PRs. |
-| **Full CD to VPS** | Deferred — deploy remains operator-run (`make prod` / Cloudflare overlay). |
+| **Sentry release** [`sentry-release.yml`](../../.github/workflows/sentry-release.yml) | **Enabled** on `v*` tags + `workflow_dispatch`; step-gated on `SENTRY_AUTH_TOKEN` (skips cleanly when unset; defaults to EU Sentry `https://de.sentry.io/`). |
+| **Dependabot** | Weekly PRs targeting `dev`; review/merge regularly. |
+| **Actions token** | Top-level `permissions: {}` across workflows with least-privilege job-level grants only (`packages: write` on GHCR publish job only; `pages: write` on Pages deploy job only). |
+| **Full CD to VPS** | Deferred — deploy remains operator-run (`make prod-resume-tunnel` + optional `docker-compose.ecosystem.yml`). |
 
 Workflow inventory and local test tiers: [Testing](/reference/testing). Deploy runbook: [Deployment](/operations/deployment).
 
