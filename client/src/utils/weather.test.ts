@@ -8,6 +8,7 @@ import {
   formatLiveLocalDateTime,
   formatLiveLocalTimeFromIana,
   formatLiveLocalTimeWithSecondsFromUnix,
+  formatTemp,
   formatTempC,
   isoDateTimeFromOffset,
   isValidWeatherLocationQuery,
@@ -71,8 +72,23 @@ describe("formatTempC", () => {
   });
 });
 
+describe("formatTemp", () => {
+  it("formats Celsius and converts Fahrenheit rounded to integers", () => {
+    expect(formatTemp("20", "C")).toBe("20");
+    expect(formatTemp("20", "F")).toBe("68");
+    expect(formatTemp("0", "F")).toBe("32");
+    expect(formatTemp("-18", "F")).toBe("0");
+    expect(formatTemp(undefined, "F")).toBe("—");
+  });
+});
+
 describe("weatherConditionKind", () => {
-  it("maps known wttr codes", () => {
+  it("maps Open-Meteo WMO codes and legacy wttr codes", () => {
+    expect(weatherConditionKind("0")).toBe("clear");
+    expect(weatherConditionKind("2")).toBe("partly");
+    expect(weatherConditionKind("63")).toBe("rain");
+    expect(weatherConditionKind("71")).toBe("snow");
+    expect(weatherConditionKind("95")).toBe("storm");
     expect(weatherConditionKind("113")).toBe("clear");
     expect(weatherConditionKind("296")).toBe("rain");
   });
