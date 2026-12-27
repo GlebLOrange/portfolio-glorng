@@ -152,17 +152,35 @@ backup_redis() {
   ln -sf "$(basename "$out_path")" "$out_dir/proj_portfolio_redis_latest.rdb"
 }
 
+resolve_media_volume() {
+  local cid project_name vol_name
+  cid="$(compose ps -q mongodb | head -n 1)"
+  if [[ -n "$cid" ]]; then
+    project_name="$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project"}}' "$cid" 2>/dev/null || true)"
+  fi
+  if [[ -z "${project_name:-}" ]]; then
+    project_name="$(basename "$root")"
+  fi
+  vol_name="$(docker volume ls -q \
+    --filter "label=com.docker.compose.project=${project_name}" \
+    --filter "label=com.docker.compose.volume=server_media" \
+    | head -n 1)"
+  printf '%s\n' "${vol_name:-${project_name}_server_media}"
+}
+
 backup_media() {
   local stamp="$1"
   local out_dir="$BACKUP_DIR/media"
+  local out_dir_abs media_vol
   local out_path="$out_dir/proj_portfolio_media_${stamp}.tar.gz"
   mkdir -p "$out_dir"
+  out_dir_abs="$(cd "$out_dir" && pwd -P)"
+  media_vol="$(resolve_media_volume)"
 
-  log "Backing up media volume to $out_path"
-  # Use compose so the project-prefixed volume (e.g. portfolio-glorng_server_media) is used.
-  compose run --rm --no-deps \
-    -v server_media:/data:ro \
-    -v "$out_dir:/out" \
+  log "Backing up media volume (${media_vol}) to $out_path"
+  docker run --rm \
+    -v "${media_vol}:/data:ro" \
+    -v "${out_dir_abs}:/out" \
     alpine:3.21 \
     sh -c "tar czf /out/proj_portfolio_media_${stamp}.tar.gz -C /data ."
   require_nonempty "$out_path" "Media archive"

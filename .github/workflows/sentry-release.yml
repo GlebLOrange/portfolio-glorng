@@ -37,6 +37,7 @@ jobs:
         env:
           VITE_PUBLIC_ORIGIN: ${{ vars.VITE_PUBLIC_ORIGIN || 'https://gleblorange.online' }}
           VITE_PUBLIC_SURFACE: ${{ vars.VITE_PUBLIC_SURFACE || 'resume' }}
+          SENTRY_URL: ${{ vars.SENTRY_URL || 'https://de.sentry.io/' }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
           SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
