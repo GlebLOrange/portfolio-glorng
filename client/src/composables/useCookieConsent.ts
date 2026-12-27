@@ -8,6 +8,7 @@ import { isFirebaseAnalyticsEnabled } from "@/constants/firebase";
 import { isSentryEnabled } from "@/constants/sentry";
 import { captureClientError } from "@/instrument";
 import router from "@/router";
+import { isResumeSurface } from "@/utils/publicSurface";
 
 let hasLoadedFirebaseAnalytics = false;
 let hasLoadedSentry = false;
@@ -137,8 +138,9 @@ export function setupCookieConsent(app?: App): void {
   const preferenceSections = [
     {
       title: "Strictly necessary",
-      description:
-        "These cookies are essential for the site to function (authentication, session management).",
+      description: isResumeSurface
+        ? "These cookies are essential for the site to function (storing your cookie preferences)."
+        : "These cookies are essential for the site to function (authentication, session management, and cookie preferences).",
       linkedCategory: "necessary",
     },
     ...(isFirebaseAnalyticsEnabled
