@@ -27,3 +27,9 @@ export const DEFAULT_WEATHER_LOCATION = {
 export const MAX_SAVED_WEATHER_LOCATIONS = 8;
 
 export const MAX_WEATHER_LOCATION_QUERY_LENGTH = 100;
+
+export const MIN_WEATHER_QUERY_LENGTH = 2;
+
+export type WeatherTempUnit = "C" | "F";
+
+export const WEATHER_TEMP_UNIT_KEY = "glorng-weather-temp-unit";

@@ -2,15 +2,14 @@
 import { computed, onMounted, ref } from "vue";
 
 import AdminDataTable from "@/components/admin/AdminDataTable.vue";
-import AdminListFooter from "@/components/admin/AdminListFooter.vue";
-import AdminListSkeleton from "@/components/admin/AdminListSkeleton.vue";
 import AdminSortableTh from "@/components/admin/AdminSortableTh.vue";
 import QrLibraryListItem from "@/components/admin/QrLibraryListItem.vue";
 import PageShell from "@/components/layout/PageShell.vue";
-import ToolLayout from "@/components/layout/ToolLayout.vue";
 import ItemCard from "@/components/tools/ItemCard.vue";
 import QrGeneratorPanel from "@/components/tools/QrGeneratorPanel.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
+import ListPaginationFooter from "@/components/ui/ListPaginationFooter.vue";
+import ListSkeleton from "@/components/ui/ListSkeleton.vue";
 import { ADMIN_TH_CLASS } from "@/constants/adminDataTable";
 import { useClipboard } from "@/composables/useClipboard";
 import { useQrLibrary } from "@/composables/useQrLibrary";
@@ -25,6 +24,7 @@ const panel = ref<{
 const deletingId = ref<number | null>(null);
 
 const {
+  isLocalMode,
   canReadLibrary,
   canWriteLibrary,
   loadOne,
@@ -82,53 +82,69 @@ onMounted(() => {
     back-to="/tools"
     body-width="column"
   >
-    <ToolLayout>
-      <div class="flex w-full min-w-0 flex-col gap-6 self-stretch">
-        <ItemCard size="lg">
-          <QrGeneratorPanel ref="panel" @saved="onSaved" />
-        </ItemCard>
+    <div class="flex w-full min-w-0 flex-col gap-6">
+      <ItemCard size="lg">
+        <QrGeneratorPanel ref="panel" @saved="onSaved" />
+      </ItemCard>
 
-        <section
-          v-if="canReadLibrary"
-          class="w-full min-w-0 self-stretch"
-          aria-label="saved QR codes"
-        >
-          <AdminListSkeleton v-if="listLoading && items.length === 0" />
-          <EmptyState
-            v-else-if="!listLoading && items.length === 0"
-            description="no saved QR codes yet. generate one and save it."
-          />
-          <div v-else class="w-full min-w-0 self-stretch">
-            <AdminDataTable table-label="saved QR codes">
-              <template #header>
-                <th :class="ADMIN_TH_CLASS" scope="col">preview</th>
-                <th :class="ADMIN_TH_CLASS" scope="col">label</th>
-                <th :class="ADMIN_TH_CLASS" scope="col">content</th>
-                <th :class="ADMIN_TH_CLASS" scope="col">level</th>
-                <AdminSortableTh
-                  label="updated"
-                  :direction="updatedAriaSort"
-                  @sort="toggleUpdatedSort"
-                />
-                <th :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">actions</th>
-              </template>
-              <QrLibraryListItem
-                v-for="item in items"
-                :key="item.id"
-                :item="item"
-                :can-write="canWriteLibrary"
-                :deleting="deleting && deletingId === item.id"
-                @select="selectSaved(item)"
-                @copy="copySaved(item)"
-                @delete="deleteSaved(item.id)"
+      <section
+        v-if="canReadLibrary"
+        class="flex w-full min-w-0 flex-col gap-3"
+        aria-labelledby="saved-qr-heading"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="saved-qr-heading" class="m-0 text-sm font-semibold text-surface-sage">
+            saved qr codes
+          </h2>
+          <span
+            v-if="isLocalMode"
+            class="rounded-md bg-surface-card px-2 py-0.5 font-data text-xs text-surface-muted"
+          >
+            stored in this browser
+          </span>
+        </div>
+
+        <ListSkeleton
+          v-if="listLoading && items.length === 0"
+          :rows="3"
+          label="Loading saved QR codes"
+          row-class="h-14"
+        />
+        <EmptyState
+          v-else-if="!listLoading && items.length === 0"
+          description="no saved QR codes yet. generate one and save it."
+        />
+        <div v-else class="w-full min-w-0 self-stretch">
+          <AdminDataTable table-label="saved QR codes">
+            <template #header>
+              <th :class="ADMIN_TH_CLASS" scope="col">preview</th>
+              <th :class="ADMIN_TH_CLASS" scope="col">label</th>
+              <th :class="ADMIN_TH_CLASS" scope="col">content</th>
+              <th :class="ADMIN_TH_CLASS" scope="col">level</th>
+              <AdminSortableTh
+                label="updated"
+                :direction="updatedAriaSort"
+                @sort="toggleUpdatedSort"
               />
-            </AdminDataTable>
-          </div>
-        </section>
-      </div>
-    </ToolLayout>
+              <th :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">actions</th>
+            </template>
+            <QrLibraryListItem
+              v-for="item in items"
+              :key="item.id"
+              :item="item"
+              :can-write="canWriteLibrary"
+              :deleting="deleting && deletingId === item.id"
+              @select="selectSaved(item)"
+              @copy="copySaved(item)"
+              @delete="deleteSaved(item.id)"
+            />
+          </AdminDataTable>
+        </div>
+      </section>
+    </div>
+
     <template #footer>
-      <AdminListFooter
+      <ListPaginationFooter
         v-if="canReadLibrary && items.length > 0"
         :total="total"
         :page="page"

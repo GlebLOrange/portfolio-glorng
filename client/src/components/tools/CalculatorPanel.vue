@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
+import CloseIcon from "@/components/icons/CloseIcon.vue";
 import KeyGlyphIcon from "@/components/icons/KeyGlyphIcon.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
+import IconCopyButton from "@/components/ui/IconCopyButton.vue";
 import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
+import { useClipboard } from "@/composables/useClipboard";
 import { useNotify } from "@/composables/useNotify";
 import type { CalculatorOp, CalculatorRequest, CalculatorResponse } from "@/types";
 
@@ -16,6 +19,7 @@ const justEvaluated = ref(false);
 /** True once the user edited the RHS after the last operator (digits / decimal / ±). */
 const rhsTyped = ref(false);
 const { run: runEval, loading } = useApiAction();
+const { copy } = useClipboard();
 const { toast } = useNotify();
 
 const NUMBER_ROWS: { digits: string[]; op: CalculatorOp }[] = [
@@ -23,6 +27,13 @@ const NUMBER_ROWS: { digits: string[]; op: CalculatorOp }[] = [
   { digits: ["4", "5", "6"], op: "*" },
   { digits: ["1", "2", "3"], op: "-" },
 ];
+
+const DISPLAY_OP: Record<CalculatorOp, string> = {
+  "/": "÷",
+  "*": "×",
+  "-": "−",
+  "+": "+",
+};
 
 function isOperator(val: string): val is CalculatorOp {
   return val === "+" || val === "-" || val === "*" || val === "/";
@@ -36,7 +47,13 @@ function formatDisplay(value: number): string {
   return value.toFixed(10).replace(/\.?0+$/, "");
 }
 
+function formatTape(a: string, op: CalculatorOp, b?: string): string {
+  const sym = DISPLAY_OP[op];
+  return b !== undefined ? `${a} ${sym} ${b}` : `${a} ${sym}`;
+}
+
 const tapeLine = computed(() => tape.value || "\u00a0");
+const canCopyResult = computed(() => entry.value !== "Error" && Boolean(entry.value));
 
 async function evaluatePair(a: string, op: CalculatorOp, b: string): Promise<number | null> {
   const leftTrimmed = a.trim();
@@ -95,7 +112,7 @@ async function handleEquals(): Promise<void> {
   const a = left.value;
   const op = operator.value;
   const b = entry.value;
-  tape.value = `${a} ${op} ${b}`;
+  tape.value = formatTape(a, op, b);
 
   const result = await runEval(() => evaluatePair(a, op, b), {
     errorMessage: "Calculation failed",
@@ -115,7 +132,6 @@ async function handleEquals(): Promise<void> {
   operator.value = null;
   justEvaluated.value = true;
   rhsTyped.value = false;
-  // ponytail: tape stays after equals until clear / new entry resets it
 }
 
 function handleDigit(val: string): void {
@@ -172,7 +188,7 @@ async function handleOperator(val: CalculatorOp): Promise<void> {
   // Consecutive operators: replace pending op only (no API).
   if (left.value != null && operator.value != null && !rhsTyped.value) {
     operator.value = val;
-    tape.value = `${left.value} ${val}`;
+    tape.value = formatTape(left.value, val);
     justEvaluated.value = false;
     return;
   }
@@ -182,7 +198,7 @@ async function handleOperator(val: CalculatorOp): Promise<void> {
     const a = left.value;
     const op = operator.value;
     const b = entry.value;
-    tape.value = `${a} ${op} ${b}`;
+    tape.value = formatTape(a, op, b);
 
     const result = await runEval(() => evaluatePair(a, op, b), {
       errorMessage: "Calculation failed",
@@ -200,7 +216,7 @@ async function handleOperator(val: CalculatorOp): Promise<void> {
     const formatted = formatDisplay(result);
     left.value = formatted;
     operator.value = val;
-    tape.value = `${formatted} ${val}`;
+    tape.value = formatTape(formatted, val);
     entry.value = "0";
     rhsTyped.value = false;
     justEvaluated.value = false;
@@ -209,7 +225,7 @@ async function handleOperator(val: CalculatorOp): Promise<void> {
 
   left.value = entry.value;
   operator.value = val;
-  tape.value = `${entry.value} ${val}`;
+  tape.value = formatTape(entry.value, val);
   entry.value = "0";
   rhsTyped.value = false;
   justEvaluated.value = false;
@@ -249,7 +265,21 @@ function buttonAriaLabel(val: string): string | undefined {
   return OPERATOR_LABELS[val];
 }
 
-function onKeypadKeydown(event: KeyboardEvent): void {
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+}
+
+function handleKeydown(event: KeyboardEvent): void {
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (isEditableTarget(event.target)) return;
+
+  // Let native button activation work on Enter when a non-calculator control or keypad button has focus.
+  if (event.key === "Enter" && event.target instanceof HTMLButtonElement) {
+    return;
+  }
+
   if (event.key === "Escape") {
     event.preventDefault();
     clear();
@@ -287,34 +317,54 @@ function onKeypadKeydown(event: KeyboardEvent): void {
     void handleInput(event.key);
   }
 }
+
+function copyResult(): void {
+  if (!canCopyResult.value) return;
+  void copy(entry.value);
+}
+
+onMounted(() => {
+  window.addEventListener("keydown", handleKeydown);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", handleKeydown);
+});
 </script>
 
 <template>
   <div class="w-full min-w-0">
     <div
-      class="mb-2 rounded-lg bg-surface-dark px-3 py-2 text-right"
+      class="mb-2 rounded-lg bg-surface-dark px-3 py-2"
       role="status"
       aria-live="polite"
       aria-atomic="true"
     >
-      <div class="h-5 text-xs text-surface-mid tabular-nums" aria-hidden="true">
-        {{ tapeLine }}
+      <div class="flex items-center justify-between gap-2">
+        <IconCopyButton
+          quiet
+          aria-label="copy result"
+          :disabled="!canCopyResult"
+          class="-ml-1.5"
+          @click="copyResult"
+        />
+        <div
+          class="min-w-0 flex-1 truncate text-right text-xs text-surface-mid tabular-nums"
+          aria-hidden="true"
+        >
+          {{ tapeLine }}
+        </div>
       </div>
-      <div class="text-2xl font-bold text-surface-light font-data tabular-nums">
+      <div
+        class="overflow-x-auto whitespace-nowrap text-right text-2xl font-bold text-surface-light font-data tabular-nums transition-opacity duration-150"
+        :class="loading ? 'opacity-60' : 'opacity-100'"
+      >
         <span class="sr-only">Result: </span>
         {{ entry }}
       </div>
     </div>
 
-    <!-- Keypad shell owns digit/operator shortcuts; inner keys stay real buttons. -->
-    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
-    <div
-      class="tool-grid rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
-      tabindex="0"
-      role="group"
-      aria-label="calculator keypad"
-      @keydown="onKeypadKeydown"
-    >
+    <div class="tool-grid rounded-lg" role="group" aria-label="calculator keypad">
       <BaseButton
         variant="ghost"
         size="lg"
@@ -324,7 +374,8 @@ function onKeypadKeydown(event: KeyboardEvent): void {
         :icon="false"
         @click="clear"
       >
-        AC
+        <CloseIcon class-name="size-4 shrink-0" />
+        <span>AC</span>
       </BaseButton>
       <BaseButton
         variant="ghost"
@@ -347,7 +398,8 @@ function onKeypadKeydown(event: KeyboardEvent): void {
         :icon="false"
         @click="backspace"
       >
-        delete
+        <KeyGlyphIcon glyph="⌫" class-name="size-5" />
+        <span>delete</span>
       </BaseButton>
 
       <template v-for="row in NUMBER_ROWS" :key="row.op">
@@ -375,7 +427,7 @@ function onKeypadKeydown(event: KeyboardEvent): void {
           :icon="false"
           @click="handleInput(row.op)"
         >
-          <KeyGlyphIcon :glyph="row.op" class-name="size-5" />
+          <KeyGlyphIcon :glyph="DISPLAY_OP[row.op]" class-name="size-5" />
           <span class="sr-only">{{ buttonAriaLabel(row.op) }}</span>
         </BaseButton>
       </template>

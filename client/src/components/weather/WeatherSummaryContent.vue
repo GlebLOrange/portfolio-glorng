@@ -8,8 +8,9 @@ import WeatherConditionIcon from "@/components/weather/WeatherConditionIcon.vue"
 import { useLiveLocalTime } from "@/composables/useLiveLocalTime";
 import { useWeatherConfig } from "@/composables/useWeatherConfig";
 import { useWeatherLookup } from "@/composables/useWeatherLookup";
+import type { WeatherTempUnit } from "@/constants/weather";
 import {
-  formatTempC,
+  formatTemp,
   weatherConditionKind,
   weatherIanaTimezone,
   weatherLocationLabel,
@@ -19,12 +20,14 @@ import {
 const props = withDefaults(
   defineProps<{
     query?: string;
+    unit?: WeatherTempUnit;
     interactive?: boolean;
     align?: "left" | "center" | "right";
     dense?: boolean;
   }>(),
   {
     query: "",
+    unit: "C",
     interactive: false,
     align: "left",
     dense: false,
@@ -82,7 +85,30 @@ const locationLabel = computed(() => (weather.value ? weatherLocationLabel(weath
 
 const currentCondition = computed(() => weather.value?.current_condition?.[0]);
 
-const temperature = computed(() => formatTempC(currentCondition.value?.temp_C));
+const temperature = computed(() => formatTemp(currentCondition.value?.temp_C, props.unit));
+const unitSymbol = computed(() => (props.unit === "F" ? "°F" : "°C"));
+
+const feelsLike = computed(() => {
+  const raw = currentCondition.value?.FeelsLikeC;
+  if (raw == null || raw.trim() === "") return "";
+  return formatTemp(raw, props.unit);
+});
+
+const secondaryMetrics = computed(() => {
+  const parts: string[] = [];
+  if (feelsLike.value && feelsLike.value !== "—") {
+    parts.push(`feels ${feelsLike.value}°`);
+  }
+  const humidity = currentCondition.value?.humidity?.trim();
+  if (humidity) {
+    parts.push(`${humidity}%`);
+  }
+  const wind = currentCondition.value?.windspeedKmph?.trim();
+  if (wind) {
+    parts.push(`${wind} km/h`);
+  }
+  return parts.join(" · ");
+});
 
 const conditionText = computed(() => currentCondition.value?.weatherDesc?.[0]?.value ?? "");
 
@@ -91,7 +117,8 @@ const weatherKind = computed(() =>
 );
 
 const conditionsAriaLabel = computed(() => {
-  const parts = [`${temperature.value} degrees Celsius`, locationLabel.value];
+  const unitName = props.unit === "F" ? "Fahrenheit" : "Celsius";
+  const parts = [`${temperature.value} degrees ${unitName}`, locationLabel.value];
   if (conditionText.value) {
     parts.push(conditionText.value);
   }
@@ -147,7 +174,7 @@ onMounted(async () => {
       <p :class="temperatureClass" aria-hidden="true">
         <span>{{ temperature }}</span><span
           class="ml-0.5 text-sm font-semibold text-accent-coral/80"
-          >°C</span
+          >{{ unitSymbol }}</span
         >
       </p>
       <template v-if="dense">
@@ -161,6 +188,12 @@ onMounted(async () => {
               class-name="size-3.5 inline-block align-[-0.125em] shrink-0"
             />
             <span v-if="conditionText" class="truncate">{{ conditionText }}</span>
+          </p>
+          <p
+            v-if="secondaryMetrics"
+            class="max-w-full truncate text-[0.7rem] text-surface-muted tabular-nums"
+          >
+            {{ secondaryMetrics }}
           </p>
           <p
             class="flex max-w-full min-w-0 items-center gap-1 text-xs text-surface-light"

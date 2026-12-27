@@ -1,40 +1,67 @@
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import httpx
 import pytest
 from httpx import AsyncClient
 
 from app.core.security import create_access_token
 from app.db.registry import DatabaseRegistry
-from app.services.weather import TimezoneInfo, enrich_weather_timezone
-from app.services.world_time import WorldTimePayload
+from app.services.weather import OPEN_METEO_FORECAST_URL, OPEN_METEO_GEOCODING_URL
 from tests.factories import create_user
 
-WEATHER_PAYLOAD = {
-    "current_condition": [
+GEOCODE_LONDON = {
+    "results": [
         {
-            "temp_C": "20",
-            "humidity": "50",
-            "windspeedKmph": "10",
-            "localObsDateTime": "2026-06-06 01:00 PM",
+            "name": "London",
+            "country": "United Kingdom",
+            "latitude": 51.5085,
+            "longitude": -0.1257,
         }
-    ],
-    "nearest_area": [
-        {
-            "areaName": [{"value": "London"}],
-            "country": [{"value": "United Kingdom"}],
-        }
-    ],
-    "time_zone": [{"utcOffset": "+1.0"}],
+    ]
+}
+
+FORECAST_LONDON = {
+    "latitude": 51.5085,
+    "longitude": -0.1257,
+    "timezone": "Europe/London",
+    "timezone_abbreviation": "BST",
+    "utc_offset_seconds": 3600,
+    "current": {
+        "time": "2026-06-06T13:00",
+        "temperature_2m": 20.4,
+        "apparent_temperature": 19.1,
+        "relative_humidity_2m": 50,
+        "weather_code": 2,
+        "wind_speed_10m": 10.2,
+    },
 }
 
 
-def _mock_weather_client(payload: dict | None = None) -> MagicMock:
-    mock_response = MagicMock()
-    mock_response.status_code = 200
-    mock_response.json.return_value = payload or WEATHER_PAYLOAD
+def _mock_open_meteo_client(
+    *,
+    geocode_payload: dict[str, Any] | None = None,
+    forecast_payload: dict[str, Any] | None = None,
+    geocode_status: int = 200,
+    forecast_status: int = 200,
+) -> MagicMock:
+    geo_body = GEOCODE_LONDON if geocode_payload is None else geocode_payload
+    fc_body = FORECAST_LONDON if forecast_payload is None else forecast_payload
+
+    async def _fake_get(url: str, **_kwargs: Any) -> MagicMock:
+        resp = MagicMock()
+        if url == OPEN_METEO_GEOCODING_URL:
+            resp.status_code = geocode_status
+            resp.json.return_value = geo_body
+        elif url == OPEN_METEO_FORECAST_URL:
+            resp.status_code = forecast_status
+            resp.json.return_value = fc_body
+        else:
+            raise AssertionError(f"Unexpected upstream URL: {url}")
+        return resp
 
     mock_client = MagicMock()
-    mock_client.get = AsyncMock(return_value=mock_response)
+    mock_client.get = AsyncMock(side_effect=_fake_get)
     mock_client.__aenter__ = AsyncMock(return_value=mock_client)
     mock_client.__aexit__ = AsyncMock(return_value=None)
     return mock_client
@@ -48,29 +75,73 @@ async def test_weather_lookup_invalid_city(client: AsyncClient) -> None:
 
 
 @pytest.mark.asyncio
-async def test_weather_lookup_public(client: AsyncClient) -> None:
+async def test_weather_lookup_public_open_meteo(client: AsyncClient) -> None:
+    mock_client = _mock_open_meteo_client()
     with patch(
         "app.services.weather.httpx.AsyncClient",
-        return_value=_mock_weather_client({"current_condition": [{"temp_C": "20"}]}),
+        return_value=mock_client,
     ):
         resp = await client.get("/api/weather/lookup/London")
 
     assert resp.status_code == 200
-    assert resp.json()["current_condition"][0]["temp_C"] == "20"
+    body = resp.json()
+    cond = body["current_condition"][0]
+    assert cond["temp_C"] == "20"
+    assert cond["FeelsLikeC"] == "19"
+    assert cond["humidity"] == "50"
+    assert cond["windspeedKmph"] == "10"
+    assert cond["weatherCode"] == "2"
+    assert cond["weatherDesc"] == [{"value": "Partly cloudy"}]
+    assert body["nearest_area"][0]["areaName"] == [{"value": "London"}]
+    assert body["nearest_area"][0]["country"] == [{"value": "United Kingdom"}]
+    assert body["time_zone"][0]["timezone"] == "Europe/London"
+    assert isinstance(body["time_zone"][0]["unixtime"], int)
 
 
 @pytest.mark.asyncio
-async def test_weather_lookup_coords(client: AsyncClient) -> None:
+async def test_weather_lookup_unknown_city_returns_404(client: AsyncClient) -> None:
+    mock_client = _mock_open_meteo_client(geocode_payload={"results": []})
     with patch(
         "app.services.weather.httpx.AsyncClient",
-        return_value=_mock_weather_client(),
-    ) as mock_cls:
+        return_value=mock_client,
+    ):
+        resp = await client.get("/api/weather/lookup/NoSuchCityXYZ")
+
+    assert resp.status_code == 404
+    assert "not found" in resp.json()["detail"].lower()
+
+
+@pytest.mark.asyncio
+async def test_weather_lookup_coords_skips_geocoding(client: AsyncClient) -> None:
+    mock_client = _mock_open_meteo_client()
+    with patch(
+        "app.services.weather.httpx.AsyncClient",
+        return_value=mock_client,
+    ):
         resp = await client.get("/api/weather/lookup/51.1000,17.0333")
 
     assert resp.status_code == 200
-    mock_cls.return_value.get.assert_awaited_once()
-    call_args = mock_cls.return_value.get.await_args
-    assert "@51.1000,17.0333" in call_args.args[0]
+    mock_client.get.assert_awaited_once()
+    call_args = mock_client.get.await_args
+    assert call_args.args[0] == OPEN_METEO_FORECAST_URL
+    assert call_args.kwargs["params"]["latitude"] == pytest.approx(51.1)
+    assert call_args.kwargs["params"]["longitude"] == pytest.approx(17.0333)
+
+
+@pytest.mark.asyncio
+async def test_weather_lookup_timeout_returns_504(client: AsyncClient) -> None:
+    mock_client = MagicMock()
+    mock_client.get = AsyncMock(side_effect=httpx.ReadTimeout("timeout"))
+    mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+    mock_client.__aexit__ = AsyncMock(return_value=None)
+
+    with patch(
+        "app.services.weather.httpx.AsyncClient",
+        return_value=mock_client,
+    ):
+        resp = await client.get("/api/weather/lookup/51.10,17.03")
+
+    assert resp.status_code == 504
 
 
 @pytest.mark.asyncio
@@ -114,7 +185,7 @@ async def test_weather_config(client: AsyncClient) -> None:
 async def test_weather_location_crud(auth_client: AsyncClient) -> None:
     with patch(
         "app.services.weather.httpx.AsyncClient",
-        return_value=_mock_weather_client(),
+        return_value=_mock_open_meteo_client(),
     ):
         create_resp = await auth_client.post(
             "/api/weather/locations",
@@ -142,7 +213,7 @@ async def test_weather_location_crud(auth_client: AsyncClient) -> None:
 async def test_weather_location_cannot_delete_default(auth_client: AsyncClient) -> None:
     with patch(
         "app.services.weather.httpx.AsyncClient",
-        return_value=_mock_weather_client(),
+        return_value=_mock_open_meteo_client(),
     ):
         create_resp = await auth_client.post(
             "/api/weather/locations",
@@ -166,7 +237,7 @@ async def test_weather_location_cannot_delete_default(auth_client: AsyncClient) 
 async def test_weather_location_duplicate(auth_client: AsyncClient) -> None:
     with patch(
         "app.services.weather.httpx.AsyncClient",
-        return_value=_mock_weather_client(),
+        return_value=_mock_open_meteo_client(),
     ):
         first = await auth_client.post(
             "/api/weather/locations",
@@ -205,7 +276,7 @@ async def test_weather_location_delete_other_user_forbidden(
 
     with patch(
         "app.services.weather.httpx.AsyncClient",
-        return_value=_mock_weather_client(),
+        return_value=_mock_open_meteo_client(),
     ):
         create_resp = await client.post(
             "/api/weather/locations",
@@ -220,121 +291,3 @@ async def test_weather_location_delete_other_user_forbidden(
             headers={"Authorization": f"Bearer {other_token}"},
         )
         assert delete_resp.status_code == 404
-
-
-@pytest.mark.asyncio
-async def test_enrich_weather_timezone_adds_world_time_fields() -> None:
-    payload = {
-        "nearest_area": [{"latitude": "51.100", "longitude": "17.033"}],
-        "current_condition": [{"temp_C": "16"}],
-    }
-    world_time = WorldTimePayload(
-        timezone="Europe/Warsaw",
-        datetime="2026-06-07T14:00:00+02:00",
-        utc_datetime="2026-06-07T12:00:00+00:00",
-        utc_offset="+02:00",
-        unixtime=1_780_833_600,
-        dst=True,
-        abbreviation="CEST",
-    )
-    with (
-        patch(
-            "app.services.weather._resolve_timezone_info",
-            new=AsyncMock(
-                return_value=TimezoneInfo(iana="Europe/Warsaw", offset_hours=2.0),
-            ),
-        ),
-        patch(
-            "app.services.weather.WorldTimeService.fetch_timezone_time",
-            new=AsyncMock(return_value=world_time),
-        ),
-    ):
-        result = await enrich_weather_timezone(payload)
-
-    zone = result["time_zone"][0]
-    assert zone["utcOffset"] == "+2.0"
-    assert zone["timezone"] == "Europe/Warsaw"
-    assert zone["unixtime"] == 1_780_833_600
-
-
-@pytest.mark.asyncio
-async def test_enrich_weather_timezone_fallback_when_world_time_fails() -> None:
-    payload = {
-        "nearest_area": [{"latitude": "51.100", "longitude": "17.033"}],
-        "current_condition": [{"temp_C": "16"}],
-    }
-    with (
-        patch(
-            "app.services.weather._resolve_timezone_info",
-            new=AsyncMock(
-                return_value=TimezoneInfo(iana="Europe/Warsaw", offset_hours=2.0),
-            ),
-        ),
-        patch(
-            "app.services.weather.WorldTimeService.fetch_timezone_time",
-            new=AsyncMock(return_value=None),
-        ),
-    ):
-        result = await enrich_weather_timezone(payload)
-
-    assert result["time_zone"] == [{"utcOffset": "+2.0"}]
-
-
-@pytest.mark.asyncio
-async def test_enrich_weather_timezone_reenriches_incomplete_wttr_zone() -> None:
-    payload = {
-        "time_zone": [{"utcOffset": "+1.0", "unixtime": 1_749_300_000}],
-        "nearest_area": [{"latitude": "51.100", "longitude": "17.033"}],
-    }
-    world_time = WorldTimePayload(
-        timezone="Europe/Warsaw",
-        datetime="2026-06-07T14:00:00+02:00",
-        utc_datetime="2026-06-07T12:00:00+00:00",
-        utc_offset="+02:00",
-        unixtime=1_780_833_600,
-        dst=True,
-        abbreviation="CEST",
-    )
-    with (
-        patch(
-            "app.services.weather._resolve_timezone_info",
-            new=AsyncMock(
-                return_value=TimezoneInfo(iana="Europe/Warsaw", offset_hours=2.0),
-            ),
-        ) as mock_resolve,
-        patch(
-            "app.services.weather.WorldTimeService.fetch_timezone_time",
-            new=AsyncMock(return_value=world_time),
-        ),
-    ):
-        result = await enrich_weather_timezone(payload)
-
-    mock_resolve.assert_awaited_once()
-    zone = result["time_zone"][0]
-    assert zone["utcOffset"] == "+2.0"
-    assert zone["timezone"] == "Europe/Warsaw"
-    assert zone["unixtime"] == 1_780_833_600
-
-
-@pytest.mark.asyncio
-async def test_enrich_weather_timezone_skips_when_fully_enriched() -> None:
-    payload = {
-        "time_zone": [
-            {
-                "utcOffset": "+2.0",
-                "timezone": "Europe/Warsaw",
-                "unixtime": 1_749_300_000,
-            }
-        ],
-        "nearest_area": [{"latitude": "51.100", "longitude": "17.033"}],
-    }
-    with patch(
-        "app.services.weather._resolve_timezone_info",
-        new=AsyncMock(
-            return_value=TimezoneInfo(iana="Europe/Warsaw", offset_hours=9.0),
-        ),
-    ) as mock_resolve:
-        result = await enrich_weather_timezone(payload)
-
-    assert result["time_zone"][0]["unixtime"] == 1_749_300_000
-    mock_resolve.assert_not_awaited()

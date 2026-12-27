@@ -1,23 +1,24 @@
 <script setup lang="ts">
-import { ADMIN_TH_CLASS } from "@/constants/adminDataTable";
 import { computed, onMounted } from "vue";
 
 import AdminDataTable from "@/components/admin/AdminDataTable.vue";
-import AdminListFooter from "@/components/admin/AdminListFooter.vue";
-import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
+import CloseIcon from "@/components/icons/CloseIcon.vue";
 import RecipeCard from "@/components/recipes/RecipeCard.vue";
 import RecipeCookMode from "@/components/recipes/RecipeCookMode.vue";
 import RecipeDetailDrawer from "@/components/recipes/RecipeDetailDrawer.vue";
 import RecipeFilters from "@/components/recipes/RecipeFilters.vue";
 import RecipeFormDrawer from "@/components/recipes/RecipeFormDrawer.vue";
-import CloseIcon from "@/components/icons/CloseIcon.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
+import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
+import ListPaginationFooter from "@/components/ui/ListPaginationFooter.vue";
+import ListSkeleton from "@/components/ui/ListSkeleton.vue";
 import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
 import { usePermissions } from "@/composables/usePermissions";
 import { useRecipes } from "@/composables/useRecipes";
 import { useScrollListFingerprint } from "@/composables/useScrollListFingerprint";
+import { ADMIN_TH_CLASS } from "@/constants/adminDataTable";
 import type { Recipe } from "@/types";
 
 const { can } = usePermissions();
@@ -25,6 +26,7 @@ const canWrite = computed(() => can("recipes", "write"));
 
 const {
   recipes,
+  recipeTags,
   search,
   tag,
   sort,
@@ -48,6 +50,7 @@ const {
   formTitle,
   deleteConfirmMessage,
   loadRecipes,
+  loadRecipeTags,
   openDetail,
   closeDetail,
   openCookMode,
@@ -67,6 +70,7 @@ useScrollListFingerprint(
 );
 
 onMounted(async () => {
+  void loadRecipeTags();
   await loadRecipes();
   await tryOpenFromQuery();
 });
@@ -101,31 +105,20 @@ const emptyDescription = computed(() => {
 </script>
 
 <template>
-  <RecipeFilters v-model:search="search" v-model:sort="sort">
+  <RecipeFilters v-model:search="search" v-model:sort="sort" v-model:tag="tag" :tags="recipeTags">
     <template v-if="canWrite" #actions>
       <ToolbarPillButton action="create" class="w-auto" :disabled="listLoading" @click="openCreate">
         recipe
       </ToolbarPillButton>
     </template>
 
-    <div
+    <ListSkeleton
       v-if="listLoading"
-      class="flex flex-col gap-1"
-      aria-busy="true"
-      aria-label="loading recipes"
-    >
-      <div
-        v-for="i in 6"
-        :key="i"
-        class="box-border w-full rounded-lg border border-transparent bg-surface-card px-2"
-      >
-        <div class="flex h-10 items-center gap-2">
-          <div class="size-6 shrink-0 animate-pulse rounded bg-surface-border/40" />
-          <div class="h-3 w-2/3 animate-pulse rounded bg-surface-border/40" />
-        </div>
-        <div class="mb-1.5 h-3 w-1/2 animate-pulse rounded bg-surface-border/30" />
-      </div>
-    </div>
+      :rows="6"
+      label="loading recipes"
+      row-class="h-14"
+      gap-class="space-y-1.5"
+    />
 
     <ErrorState v-else-if="listError" :message="listError" show-retry @retry="loadRecipes" />
 
@@ -135,7 +128,9 @@ const emptyDescription = computed(() => {
           <template #header>
             <th :class="ADMIN_TH_CLASS" scope="col">title</th>
             <th :class="ADMIN_TH_CLASS" scope="col">meta</th>
-            <th :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">actions</th>
+            <th v-if="canWrite" :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">
+              actions
+            </th>
           </template>
           <RecipeCard
             v-for="recipe in recipes"
@@ -152,7 +147,7 @@ const emptyDescription = computed(() => {
 
     <EmptyState v-else :description="emptyDescription">
       <template v-if="hasFilters" #action>
-        <BaseButton variant="ghost" size="sm" class="gap-1.5" @click="clearFilters">
+        <BaseButton variant="ghost" size="sm" :icon="false" class="gap-1.5" @click="clearFilters">
           <CloseIcon class-name="size-4 shrink-0" />
           clear filters
         </BaseButton>
@@ -181,7 +176,7 @@ const emptyDescription = computed(() => {
     @cook="openCookMode"
   />
 
-  <AdminListFooter
+  <ListPaginationFooter
     v-if="showRecipesPager"
     :count-label="recipeCountLabel"
     :total="total"

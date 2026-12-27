@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends
 
 from app.core.rate_limit import rate_limit_api
+from app.core.tool_visibility import require_public_tool_enabled
 from app.schemas.password_generator import (
     PasswordGeneratorRequest,
     PasswordGeneratorResponse,
@@ -12,7 +13,10 @@ from app.services.password_generator import generate_password
 router = APIRouter(
     prefix="/password-generator",
     tags=["password-generator"],
-    dependencies=[Depends(rate_limit_api)],
+    dependencies=[
+        Depends(require_public_tool_enabled("password-generator")),
+        Depends(rate_limit_api),
+    ],
 )
 
 

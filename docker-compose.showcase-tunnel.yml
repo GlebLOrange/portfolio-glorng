@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-go/refs/heads/main/schema/compose-spec.json
+# Managed showcase behind Cloudflare Tunnel (cloudflared) on host loopback.
+# Pairs PUBLIC_SURFACE=managed + VITE_PUBLIC_SURFACE=managed with the wave-scoped
+# nginx/locations.showcase.conf allowlist and swarm-board /api/public/portfolio-tools.
+# Fails closed to resume-only until swarm-board switches surface to showcase.
+services:
+  server:
+    environment:
+      PUBLIC_SURFACE: managed
+  client:
+    build:
+      args:
+        VITE_PUBLIC_SURFACE: managed
+  nginx:
+    volumes:
+      - ./nginx/nginx.prod.resume.tunnel.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/locations.showcase.conf:/etc/nginx/locations.conf:ro
+      - ./nginx/cloudflare_tunnel_real_ip.conf:/etc/nginx/cloudflare_tunnel_real_ip.conf:ro
+      - ./nginx/proxy_params.tunnel.conf:/etc/nginx/proxy_params.conf:ro
