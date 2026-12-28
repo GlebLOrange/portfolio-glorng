@@ -17,10 +17,14 @@ import {
 } from "@/constants/adminDataTable";
 import type { ExpenseCategory } from "@/types";
 
-const props = defineProps<{
-  expenseCategories: ExpenseCategory[];
-  editingCategoryId: number | null;
-}>();
+const props = withDefaults(
+  defineProps<{
+    canWrite?: boolean;
+    expenseCategories: ExpenseCategory[];
+    editingCategoryId: number | null;
+  }>(),
+  { canWrite: true },
+);
 
 const editingCategoryName = defineModel<string>("editingCategoryName", { required: true });
 
@@ -42,7 +46,7 @@ watch(
 );
 
 function onCategoryRowClick(category: ExpenseCategory): void {
-  if (props.editingCategoryId === category.id) return;
+  if (!props.canWrite || props.editingCategoryId === category.id) return;
   emit("startEditCategory", category);
 }
 </script>
@@ -54,11 +58,11 @@ function onCategoryRowClick(category: ExpenseCategory): void {
     <AdminDataTable table-label="expense categories">
       <template #header>
         <th :class="ADMIN_TH_CLASS" scope="col">name</th>
-        <th :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">actions</th>
+        <th v-if="canWrite" :class="[ADMIN_TH_CLASS, 'w-px text-right']" scope="col">actions</th>
       </template>
 
       <template v-for="category in expenseCategories" :key="category.id">
-        <tr v-if="editingCategoryId === category.id" :class="ADMIN_TR_CLASS">
+        <tr v-if="canWrite && editingCategoryId === category.id" :class="ADMIN_TR_CLASS">
           <td :class="ADMIN_TD_CLASS" colspan="2">
             <div class="flex min-w-0 flex-wrap items-end gap-2 py-1">
               <BaseInput
@@ -79,9 +83,9 @@ function onCategoryRowClick(category: ExpenseCategory): void {
         </tr>
         <AdminDataRow
           v-else
-          interactive
-          nested-interactive
-          :col-span="2"
+          :interactive="canWrite"
+          :nested-interactive="canWrite"
+          :col-span="canWrite ? 2 : 1"
           @click="onCategoryRowClick(category)"
         >
           <th :class="ADMIN_TH_ROW_CLASS" scope="row">
@@ -89,7 +93,7 @@ function onCategoryRowClick(category: ExpenseCategory): void {
               {{ category.name }}
             </p>
           </th>
-          <template #actions>
+          <template v-if="canWrite" #actions>
             <IconEditButton
               :aria-label="`rename ${category.name}`"
               @click="emit('startEditCategory', category)"

@@ -9,10 +9,5 @@ defineProps<{
 </script>
 
 <template>
-  <ExpenseCalculatorShell
-    tabpanel-id="expenses-tab-panel-converter"
-    tabpanel-labelled-by="expenses-tab-tab-converter"
-    :exchange-rates="exchangeRates"
-    :rates-loading="ratesLoading"
-  />
+  <ExpenseCalculatorShell :exchange-rates="exchangeRates" :rates-loading="ratesLoading" />
 </template>

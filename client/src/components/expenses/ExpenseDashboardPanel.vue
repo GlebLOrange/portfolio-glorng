@@ -72,6 +72,7 @@ defineExpose({
     class="flex flex-col gap-4 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
   >
     <ExpenseLedgerHeader
+      v-model:display-currency="displayCurrency"
       :month-label="monthLabel"
       :summary="summary"
       :expense-total="expenseTotal"
@@ -84,9 +85,8 @@ defineExpose({
       @open-activity="emit('openActivity')"
     />
 
-    <Card variant="compact" class="flex flex-col gap-2">
+    <Card v-if="canWrite" variant="compact" class="flex flex-col gap-2">
       <ExpenseQuickAdd
-        v-if="canWrite"
         ref="quickAddRef"
         v-model:category="quickAddCategory"
         v-model:product="quickAddProduct"
@@ -102,7 +102,6 @@ defineExpose({
         @submit="emit('submitQuick')"
         @smart-submit="emit('smartSubmit', $event)"
       />
-      <p v-else class="text-sm text-surface-mid">View only — you cannot add expenses.</p>
     </Card>
   </section>
 </template>

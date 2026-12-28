@@ -30,7 +30,6 @@ const formatMoney = (amount: string | number, currency: string) => `${currency} 
 const formatExpenseDate = (iso: string) => iso.slice(0, 10);
 const convertAmount = () => 0;
 const noopSort = () => "none" as const;
-const noopIndicator = () => "";
 
 describe("ExpenseRow table layout", () => {
   it("hides default web source and empty notes clutter", () => {
@@ -85,7 +84,6 @@ describe("ExpenseList desktop headers", () => {
         formatMoney,
         formatExpenseDate,
         convertAmount,
-        sortIndicator: noopIndicator,
         sortAriaSort: noopSort,
       },
     });
@@ -95,5 +93,27 @@ describe("ExpenseList desktop headers", () => {
     expect(headers.some((h) => h.includes("name"))).toBe(true);
     expect(headers.some((h) => h.includes("source"))).toBe(false);
     expect(headers.some((h) => h.includes("notes"))).toBe(false);
+  });
+
+  it("hides write actions column when canWrite is false", () => {
+    const wrapper = mount(ExpenseList, {
+      props: {
+        canWrite: false,
+        expenses: [sampleExpense],
+        loading: false,
+        monthLabel: "Sept 2026",
+        displayCurrency: "EUR",
+        exchangeRates: null,
+        formatMoney,
+        formatExpenseDate,
+        convertAmount,
+        sortAriaSort: noopSort,
+      },
+    });
+
+    const headers = wrapper.findAll("th").map((th) => th.text().toLowerCase());
+    expect(headers.some((h) => h.includes("actions"))).toBe(false);
+    expect(wrapper.find('[aria-label="edit Lunch"]').exists()).toBe(false);
+    expect(wrapper.find('[aria-label="delete Lunch"]').exists()).toBe(false);
   });
 });

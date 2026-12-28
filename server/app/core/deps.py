@@ -179,12 +179,17 @@ def require_capability(
     return _dep
 
 
-def require_expenses_enabled() -> None:
-    """Reject expenses and expense-calculator routes when the feature flag is off."""
-    from app.core.exceptions import ApiError
-    from app.core.feature_flags import is_expenses_enabled
+def require_expenses_enabled(settings: AppSettings) -> None:
+    """Reject expenses and expense-calculator routes when the feature flag is off.
 
-    if not is_expenses_enabled():
+    On ``PUBLIC_SURFACE=managed``, visibility is governed by ``swarm-board``'s
+    ``portfolio-tools.yaml`` via ``require_public_tool_enabled("expenses")``.
+    """
+    from app.core.exceptions import ApiError
+
+    if settings.is_managed_surface():
+        return
+    if not settings.EXPENSES_ENABLED:
         raise ApiError(503, "Expenses is disabled")
 
 

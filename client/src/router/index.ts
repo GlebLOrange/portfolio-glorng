@@ -485,7 +485,7 @@ router.beforeEach(async (to, _from) => {
   if (to.name === "tool-ai-chat" && !isAiChatEnabled()) {
     return { name: "tools", query: { aichat: "off" }, replace: true };
   }
-  if (!isExpensesEnabled() && to.name === "tool-expenses") {
+  if (!isManagedSurface && !isExpensesEnabled() && to.name === "tool-expenses") {
     return { name: "tools", query: { expenses: "off" }, replace: true };
   }
   const shouldResolveSession =

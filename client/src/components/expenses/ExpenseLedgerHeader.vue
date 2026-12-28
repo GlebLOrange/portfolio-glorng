@@ -4,9 +4,13 @@ import { computed } from "vue";
 import QueueIcon from "@/components/icons/QueueIcon.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
+import BaseSelect from "@/components/ui/BaseSelect.vue";
 import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
 import { Card } from "@/components/ui/card";
+import { EXPENSE_CURRENCIES, type CurrencyCode } from "@/composables/useExpenseFilters";
 import type { Expense, ExpenseSummary } from "@/types";
+
+const displayCurrency = defineModel<CurrencyCode | undefined>("displayCurrency");
 
 const props = defineProps<{
   monthLabel: string;
@@ -54,11 +58,21 @@ const totalParts = computed((): { amount: string; unit: string | null } | null =
 <template>
   <section aria-label="expense period summary">
     <Card variant="compact" class="flex flex-col gap-3">
-      <h2 class="min-w-0 text-base font-semibold text-surface-light">
-        spent on
-        <span v-if="monthLabel">{{ monthLabel }}</span>
-        <span v-else class="text-surface-mid">…</span>
-      </h2>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="min-w-0 text-base font-semibold text-surface-light">
+          spent in
+          <span v-if="monthLabel">{{ monthLabel }}</span>
+          <span v-else class="text-surface-mid">…</span>
+        </h2>
+        <BaseSelect
+          v-if="displayCurrency"
+          v-model="displayCurrency"
+          aria-label="display currency"
+          class="w-24 shrink-0"
+        >
+          <option v-for="code in EXPENSE_CURRENCIES" :key="code" :value="code">{{ code }}</option>
+        </BaseSelect>
+      </div>
 
       <div
         class="flex flex-wrap items-start justify-between gap-3 border-t border-surface-border/50 pt-3"

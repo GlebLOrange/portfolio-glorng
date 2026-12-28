@@ -8,6 +8,14 @@ import ExpenseLedgerHeader from "@/components/expenses/ExpenseLedgerHeader.vue";
 import type { ExpenseSummary } from "@/types";
 
 const expensesToolSource = readFileSync(resolve(__dirname, "../tools/ExpensesPanel.vue"), "utf8");
+const expensesPageSource = readFileSync(
+  resolve(__dirname, "../../pages/admin/tools/ExpensesTool.vue"),
+  "utf8",
+);
+const expenseCalcPanelSource = readFileSync(
+  resolve(__dirname, "./ExpenseCalculatorPanel.vue"),
+  "utf8",
+);
 
 const sampleSummary: ExpenseSummary = {
   total: "120.00",
@@ -53,6 +61,8 @@ describe("expenses layout restore", () => {
     expect(expensesToolSource).not.toMatch(/openCategoryTransactions/);
     expect(expensesToolSource).not.toMatch(/<footer/);
     expect(expensesToolSource).not.toMatch(/\+ expense/);
+    expect(expensesPageSource).not.toMatch(/ItemCard/);
+    expect(expenseCalcPanelSource).not.toMatch(/expenses-tab-panel-converter/);
   });
 
   it("keeps the converter mounted after first open as a tab panel", () => {
@@ -93,7 +103,7 @@ describe("expenses layout restore", () => {
       },
     });
 
-    expect(wrapper.text()).toContain("spent on");
+    expect(wrapper.text()).toContain("spent in");
     expect(wrapper.text()).toContain("September 2026");
     expect(wrapper.text()).toContain("total");
     expect(wrapper.text()).toContain("120.00 PLN");
@@ -129,7 +139,7 @@ describe("expenses layout restore", () => {
     });
 
     expect(wrapper.find("section[aria-label='expense period summary']").exists()).toBe(true);
-    expect(wrapper.text()).toContain("spent on");
+    expect(wrapper.text()).toContain("spent in");
     expect(wrapper.text()).toContain("this month");
   });
 });

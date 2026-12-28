@@ -4,10 +4,11 @@ import { computed } from "vue";
 import DataExtractBatchPanel from "@/components/admin/data-extract/DataExtractBatchPanel.vue";
 import DataExtractOptionsPanel from "@/components/admin/data-extract/DataExtractOptionsPanel.vue";
 import DataExtractResultPanel from "@/components/admin/data-extract/DataExtractResultPanel.vue";
+import CloseIcon from "@/components/icons/CloseIcon.vue";
 import DatabaseIcon from "@/components/icons/DatabaseIcon.vue";
-import ToolLayout from "@/components/layout/ToolLayout.vue";
-import CollapsibleUsageGuide from "@/components/ui/CollapsibleUsageGuide.vue";
+import QueueIcon from "@/components/icons/QueueIcon.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
+import CollapsibleUsageGuide from "@/components/ui/CollapsibleUsageGuide.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import FileDropZone from "@/components/ui/FileDropZone.vue";
 import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
@@ -18,7 +19,7 @@ const ACCEPT_EXTS = ["csv", "tsv", "json", "xml", "txt", "pipe"] as const;
 const acceptAttr = ACCEPT_EXTS.map((ext) => `.${ext}`).join(",");
 const acceptHint = `${ACCEPT_EXTS.slice(0, -1)
   .map((ext) => ext.toUpperCase())
-  .join(", ")}, or ${ACCEPT_EXTS[ACCEPT_EXTS.length - 1].toUpperCase()}`;
+  .join(", ")}, or ${ACCEPT_EXTS[ACCEPT_EXTS.length - 1].toUpperCase()} · max 10 MB`;
 
 const {
   selectedFile,
@@ -59,6 +60,7 @@ const {
   loadBatchDetail,
   promoteSelectedBatch,
   selectFile,
+  clearFile,
   extractFile,
   importFile,
   copyResult,
@@ -90,9 +92,17 @@ function loadSampleCsv(): void {
 </script>
 
 <template>
-  <ToolLayout>
-    <Card variant="compact" class="mx-auto !w-max max-w-full space-y-4">
-      <div class="flex min-w-0 flex-wrap items-center gap-2">
+  <div class="flex w-full min-w-0 flex-col gap-6">
+    <p
+      v-if="!canWrite"
+      class="rounded-lg bg-surface-card px-3 py-2 text-sm text-surface-mid"
+      role="status"
+    >
+      view only — you can preview extracted rows but not import or promote batches
+    </p>
+
+    <Card variant="compact" class="w-full space-y-4">
+      <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <DataExtractOptionsPanel
           v-model:format-choice="formatChoice"
           v-model:profile-choice="profileChoice"
@@ -163,6 +173,23 @@ function loadSampleCsv(): void {
 
       <div class="flex min-w-0 flex-wrap items-center gap-2">
         <BaseButton
+          variant="primary"
+          type="button"
+          :icon="false"
+          class="w-auto gap-1.5"
+          :disabled="!canExtract"
+          :title="extractLockReason"
+          @click="
+            activeTab = 'extract';
+            void extractFile();
+          "
+        >
+          <QueueIcon class-name="size-4 shrink-0" />
+          {{ loading && activeTab === "extract" ? "working…" : "extract" }}
+        </BaseButton>
+
+        <BaseButton
+          v-if="canWrite"
           variant="secondary"
           type="button"
           :icon="false"
@@ -179,18 +206,16 @@ function loadSampleCsv(): void {
         </BaseButton>
 
         <BaseButton
-          variant="primary"
+          v-if="hasFile"
+          variant="ghost"
           type="button"
           :icon="false"
-          class="w-auto"
-          :disabled="!canExtract"
-          :title="extractLockReason"
-          @click="
-            activeTab = 'extract';
-            void extractFile();
-          "
+          class="ml-auto w-auto gap-1.5"
+          :disabled="loading"
+          @click="clearFile"
         >
-          {{ loading && activeTab === "extract" ? "working…" : "extract" }}
+          <CloseIcon class-name="size-3.5 shrink-0" />
+          clear
         </BaseButton>
       </div>
     </Card>
@@ -231,11 +256,10 @@ function loadSampleCsv(): void {
       @download="downloadResult"
     />
 
-    <Card v-else class="w-full !bg-transparent">
-      <EmptyState
-        title="no results yet"
-        description="Extracted rows and column mapping will appear here"
-      />
-    </Card>
-  </ToolLayout>
+    <EmptyState
+      v-else
+      title="no results yet"
+      description="Choose a file or load the sample CSV to preview extracted rows and JSON output."
+    />
+  </div>
 </template>

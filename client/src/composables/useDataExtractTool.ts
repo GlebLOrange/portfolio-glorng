@@ -284,6 +284,13 @@ export function useDataExtractTool() {
     resetOutputs();
   }
 
+  function clearFile(): void {
+    selectedFile.value = null;
+    selectedBatchId.value = null;
+    batchDetail.value = null;
+    resetOutputs();
+  }
+
   function serializeResult(): string {
     return result.value ? JSON.stringify(result.value, null, 2) : "";
   }
@@ -425,6 +432,7 @@ export function useDataExtractTool() {
     loadBatchDetail,
     promoteSelectedBatch,
     selectFile,
+    clearFile,
     extractFile,
     importFile,
     copyResult,

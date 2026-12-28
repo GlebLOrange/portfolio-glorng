@@ -25,6 +25,9 @@ const MANAGED_TOOL_PATH_PREFIXES: readonly { prefix: string; slug: string; exact
   { prefix: "/reviews", slug: "reviews", exact: true },
   { prefix: "/feedback", slug: "reviews", exact: true },
   { prefix: "/tools/send-email", slug: "send-email", exact: true },
+  { prefix: "/expenses", slug: "expenses", exact: true },
+  { prefix: "/expense-calculator", slug: "expenses", exact: true },
+  { prefix: "/data-extract", slug: "data-extract", exact: true },
   { prefix: "/news", slug: "news" },
 ];
 

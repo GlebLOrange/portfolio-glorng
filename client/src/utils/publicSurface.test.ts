@@ -25,6 +25,9 @@ describe("managedRouteToolSlug", () => {
     expect(managedRouteToolSlug("/reviews")).toBe("reviews");
     expect(managedRouteToolSlug("/feedback")).toBe("reviews");
     expect(managedRouteToolSlug("/tools/send-email")).toBe("send-email");
+    expect(managedRouteToolSlug("/expenses")).toBe("expenses");
+    expect(managedRouteToolSlug("/expense-calculator")).toBe("expenses");
+    expect(managedRouteToolSlug("/data-extract")).toBe("data-extract");
     expect(managedRouteToolSlug("/news")).toBe("news");
     expect(managedRouteToolSlug("/news/sample-article")).toBe("news");
   });
@@ -35,6 +38,5 @@ describe("managedRouteToolSlug", () => {
     expect(managedRouteToolSlug("/admin")).toBeNull();
     expect(managedRouteToolSlug("/admin/audit-logs")).toBeNull();
     expect(managedRouteToolSlug("/login")).toBeNull();
-    expect(managedRouteToolSlug("/expenses")).toBeNull();
   });
 });

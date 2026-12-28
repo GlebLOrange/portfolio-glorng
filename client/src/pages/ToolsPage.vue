@@ -90,6 +90,26 @@ const visibleTools = computed((): PlatformService[] => {
         bySlug.set("email", emailSvc);
       }
     }
+    if (
+      portfolioTools.isToolEnabled("expenses") &&
+      canAccess("expenses") &&
+      !bySlug.has("expenses")
+    ) {
+      const expensesSvc = PLATFORM_SERVICES.find((tool) => tool.slug === "expenses");
+      if (expensesSvc) {
+        bySlug.set("expenses", expensesSvc);
+      }
+    }
+    if (
+      portfolioTools.isToolEnabled("data-extract") &&
+      canAccess("data-extract") &&
+      !bySlug.has("data-extract")
+    ) {
+      const extractSvc = PLATFORM_SERVICES.find((tool) => tool.slug === "data-extract");
+      if (extractSvc) {
+        bySlug.set("data-extract", extractSvc);
+      }
+    }
     return [...bySlug.values()];
   }
 

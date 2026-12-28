@@ -295,3 +295,111 @@ async def test_resume_surface_blocks_auth_endpoints(
     assert login.status_code == 404
     assert me.status_code == 404
     assert logout.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_managed_surface_blocks_expenses_when_disabled_or_unauthenticated(
+    client: httpx.AsyncClient,
+) -> None:
+    override = get_settings().model_copy(
+        update={
+            "PUBLIC_SURFACE": "managed",
+            "EXPENSES_ENABLED": False,
+            "SWARM_BOARD_TOOLS_URL": "http://127.0.0.1:8787/api/public/portfolio-tools",
+        }
+    )
+    app.dependency_overrides[get_settings] = lambda: override
+    disabled_fetch = AsyncMock(return_value=_showcase_payload("calculator"))
+    enabled_fetch = AsyncMock(
+        return_value=_showcase_payload("expenses", auth_slugs={"expenses"})
+    )
+    try:
+        with patch("app.core.tool_visibility.get_portfolio_tools", disabled_fetch):
+            off_ledger = await client.get("/api/tools/expenses/catalog")
+            off_rates = await client.get("/api/tools/expense-calculator/rates")
+        with patch("app.core.tool_visibility.get_portfolio_tools", enabled_fetch):
+            guest_ledger = await client.get("/api/tools/expenses/catalog")
+            guest_rates = await client.get("/api/tools/expense-calculator/rates")
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
+
+    assert off_ledger.status_code == 404
+    assert off_rates.status_code == 404
+    assert guest_ledger.status_code == 401
+    assert guest_rates.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_managed_surface_allows_authenticated_owner_expenses(
+    auth_client: httpx.AsyncClient,
+) -> None:
+    override = get_settings().model_copy(
+        update={
+            "PUBLIC_SURFACE": "managed",
+            "EXPENSES_ENABLED": False,
+            "SWARM_BOARD_TOOLS_URL": "http://127.0.0.1:8787/api/public/portfolio-tools",
+        }
+    )
+    app.dependency_overrides[get_settings] = lambda: override
+    mock_fetch = AsyncMock(
+        return_value=_showcase_payload("expenses", auth_slugs={"expenses"})
+    )
+    try:
+        with patch("app.core.tool_visibility.get_portfolio_tools", mock_fetch):
+            catalog = await auth_client.get("/api/tools/expenses/catalog")
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
+
+    assert catalog.status_code == 200
+    assert "currencies" in catalog.json()
+
+
+@pytest.mark.asyncio
+async def test_managed_surface_blocks_data_extract_when_disabled_or_unauthenticated(
+    client: httpx.AsyncClient,
+) -> None:
+    override = get_settings().model_copy(
+        update={
+            "PUBLIC_SURFACE": "managed",
+            "SWARM_BOARD_TOOLS_URL": "http://127.0.0.1:8787/api/public/portfolio-tools",
+        }
+    )
+    app.dependency_overrides[get_settings] = lambda: override
+    disabled_fetch = AsyncMock(return_value=_showcase_payload("calculator"))
+    enabled_fetch = AsyncMock(
+        return_value=_showcase_payload("data-extract", auth_slugs={"data-extract"})
+    )
+    try:
+        with patch("app.core.tool_visibility.get_portfolio_tools", disabled_fetch):
+            off_resp = await client.get("/api/tools/data-extract/batches")
+        with patch("app.core.tool_visibility.get_portfolio_tools", enabled_fetch):
+            guest_resp = await client.get("/api/tools/data-extract/batches")
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
+
+    assert off_resp.status_code == 404
+    assert guest_resp.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_managed_surface_allows_authenticated_owner_data_extract(
+    auth_client: httpx.AsyncClient,
+) -> None:
+    override = get_settings().model_copy(
+        update={
+            "PUBLIC_SURFACE": "managed",
+            "SWARM_BOARD_TOOLS_URL": "http://127.0.0.1:8787/api/public/portfolio-tools",
+        }
+    )
+    app.dependency_overrides[get_settings] = lambda: override
+    mock_fetch = AsyncMock(
+        return_value=_showcase_payload("data-extract", auth_slugs={"data-extract"})
+    )
+    try:
+        with patch("app.core.tool_visibility.get_portfolio_tools", mock_fetch):
+            resp = await auth_client.get("/api/tools/data-extract/batches")
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
+
+    assert resp.status_code == 200
+    assert "items" in resp.json()
