@@ -108,6 +108,7 @@ describe("LiveEcosystemCard", () => {
     await flushPromises();
 
     expect(online.find('[data-testid="ecosystem-strip"]').exists()).toBe(true);
+    expect(online.find('a[href="/tools#live-systems"]').exists()).toBe(true);
     expect(online.text()).toContain("1/2 live systems up");
 
     clearCachedApi();
@@ -120,5 +121,29 @@ describe("LiveEcosystemCard", () => {
     await flushPromises();
 
     expect(offline.find('[data-testid="ecosystem-strip"]').exists()).toBe(false);
+  });
+
+  it("renders compact strip as non-clickable status pill on resume surface", async () => {
+    vi.stubEnv("VITE_PUBLIC_SURFACE", "resume");
+    vi.resetModules();
+    try {
+      mockGet.mockResolvedValueOnce({ data: onlinePayload() });
+      const { default: ResumeLiveEcosystemCard } =
+        await import("@/components/tools/LiveEcosystemCard.vue");
+      const wrapper = mount(ResumeLiveEcosystemCard, {
+        props: { compact: true },
+        global: { stubs: { RouterLink: routerLinkStub } },
+      });
+      await flushPromises();
+
+      const strip = wrapper.get('[data-testid="ecosystem-strip"]');
+      expect(strip.element.tagName.toLowerCase()).toBe("span");
+      expect(wrapper.find("a").exists()).toBe(false);
+      expect(strip.text()).toContain("1/2 live systems up");
+      expect(strip.text()).not.toContain("→");
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 });

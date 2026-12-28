@@ -3,8 +3,10 @@ import { computed, onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 
 import { useCachedApi } from "@/composables/useCachedApi";
+import { usePortfolioTools } from "@/composables/usePortfolioTools";
 import { FOCUS_RING_DEFAULT } from "@/constants/httpStatusColors";
 import type { EcosystemProbe, EcosystemStatusResponse } from "@/types";
+import { isManagedSurface, isResumeSurface } from "@/utils/publicSurface";
 
 const STATUS_TTL_MS = 15_000;
 
@@ -23,6 +25,11 @@ const {
   fetch: fetchStatus,
 } = useCachedApi<EcosystemStatusResponse>("/status/ecosystem", STATUS_TTL_MS);
 const failed = ref(false);
+
+const portfolioTools = usePortfolioTools();
+const canOpenTools = computed(
+  () => !isResumeSurface && (!isManagedSurface || portfolioTools.hasEnabledTools.value),
+);
 
 const isAvailable = computed(() => !failed.value && data.value?.available === true);
 const services = computed(() => (isAvailable.value ? (data.value?.services ?? []) : []));
@@ -65,12 +72,15 @@ async function load(): Promise<void> {
 
 onMounted(() => {
   void load();
+  if (isManagedSurface) {
+    void portfolioTools.load();
+  }
 });
 </script>
 
 <template>
   <RouterLink
-    v-if="compact && isAvailable"
+    v-if="compact && isAvailable && canOpenTools"
     to="/tools#live-systems"
     class="inline-flex items-center gap-2 rounded-full border border-transparent bg-surface-card px-3 py-1.5 text-xs text-text-muted outline-none transition-colors hover:text-surface-light focus-visible:ring-2"
     :class="FOCUS_RING_DEFAULT"
@@ -80,6 +90,15 @@ onMounted(() => {
     <span class="tabular-nums">{{ upCount }}/{{ totalCount }} live systems up</span>
     <span class="text-surface-sage" aria-hidden="true">→</span>
   </RouterLink>
+
+  <span
+    v-else-if="compact && isAvailable"
+    class="inline-flex items-center gap-2 rounded-full border border-transparent bg-surface-card px-3 py-1.5 text-xs text-text-muted"
+    data-testid="ecosystem-strip"
+  >
+    <span class="size-2 shrink-0 rounded-full bg-status-success" aria-hidden="true" />
+    <span class="tabular-nums">{{ upCount }}/{{ totalCount }} live systems up</span>
+  </span>
 
   <section
     v-else-if="!compact && (!hideWhenOffline || isAvailable)"

@@ -14,13 +14,18 @@ on:
       - "v*"
   workflow_dispatch:
 
-permissions:
-  contents: read
+concurrency:
+  group: sentry-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
 
 jobs:
   client-sourcemaps:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     defaults:
       run:
         working-directory: client
