@@ -1,20 +1,28 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
 
+import CloseIcon from "@/components/icons/CloseIcon.vue";
 import EyeIcon from "@/components/icons/EyeIcon.vue";
+import LockIcon from "@/components/icons/LockIcon.vue";
 import PageShell from "@/components/layout/PageShell.vue";
 import SettingsAccountSection from "@/components/settings/SettingsAccountSection.vue";
 import SettingsPreferencesSection from "@/components/settings/SettingsPreferencesSection.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
+import BaseInput from "@/components/ui/BaseInput.vue";
 import CookieConsentStatus from "@/components/ui/CookieConsentStatus.vue";
-import { openCookiePreferences } from "@/composables/useCookieConsentState";
-import { useUserPreferences } from "@/composables/useUserPreferences";
 import { useApiAction } from "@/composables/useApiAction";
+import { openCookiePreferences } from "@/composables/useCookieConsentState";
+import { useNotify } from "@/composables/useNotify";
 import { usePermissions } from "@/composables/usePermissions";
+import { useUserPreferences } from "@/composables/useUserPreferences";
 import { useAuthStore } from "@/stores/auth";
 import { passwordStrength } from "@/utils/passwordPolicy";
+import { isManagedSurface } from "@/utils/publicSurface";
 
 const auth = useAuthStore();
+const router = useRouter();
+const { toast } = useNotify();
 const { permissions } = usePermissions();
 const { displayCurrency, loadPreferences, saveDisplayCurrency } = useUserPreferences();
 
@@ -82,8 +90,15 @@ function handleOpenCookiePreferences(): void {
   void openCookiePreferences();
 }
 
+function handleLogout(): void {
+  auth.logout();
+  toast("Signed out", "info");
+  void router.push("/");
+}
+
 onMounted(async () => {
   syncFormFromUser();
+  if (isManagedSurface) return;
   await loadPreferences();
   savedCurrency.value = displayCurrency.value;
   currency.value = displayCurrency.value;
@@ -135,7 +150,7 @@ async function savePassword(): Promise<void> {
       return true;
     },
     {
-      successMessage: "Password changed",
+      successMessage: "Password changed — sign in again",
       errorMessage: "Password change failed",
     },
   );
@@ -143,6 +158,7 @@ async function savePassword(): Promise<void> {
     currentPassword.value = "";
     newPassword.value = "";
     newPasswordConfirm.value = "";
+    await router.push("/login");
   }
 }
 </script>
@@ -156,16 +172,104 @@ async function savePassword(): Promise<void> {
     body-width="column"
   >
     <div class="page-tool-actions page-tool-actions-stack mx-auto w-full max-w-xl">
-      <div class="overflow-hidden rounded-xl border border-surface-border bg-surface-card">
+      <!-- Single-owner managed surface: password rotation + logout only. -->
+      <div
+        v-if="isManagedSurface"
+        class="divide-y divide-surface-border overflow-hidden rounded-xl bg-surface-card"
+      >
+        <section id="account" class="p-5" aria-labelledby="managed-account-heading">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="managed-account-heading" class="text-sm font-semibold text-surface-light">
+                account
+              </h2>
+              <p class="mt-0.5 text-xs text-surface-muted">
+                {{ auth.user?.email ?? "" }}
+              </p>
+            </div>
+            <span
+              class="rounded-md bg-surface-grid px-2 py-0.5 font-data text-xs text-surface-muted"
+            >
+              single-owner auth
+            </span>
+          </div>
+
+          <form class="flex flex-col gap-3" @submit.prevent="savePassword">
+            <BaseInput
+              v-model="currentPassword"
+              type="password"
+              name="current-password"
+              autocomplete="current-password"
+              label="current password"
+              tip="your current password"
+              required
+            />
+            <BaseInput
+              v-model="newPassword"
+              type="password"
+              name="new-password"
+              autocomplete="new-password"
+              label="new password"
+              tip="at least 8 characters"
+              :error="newPasswordError"
+              required
+            />
+            <BaseInput
+              v-model="newPasswordConfirm"
+              type="password"
+              name="confirm-new-password"
+              autocomplete="new-password"
+              label="confirm new password"
+              tip="retype new password"
+              :error="confirmPasswordError"
+              required
+            />
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <p class="text-xs text-surface-muted">
+                Changing your password revokes all active sessions.
+              </p>
+              <BaseButton
+                type="submit"
+                :variant="canSavePassword ? 'primary' : 'secondary'"
+                size="sm"
+                :icon="false"
+                :loading="savingPassword"
+                :disabled="!canSavePassword"
+              >
+                <LockIcon class-name="size-4 shrink-0" />
+                {{ savingPassword ? "saving…" : "change password" }}
+              </BaseButton>
+            </div>
+          </form>
+        </section>
+
+        <section class="flex flex-wrap items-center justify-between gap-2 p-5">
+          <div>
+            <p class="text-sm font-medium text-surface-light">session</p>
+            <p class="text-xs text-surface-muted">Sign out on this browser.</p>
+          </div>
+          <BaseButton
+            type="button"
+            variant="secondary"
+            size="sm"
+            :icon="false"
+            class="text-status-error"
+            @click="handleLogout"
+          >
+            <CloseIcon class-name="size-4 shrink-0" />
+            sign out
+          </BaseButton>
+        </section>
+      </div>
+
+      <!-- Full local/dev settings surface -->
+      <div v-else class="divide-y divide-surface-border overflow-hidden rounded-xl bg-surface-card">
         <section
           id="profile"
-          class="scroll-mt-40 p-4 md:scroll-mt-44"
+          class="scroll-mt-40 p-5 md:scroll-mt-44"
           aria-labelledby="settings-profile-heading"
         >
-          <h2
-            id="settings-profile-heading"
-            class="mb-3 text-xs font-semibold tracking-[0.24em] text-tertiary"
-          >
+          <h2 id="settings-profile-heading" class="mb-3 text-sm font-semibold text-surface-light">
             profile
           </h2>
           <SettingsPreferencesSection
@@ -180,13 +284,10 @@ async function savePassword(): Promise<void> {
 
         <section
           id="account"
-          class="scroll-mt-40 border-t border-surface-border p-4 md:scroll-mt-44"
+          class="scroll-mt-40 p-5 md:scroll-mt-44"
           aria-labelledby="settings-account-heading"
         >
-          <h2
-            id="settings-account-heading"
-            class="mb-3 text-xs font-semibold tracking-[0.24em] text-tertiary"
-          >
+          <h2 id="settings-account-heading" class="mb-3 text-sm font-semibold text-surface-light">
             account
           </h2>
           <SettingsAccountSection
@@ -205,6 +306,7 @@ async function savePassword(): Promise<void> {
             :confirm-password-error="confirmPasswordError"
             @save-email="saveEmail"
             @save-password="savePassword"
+            @logout="handleLogout"
           />
         </section>
       </div>

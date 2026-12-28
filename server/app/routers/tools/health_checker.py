@@ -6,7 +6,8 @@ from fastapi import APIRouter, Depends, Query
 
 from app.core.deps import AuthorizedUser, HealthMonitorServiceDep, require_capability
 from app.core.permissions import SUPERUSER_PERMISSION, user_has_permission
-from app.core.rate_limit import rate_limit_api
+from app.core.rate_limit import rate_limit_api, rate_limit_health_probe
+from app.core.tool_visibility import require_public_tool_enabled
 from app.core.utils import DEFAULT_PER_PAGE
 from app.openapi import requires_capability
 from app.schemas.health_checker import (
@@ -17,7 +18,11 @@ from app.schemas.health_checker import (
     HealthMonitorUpdate,
 )
 
-router = APIRouter(prefix="/health-checker", tags=["health-checker"])
+router = APIRouter(
+    prefix="/health-checker",
+    tags=["health-checker"],
+    dependencies=[Depends(require_public_tool_enabled("health-checker"))],
+)
 
 
 def _is_superuser(user: object) -> bool:
@@ -50,7 +55,7 @@ async def list_monitors(
     summary="Create health monitor",
     description=requires_capability("health-checker", "write"),
     dependencies=[
-        Depends(rate_limit_api),
+        Depends(rate_limit_health_probe),
         Depends(require_capability("health-checker", "write")),
     ],
 )
@@ -147,7 +152,7 @@ async def update_monitor(
     summary="Run health check now",
     description=requires_capability("health-checker", "write"),
     dependencies=[
-        Depends(rate_limit_api),
+        Depends(rate_limit_health_probe),
         Depends(require_capability("health-checker", "write")),
     ],
 )

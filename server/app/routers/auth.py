@@ -18,6 +18,8 @@ from app.core.deps import (
     CurrentUser,
     JobQueueDep,
     oauth2_scheme,
+    require_auth_surface_open,
+    require_full_auth_surface,
 )
 from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.core.logging import logger
@@ -75,7 +77,7 @@ async def register() -> MessageResponse:
         "Authenticate with email and password. Sets HttpOnly auth cookies "
         "(tokens are not returned in the JSON body)."
     ),
-    dependencies=[Depends(rate_limit_auth)],
+    dependencies=[Depends(require_auth_surface_open), Depends(rate_limit_auth)],
 )
 async def login(
     data: LoginRequest,
@@ -106,7 +108,7 @@ async def login(
         "Legacy link target: redirects to the SPA verify page without consuming "
         "the token. Prefer POST /auth/verify from the SPA."
     ),
-    dependencies=[Depends(rate_limit_auth)],
+    dependencies=[Depends(require_full_auth_surface), Depends(rate_limit_auth)],
     response_model=None,
 )
 async def verify_redirect(
@@ -130,7 +132,7 @@ async def verify_redirect(
     response_model=MessageResponse,
     summary="Verify email",
     description="Confirm account email using the token from the verification link.",
-    dependencies=[Depends(rate_limit_auth)],
+    dependencies=[Depends(require_full_auth_surface), Depends(rate_limit_auth)],
 )
 async def verify(
     data: VerifyEmailRequest,
@@ -149,7 +151,7 @@ async def verify(
         "tokens. Cookie-only clients get cookies set and a message body; "
         "body refresh returns tokens in JSON for scripts/Bearer clients."
     ),
-    dependencies=[Depends(rate_limit_auth)],
+    dependencies=[Depends(require_auth_surface_open), Depends(rate_limit_auth)],
     response_model=None,
 )
 async def refresh(
@@ -189,7 +191,7 @@ async def refresh(
     response_model=MessageResponse,
     summary="Log out",
     description="Blacklist tokens and clear auth cookies.",
-    dependencies=[Depends(rate_limit_auth)],
+    dependencies=[Depends(require_auth_surface_open), Depends(rate_limit_auth)],
 )
 async def logout(
     registry: DbRegistry,
@@ -237,7 +239,7 @@ async def logout(
     response_model=MessageResponse,
     summary="Request password reset",
     description="Send a password reset email if the account exists.",
-    dependencies=[Depends(rate_limit_auth)],
+    dependencies=[Depends(require_full_auth_surface), Depends(rate_limit_auth)],
 )
 async def forgot_password(
     data: ForgotPasswordRequest,
@@ -262,7 +264,7 @@ async def forgot_password(
     response_model=MessageResponse,
     summary="Reset password",
     description="Set a new password using the token from the reset email.",
-    dependencies=[Depends(rate_limit_auth)],
+    dependencies=[Depends(require_full_auth_surface), Depends(rate_limit_auth)],
 )
 async def reset_password(
     data: ResetPasswordRequest,
@@ -278,6 +280,7 @@ async def reset_password(
     response_model=UserResponse,
     summary="Get current user",
     description="Return the authenticated user's profile and capabilities.",
+    dependencies=[Depends(require_auth_surface_open)],
 )
 async def me(user: CurrentUser) -> UserResponse:
     return UserResponse.model_validate(user)

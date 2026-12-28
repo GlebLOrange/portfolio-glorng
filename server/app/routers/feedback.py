@@ -1,5 +1,4 @@
 import asyncio
-from html import escape
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
@@ -14,6 +13,7 @@ from app.core.exceptions import ApiError
 from app.core.logging import logger
 from app.core.rate_limit import RateLimiter
 from app.core.telegram import notify_admin
+from app.core.tool_visibility import require_public_tool_enabled
 from app.core.utils import DEFAULT_PER_PAGE
 from app.db.deps import DbRegistry
 from app.db.documents.audit import AuditActorType, AuditCategory, AuditSource
@@ -24,6 +24,8 @@ from app.schemas.feedback import (
     FeedbackListResponse,
     FeedbackResponse,
     FeedbackStatusUpdate,
+    FeedbackVisibilityUpdate,
+    PublicReviewListResponse,
 )
 from app.services import feedback as feedback_svc
 from app.services.audit import AuditRecord
@@ -35,13 +37,36 @@ router = APIRouter(prefix="/feedback", tags=["feedback"])
 rate_limit_feedback = RateLimiter(requests=5, window=300, fail_open=False)
 
 
+@router.get(
+    "/public",
+    response_model=PublicReviewListResponse,
+    summary="List public reviews",
+    description=(
+        "Public endpoint — returns approved visitor reviews (or curated "
+        "preloaded reviews when none are published yet). Never exposes emails."
+    ),
+    dependencies=[Depends(require_public_tool_enabled("reviews"))],
+)
+async def list_public_reviews(
+    registry: DbRegistry,
+    limit: Annotated[int, Query(ge=1, le=50)] = 24,
+) -> PublicReviewListResponse:
+    return await feedback_svc.list_public_reviews(registry, limit=limit)
+
+
 @router.post(
     "",
     response_model=FeedbackResponse,
     status_code=201,
-    summary="Submit feedback",
-    description="Public endpoint — visitors can submit feedback.",
-    dependencies=[Depends(rate_limit_feedback)],
+    summary="Submit review or feedback",
+    description=(
+        "Public endpoint — visitors can submit a review or feedback. "
+        "Entries start private (`is_public=false`) and notify the admin."
+    ),
+    dependencies=[
+        Depends(require_public_tool_enabled("reviews")),
+        Depends(rate_limit_feedback),
+    ],
 )
 async def create_feedback(
     data: FeedbackCreate,
@@ -51,24 +76,30 @@ async def create_feedback(
     if registry.feedback is None:
         raise ApiError(503, "Feedback repository is not initialized")
 
-    entry = Feedback(email=data.email, theme=data.theme, message=data.message)
+    entry = Feedback(
+        email=data.email,
+        theme=data.theme,
+        message=data.message,
+        author_name=data.author_name,
+        rating=data.rating,
+        is_public=False,
+    )
     entry = await registry.feedback.insert(entry)
     await index_feedback(registry, entry)
     logger.info(
         "Feedback created",
-        context={"id": entry.id, "email": _auth_log_email(str(data.email))},
+        context={
+            "id": entry.id,
+            "email": _auth_log_email(str(data.email)),
+            "rating": entry.rating,
+        },
     )
 
-    truncated = data.message[:500] + ("..." if len(data.message) > 500 else "")
-    base_url = settings.BASE_URL.rstrip("/")
-    link = f"{base_url}/admin/feedback"
-    text = (
-        f"<b>New feedback</b> from {escape(data.email)}\n"
-        f"<b>Theme:</b> {escape(data.theme)}\n---\n"
-        f"{escape(truncated)}\n\n"
-        f'<a href="{link}">Open in admin</a>'
+    text = feedback_svc.build_feedback_telegram_text(entry, base_url=settings.BASE_URL)
+    _bg_tg = asyncio.create_task(notify_admin(text))  # noqa: RUF006
+    _bg_email = asyncio.create_task(  # noqa: RUF006
+        feedback_svc.notify_admin_email_of_feedback(entry, settings),
     )
-    _bg = asyncio.create_task(notify_admin(text))  # noqa: RUF006
 
     return entry
 
@@ -105,6 +136,23 @@ async def list_feedback(
     )
 
 
+@router.get(
+    "/{feedback_id}",
+    response_model=FeedbackResponse,
+    summary="Get feedback by ID",
+    description=requires_capability("feedback", "read"),
+    dependencies=[Depends(require_capability("feedback", "read"))],
+)
+async def get_feedback(
+    feedback_id: int,
+    registry: DbRegistry,
+    _user: AuthorizedUser,
+) -> Feedback:
+    if registry.feedback is None:
+        raise ApiError(503, "Feedback repository is not initialized")
+    return await registry.feedback.get(feedback_id)
+
+
 @router.patch(
     "/{feedback_id}/status",
     response_model=FeedbackResponse,
@@ -135,6 +183,41 @@ async def update_feedback_status(
             resource_type="feedback",
             resource_id=feedback_id,
             metadata={"status": data.status},
+        ),
+    )
+    return entry
+
+
+@router.patch(
+    "/{feedback_id}/visibility",
+    response_model=FeedbackResponse,
+    summary="Publish or hide review on /reviews",
+    description=requires_capability("feedback", "write"),
+    dependencies=[Depends(require_capability("feedback", "write"))],
+)
+async def update_feedback_visibility(
+    feedback_id: int,
+    data: FeedbackVisibilityUpdate,
+    registry: DbRegistry,
+    user: AuthorizedUser,
+    audit_svc: AuditServiceDep,
+) -> Feedback:
+    if registry.feedback is None:
+        raise ApiError(503, "Feedback repository is not initialized")
+
+    entry = await registry.feedback.update_fields(feedback_id, is_public=data.is_public)
+    await index_feedback(registry, entry)
+
+    await audit_svc.record(
+        AuditRecord(
+            category=AuditCategory.DOMAIN,
+            action="feedback.visibility_changed",
+            actor_type=AuditActorType.USER,
+            actor_id=user.id,
+            source=AuditSource.WEB_ADMIN,
+            resource_type="feedback",
+            resource_id=feedback_id,
+            metadata={"is_public": data.is_public},
         ),
     )
     return entry

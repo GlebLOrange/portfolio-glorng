@@ -62,6 +62,7 @@ INDEX_SPECS: list[tuple[str, list[tuple[str, int | str]], dict[str, Any] | None]
     ("feedback", [("id", 1)], {"unique": True}),
     ("feedback", [("created_at", -1)], None),
     ("feedback", [("status", 1), ("created_at", -1)], None),
+    ("feedback", [("is_public", 1), ("created_at", -1)], None),
     ("recipes", [("id", 1)], {"unique": True}),
     ("recipes", [("updated_at", -1)], None),
     ("recipes", [("title", 1)], None),

@@ -5,7 +5,7 @@ from fastapi import Depends, Request
 from fastapi.security import OAuth2PasswordBearer
 from redis.asyncio import Redis
 
-from app.core.exceptions import ForbiddenError, UnauthorizedError
+from app.core.exceptions import ForbiddenError, NotFoundError, UnauthorizedError
 from app.core.permissions import permission_key, user_has_permission
 from app.core.redis import get_redis_client, is_token_blacklisted
 from app.core.security import decode_token, require_matching_session_version
@@ -101,7 +101,27 @@ async def _resolve_user_from_token(
             raise ForbiddenError("Email not verified")
         return None
 
+    settings = get_settings()
+    if settings.is_managed_surface() or settings.is_resume_surface():
+        owner = settings.ALLOWED_EMAIL.strip().lower()
+        if not owner or user.email.strip().lower() != owner:
+            if strict:
+                raise ForbiddenError("Login is limited to the site admin")
+            return None
+
     return user
+
+
+def require_auth_surface_open(settings: AppSettings) -> None:
+    """Allow single-owner auth on dev and managed showcase, not static resume."""
+    if settings.is_resume_surface():
+        raise NotFoundError("Not found")
+
+
+def require_full_auth_surface(settings: AppSettings) -> None:
+    """Block secondary account/recovery routes on resume and managed surfaces."""
+    if settings.is_resume_surface() or settings.is_managed_surface():
+        raise NotFoundError("Not found")
 
 
 async def get_current_user(
@@ -159,12 +179,17 @@ def require_capability(
     return _dep
 
 
-def require_expenses_enabled() -> None:
-    """Reject expenses and expense-calculator routes when the feature flag is off."""
-    from app.core.exceptions import ApiError
-    from app.core.feature_flags import is_expenses_enabled
+def require_expenses_enabled(settings: AppSettings) -> None:
+    """Reject expenses and expense-calculator routes when the feature flag is off.
 
-    if not is_expenses_enabled():
+    On ``PUBLIC_SURFACE=managed``, visibility is governed by ``swarm-board``'s
+    ``portfolio-tools.yaml`` via ``require_public_tool_enabled("expenses")``.
+    """
+    from app.core.exceptions import ApiError
+
+    if settings.is_managed_surface():
+        return
+    if not settings.EXPENSES_ENABLED:
         raise ApiError(503, "Expenses is disabled")
 
 

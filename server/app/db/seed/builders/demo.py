@@ -132,26 +132,36 @@ STEP_TEMPLATES = (
 )
 
 FEEDBACK_THEMES = (
-    "Bug report",
-    "Feature request",
-    "General feedback",
-    "UI improvement",
-    "Performance",
-    "Content suggestion",
+    "Backend Architecture",
+    "Developer Utilities",
+    "Weather & Recipes",
+    "UI & Performance",
+    "News Digest",
+    "Work Inquiry",
+    "Feature Request",
     "Accessibility",
-    "Mobile experience",
+)
+FEEDBACK_AUTHORS = (
+    "Elena K.",
+    "Marcus T.",
+    "Priya S.",
+    "Daniel R.",
+    "Sofia M.",
+    "Liam W.",
+    "Hannah C.",
+    "Noah P.",
 )
 FEEDBACK_MESSAGES = (
-    "Love the new layout — very clean and fast.",
-    "Found a small typo on the recipes page.",
-    "Would be great to export expenses as CSV.",
-    "Task reminders sometimes arrive a bit late.",
-    "Short links work perfectly, thanks!",
-    "Dark mode contrast could be improved in the admin panel.",
-    "The calculator tool is super handy on mobile.",
-    "Please add bulk delete for feedback items.",
+    "Clean FastAPI and Vue separation. The CV reads quickly and the live utilities prove the engineering claims without clutter.",
+    "The QR generator and password tool are fast, crisp on mobile, and keep everything client-side or ephemeral.",
+    "Open-Meteo weather lookup with local timezones and the tag-filtered recipe showcase feel cohesive and thoughtfully designed.",
+    "Quiet zinc layout, readable typography in both themes, and instant navigation across the portfolio and news digest.",
+    "Really like how the URL shortener clearly separates local guest preview from live short links.",
+    "The news digest tag filters and clean article layout make scanning updates effortless.",
+    "Great engineering portfolio — would love to connect about a senior Python backend role.",
+    "Keyboard navigation and focus rings across the tools hub feel solid.",
 )
-FEEDBACK_STATUSES = ("unread", "unread", "unread", "read", "read", "archived")
+FEEDBACK_STATUSES = ("unread", "unread", "read", "read", "read", "archived")
 
 TASK_TITLES = (
     "Review PR",
@@ -314,16 +324,27 @@ def build_random_recipes(
 
 
 def build_random_feedback(count: int, *, seed: int = 42) -> list[Feedback]:
-    """Build feedback rows with mixed statuses."""
+    """Build realistic feedback and curated public review rows."""
     rng = random.Random(seed)  # noqa: S311
     rows: list[Feedback] = []
     for index in range(count):
+        author = FEEDBACK_AUTHORS[index % len(FEEDBACK_AUTHORS)]
+        handle = author.split()[0].lower()
+        is_curated = index < min(4, count)
+        status = "read" if is_curated else rng.choice(FEEDBACK_STATUSES)
         rows.append(
             Feedback(
-                email=f"user{index + 1}@example.com",
-                theme=rng.choice(FEEDBACK_THEMES),
-                message=rng.choice(FEEDBACK_MESSAGES),
-                status=rng.choice(FEEDBACK_STATUSES),
+                email=f"{handle}.{index + 1}@example.com",
+                author_name=author,
+                theme=FEEDBACK_THEMES[index % len(FEEDBACK_THEMES)]
+                if is_curated
+                else rng.choice(FEEDBACK_THEMES),
+                message=FEEDBACK_MESSAGES[index % len(FEEDBACK_MESSAGES)]
+                if is_curated
+                else rng.choice(FEEDBACK_MESSAGES),
+                rating=rng.choice((4, 5, 5, 5)),
+                is_public=is_curated,
+                status=status,
             ),
         )
     return rows

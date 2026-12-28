@@ -11,6 +11,7 @@ import SunIcon from "@/components/icons/SunIcon.vue";
 import NavMobileMenu from "@/components/layout/NavMobileMenu.vue";
 import IconActionButton from "@/components/ui/IconActionButton.vue";
 import { useColorTheme } from "@/composables/useColorTheme";
+import { useNotify } from "@/composables/useNotify";
 import { acquireInert, releaseInert } from "@/composables/useOverlayShell";
 import { usePortfolioTools } from "@/composables/usePortfolioTools";
 import { useResumeCvActions } from "@/composables/useResumeCvActions";
@@ -28,6 +29,7 @@ const headerSpacerHeight = ref(78);
 let resizeObserver: ResizeObserver | null = null;
 
 const auth = useAuthStore();
+const { toast } = useNotify();
 const portfolioTools = usePortfolioTools();
 const { preference: colorThemePreference, cyclePreference } = useColorTheme();
 const { downloadCv, isDownloadingCv } = useResumeCvActions();
@@ -37,7 +39,8 @@ const mobileOpen = ref(false);
 const navSection = computed(() => resolveNavSection(route.path));
 const showToolsNav = computed(() => !isConstrainedSurface || portfolioTools.hasEnabledTools.value);
 const showNewsNav = computed(() => !isConstrainedSurface || portfolioTools.isToolEnabled("news"));
-const showAccountNav = computed(() => !isConstrainedSurface);
+const showAdminNav = computed(() => !isConstrainedSurface);
+const showSettingsNav = computed(() => !isConstrainedSurface || isManagedSurface);
 const menuToggleClass = computed(() =>
   ["md:hidden self-center", iconActionClass("1xx", mobileOpen.value, { neutral: true })].join(" "),
 );
@@ -121,6 +124,7 @@ onBeforeUnmount(() => {
 
 function handleLogout(): void {
   auth.logout();
+  toast("Signed out", "info");
   void router.push("/");
 }
 
@@ -201,10 +205,11 @@ async function handleGoHome(): Promise<void> {
                 tools
               </RouterLink>
 
-              <template v-if="showAccountNav && auth.isAuthenticated">
+              <template v-if="showSettingsNav && auth.isAuthenticated">
                 <span class="mx-1 h-4 w-px bg-surface-border" aria-hidden="true" />
 
                 <RouterLink
+                  v-if="showAdminNav"
                   to="/admin"
                   class="nav-link-quiet nav-item"
                   :class="{ 'text-surface-light nav-current': navSection === 'admin' }"

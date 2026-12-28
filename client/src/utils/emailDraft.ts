@@ -9,6 +9,27 @@ export interface EmailDraft {
   body: string;
 }
 
+export interface FeedbackReplySource {
+  email: string;
+  theme: string;
+  message: string;
+  author_name?: string;
+  rating?: number | null;
+}
+
+/** Build a preloaded reply draft from a submitted visitor review or feedback item. */
+export function buildFeedbackReplyDraft(item: FeedbackReplySource): EmailDraft {
+  const author = item.author_name?.trim();
+  const greeting = author ? `Hi ${author},` : "Hi,";
+  const ratingLine = item.rating != null ? `Rating: ${item.rating}/5\n` : "";
+  const subject = /^re:/i.test(item.theme.trim()) ? item.theme.trim() : `Re: ${item.theme.trim()}`;
+  return {
+    to: item.email,
+    subject,
+    body: `${greeting}\n\nThanks for your review!\n\n--- Original review ---\nTopic: ${item.theme}\n${ratingLine}${item.message}`,
+  };
+}
+
 function isString(value: unknown): value is string {
   return typeof value === "string";
 }

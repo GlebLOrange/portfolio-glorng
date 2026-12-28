@@ -195,6 +195,17 @@ PLATFORM_SERVICES: tuple[PlatformService, ...] = (
         capabilities=("read", "write"),
     ),
     PlatformService(
+        slug="reviews",
+        name="reviews",
+        category="content",
+        description="visitor reviews and moderated public showcase",
+        api_prefix="/feedback/public",
+        admin_route="/reviews",
+        icon="reviews",
+        capabilities=("read",),
+        public=True,
+    ),
+    PlatformService(
         slug="news-sources",
         name="manage news sources",
         category="content",

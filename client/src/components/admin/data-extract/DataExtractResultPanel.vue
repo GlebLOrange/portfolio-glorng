@@ -25,19 +25,24 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <Card class="space-y-4">
+  <Card variant="compact" class="space-y-4">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h2 class="text-lg font-semibold text-surface-light">results</h2>
-        <p class="mt-1 text-xs text-surface-mid">{{ metaSummary }}</p>
+        <h2 class="text-base font-semibold text-surface-light">results</h2>
+        <p class="mt-1 font-data text-xs text-surface-mid">{{ metaSummary }}</p>
       </div>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <IconCopyButton aria-label="copy json" @click="emit('copy')" />
-        <BaseButton variant="ghost" class="gap-1.5" @click="emit('download')">
+        <BaseButton variant="ghost" :icon="false" class="gap-1.5" @click="emit('download')">
           <DownloadIcon class-name="size-3.5 shrink-0" />
           download json
         </BaseButton>
-        <BaseButton variant="ghost" class="gap-1.5" @click="showRawJson = !showRawJson">
+        <BaseButton
+          variant="ghost"
+          :icon="false"
+          class="gap-1.5"
+          @click="showRawJson = !showRawJson"
+        >
           <ChevronIcon :open="showRawJson" class-name="size-3.5 shrink-0" />
           {{ showRawJson ? "hide raw json" : "show raw json" }}
         </BaseButton>
@@ -46,9 +51,17 @@ const emit = defineEmits<{
 
     <div v-if="tableRows.length && tableColumns.length" class="overflow-x-auto">
       <table class="min-w-full text-left text-sm">
+        <caption class="sr-only">
+          Extracted rows preview
+        </caption>
         <thead>
           <tr class="border-b border-surface-border text-surface-mid">
-            <th v-for="column in tableColumns" :key="column" class="px-3 py-2 font-medium">
+            <th
+              v-for="column in tableColumns"
+              :key="column"
+              scope="col"
+              class="px-3 py-2 font-medium"
+            >
               {{ column }}
             </th>
           </tr>
@@ -81,7 +94,7 @@ const emit = defineEmits<{
 
     <pre
       v-if="showRawJson"
-      class="overflow-x-auto rounded-md border border-surface-border bg-surface-dark p-4 text-xs text-surface-light"
+      class="overflow-x-auto rounded-md border border-surface-border bg-surface-dark p-4 font-data text-xs text-surface-light"
       >{{ resultJson }}</pre>
   </Card>
 </template>

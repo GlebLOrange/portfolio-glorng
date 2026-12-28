@@ -8,6 +8,7 @@ import {
 } from "@/composables/useExpenseFilters";
 import { isCurrencyCode } from "@/constants/expenseCatalog";
 import { useAuthStore } from "@/stores/auth";
+import { isConstrainedSurface } from "@/utils/publicSurface";
 import { readStorageString, writeStorageString } from "@/utils/safeStorage";
 
 export interface UserPreferences {
@@ -36,7 +37,7 @@ export function useUserPreferences() {
     if (preferencesLoaded.value) {
       return;
     }
-    if (!auth.isAuthenticated) {
+    if (!auth.isAuthenticated || isConstrainedSurface) {
       displayCurrency.value = readLocalCurrency();
       preferencesLoaded.value = true;
       return;
@@ -65,7 +66,7 @@ export function useUserPreferences() {
     const previous = displayCurrency.value;
     displayCurrency.value = currency;
     writeStorageString("local", EXPENSE_CURRENCY_STORAGE_KEY, currency);
-    if (!auth.isAuthenticated) {
+    if (!auth.isAuthenticated || isConstrainedSurface) {
       return;
     }
     try {

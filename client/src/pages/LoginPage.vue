@@ -3,13 +3,16 @@ import { computed, nextTick, ref, useTemplateRef } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 
 import AuthPageShell from "@/components/auth/AuthPageShell.vue";
+import LockIcon from "@/components/icons/LockIcon.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import { useNotify } from "@/composables/useNotify";
 import { EMAIL_FORMAT_HINT, isValidEmail } from "@/constants/contactMeta";
+import { FOCUS_RING_DEFAULT } from "@/constants/httpStatusColors";
 import { useAuthStore } from "@/stores/auth";
 import { getApiErrorMessage } from "@/types/api";
 import { focusAfterPaint, focusEditableField } from "@/utils/focusField";
+import { isConstrainedSurface } from "@/utils/publicSurface";
 import { safeRedirectPath } from "@/utils/safeUrl";
 
 const auth = useAuthStore();
@@ -23,6 +26,8 @@ const loading = ref(false);
 const formError = ref("");
 const formErrorEl = useTemplateRef<HTMLElement>("formErrorAlert");
 const formEl = useTemplateRef<HTMLFormElement>("loginForm");
+
+const showForgotPassword = !isConstrainedSurface;
 
 const emailTone = computed<"error" | undefined>(() => {
   if (!email.value.trim()) return undefined;
@@ -43,8 +48,9 @@ async function handleLogin(): Promise<void> {
   if (loading.value) return;
   formError.value = "";
 
-  if (!isValidEmail(email.value)) {
-    formError.value = email.value.trim() ? EMAIL_FORMAT_HINT : "Enter your email.";
+  const normalizedEmail = email.value.trim();
+  if (!isValidEmail(normalizedEmail)) {
+    formError.value = normalizedEmail ? EMAIL_FORMAT_HINT : "Enter your email.";
     await nextTick();
     focusEditableField(formEl.value);
     return;
@@ -60,9 +66,9 @@ async function handleLogin(): Promise<void> {
 
   loading.value = true;
   try {
-    await auth.login(email.value, password.value);
+    await auth.login(normalizedEmail, password.value);
     toast("Signed in", "success");
-    router.push(safeRedirectPath(route.query.redirect));
+    await router.push(safeRedirectPath(route.query.redirect));
   } catch (err) {
     if (import.meta.env.DEV) console.error(err);
     formError.value = friendlyLoginError(getApiErrorMessage(err, "Invalid email or password"));
@@ -75,9 +81,7 @@ async function handleLogin(): Promise<void> {
 
 <template>
   <AuthPageShell title="sign in" title-to="/login" back-to="/">
-    <section
-      class="overflow-hidden rounded-lg border border-surface-border bg-surface-card p-6 text-surface-light"
-    >
+    <section class="overflow-hidden rounded-xl bg-surface-card p-6 text-surface-light">
       <form ref="loginForm" class="space-y-4" @submit.prevent="handleLogin">
         <BaseInput
           v-model="email"
@@ -87,7 +91,7 @@ async function handleLogin(): Promise<void> {
           spellcheck="false"
           label="email"
           aria-label="email"
-          placeholder="you@example.com…"
+          placeholder="you@example.com"
           :tone="emailTone"
           :error="emailError"
           required
@@ -114,27 +118,32 @@ async function handleLogin(): Promise<void> {
         <BaseButton
           type="submit"
           variant="primary"
-          class="w-full"
+          class="w-full justify-center"
           :loading="loading"
           :disabled="loading"
           :icon="false"
         >
+          <LockIcon class-name="size-4 shrink-0" />
           {{ loading ? "signing in…" : "sign in" }}
         </BaseButton>
       </form>
 
       <div
-        class="mt-6 flex min-w-0 flex-wrap items-center justify-between gap-2 text-xs text-surface-muted"
+        class="mt-5 flex min-w-0 flex-wrap items-center gap-2 border-t border-surface-border pt-3 text-xs text-surface-muted"
+        :class="showForgotPassword ? 'justify-between' : 'justify-end'"
       >
         <RouterLink
+          v-if="showForgotPassword"
           to="/forgot-password"
-          class="inline-flex min-h-11 items-center text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+          class="inline-flex min-h-11 items-center rounded text-primary underline underline-offset-4 outline-none focus-visible:ring-2"
+          :class="FOCUS_RING_DEFAULT"
         >
           forgot password?
         </RouterLink>
         <RouterLink
           to="/"
-          class="inline-flex min-h-11 items-center text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+          class="inline-flex min-h-11 items-center rounded text-primary underline underline-offset-4 outline-none focus-visible:ring-2"
+          :class="FOCUS_RING_DEFAULT"
         >
           back to the portfolio
         </RouterLink>

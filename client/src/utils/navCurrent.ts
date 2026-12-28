@@ -8,6 +8,7 @@ const TOOLS_NAV_PATHS = [
   "/password-generator",
   "/qr-generator",
   "/recipes",
+  "/reviews",
   "/shortener",
   "/weather",
   "/expenses",

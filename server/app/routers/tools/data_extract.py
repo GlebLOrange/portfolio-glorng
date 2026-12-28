@@ -11,6 +11,7 @@ from app.core.deps import AuthorizedUser, require_capability
 from app.core.exceptions import ApiError, ValidationError
 from app.core.pagination import build_paginated, paginate_params
 from app.core.rate_limit import rate_limit_api
+from app.core.tool_visibility import require_public_tool_enabled
 from app.core.uploads import read_upload_bounded
 from app.core.utils import DEFAULT_PER_PAGE
 from app.db.deps import DbRegistry
@@ -32,6 +33,7 @@ router = APIRouter(
     prefix="/data-extract",
     tags=["data-extract"],
     dependencies=[
+        Depends(require_public_tool_enabled("data-extract")),
         Depends(require_capability("data-extract", "read")),
         Depends(rate_limit_api),
     ],

@@ -4,6 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 
 import AuthPageShell from "@/components/auth/AuthPageShell.vue";
 import PasswordFields from "@/components/auth/PasswordFields.vue";
+import LockIcon from "@/components/icons/LockIcon.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import { api } from "@/composables/useApi";
 import { useNotify } from "@/composables/useNotify";
@@ -71,7 +72,7 @@ async function handleSubmit(): Promise<void> {
 
 <template>
   <AuthPageShell title="new password" title-to="/reset-password" back-to="/login">
-    <section class="overflow-hidden rounded-lg border border-surface-border bg-surface-card p-6">
+    <section class="overflow-hidden rounded-xl bg-surface-card p-6">
       <div v-if="!tokenChecked" class="py-4 text-center text-sm text-surface-mid" role="status">
         Checking reset link…
       </div>
@@ -95,10 +96,12 @@ async function handleSubmit(): Promise<void> {
         <BaseButton
           type="submit"
           variant="primary"
-          class="w-full"
+          class="w-full justify-center"
+          :icon="false"
           :loading="loading"
           :disabled="!canSubmit"
         >
+          <LockIcon class-name="size-4 shrink-0" />
           {{ loading ? "saving…" : "set new password" }}
         </BaseButton>
       </form>

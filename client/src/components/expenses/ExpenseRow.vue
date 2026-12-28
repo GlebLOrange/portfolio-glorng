@@ -14,14 +14,18 @@ import type { CurrencyCode } from "@/composables/useExpenseFilters";
 import type { ExchangeRates, Expense } from "@/types";
 import { expenseSourceLabel } from "@/utils/expenseSource";
 
-const props = defineProps<{
-  expense: Expense;
-  displayCurrency: CurrencyCode;
-  exchangeRates: ExchangeRates | null;
-  formatMoney: (amount: string | number, currency: string) => string;
-  formatExpenseDate: (iso: string) => string;
-  convertAmount: (amount: string, from: CurrencyCode, to: CurrencyCode) => number;
-}>();
+const props = withDefaults(
+  defineProps<{
+    canWrite?: boolean;
+    expense: Expense;
+    displayCurrency: CurrencyCode;
+    exchangeRates: ExchangeRates | null;
+    formatMoney: (amount: string | number, currency: string) => string;
+    formatExpenseDate: (iso: string) => string;
+    convertAmount: (amount: string, from: CurrencyCode, to: CurrencyCode) => number;
+  }>(),
+  { canWrite: true },
+);
 
 const emit = defineEmits<{
   edit: [expense: Expense];
@@ -79,7 +83,7 @@ function secondarySource(): string | null {
       <div class="text-sm">{{ formatMoney(expense.amount, expense.currency) }}</div>
       <div v-if="convertedLabel()" class="text-xs text-surface-mid">≈ {{ convertedLabel() }}</div>
     </td>
-    <td :class="ADMIN_TD_ACTIONS_CLASS">
+    <td v-if="canWrite" :class="ADMIN_TD_ACTIONS_CLASS">
       <div :class="ADMIN_ACTIONS_CLASS">
         <IconCopyButton
           :aria-label="`duplicate ${expense.tool_name || 'expense'}`"

@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { RouterLink, type RouteLocationRaw } from "vue-router";
 
 import BackLink from "@/components/ui/BackLink.vue";
+import { FOCUS_RING_DEFAULT } from "@/constants/httpStatusColors";
 
 const props = withDefaults(
   defineProps<{
@@ -26,10 +27,10 @@ const showHeaderBack = computed(() => Boolean(props.backTo && props.title));
 
 const titleClass = computed(() => [
   "text-2xl font-bold leading-none text-surface-light outline-none",
-  showHeaderBack.value ? "pr-14" : undefined,
+  showHeaderBack.value ? "pr-12" : undefined,
   props.titleAlign === "center" ? "text-center" : "text-left",
   props.titleTo
-    ? "transition-colors hover:text-accent-coral focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+    ? `rounded transition-colors hover:text-accent-coral focus-visible:ring-2 ${FOCUS_RING_DEFAULT}`
     : undefined,
 ]);
 </script>

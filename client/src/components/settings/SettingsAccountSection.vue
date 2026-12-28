@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 
+import CloseIcon from "@/components/icons/CloseIcon.vue";
+import LockIcon from "@/components/icons/LockIcon.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import { PLATFORM_SERVICES } from "@/platform/services";
@@ -27,6 +29,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   saveEmail: [];
   savePassword: [];
+  logout: [];
 }>();
 
 const editingEmail = ref(false);
@@ -188,6 +191,7 @@ watch(
           aria-label="change password"
           @click="startPasswordEdit"
         >
+          <LockIcon class-name="size-3.5 shrink-0" />
           change
         </BaseButton>
       </div>
@@ -272,6 +276,23 @@ watch(
         </span>
       </div>
       <p v-else class="text-xs text-surface-mid">No tool permissions — contact an admin.</p>
+    </div>
+
+    <div
+      class="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-surface-border pt-3"
+    >
+      <p class="text-sm text-surface-light">session</p>
+      <BaseButton
+        type="button"
+        variant="secondary"
+        size="sm"
+        :icon="false"
+        class="text-status-error"
+        @click="emit('logout')"
+      >
+        <CloseIcon class-name="size-3.5 shrink-0" />
+        sign out
+      </BaseButton>
     </div>
   </div>
 </template>

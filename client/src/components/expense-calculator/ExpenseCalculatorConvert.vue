@@ -149,56 +149,63 @@ watch(
 </script>
 
 <template>
-  <Card class="w-full">
-    <div class="flex min-w-0 flex-col gap-3">
-      <div class="flex w-full items-center gap-1">
-        <p class="text-xs text-surface-mid">Live EUR, USD, PLN, and BYN rates.</p>
+  <Card variant="compact" class="w-full">
+    <div class="flex min-w-0 flex-col gap-4">
+      <div class="flex w-full items-center gap-2">
+        <p class="text-xs text-surface-mid">Live EUR, USD, PLN, and BYN exchange rates.</p>
         <FieldHelp v-if="ratesHelpText" class="ml-auto" :text="ratesHelpText" />
       </div>
 
       <div
-        class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-2"
+        class="grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end"
       >
-        <BaseSelect
-          v-model="fromCurrency"
-          aria-label="from currency"
-          class="w-24 max-w-full justify-self-start"
-        >
+        <BaseSelect v-model="fromCurrency" label="from" class="w-full">
           <option v-for="c in EXPENSE_CURRENCIES" :key="c" :value="c">{{ c }}</option>
         </BaseSelect>
-        <div aria-hidden="true" />
-        <BaseSelect
-          v-model="toCurrency"
-          aria-label="to currency"
-          class="w-24 max-w-full justify-self-end"
-        >
+        <div class="flex justify-center sm:pb-0.5">
+          <IconActionButton action="create" aria-label="swap currencies" @click="swapCurrencies">
+            <SwapIcon class-name="size-4" />
+          </IconActionButton>
+        </div>
+        <BaseSelect v-model="toCurrency" label="to" class="w-full">
           <option v-for="c in EXPENSE_CURRENCIES" :key="c" :value="c">{{ c }}</option>
         </BaseSelect>
+      </div>
 
+      <div
+        class="grid w-full min-w-0 grid-cols-1 gap-3 border-t border-surface-border/50 pt-3 sm:grid-cols-2 sm:items-end"
+      >
         <BaseInput
           v-model="amount"
           type="number"
           step="0.01"
           min="0.01"
+          label="amount"
+          :prefix="fromCurrency"
           tip="100.00"
-          aria-label="amount"
           inputmode="decimal"
-          class="w-24 justify-self-start"
+          class="min-w-0 w-full"
         />
-        <IconActionButton action="create" aria-label="swap currencies" @click="swapCurrencies">
-          <SwapIcon class-name="size-4" />
-        </IconActionButton>
-        <p
-          class="justify-self-end text-right font-data text-2xl font-bold leading-none text-surface-mid"
-          role="status"
-          aria-live="polite"
-          :aria-busy="converting || ratesLoading"
-        >
-          <span v-if="converted">{{ formatResult(converted) }}</span>
-          <span v-else-if="converting || ratesLoading" class="animate-pulse">—</span>
-          <span v-else>—</span>
-        </p>
+        <div class="flex min-w-0 flex-col sm:items-end">
+          <span class="text-label text-surface-mid">converted ({{ toCurrency }})</span>
+          <p
+            class="mt-1.5 truncate font-data text-2xl font-bold leading-none text-surface-light"
+            role="status"
+            aria-live="polite"
+            :aria-busy="converting || ratesLoading"
+          >
+            <span v-if="converted">{{ formatResult(converted) }}</span>
+            <span v-else-if="converting || ratesLoading" class="animate-pulse text-surface-mid">
+              —
+            </span>
+            <span v-else class="text-surface-mid">—</span>
+          </p>
+        </div>
       </div>
+
+      <p v-if="forwardRateLabel" class="font-data text-xs text-surface-mid">
+        {{ forwardRateLabel }}
+      </p>
       <p v-if="convertError" class="text-xs text-status-error" role="alert">
         {{ convertError }}
       </p>

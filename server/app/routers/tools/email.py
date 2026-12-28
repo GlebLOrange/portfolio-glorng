@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends
 from app.core.deps import AuthorizedUser, require_capability
 from app.core.email import get_email_backend
 from app.core.rate_limit import rate_limit_email_tool
+from app.core.tool_visibility import require_public_tool_enabled
 from app.openapi import requires_capability
 from app.schemas.common import MessageResponse
 from app.schemas.email import (
@@ -20,6 +21,7 @@ router = APIRouter(
     prefix="/email",
     tags=["email"],
     dependencies=[
+        Depends(require_public_tool_enabled("send-email")),
         Depends(require_capability("email", "write")),
         Depends(rate_limit_email_tool),
     ],

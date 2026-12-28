@@ -8,6 +8,7 @@ import ExpenseTransactionsPanel from "@/components/expenses/ExpenseTransactionsP
 import AdminTabBar from "@/components/admin/AdminTabBar.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseSelect from "@/components/ui/BaseSelect.vue";
+import { Card } from "@/components/ui/card";
 import DownloadIcon from "@/components/icons/DownloadIcon.vue";
 import ToolbarPillButton from "@/components/ui/ToolbarPillButton.vue";
 import { useExpensesTool, type ExpenseQuickAddTarget } from "@/composables/useExpensesTool";
@@ -86,7 +87,6 @@ const {
   hasPreviousExpensePage,
   hasNextExpensePage,
   productSuggestions,
-  sortIndicator,
   sortAriaSort,
   handleDatePreset,
   goToExpensePage,
@@ -203,11 +203,11 @@ function focusAddFromInsights(): void {
         v-model:date-from="dateFrom"
         v-model:date-to="dateTo"
         :aria-hidden="activeTab !== 'activity'"
+        :can-write="canWriteExpenses"
         :category-options="categoryOptions"
         :list-error="listError"
         :expenses="expenses"
         :list-loading="listLoading"
-        :sort-indicator="sortIndicator"
         :sort-aria-sort="sortAriaSort"
         :month-label="monthLabel"
         :has-active-filters="hasActiveFilters"
@@ -264,7 +264,7 @@ function focusAddFromInsights(): void {
         tabindex="0"
         class="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
       >
-        <div class="flex flex-col gap-3">
+        <Card variant="compact" class="flex flex-col gap-3">
           <form
             v-if="canWriteExpenses"
             class="flex min-w-0 flex-wrap items-end justify-between gap-2"
@@ -283,6 +283,7 @@ function focusAddFromInsights(): void {
           </form>
           <ExpenseCategorySettings
             v-model:editing-category-name="editingCategoryName"
+            :can-write="canWriteExpenses"
             :expense-categories="expenseCategories"
             :editing-category-id="editingCategoryId"
             @start-edit-category="startEditCategory"
@@ -290,7 +291,7 @@ function focusAddFromInsights(): void {
             @save-category-rename="saveCategoryRename"
             @remove-category="requestDeleteCategory"
           />
-        </div>
+        </Card>
       </section>
 
       <section
@@ -300,7 +301,7 @@ function focusAddFromInsights(): void {
         aria-labelledby="expenses-tab-tab-converter"
         :aria-hidden="activeTab !== 'converter'"
         tabindex="0"
-        class="flex justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
+        class="mx-auto w-full max-w-lg rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent-coral/50"
       >
         <ExpenseCalculatorTab v-if="converterMounted" />
       </section>

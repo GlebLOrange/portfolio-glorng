@@ -8,6 +8,7 @@ from fastapi.responses import StreamingResponse
 from app.core.deps import AuthorizedUser, require_capability
 from app.core.exceptions import ApiError
 from app.core.rate_limit import rate_limit_api
+from app.core.tool_visibility import require_public_tool_enabled
 from app.core.uploads import read_upload_bounded
 from app.core.utils import DEFAULT_PER_PAGE, attachment_content_disposition, iter_file
 from app.db.deps import DbRegistry
@@ -19,6 +20,7 @@ router = APIRouter(
     prefix="/file-share",
     tags=["file-share"],
     dependencies=[
+        Depends(require_public_tool_enabled("file-share")),
         Depends(require_capability("file-share", "read")),
         Depends(rate_limit_api),
     ],
@@ -92,7 +94,10 @@ download_router = APIRouter()
 @download_router.get(
     "/f/{code}",
     include_in_schema=False,
-    dependencies=[Depends(rate_limit_api)],
+    dependencies=[
+        Depends(require_public_tool_enabled("file-share")),
+        Depends(rate_limit_api),
+    ],
 )
 async def download_shared_file(
     registry: DbRegistry,
@@ -108,5 +113,6 @@ async def download_shared_file(
                 shared.original_filename
             ),
             "Content-Length": str(shared.file_size),
+            "X-Content-Type-Options": "nosniff",
         },
     )

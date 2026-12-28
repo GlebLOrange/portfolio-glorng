@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends
 
 from app.core.deps import AdminUser, CurrencyServiceDep, require_expenses_enabled
 from app.core.rate_limit import rate_limit_api
+from app.core.tool_visibility import require_public_tool_enabled
 from app.db.deps import DbRegistry
 from app.schemas.currency import CurrencyConvertRequest, CurrencyConvertResponse
 from app.schemas.expense import ExchangeRatesResponse
@@ -13,7 +14,10 @@ from app.services.expense_calculator import get_calculator_state, save_calculato
 router = APIRouter(
     prefix="/expense-calculator",
     tags=["expense-calculator"],
-    dependencies=[Depends(require_expenses_enabled)],
+    dependencies=[
+        Depends(require_public_tool_enabled("expenses")),
+        Depends(require_expenses_enabled),
+    ],
 )
 
 

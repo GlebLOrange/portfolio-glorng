@@ -2,8 +2,8 @@
 import ExpenseCategoryChips from "@/components/expenses/ExpenseCategoryChips.vue";
 import ExpenseDateFilters from "@/components/expenses/ExpenseDateFilters.vue";
 import ExpenseList from "@/components/expenses/ExpenseList.vue";
-import AdminListFooter from "@/components/admin/AdminListFooter.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
+import ListPaginationFooter from "@/components/ui/ListPaginationFooter.vue";
 import SearchInput from "@/components/ui/SearchInput.vue";
 import { Card } from "@/components/ui/card";
 import type { CurrencyCode, DateFilterMode, MonthPreset } from "@/composables/useExpenseFilters";
@@ -19,26 +19,29 @@ const selectedMonth = defineModel<string>("selectedMonth", { required: true });
 const dateFrom = defineModel<string>("dateFrom", { required: true });
 const dateTo = defineModel<string>("dateTo", { required: true });
 
-defineProps<{
-  categoryOptions: string[];
-  listError: string | null;
-  expenses: Expense[];
-  listLoading: boolean;
-  sortIndicator: (key: ExpenseSortKey) => string;
-  sortAriaSort: (key: ExpenseSortKey) => "ascending" | "descending" | "none";
-  monthLabel: string;
-  hasActiveFilters: boolean;
-  rangeError: string | null;
-  exchangeRates: ExchangeRates | null;
-  formatMoney: (amount: string | number, currency: string) => string;
-  formatExpenseDate: (iso: string) => string;
-  convertAmount: (amount: string, from: CurrencyCode, to: CurrencyCode) => number;
-  expenseTotal: number;
-  expensePage: number;
-  expensePages: number;
-  hasNextExpensePage: boolean;
-  hasPreviousExpensePage: boolean;
-}>();
+withDefaults(
+  defineProps<{
+    canWrite?: boolean;
+    categoryOptions: string[];
+    listError: string | null;
+    expenses: Expense[];
+    listLoading: boolean;
+    sortAriaSort: (key: ExpenseSortKey) => "ascending" | "descending" | "none";
+    monthLabel: string;
+    hasActiveFilters: boolean;
+    rangeError: string | null;
+    exchangeRates: ExchangeRates | null;
+    formatMoney: (amount: string | number, currency: string) => string;
+    formatExpenseDate: (iso: string) => string;
+    convertAmount: (amount: string, from: CurrencyCode, to: CurrencyCode) => number;
+    expenseTotal: number;
+    expensePage: number;
+    expensePages: number;
+    hasNextExpensePage: boolean;
+    hasPreviousExpensePage: boolean;
+  }>(),
+  { canWrite: true },
+);
 
 const emit = defineEmits<{
   applyPreset: [preset: MonthPreset];
@@ -96,9 +99,9 @@ const emit = defineEmits<{
 
       <ErrorState v-if="listError" :message="listError" show-retry @retry="emit('retryList')" />
 
-      <AdminListFooter
+      <ListPaginationFooter
         v-if="expenses.length > 0"
-        class="!mt-0 mb-4"
+        placement="top"
         :total="expenseTotal"
         :page="expensePage"
         :total-pages="expensePages"
@@ -113,9 +116,9 @@ const emit = defineEmits<{
         @last="emit('lastPage')"
       />
       <ExpenseList
+        :can-write="canWrite"
         :expenses="expenses"
         :loading="listLoading"
-        :sort-indicator="sortIndicator"
         :sort-aria-sort="sortAriaSort"
         :month-label="monthLabel"
         :display-currency="displayCurrency"

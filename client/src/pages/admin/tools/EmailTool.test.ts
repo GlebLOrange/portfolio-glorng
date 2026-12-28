@@ -97,4 +97,46 @@ describe("EmailTool", () => {
     expect((wrapper.get("#email-body").element as HTMLTextAreaElement).value).toContain("hello");
     expect(sessionStorage.getItem(EMAIL_DRAFT_STORAGE_KEY)).toBeNull();
   });
+
+  it("preloads a reply draft from ?feedback_id=42 via /feedback/42", async () => {
+    window.history.replaceState({}, "", "/tools/send-email?feedback_id=42");
+    getMock.mockImplementation((url: string) => {
+      if (url === "/feedback/42") {
+        return Promise.resolve({
+          data: {
+            id: 42,
+            author_name: "Elena K.",
+            email: "elena@example.com",
+            theme: "Portfolio & Tools",
+            rating: 5,
+            message: "Loved the tools hub!",
+          },
+        });
+      }
+      return Promise.resolve({
+        data: {
+          from_address: "noreply@glorng.dev",
+          reply_to: "operator@glorng.dev",
+        },
+      });
+    });
+
+    const wrapper = mount(EmailTool);
+    await vi.waitFor(() => {
+      expect((wrapper.get("#email-to").element as HTMLInputElement).value).toBe(
+        "elena@example.com",
+      );
+    });
+    expect((wrapper.get("#email-subject").element as HTMLInputElement).value).toBe(
+      "Re: Portfolio & Tools",
+    );
+    expect((wrapper.get("#email-body").element as HTMLTextAreaElement).value).toContain(
+      "Hi Elena K.,",
+    );
+    expect((wrapper.get("#email-body").element as HTMLTextAreaElement).value).toContain(
+      "Rating: 5/5",
+    );
+    expect(wrapper.text()).toContain("preloaded: review #42");
+    window.history.replaceState({}, "", "/tools/send-email");
+  });
 });

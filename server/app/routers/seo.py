@@ -21,6 +21,7 @@ _PUBLIC_PATHS: tuple[tuple[str, str], ...] = (
     ("/", "weekly"),
     ("/profile", "weekly"),
     ("/news", "daily"),
+    ("/reviews", "weekly"),
     ("/tools", "weekly"),
     ("/privacy", "monthly"),
 )
@@ -72,6 +73,8 @@ async def sitemap_xml(registry: DbRegistry, settings: AppSettings) -> Response:
             if "news" in enabled_slugs:
                 paths.append(("/news", "daily"))
                 include_news = True
+            if "reviews" in enabled_slugs:
+                paths.append(("/reviews", "weekly"))
     else:
         paths = list(_public_paths())
         include_news = True
