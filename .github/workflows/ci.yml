@@ -1,12 +1,10 @@
 name: ci
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
     branches:
       - dev
+      - main
   workflow_dispatch:
 
 concurrency:
@@ -15,49 +13,12 @@ concurrency:
 
 permissions: {}
 
-# Pull requests into `dev` run fast path-filtered checks (drift + touched
-# backend/frontend lint/format/typecheck/build) so regressions are caught before
-# merge. Pushes to `main` run the full suite (including Docker build + unit/redis
-# via nightly.yml) only after main-gate confirms a dev -> main merge PR.
+# Pull requests into `dev` run only the zero-install drift check (alongside
+# env-leak-guard, branch-policy, and pr-integrity).
+# Pull requests into `main` (dev -> main) run the full test, build, Docker, and
+# dependency-audit suite and gate merges on the `ci-ok` check.
 jobs:
-  gate:
-    if: github.event_name == 'push'
-    uses: ./.github/workflows/main-gate.yml
-    permissions:
-      contents: read
-      pull-requests: read
-
-  changes:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      backend: ${{ steps.filter.outputs.backend }}
-      frontend: ${{ steps.filter.outputs.frontend }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dorny/paths-filter@v4
-        id: filter
-        with:
-          filters: |
-            backend:
-              - 'server/**'
-              - '.github/workflows/ci.yml'
-            frontend:
-              - 'client/**'
-              - 'shared/**'
-              - '.github/workflows/ci.yml'
-
   drift:
-    needs: [gate]
-    if: >-
-      always() && !cancelled() && (
-        github.event_name == 'pull_request' ||
-        github.event_name == 'workflow_dispatch' ||
-        (github.event_name == 'push' && needs.gate.result == 'success' && needs.gate.outputs.run == 'true')
-      )
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -68,15 +29,9 @@ jobs:
         run: bash scripts/check_communities_drift.sh
 
   backend:
-    needs: [gate, changes]
-    if: >-
-      always() && !cancelled() && (
-        (github.event_name == 'pull_request' && needs.changes.result == 'success' && needs.changes.outputs.backend == 'true') ||
-        github.event_name == 'workflow_dispatch' ||
-        (github.event_name == 'push' && needs.gate.result == 'success' && needs.gate.outputs.run == 'true')
-      )
+    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: read
     defaults:
@@ -103,15 +58,9 @@ jobs:
         run: uv run mypy app
 
   frontend:
-    needs: [gate, changes]
-    if: >-
-      always() && !cancelled() && (
-        (github.event_name == 'pull_request' && needs.changes.result == 'success' && needs.changes.outputs.frontend == 'true') ||
-        github.event_name == 'workflow_dispatch' ||
-        (github.event_name == 'push' && needs.gate.result == 'success' && needs.gate.outputs.run == 'true')
-      )
+    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     permissions:
       contents: read
     env:
@@ -138,12 +87,7 @@ jobs:
       - run: npm run build:check
 
   docker-build:
-    needs: [gate]
-    if: >-
-      always() && !cancelled() && (
-        github.event_name == 'workflow_dispatch' ||
-        (github.event_name == 'push' && needs.gate.result == 'success' && needs.gate.outputs.run == 'true')
-      )
+    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -151,115 +95,73 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
-      - name: Determine Docker Hub publish eligibility
-        id: publish
-        env:
-          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
-          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
-        run: |
-          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" && -n "$DOCKERHUB_USERNAME" && -n "$DOCKERHUB_TOKEN" ]]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "Docker Hub push skipped (GHCR publish runs via publish.yml when ci-ok succeeds)."
-          fi
-      - name: Log in to Docker Hub
-        if: steps.publish.outputs.enabled == 'true'
-        uses: docker/login-action@v4
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Build production backend image
+      - name: Build production backend image (verify + warm cache)
         uses: docker/build-push-action@v7
         with:
           context: ./server
           file: ./server/Dockerfile
           target: production
-          push: ${{ steps.publish.outputs.enabled == 'true' }}
-          tags: |
-            ${{ vars.DOCKERHUB_USERNAME || 'ci' }}/glorng-server:latest
-            ${{ vars.DOCKERHUB_USERNAME || 'ci' }}/glorng-server:sha-${{ github.sha }}
+          push: false
+          tags: ci/glorng-server:pr-${{ github.sha }}
           cache-from: type=gha,scope=server-production
           cache-to: type=gha,scope=server-production,mode=max
-      - name: Build production frontend image
+      - name: Build production frontend image (verify + warm cache)
         uses: docker/build-push-action@v7
         with:
           context: .
           file: ./client/Dockerfile.prod
-          push: ${{ steps.publish.outputs.enabled == 'true' }}
-          tags: |
-            ${{ vars.DOCKERHUB_USERNAME || 'ci' }}/glorng-client:latest
-            ${{ vars.DOCKERHUB_USERNAME || 'ci' }}/glorng-client:sha-${{ github.sha }}
+          push: false
+          tags: ci/glorng-client:pr-${{ github.sha }}
           build-args: |
             VITE_PUBLIC_ORIGIN=https://ci.example.test
           cache-from: type=gha,scope=client-production
           cache-to: type=gha,scope=client-production,mode=max
 
   unit-suite:
-    needs: [gate]
-    if: >-
-      always() && !cancelled() && (
-        github.event_name == 'workflow_dispatch' ||
-        (github.event_name == 'push' && needs.gate.result == 'success' && needs.gate.outputs.run == 'true')
-      )
+    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main'
     uses: ./.github/workflows/nightly.yml
     permissions:
       contents: read
 
+  security:
+    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main'
+    uses: ./.github/workflows/security.yml
+    permissions:
+      contents: read
+
   ci-ok:
-    # Skipped when the main gate says not to run — a fully skipped workflow must
-    # not look like a successful build to publish.yml.
+    name: ci-ok
     if: >-
       always() && !cancelled() && (
-        github.event_name == 'pull_request' ||
         github.event_name == 'workflow_dispatch' ||
-        (github.event_name == 'push' && needs.gate.result == 'success' && needs.gate.outputs.run == 'true')
+        github.base_ref == 'main'
       )
-    needs: [gate, changes, drift, backend, frontend, docker-build, unit-suite]
+    needs: [drift, backend, frontend, docker-build, unit-suite, security]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Verify selected jobs
+      - name: Verify required jobs
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          CHANGES_RESULT: ${{ needs.changes.result }}
-          CHANGES_BACKEND: ${{ needs.changes.outputs.backend }}
-          CHANGES_FRONTEND: ${{ needs.changes.outputs.frontend }}
           DRIFT: ${{ needs.drift.result }}
           BACKEND: ${{ needs.backend.result }}
           FRONTEND: ${{ needs.frontend.result }}
           DOCKER: ${{ needs.docker-build.result }}
           UNIT: ${{ needs.unit-suite.result }}
+          SECURITY: ${{ needs.security.result }}
         run: |
           fail=0
-          check_required() {
-            local name="$1" result="$2"
+          for pair in \
+            "drift:$DRIFT" \
+            "backend:$BACKEND" \
+            "frontend:$FRONTEND" \
+            "docker-build:$DOCKER" \
+            "unit-suite:$UNIT" \
+            "security:$SECURITY"; do
+            name="${pair%%:*}"
+            result="${pair#*:}"
             echo "$name: $result"
             if [ "$result" != "success" ]; then
               fail=1
             fi
-          }
-          check_optional() {
-            local name="$1" enabled="$2" result="$3"
-            echo "$name (enabled=${enabled:-false}): $result"
-            if [ "$enabled" = "true" ]; then
-              if [ "$result" != "success" ]; then
-                fail=1
-              fi
-            elif [ "$result" != "skipped" ] && [ "$result" != "success" ]; then
-              fail=1
-            fi
-          }
-
-          check_required drift "$DRIFT"
-          if [ "$EVENT_NAME" = "pull_request" ]; then
-            check_required changes "$CHANGES_RESULT"
-            check_optional backend "$CHANGES_BACKEND" "$BACKEND"
-            check_optional frontend "$CHANGES_FRONTEND" "$FRONTEND"
-          else
-            check_required backend "$BACKEND"
-            check_required frontend "$FRONTEND"
-            check_required docker-build "$DOCKER"
-            check_required unit-suite "$UNIT"
-          fi
+          done
           exit "$fail"
