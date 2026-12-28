@@ -19,6 +19,7 @@ export function useAiChat(chatEnd: Ref<HTMLElement | null>) {
   const {
     config: chatConfig,
     loading: configLoading,
+    loadFailed: configFailed,
     loadConfig,
     isReady,
   } = useChatConfig<AdminChatConfig>({
@@ -54,8 +55,8 @@ export function useAiChat(chatEnd: Ref<HTMLElement | null>) {
     },
   });
 
-  const providerLabel = computed(() => chatConfig.value?.provider ?? "…");
-  const modelLabel = computed(() => chatConfig.value?.model ?? "…");
+  const providerLabel = computed(() => chatConfig.value?.provider || "—");
+  const modelLabel = computed(() => chatConfig.value?.model || "—");
 
   function scrollToBottom(): void {
     nextTick(() => chatEnd.value?.scrollIntoView({ behavior: "smooth" }));
@@ -82,7 +83,7 @@ export function useAiChat(chatEnd: Ref<HTMLElement | null>) {
 
   onMounted(() => {
     void loadConfig().then(() => {
-      if (chatConfig.value && !chatConfig.value.configured) {
+      if (!configFailed.value && chatConfig.value && !chatConfig.value.configured) {
         toast("AI chat is not configured — open the settings tab", "error");
       }
     });
@@ -91,6 +92,7 @@ export function useAiChat(chatEnd: Ref<HTMLElement | null>) {
   return {
     chatConfig,
     configLoading,
+    configFailed,
     loadConfig,
     isReady,
     canSend,

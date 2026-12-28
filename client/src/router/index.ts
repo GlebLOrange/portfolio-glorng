@@ -482,7 +482,7 @@ router.beforeEach(async (to, _from) => {
   if (to.name === "news" && String(to.query.manage ?? "") === "1") {
     return { name: "admin-news", replace: true };
   }
-  if (to.name === "tool-ai-chat" && !isAiChatEnabled()) {
+  if (!isManagedSurface && to.name === "tool-ai-chat" && !isAiChatEnabled()) {
     return { name: "tools", query: { aichat: "off" }, replace: true };
   }
   if (!isManagedSurface && !isExpensesEnabled() && to.name === "tool-expenses") {

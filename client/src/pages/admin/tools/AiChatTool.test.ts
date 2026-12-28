@@ -50,4 +50,15 @@ describe("AiChatTool", () => {
     expect(wrapper.find("#ai-chat-panel-chat").exists()).toBe(false);
     expect(wrapper.get("#ai-chat-panel-settings").exists()).toBe(true);
   });
+
+  it("shows graceful offline banner with retry when config load fails", async () => {
+    getMock.mockRejectedValueOnce(new Error("service offline"));
+
+    const wrapper = mount(AiChatTool);
+    await flushPromises();
+
+    expect(wrapper.text()).toContain("unreachable");
+    expect(wrapper.text()).toContain("offline");
+    expect(wrapper.text()).toContain("5 messages / 5 min limit");
+  });
 });

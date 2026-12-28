@@ -403,3 +403,164 @@ async def test_managed_surface_allows_authenticated_owner_data_extract(
 
     assert resp.status_code == 200
     assert "items" in resp.json()
+
+
+@pytest.mark.asyncio
+async def test_managed_surface_blocks_file_share_when_disabled_or_unauthenticated(
+    client: httpx.AsyncClient,
+) -> None:
+    override = get_settings().model_copy(
+        update={
+            "PUBLIC_SURFACE": "managed",
+            "SWARM_BOARD_TOOLS_URL": "http://127.0.0.1:8787/api/public/portfolio-tools",
+        }
+    )
+    app.dependency_overrides[get_settings] = lambda: override
+    disabled_fetch = AsyncMock(return_value=_showcase_payload("calculator"))
+    enabled_fetch = AsyncMock(
+        return_value=_showcase_payload("file-share", auth_slugs={"file-share"})
+    )
+    try:
+        with patch("app.core.tool_visibility.get_portfolio_tools", disabled_fetch):
+            off_list = await client.get("/api/tools/file-share")
+            off_dl = await client.get("/f/abc123")
+        with patch("app.core.tool_visibility.get_portfolio_tools", enabled_fetch):
+            guest_list = await client.get("/api/tools/file-share")
+            guest_dl = await client.get("/f/abc123")
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
+
+    assert off_list.status_code == 404
+    assert off_dl.status_code == 404
+    assert guest_list.status_code == 401
+    assert guest_dl.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_managed_surface_allows_authenticated_owner_file_share(
+    auth_client: httpx.AsyncClient,
+) -> None:
+    override = get_settings().model_copy(
+        update={
+            "PUBLIC_SURFACE": "managed",
+            "SWARM_BOARD_TOOLS_URL": "http://127.0.0.1:8787/api/public/portfolio-tools",
+        }
+    )
+    app.dependency_overrides[get_settings] = lambda: override
+    mock_fetch = AsyncMock(
+        return_value=_showcase_payload("file-share", auth_slugs={"file-share"})
+    )
+    try:
+        with patch("app.core.tool_visibility.get_portfolio_tools", mock_fetch):
+            resp = await auth_client.get("/api/tools/file-share")
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
+
+    assert resp.status_code == 200
+    assert "items" in resp.json()
+
+
+@pytest.mark.asyncio
+async def test_managed_surface_blocks_health_checker_when_disabled_or_unauthenticated(
+    client: httpx.AsyncClient,
+) -> None:
+    override = get_settings().model_copy(
+        update={
+            "PUBLIC_SURFACE": "managed",
+            "SWARM_BOARD_TOOLS_URL": "http://127.0.0.1:8787/api/public/portfolio-tools",
+        }
+    )
+    app.dependency_overrides[get_settings] = lambda: override
+    disabled_fetch = AsyncMock(return_value=_showcase_payload("calculator"))
+    enabled_fetch = AsyncMock(
+        return_value=_showcase_payload("health-checker", auth_slugs={"health-checker"})
+    )
+    try:
+        with patch("app.core.tool_visibility.get_portfolio_tools", disabled_fetch):
+            off_resp = await client.get("/api/tools/health-checker")
+        with patch("app.core.tool_visibility.get_portfolio_tools", enabled_fetch):
+            guest_resp = await client.get("/api/tools/health-checker")
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
+
+    assert off_resp.status_code == 404
+    assert guest_resp.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_managed_surface_allows_authenticated_owner_health_checker(
+    auth_client: httpx.AsyncClient,
+) -> None:
+    override = get_settings().model_copy(
+        update={
+            "PUBLIC_SURFACE": "managed",
+            "SWARM_BOARD_TOOLS_URL": "http://127.0.0.1:8787/api/public/portfolio-tools",
+        }
+    )
+    app.dependency_overrides[get_settings] = lambda: override
+    mock_fetch = AsyncMock(
+        return_value=_showcase_payload("health-checker", auth_slugs={"health-checker"})
+    )
+    try:
+        with patch("app.core.tool_visibility.get_portfolio_tools", mock_fetch):
+            resp = await auth_client.get("/api/tools/health-checker")
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
+
+    assert resp.status_code == 200
+    assert "items" in resp.json()
+
+
+@pytest.mark.asyncio
+async def test_managed_surface_blocks_ai_chat_when_disabled_or_unauthenticated(
+    client: httpx.AsyncClient,
+) -> None:
+    override = get_settings().model_copy(
+        update={
+            "PUBLIC_SURFACE": "managed",
+            "SWARM_BOARD_TOOLS_URL": "http://127.0.0.1:8787/api/public/portfolio-tools",
+        }
+    )
+    app.dependency_overrides[get_settings] = lambda: override
+    disabled_fetch = AsyncMock(return_value=_showcase_payload("calculator"))
+    enabled_fetch = AsyncMock(
+        return_value=_showcase_payload("ai-chat", auth_slugs={"ai-chat"})
+    )
+    try:
+        with patch("app.core.tool_visibility.get_portfolio_tools", disabled_fetch):
+            off_resp = await client.get("/api/tools/ai-chat/config")
+        with patch("app.core.tool_visibility.get_portfolio_tools", enabled_fetch):
+            guest_resp = await client.get("/api/tools/ai-chat/config")
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
+
+    assert off_resp.status_code == 404
+    assert guest_resp.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_managed_surface_allows_authenticated_owner_ai_chat_config(
+    auth_client: httpx.AsyncClient,
+) -> None:
+    override = get_settings().model_copy(
+        update={
+            "PUBLIC_SURFACE": "managed",
+            "AI_CHAT_ENABLED": True,
+            "GROQ_API_KEY": "gsk_test_key",
+            "SWARM_BOARD_TOOLS_URL": "http://127.0.0.1:8787/api/public/portfolio-tools",
+        }
+    )
+    app.dependency_overrides[get_settings] = lambda: override
+    mock_fetch = AsyncMock(
+        return_value=_showcase_payload("ai-chat", auth_slugs={"ai-chat"})
+    )
+    try:
+        with patch("app.core.tool_visibility.get_portfolio_tools", mock_fetch):
+            resp = await auth_client.get("/api/tools/ai-chat/config")
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["enabled"] is True
+    assert body["configured"] is True

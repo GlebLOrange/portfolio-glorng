@@ -13,14 +13,17 @@ interface UseChatConfigOptions<T extends BaseChatConfig> {
 export function useChatConfig<T extends BaseChatConfig>(options: UseChatConfigOptions<T>) {
   const config = ref<T | null>(null);
   const loading = ref(true);
+  const loadFailed = ref(false);
 
   async function loadConfig(): Promise<void> {
     loading.value = true;
+    loadFailed.value = false;
     try {
       const { data } = await api.get<T>(options.path);
       config.value = data;
     } catch (err) {
       config.value = options.fallback;
+      loadFailed.value = true;
       options.onError?.(getApiErrorMessage(err, "Failed to load chat config"));
     } finally {
       loading.value = false;
@@ -32,6 +35,7 @@ export function useChatConfig<T extends BaseChatConfig>(options: UseChatConfigOp
   return {
     config,
     loading,
+    loadFailed,
     loadConfig,
     isReady,
   };

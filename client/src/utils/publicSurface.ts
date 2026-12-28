@@ -28,6 +28,9 @@ const MANAGED_TOOL_PATH_PREFIXES: readonly { prefix: string; slug: string; exact
   { prefix: "/expenses", slug: "expenses", exact: true },
   { prefix: "/expense-calculator", slug: "expenses", exact: true },
   { prefix: "/data-extract", slug: "data-extract", exact: true },
+  { prefix: "/file-share", slug: "file-share", exact: true },
+  { prefix: "/health-checker", slug: "health-checker", exact: true },
+  { prefix: "/admin/ai-chat", slug: "ai-chat", exact: true },
   { prefix: "/news", slug: "news" },
 ];
 

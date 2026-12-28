@@ -28,6 +28,9 @@ describe("managedRouteToolSlug", () => {
     expect(managedRouteToolSlug("/expenses")).toBe("expenses");
     expect(managedRouteToolSlug("/expense-calculator")).toBe("expenses");
     expect(managedRouteToolSlug("/data-extract")).toBe("data-extract");
+    expect(managedRouteToolSlug("/file-share")).toBe("file-share");
+    expect(managedRouteToolSlug("/health-checker")).toBe("health-checker");
+    expect(managedRouteToolSlug("/admin/ai-chat")).toBe("ai-chat");
     expect(managedRouteToolSlug("/news")).toBe("news");
     expect(managedRouteToolSlug("/news/sample-article")).toBe("news");
   });

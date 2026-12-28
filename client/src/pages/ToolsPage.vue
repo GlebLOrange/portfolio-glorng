@@ -84,30 +84,36 @@ const visibleTools = computed((): PlatformService[] => {
         });
       }
     }
-    if (portfolioTools.isToolEnabled("send-email") && canAccess("email") && !bySlug.has("email")) {
-      const emailSvc = PLATFORM_SERVICES.find((tool) => tool.slug === "email");
-      if (emailSvc) {
-        bySlug.set("email", emailSvc);
-      }
-    }
-    if (
-      portfolioTools.isToolEnabled("expenses") &&
-      canAccess("expenses") &&
-      !bySlug.has("expenses")
-    ) {
-      const expensesSvc = PLATFORM_SERVICES.find((tool) => tool.slug === "expenses");
-      if (expensesSvc) {
-        bySlug.set("expenses", expensesSvc);
-      }
-    }
-    if (
-      portfolioTools.isToolEnabled("data-extract") &&
-      canAccess("data-extract") &&
-      !bySlug.has("data-extract")
-    ) {
-      const extractSvc = PLATFORM_SERVICES.find((tool) => tool.slug === "data-extract");
-      if (extractSvc) {
-        bySlug.set("data-extract", extractSvc);
+    const managedAuthTools: readonly {
+      catalogSlug: string;
+      serviceSlug: string;
+      allowed: boolean;
+    }[] = [
+      { catalogSlug: "send-email", serviceSlug: "email", allowed: canAccess("email") },
+      { catalogSlug: "expenses", serviceSlug: "expenses", allowed: canAccess("expenses") },
+      {
+        catalogSlug: "data-extract",
+        serviceSlug: "data-extract",
+        allowed: canAccess("data-extract"),
+      },
+      { catalogSlug: "file-share", serviceSlug: "file-share", allowed: canAccess("file-share") },
+      {
+        catalogSlug: "health-checker",
+        serviceSlug: "health-checker",
+        allowed: canAccess("health-checker"),
+      },
+      { catalogSlug: "ai-chat", serviceSlug: "ai-chat", allowed: isSuperuser.value },
+    ];
+    for (const entry of managedAuthTools) {
+      if (
+        portfolioTools.isToolEnabled(entry.catalogSlug) &&
+        entry.allowed &&
+        !bySlug.has(entry.serviceSlug)
+      ) {
+        const svc = PLATFORM_SERVICES.find((tool) => tool.slug === entry.serviceSlug);
+        if (svc) {
+          bySlug.set(entry.serviceSlug, svc);
+        }
       }
     }
     return [...bySlug.values()];
