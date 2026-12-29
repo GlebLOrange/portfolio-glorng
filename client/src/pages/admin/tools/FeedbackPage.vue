@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import AdminSortableTh from "@/components/admin/AdminSortableTh.vue";
 import { computed, onMounted, ref, useTemplateRef, watch } from "vue";
-import { useRouter } from "vue-router";
 
 import AdminDataRow from "@/components/admin/AdminDataRow.vue";
 import AdminDataTable from "@/components/admin/AdminDataTable.vue";
@@ -29,7 +28,6 @@ import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
 import type { PaginatedList } from "@/types";
 import { formatDate } from "@/utils/format";
-import { buildFeedbackReplyDraft, writeEmailDraft } from "@/utils/emailDraft";
 
 interface FeedbackItem {
   id: number;
@@ -78,7 +76,6 @@ const totalPages = ref(0);
 const { loading, run: runLoad } = useApiAction();
 const { run: runStatus } = useApiAction();
 const filterDropdownRef = useTemplateRef<{ close: () => void }>("filterDropdown");
-const router = useRouter();
 
 const hasActiveFilters = computed(() => filter.value !== DEFAULT_STATUS_FILTER);
 const activeFilterLabel = computed(
@@ -89,8 +86,8 @@ const emptyDescription = computed(() =>
 );
 
 function reply(item: FeedbackItem): void {
-  writeEmailDraft(buildFeedbackReplyDraft(item));
-  void router.push({ name: "tool-email" });
+  const subject = encodeURIComponent(`Re: ${item.theme}`);
+  window.location.href = `mailto:${encodeURIComponent(item.email)}?subject=${subject}`;
 }
 
 function removeFromList(id: number): void {

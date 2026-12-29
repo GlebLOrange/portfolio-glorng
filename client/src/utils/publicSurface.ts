@@ -21,16 +21,8 @@ const MANAGED_TOOL_PATH_PREFIXES: readonly { prefix: string; slug: string; exact
   { prefix: "/time-date-weather-location", slug: "weather", exact: true },
   { prefix: "/clocks", slug: "weather", exact: true },
   { prefix: "/shortener", slug: "url-shortener", exact: true },
-  { prefix: "/recipes", slug: "recipes", exact: true },
   { prefix: "/reviews", slug: "reviews", exact: true },
   { prefix: "/feedback", slug: "reviews", exact: true },
-  { prefix: "/tools/send-email", slug: "send-email", exact: true },
-  { prefix: "/expenses", slug: "expenses", exact: true },
-  { prefix: "/expense-calculator", slug: "expenses", exact: true },
-  { prefix: "/data-extract", slug: "data-extract", exact: true },
-  { prefix: "/file-share", slug: "file-share", exact: true },
-  { prefix: "/health-checker", slug: "health-checker", exact: true },
-  { prefix: "/admin/ai-chat", slug: "ai-chat", exact: true },
   { prefix: "/news", slug: "news" },
 ];
 

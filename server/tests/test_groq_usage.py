@@ -1,8 +1,7 @@
 """Unit tests for Groq usage parsing and list-price estimates."""
 
-from app.services.ai_chat import (
+from app.services.llm_json import (
     GroqUsage,
-    _parse_stream_line,
     estimate_groq_cost_usd,
     log_groq_usage,
     parse_groq_usage,
@@ -67,26 +66,9 @@ def test_estimate_groq_cost_usd_unknown_model() -> None:
     assert estimate_groq_cost_usd("unknown-model", usage) is None
 
 
-def test_parse_stream_line_reads_usage_without_text() -> None:
-    """Capture a final usage-only SSE chunk without inventing text."""
-    line = (
-        'data: {"choices":[],"usage":{"prompt_tokens":12,"completion_tokens":3,'
-        '"prompt_tokens_details":{"cached_tokens":8}}}'
-    )
-    text, usage = _parse_stream_line(line)
-    assert text is None
-    assert usage == GroqUsage(
-        prompt_tokens=12,
-        cached_tokens=8,
-        uncached_tokens=4,
-        completion_tokens=3,
-        reasoning_tokens=0,
-    )
-
-
 def test_log_groq_usage_includes_telemetry_fields(monkeypatch: object) -> None:
     """Log telemetry with latency, task ID, and billing breakdown."""
-    from app.services import ai_chat
+    from app.services import llm_json
 
     captured: dict[str, object] = {}
 
@@ -94,7 +76,7 @@ def test_log_groq_usage_includes_telemetry_fields(monkeypatch: object) -> None:
         captured["event"] = event
         captured.update(context)
 
-    monkeypatch.setattr(ai_chat.logger, "info", fake_info)  # type: ignore[attr-defined]
+    monkeypatch.setattr(llm_json.logger, "info", fake_info)  # type: ignore[attr-defined]
 
     usage = GroqUsage(
         prompt_tokens=100,

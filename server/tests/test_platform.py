@@ -24,10 +24,16 @@ async def test_platform_services_catalog(client: AsyncClient) -> None:
     assert "services" in data
     assert "categories" in data
     slugs = {s["slug"] for s in data["services"]}
-    assert "email" in slugs
+    assert "news" in slugs
     assert "audit" in slugs
-    assert "expenses" in slugs
+    assert "calculator" in slugs
+    assert "email" not in slugs
+    assert "expenses" not in slugs
+    assert "recipes" not in slugs
+    assert "file-share" not in slugs
     assert "ai-chat" not in slugs
+    assert "data-extract" not in slugs
+    assert "health-checker" not in slugs
     assert "tasks" not in slugs
 
 

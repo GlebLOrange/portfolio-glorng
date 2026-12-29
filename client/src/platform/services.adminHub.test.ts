@@ -11,12 +11,8 @@ import {
 const HUB_SLUGS = [
   "news",
   "news-sources",
-  "email",
-  "ai-chat",
   "url-shortener",
   "weather",
-  "recipes",
-  "health-checker",
   "feedback",
   "audit",
   "app-logs",
@@ -44,14 +40,12 @@ describe("groupAdminHub", () => {
 
     expect(sections.map((section) => section.label)).toEqual([
       "Content",
-      "Productivity",
       "Utilities",
       "Operations",
     ]);
     expect(sections.map((section) => section.services.map((service) => service.slug))).toEqual([
       ["news", "news-sources"],
-      ["email"],
-      ["ai-chat", "url-shortener", "weather", "recipes", "health-checker"],
+      ["url-shortener", "weather"],
       [...OPERATIONS_SLUGS],
     ]);
 
@@ -66,9 +60,6 @@ describe("groupAdminHub", () => {
     expect(utilities?.services.find((service) => service.slug === "url-shortener")?.category).toBe(
       "content",
     );
-    expect(utilities?.services.find((service) => service.slug === "recipes")?.category).toBe(
-      "content",
-    );
     expect(utilities?.services.find((service) => service.slug === "weather")?.category).toBe(
       "utilities",
     );
@@ -76,7 +67,7 @@ describe("groupAdminHub", () => {
     const byCategory = groupServicesByCategory(services);
     expect(
       byCategory.find((section) => section.category === "content")?.services.map((s) => s.slug),
-    ).toEqual(expect.arrayContaining(["url-shortener", "recipes", "news"]));
+    ).toEqual(expect.arrayContaining(["url-shortener", "news"]));
     expect(
       byCategory.find((section) => section.category === "utilities")?.services.map((s) => s.slug),
     ).toContain("weather");
@@ -92,11 +83,9 @@ describe("groupAdminHub", () => {
     expect(groupAdminHub([])).toEqual([]);
   });
 
-  it("exports the hub slug set and a demo set that excludes health, recipes, and operations", () => {
+  it("exports the hub slug set and a demo set that excludes operations", () => {
     expect(ADMIN_HUB_SERVICE_SLUGS).toEqual(new Set(HUB_SLUGS));
-    expect(ADMIN_HUB_DEMO_SLUGS).toEqual(new Set(["ai-chat", "url-shortener", "weather"]));
-    expect(ADMIN_HUB_DEMO_SLUGS.has("health-checker")).toBe(false);
-    expect(ADMIN_HUB_DEMO_SLUGS.has("recipes")).toBe(false);
+    expect(ADMIN_HUB_DEMO_SLUGS).toEqual(new Set(["url-shortener", "weather"]));
     for (const slug of OPERATIONS_SLUGS) {
       expect(ADMIN_HUB_DEMO_SLUGS.has(slug)).toBe(false);
     }

@@ -13,12 +13,9 @@ from app.db.worker_registry import get_worker_registry
 from app.workers.job_names import JobName
 from app.workers.tasks import (
     check_overdue_tasks,
-    cleanup_expired_shares,
-    cleanup_health_results,
     cleanup_old_tasks,
     ingest_news,
     process_sync_queue,
-    run_health_checks,
     send_reminder,
 )
 
@@ -27,16 +24,11 @@ REMINDER_INTERVAL_SECONDS = 15.0
 REMINDER_LEASE_SECONDS = 120
 REMINDER_BATCH_LIMIT = 20
 SYNC_QUEUE_INTERVAL_SECONDS = 30.0
-HEALTH_CHECKS_INTERVAL_SECONDS = 60.0
 OVERDUE_TASKS_INTERVAL_SECONDS = 300.0
 
 NEWS_INGEST_MINUTE = 15
 CLEANUP_OLD_TASKS_HOUR = 3
 CLEANUP_OLD_TASKS_MINUTE = 0
-CLEANUP_EXPIRED_SHARES_HOUR = 3
-CLEANUP_EXPIRED_SHARES_MINUTE = 30
-CLEANUP_HEALTH_RESULTS_HOUR = 3
-CLEANUP_HEALTH_RESULTS_MINUTE = 45
 
 type _JobCoroutine = Callable[[], Coroutine[Any, Any, None]]
 
@@ -115,11 +107,6 @@ def _default_interval_jobs() -> tuple[IntervalJobSpec, ...]:
             coro_fn=process_sync_queue,
         ),
         IntervalJobSpec(
-            name=JobName.RUN_HEALTH_CHECKS,
-            interval_seconds=HEALTH_CHECKS_INTERVAL_SECONDS,
-            coro_fn=run_health_checks,
-        ),
-        IntervalJobSpec(
             name=JobName.CHECK_OVERDUE_TASKS,
             interval_seconds=OVERDUE_TASKS_INTERVAL_SECONDS,
             coro_fn=check_overdue_tasks,
@@ -144,18 +131,6 @@ def _default_daily_jobs() -> tuple[DailyJobSpec, ...]:
             hour=CLEANUP_OLD_TASKS_HOUR,
             minute=CLEANUP_OLD_TASKS_MINUTE,
             coro_fn=cleanup_old_tasks,
-        ),
-        DailyJobSpec(
-            name=JobName.CLEANUP_EXPIRED_SHARES,
-            hour=CLEANUP_EXPIRED_SHARES_HOUR,
-            minute=CLEANUP_EXPIRED_SHARES_MINUTE,
-            coro_fn=cleanup_expired_shares,
-        ),
-        DailyJobSpec(
-            name=JobName.CLEANUP_HEALTH_RESULTS,
-            hour=CLEANUP_HEALTH_RESULTS_HOUR,
-            minute=CLEANUP_HEALTH_RESULTS_MINUTE,
-            coro_fn=cleanup_health_results,
         ),
     )
 

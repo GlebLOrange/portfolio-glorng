@@ -85,10 +85,10 @@ async def test_update_user_permissions(auth_client: AsyncClient, db) -> None:
 
     resp = await auth_client.patch(
         f"/api/admin/users/{user.public_id}/permissions",
-        json={"permissions": ["expenses:read", "expenses:write"]},
+        json={"permissions": ["news:read", "news:write"]},
     )
     assert resp.status_code == 200
-    assert set(resp.json()["permissions"]) == {"expenses:read", "expenses:write"}
+    assert set(resp.json()["permissions"]) == {"news:read", "news:write"}
 
 
 @pytest.mark.asyncio
@@ -109,7 +109,7 @@ async def test_cannot_remove_last_superuser(client: AsyncClient, db) -> None:
     resp = await client.patch(
         f"/api/admin/users/{user.public_id}/permissions",
         headers={"Authorization": f"Bearer {token}"},
-        json={"permissions": ["expenses:read"]},
+        json={"permissions": ["news:read"]},
     )
     assert resp.status_code == 409
     assert "last admin" in resp.json()["detail"].lower()
@@ -131,7 +131,7 @@ async def test_cannot_update_protected_user_permissions(
 
     resp = await auth_client.patch(
         f"/api/admin/users/{admin_user.public_id}/permissions",
-        json={"permissions": ["expenses:read"]},
+        json={"permissions": ["news:read"]},
     )
     assert resp.status_code == 409
     assert "protected" in resp.json()["detail"].lower()

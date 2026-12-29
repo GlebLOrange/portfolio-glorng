@@ -21,12 +21,11 @@ router = APIRouter(
 ADMIN_SEARCH_LIMIT = 20
 ADMIN_SOURCE_TYPES = (
     SearchSourceType.TASK,
-    SearchSourceType.EXPENSE,
     SearchSourceType.FEEDBACK,
     SearchSourceType.URL,
 )
 # Keep in sync with ADMIN_SOURCE_TYPES — only admin-indexed types are searchable here.
-AdminSourceTypeQuery = Literal["task", "expense", "feedback", "url"]
+AdminSourceTypeQuery = Literal["task", "feedback", "url"]
 
 rate_limit_admin_search = RateLimiter(requests=60, window=60)
 

@@ -7,13 +7,10 @@ from dataclasses import dataclass
 from app.core.logging import logger
 from app.db.init_service import DatabaseInitService
 from app.db.registry import DatabaseRegistry
-from app.db.seed.cli.multicooker import seed_multicooker_recipes
 from app.db.seed.core.admin import WEAK_PASSWORDS
 from app.db.seed.demo.reset import reset_tool_tables
-from app.db.seed.demo.tools.expenses import seed_demo_expenses
 from app.db.seed.demo.tools.feedback import seed_demo_feedback
 from app.db.seed.demo.tools.news import seed_demo_news
-from app.db.seed.demo.tools.recipes import seed_demo_recipes
 from app.db.seed.demo.tools.tasks import seed_demo_tasks
 from app.db.seed.demo.tools.urls import seed_demo_short_urls
 from app.db.seed.demo.users import seed_demo_users
@@ -22,9 +19,6 @@ from app.settings import get_settings
 DEMO_TELEGRAM_USER_ID = 123456789
 
 # Fixed mock volumes for make seed-db / RUN_SEED.
-SEED_DEMO_RECIPES = 100
-SEED_MULTICOOKER_RECIPES = 100
-SEED_EXPENSES = 100
 SEED_TASKS = 100
 SEED_NEWS = 20
 SEED_SHORT_URLS = 50
@@ -32,9 +26,6 @@ SEED_FEEDBACK = 50
 
 SEED_TOOL_NAMES = frozenset(
     {
-        "recipes",
-        "multicooker",
-        "expenses",
         "tasks",
         "news",
         "urls",
@@ -47,26 +38,17 @@ SEED_TOOL_NAMES = frozenset(
 class SeedPlan:
     """Per-tool counts and optional tool filter for ``seed_demo``."""
 
-    recipes: int = SEED_DEMO_RECIPES
-    multicooker: int = SEED_MULTICOOKER_RECIPES
-    expenses: int = SEED_EXPENSES
     tasks: int = SEED_TASKS
     news: int = SEED_NEWS
     urls: int = SEED_SHORT_URLS
     feedback: int = SEED_FEEDBACK
     enabled: frozenset[str] | None = None
-    multicooker_fetch: bool = True
 
     def count_for(self, tool: str) -> int:
         """Return how many rows to seed for ``tool`` (0 means skip)."""
         if self.enabled is not None and tool not in self.enabled:
             return 0
-        if tool == "multicooker" and not self.multicooker_fetch:
-            return 0
         counts = {
-            "recipes": self.recipes,
-            "multicooker": self.multicooker,
-            "expenses": self.expenses,
             "tasks": self.tasks,
             "news": self.news,
             "urls": self.urls,
@@ -106,9 +88,6 @@ async def seed_demo(
 
     registry = DatabaseRegistry()
     init_svc = DatabaseInitService(registry, settings)
-    recipe_count = 0
-    multicooker_count = 0
-    expense_count = 0
     task_count = 0
     feedback_count = 0
     url_count = 0
@@ -118,15 +97,15 @@ async def seed_demo(
         await init_svc.startup()
         if (
             skip_if_populated
-            and seed_plan.includes("recipes")
-            and registry.recipes is not None
+            and seed_plan.includes("feedback")
+            and registry.feedback is not None
         ):
-            existing = await registry.recipes.count()
+            existing = await registry.feedback.count()
             if existing > 0:
                 await seed_demo_users(registry, settings)
                 logger.info(
                     "Seed skipped: tool data already present",
-                    context={"recipes": existing},
+                    context={"feedback": existing},
                 )
                 return
 
@@ -137,21 +116,6 @@ async def seed_demo(
         owners = [admin, reader, writer]
         owner_count = len(owners)
 
-        if seed_plan.includes("recipes"):
-            recipe_count = await seed_demo_recipes(
-                registry,
-                seed_plan.count_for("recipes"),
-            )
-        if seed_plan.includes("multicooker"):
-            multicooker_count = await seed_multicooker_recipes(
-                registry,
-                seed_plan.count_for("multicooker"),
-            )
-        if seed_plan.includes("expenses"):
-            expense_count = await seed_demo_expenses(
-                registry,
-                seed_plan.count_for("expenses"),
-            )
         if seed_plan.includes("tasks"):
             task_count = await seed_demo_tasks(
                 registry,
@@ -183,9 +147,6 @@ async def seed_demo(
         "Database seed complete",
         context={
             "reset": reset,
-            "recipes": recipe_count,
-            "multicooker_recipes": multicooker_count,
-            "expenses": expense_count,
             "tasks": task_count,
             "feedback": feedback_count,
             "short_urls": url_count,

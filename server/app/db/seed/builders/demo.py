@@ -12,129 +12,16 @@ from zoneinfo import ZoneInfo
 from app.core.permissions import permission_key
 from app.db.documents.feedback import Feedback
 from app.db.documents.news import NewsArticle, NewsSource
-from app.db.documents.recipe import Recipe
 from app.db.documents.task import Task, TaskStatus
 from app.platform.registry import PLATFORM_SERVICES
 
 DEMO_READER_EMAIL = "demo.reader@random.oi"
 DEMO_WRITER_EMAIL = "demo.writer@random.oi"
 
-TAG_ADJECTIVES = (
-    "quick",
-    "easy",
-    "healthy",
-    "comfort",
-    "spicy",
-    "mild",
-    "creamy",
-    "crispy",
-    "fresh",
-    "hearty",
-    "light",
-    "rich",
-    "smoky",
-    "tangy",
-    "sweet",
-    "savory",
-    "seasonal",
-    "weeknight",
-    "weekend",
-    "budget",
-)
-TAG_CUISINES = (
-    "italian",
-    "mexican",
-    "indian",
-    "thai",
-    "japanese",
-    "korean",
-    "french",
-    "greek",
-    "american",
-    "british",
-    "middle-eastern",
-    "vietnamese",
-    "spanish",
-    "turkish",
-    "polish",
-)
-TAG_TYPES = (
-    "breakfast",
-    "lunch",
-    "dinner",
-    "dessert",
-    "soup",
-    "salad",
-    "pasta",
-    "grill",
-    "bake",
-    "stew",
-    "curry",
-    "snack",
-    "appetizer",
-    "side",
-    "one-pot",
-)
-TAG_PROTEINS = (
-    "chicken",
-    "beef",
-    "pork",
-    "fish",
-    "seafood",
-    "tofu",
-    "vegetarian",
-    "vegan",
-    "eggs",
-    "lamb",
-)
-
-RECIPE_ADJECTIVES = ("Classic", "Homestyle", "Rustic", "Spicy", "Creamy", "Fresh")
-RECIPE_PROTEINS = ("Chicken", "Beef", "Salmon", "Tofu", "Shrimp", "Pork", "Lamb")
-RECIPE_STYLES = (
-    "Stir-Fry",
-    "Curry",
-    "Soup",
-    "Salad",
-    "Pasta",
-    "Bowl",
-    "Tacos",
-    "Skillet",
-)
-INGREDIENTS = (
-    "onion",
-    "garlic",
-    "olive oil",
-    "salt",
-    "pepper",
-    "tomatoes",
-    "bell pepper",
-    "carrots",
-    "potatoes",
-    "rice",
-    "pasta",
-    "lemon",
-    "butter",
-    "cream",
-    "soy sauce",
-    "cilantro",
-    "parsley",
-    "ginger",
-    "chili flakes",
-    "cheese",
-)
-STEP_TEMPLATES = (
-    "Prep ingredients and heat the pan.",
-    "Sauté aromatics until fragrant.",
-    "Add main ingredients and season well.",
-    "Simmer until tender and flavors combine.",
-    "Adjust seasoning and serve warm.",
-    "Garnish and plate immediately.",
-)
-
 FEEDBACK_THEMES = (
     "Backend Architecture",
     "Developer Utilities",
-    "Weather & Recipes",
+    "Weather & News",
     "UI & Performance",
     "News Digest",
     "Work Inquiry",
@@ -154,7 +41,7 @@ FEEDBACK_AUTHORS = (
 FEEDBACK_MESSAGES = (
     "Clean FastAPI and Vue separation. The CV reads quickly and the live utilities prove the engineering claims without clutter.",
     "The QR generator and password tool are fast, crisp on mobile, and keep everything client-side or ephemeral.",
-    "Open-Meteo weather lookup with local timezones and the tag-filtered recipe showcase feel cohesive and thoughtfully designed.",
+    "Open-Meteo weather lookup with local timezones and the curated news digest feel cohesive and thoughtfully designed.",
     "Quiet zinc layout, readable typography in both themes, and instant navigation across the portfolio and news digest.",
     "Really like how the URL shortener clearly separates local guest preview from live short links.",
     "The news digest tag filters and clean article layout make scanning updates effortless.",
@@ -182,7 +69,7 @@ TASK_TITLES = (
 )
 
 WRITER_TOOL_SLUGS = frozenset(
-    {"recipes", "expenses", "url-shortener", "feedback"},
+    {"url-shortener", "feedback"},
 )
 
 SHORT_URL_TARGETS = (
@@ -253,7 +140,7 @@ def demo_reader_permissions() -> list[str]:
 
 
 def demo_writer_permissions() -> list[str]:
-    """Read + write on productivity/content tools (no superuser)."""
+    """Read + write on content tools (no superuser)."""
     perms: list[str] = []
     for service in PLATFORM_SERVICES:
         if service.slug not in WRITER_TOOL_SLUGS:
@@ -262,65 +149,6 @@ def demo_writer_permissions() -> list[str]:
             if cap in service.capabilities:
                 perms.append(permission_key(service.slug, cap))
     return perms
-
-
-def build_recipe_tag_pool(count: int, *, seed: int = 42) -> list[str]:
-    """Build a pool of unique recipe tag strings."""
-    rng = random.Random(seed)  # noqa: S311
-    pool: list[str] = []
-    seen: set[str] = set()
-    sources = (TAG_ADJECTIVES, TAG_CUISINES, TAG_TYPES, TAG_PROTEINS)
-    attempt = 0
-    while len(pool) < count and attempt < count * 10:
-        attempt += 1
-        parts = [rng.choice(source) for source in sources]
-        tag = "-".join(parts[: rng.randint(1, 2)])
-        if tag in seen:
-            tag = f"{tag}-{len(seen) + 1}"
-        if tag not in seen:
-            seen.add(tag)
-            pool.append(tag)
-    while len(pool) < count:
-        tag = f"tag-{len(pool) + 1}"
-        if tag not in seen:
-            seen.add(tag)
-            pool.append(tag)
-    return pool
-
-
-def build_random_recipes(
-    count: int,
-    tag_pool: list[str],
-    *,
-    seed: int = 42,
-) -> list[Recipe]:
-    """Build procedurally generated recipe rows."""
-    rng = random.Random(seed)  # noqa: S311
-    rows: list[Recipe] = []
-    for index in range(count):
-        title = (
-            f"{rng.choice(RECIPE_ADJECTIVES)} "
-            f"{rng.choice(RECIPE_PROTEINS)} "
-            f"{rng.choice(RECIPE_STYLES)} #{index + 1}"
-        )
-        ingredient_count = rng.randint(4, 8)
-        ingredients = rng.sample(INGREDIENTS, k=min(ingredient_count, len(INGREDIENTS)))
-        step_count = rng.randint(3, 6)
-        steps = [rng.choice(STEP_TEMPLATES) for _ in range(step_count)]
-        tag_count = rng.randint(2, 4)
-        tags = rng.sample(tag_pool, k=min(tag_count, len(tag_pool)))
-        rows.append(
-            Recipe(
-                title=title,
-                ingredients=json.dumps(ingredients),
-                steps=json.dumps(steps),
-                tags=json.dumps(tags),
-                prep_time=rng.randint(5, 45),
-                cook_time=rng.randint(0, 90),
-                servings=rng.randint(1, 8),
-            ),
-        )
-    return rows
 
 
 def build_random_feedback(count: int, *, seed: int = 42) -> list[Feedback]:

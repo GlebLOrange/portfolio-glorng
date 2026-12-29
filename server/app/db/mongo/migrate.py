@@ -53,27 +53,6 @@ async def _ensure_app_logs_validator(db: AsyncIOMotorDatabase) -> None:
     )
 
 
-_LEGACY_COLLECTION_RENAMES = (
-    ("tool_expenses", "expenses"),
-    ("tool_expense_categories", "expense_categories"),
-)
-
-
-async def _rename_legacy_collections(db: AsyncIOMotorDatabase) -> None:
-    """Rename pre-restructure expense collections (idempotent)."""
-    existing = set(await db.list_collection_names())
-    for old_name, new_name in _LEGACY_COLLECTION_RENAMES:
-        if old_name not in existing or new_name in existing:
-            continue
-        await db[old_name].rename(new_name)
-        existing.discard(old_name)
-        existing.add(new_name)
-        logger.info(
-            "Renamed MongoDB collection",
-            context={"from": old_name, "to": new_name},
-        )
-
-
 async def _drop_obsolete_news_unique_indexes(db: AsyncIOMotorDatabase) -> None:
     """Remove old unique news indexes superseded by source_url and slug."""
     indexes = await db.news_articles.index_information()
@@ -148,7 +127,6 @@ async def _migrate_news_article_statuses(db: AsyncIOMotorDatabase) -> None:
 
 async def ensure_mongo_schema(db: AsyncIOMotorDatabase) -> None:
     """Create indexes idempotently and record schema version."""
-    await _rename_legacy_collections(db)
     await _drop_obsolete_news_unique_indexes(db)
     await _rename_news_themes_to_tags(db)
     await _migrate_news_article_statuses(db)

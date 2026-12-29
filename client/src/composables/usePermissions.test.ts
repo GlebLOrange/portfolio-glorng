@@ -1,16 +1,10 @@
 import { createPinia, setActivePinia } from "pinia";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { usePermissions } from "@/composables/usePermissions";
 import { useAuthStore } from "@/stores/auth";
 import { SUPERUSER_PERMISSION } from "@/utils/permissions";
 import type { UserResponse } from "@/types";
-
-vi.mock("@/utils/featureFlags", () => ({
-  isAiChatEnabled: vi.fn(() => true),
-}));
-
-import { isAiChatEnabled } from "@/utils/featureFlags";
 
 function makeUser(permissions: string[]): UserResponse {
   return {
@@ -28,7 +22,6 @@ function makeUser(permissions: string[]): UserResponse {
 describe("usePermissions", () => {
   beforeEach(() => {
     setActivePinia(createPinia());
-    vi.mocked(isAiChatEnabled).mockReturnValue(true);
   });
 
   it("denies everything when unauthenticated", () => {
@@ -46,20 +39,20 @@ describe("usePermissions", () => {
     const { can, canAccess, canUseAdminHub, isSuperuser } = usePermissions();
     expect(isSuperuser.value).toBe(true);
     expect(can("news", "write")).toBe(true);
-    expect(canAccess("data-extract")).toBe(true);
+    expect(canAccess("feedback")).toBe(true);
     expect(canUseAdminHub.value).toBe(true);
   });
 
   it("checks slug:capability keys for regular users", () => {
     const auth = useAuthStore();
-    auth.user = makeUser(["news:read", "email:write"]);
+    auth.user = makeUser(["news:read", "feedback:write"]);
 
     const { can, canAccess } = usePermissions();
     expect(can("news", "read")).toBe(true);
     expect(can("news", "write")).toBe(false);
     expect(canAccess("news")).toBe(true);
-    expect(canAccess("email")).toBe(true);
-    expect(canAccess("expenses")).toBe(false);
+    expect(canAccess("feedback")).toBe(true);
+    expect(canAccess("audit")).toBe(false);
   });
 
   it("opens admin hub for feedback capability", () => {
@@ -68,16 +61,6 @@ describe("usePermissions", () => {
 
     const { canUseAdminHub } = usePermissions();
     expect(canUseAdminHub.value).toBe(true);
-  });
-
-  it("hides ai-chat from hub when feature flag is off", () => {
-    vi.mocked(isAiChatEnabled).mockReturnValue(false);
-    const auth = useAuthStore();
-    auth.user = makeUser(["ai-chat:read"]);
-
-    const { canUseAdminHub, canAccess } = usePermissions();
-    expect(canAccess("ai-chat")).toBe(true);
-    expect(canUseAdminHub.value).toBe(false);
   });
 
   it("never treats api-docs as an admin hub unlock", () => {

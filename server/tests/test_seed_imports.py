@@ -2,10 +2,10 @@
 
 
 def test_seed_builders_imports() -> None:
-    from app.db.seed.builders import EXPENSE_CATEGORIES, EXPENSE_CURRENCIES
+    from app.db.seed.builders import DEMO_READER_EMAIL, TASK_TITLES
 
-    assert EXPENSE_CATEGORIES
-    assert EXPENSE_CURRENCIES
+    assert DEMO_READER_EMAIL
+    assert TASK_TITLES
 
 
 def test_seed_run_imports() -> None:
@@ -48,4 +48,3 @@ def test_seed_module_invokes_main() -> None:
     assert result.returncode == 0, result.stderr
     assert "--skip-if-populated" in result.stdout
     assert "--only" in result.stdout
-    assert "--no-multicooker" in result.stdout

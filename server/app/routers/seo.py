@@ -117,7 +117,6 @@ _ROBOTS_DISALLOW: tuple[str, ...] = (
     "/qr-generator",
     "/weather",
     "/shortener",
-    "/recipes",
 )
 
 

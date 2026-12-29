@@ -1,19 +1,10 @@
 import { computed } from "vue";
 
 import { useAuthStore } from "@/stores/auth";
-import { isAiChatEnabled } from "@/utils/featureFlags";
 import { permissionKey, SUPERUSER_PERMISSION } from "@/utils/permissions";
 
 /** Slugs that unlock the /admin hub (nav + dashboard). */
-export const ADMIN_HUB_SLUGS = [
-  "feedback",
-  "audit",
-  "app-logs",
-  "search",
-  "email",
-  "ai-chat",
-  "api-docs",
-] as const;
+export const ADMIN_HUB_SLUGS = ["feedback", "audit", "app-logs", "search", "api-docs"] as const;
 
 export function usePermissions() {
   const auth = useAuthStore();
@@ -35,7 +26,6 @@ export function usePermissions() {
     if (!auth.isAuthenticated) return false;
     if (isSuperuser.value) return true;
     return ADMIN_HUB_SLUGS.some((slug) => {
-      if (slug === "ai-chat" && !isAiChatEnabled()) return false;
       if (slug === "api-docs") return false;
       return canAccess(slug);
     });
