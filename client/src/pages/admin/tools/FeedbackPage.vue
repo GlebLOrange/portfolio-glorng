@@ -16,7 +16,7 @@ import {
   ADMIN_TH_CLASS,
 } from "@/constants/adminDataTable";
 import FeedbackDetailDrawer from "@/components/admin/FeedbackDetailDrawer.vue";
-import PageShell from "@/components/layout/PageShell.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import ArchiveIcon from "@/components/icons/ArchiveIcon.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
@@ -265,11 +265,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="feedback"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'feedback' }]"
-    back-to="/tools"
-    body-width="column"
+    slug="feedback"
+    description="Review and manage visitor inquiries and submitted feedback."
+    width="full"
+    :framed="false"
   >
     <FilterBar>
       <AdminFilterDropdown
@@ -406,5 +407,5 @@ onMounted(() => {
         @last="goToPage(totalPages)"
       />
     </template>
-  </PageShell>
+  </ToolPageWrapper>
 </template>

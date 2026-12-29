@@ -1,18 +1,15 @@
 <script setup lang="ts">
-import PageShell from "@/components/layout/PageShell.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import CalculatorPanel from "@/components/tools/CalculatorPanel.vue";
-import ItemCard from "@/components/tools/ItemCard.vue";
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="calculator"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'calculator' }]"
-    back-to="/tools"
-    body-width="column"
+    slug="calculator"
+    description="Quick arithmetic and expression evaluation."
+    width="sm"
   >
-    <ItemCard size="sm">
-      <CalculatorPanel />
-    </ItemCard>
-  </PageShell>
+    <CalculatorPanel />
+  </ToolPageWrapper>
 </template>

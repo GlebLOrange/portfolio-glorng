@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import PageShell from "@/components/layout/PageShell.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import DataExtractPanel from "@/components/tools/DataExtractPanel.vue";
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="data extract"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'data extract' }]"
-    back-to="/tools"
-    body-width="column"
+    slug="data-extract"
+    description="Extract structured fields from documents and text."
+    width="full"
+    :framed="false"
   >
     <DataExtractPanel />
-  </PageShell>
+  </ToolPageWrapper>
 </template>

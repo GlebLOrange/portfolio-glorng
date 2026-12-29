@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 
-import AdminPageLayout from "@/components/layout/AdminPageLayout.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import NewsArticleContentFields from "@/components/news/NewsArticleContentFields.vue";
 import NewsArticleSourceFields from "@/components/news/NewsArticleSourceFields.vue";
 import NewsArticleSystemPanel from "@/components/news/NewsArticleSystemPanel.vue";
@@ -200,7 +200,14 @@ watch(articleId, () => {
 </script>
 
 <template>
-  <AdminPageLayout hub="tools" :title="chromeTitle" back-to="/admin/news">
+  <ToolPageWrapper
+    :title="chromeTitle"
+    slug="news"
+    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'manage news', to: '/admin/news' }, { label: chromeTitle }]"
+    back-to="/admin/news"
+    width="full"
+    :framed="false"
+  >
     <header v-if="canWrite && article" class="page-intro">
       <p v-if="form.slug.trim()" class="mb-3 text-sm text-surface-mid">
         Public URL:
@@ -258,5 +265,5 @@ watch(articleId, () => {
         <NewsArticleSystemPanel :article="article" :form="form" :can-write="canWrite" />
       </form>
     </div>
-  </AdminPageLayout>
+  </ToolPageWrapper>
 </template>

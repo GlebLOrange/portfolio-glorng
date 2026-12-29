@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import PageShell from "@/components/layout/PageShell.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import ExpensesPanel from "@/components/tools/ExpensesPanel.vue";
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="expenses"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'expenses' }]"
-    back-to="/tools"
-    body-width="column"
+    slug="expenses"
+    description="Track spending, categories, and currency conversions."
+    width="full"
+    :framed="false"
   >
     <ExpensesPanel />
-  </PageShell>
+  </ToolPageWrapper>
 </template>

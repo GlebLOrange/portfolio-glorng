@@ -2,7 +2,7 @@
 import AdminFilterChip from "@/components/admin/AdminFilterChip.vue";
 import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
 import AdminListFooter from "@/components/admin/AdminListFooter.vue";
-import PageShell from "@/components/layout/PageShell.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import NewsAdminArticleList from "@/components/news/NewsAdminArticleList.vue";
 import NewsArticleDrawer from "@/components/news/NewsArticleDrawer.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
@@ -50,11 +50,12 @@ const {
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="manage news"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'manage news' }]"
-    back-to="/tools"
-    body-width="column"
+    slug="news"
+    description="Moderate, publish, and trigger ingestion for news articles."
+    width="full"
+    :framed="false"
   >
     <FilterBar v-if="!listLoading && !listError">
       <AdminFilterDropdown
@@ -152,5 +153,5 @@ const {
         @last="goToPage(totalPages)"
       />
     </template>
-  </PageShell>
+  </ToolPageWrapper>
 </template>

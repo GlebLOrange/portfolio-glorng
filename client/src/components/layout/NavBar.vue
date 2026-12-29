@@ -151,7 +151,7 @@ async function handleGoHome(): Promise<void> {
     <header
       id="site-header"
       ref="headerEl"
-      class="fixed left-0 right-0 top-0 z-40 border-b border-surface-border bg-page/80 backdrop-blur-md transition-transform duration-200 pt-[env(safe-area-inset-top)]"
+      class="fixed left-0 right-0 top-0 z-40 border-b border-outline-variant bg-page/80 backdrop-blur-md transition-transform duration-200 pt-[env(safe-area-inset-top)]"
       :class="isHeaderHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'"
       :inert="isHeaderInert"
     >
@@ -257,13 +257,13 @@ async function handleGoHome(): Promise<void> {
           <div class="flex md:hidden items-center gap-2">
             <button
               type="button"
-              class="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-on-primary"
+              class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-medium text-on-primary"
               :disabled="isDownloadingCv"
               aria-label="download cv"
               @click="downloadCv"
             >
               <DownloadIcon class-name="size-3.5 shrink-0" />
-              CV
+              cv
             </button>
             <IconActionButton
               quiet

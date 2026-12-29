@@ -1,16 +1,10 @@
 <script setup lang="ts">
-import PageShell from "@/components/layout/PageShell.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import TemplateChart from "@/components/layout/TemplateChart.vue";
 </script>
 
 <template>
-  <PageShell
-    title="template chart"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'template chart' }]"
-    back-to="/tools"
-    body-width="full"
-    omit-heading
-  >
+  <ToolPageWrapper title="template chart" width="full" :framed="false">
     <TemplateChart />
-  </PageShell>
+  </ToolPageWrapper>
 </template>

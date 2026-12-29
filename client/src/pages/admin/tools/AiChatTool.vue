@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import PageShell from "@/components/layout/PageShell.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import AiChatPanel from "@/components/tools/AiChatPanel.vue";
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="ai chat"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'ai chat' }]"
-    back-to="/tools"
-    body-width="full"
+    slug="ai-chat"
+    description="Interactive AI assistant workspace."
+    width="full"
+    :framed="false"
   >
     <AiChatPanel />
-  </PageShell>
+  </ToolPageWrapper>
 </template>

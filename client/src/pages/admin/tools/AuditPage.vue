@@ -8,7 +8,7 @@ import AdminFilterChip from "@/components/admin/AdminFilterChip.vue";
 import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
 import AdminListSkeleton from "@/components/admin/AdminListSkeleton.vue";
 import AdminListFooter from "@/components/admin/AdminListFooter.vue";
-import PageShell from "@/components/layout/PageShell.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import ChevronIcon from "@/components/icons/ChevronIcon.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
@@ -179,11 +179,12 @@ onMounted(load);
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="audit logs"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'audit logs' }]"
-    back-to="/tools"
-    body-width="column"
+    slug="audit"
+    description="Review security and administrative audit events."
+    width="full"
+    :framed="false"
   >
     <AdminListSkeleton
       v-if="loading && items.length === 0 && !listError"
@@ -313,5 +314,5 @@ onMounted(load);
         @last="goToPage(totalPages)"
       />
     </template>
-  </PageShell>
+  </ToolPageWrapper>
 </template>
