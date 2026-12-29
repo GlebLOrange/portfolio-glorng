@@ -1,4 +1,4 @@
-"""Non-blocking persistence of structured logs to MongoDB."""
+"""Non-blocking persistence of structured logs to MongoDB and swarm-board."""
 
 from __future__ import annotations
 
@@ -9,6 +9,15 @@ import sys
 import traceback
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
+
+from app.core.telemetry_ingest import (
+    AUDIT_BATCH_SIZE,
+    drain_audit_queue,
+    drain_pending_audit_tasks,
+    push_audit_events,
+    push_logs,
+    set_audit_worker_state,
+)
 
 if TYPE_CHECKING:
     from app.db.documents.app_log import AppLog
@@ -34,10 +43,18 @@ def _should_persist(entry: dict[str, Any]) -> bool:
     from app.settings import get_settings
 
     settings = get_settings()
-    if not settings.APP_LOG_PERSIST_ENABLED:
+    if (
+        not settings.APP_LOG_PERSIST_ENABLED
+        and not settings.swarm_board_ingest_enabled()
+    ):
         return False
     min_level = _level_value(settings.APP_LOG_PERSIST_MIN_LEVEL)
     if _level_value(str(entry.get("level", "info"))) < min_level:
+        return False
+    logger_name = str(entry.get("logger", ""))
+    if logger_name.startswith(("httpx", "httpcore")) and "/api/ingest/" in str(
+        entry.get("message", ""),
+    ):
         return False
     return entry.get("path") not in PROBE_LOG_SKIP_PATHS
 
@@ -138,15 +155,22 @@ def _write_persist_error(message: str, error: Exception) -> None:
 async def _flush_batch(entries: list[dict[str, Any]]) -> None:
     if not entries:
         return
-    try:
-        from app.core.mongodb import get_mongodb_database
-        from app.db.repositories.app_log import AppLogRepository
+    from app.settings import get_settings
 
-        repo = AppLogRepository(get_mongodb_database())
-        logs = [_entry_to_app_log(entry) for entry in entries]
-        await repo.insert_many(logs)
-    except Exception as exc:
-        _write_persist_error("App log persist failed", exc)
+    settings = get_settings()
+    if settings.APP_LOG_PERSIST_ENABLED:
+        try:
+            from app.core.mongodb import get_mongodb_database
+            from app.db.repositories.app_log import AppLogRepository
+
+            repo = AppLogRepository(get_mongodb_database())
+            logs = [_entry_to_app_log(entry) for entry in entries]
+            await repo.insert_many(logs)
+        except Exception as exc:
+            _write_persist_error("App log persist failed", exc)
+
+    if settings.swarm_board_ingest_enabled():
+        await push_logs(entries, settings=settings)
 
 
 async def _worker_loop(wakeup: asyncio.Event) -> None:
@@ -154,6 +178,9 @@ async def _worker_loop(wakeup: asyncio.Event) -> None:
         batch = _drain_queue(max_items=BATCH_SIZE)
         if batch:
             await _flush_batch(batch)
+        audit_batch = drain_audit_queue(max_items=AUDIT_BATCH_SIZE)
+        if audit_batch:
+            await push_audit_events(audit_batch)
         if not _running:
             break
         try:
@@ -165,15 +192,20 @@ async def _worker_loop(wakeup: asyncio.Event) -> None:
     final_batch = _drain_queue()
     if final_batch:
         await _flush_batch(final_batch)
+    final_audits = drain_audit_queue()
+    if final_audits:
+        await push_audit_events(final_audits)
+    await drain_pending_audit_tasks()
 
 
 async def start_app_log_worker() -> None:
-    """Start the background MongoDB log drain task."""
+    """Start the background log and telemetry drain task."""
     global _worker_task, _worker_wakeup, _running
     if _worker_task is not None:
         return
     _running = True
     _worker_wakeup = asyncio.Event()
+    set_audit_worker_state(active=True, wakeup=_worker_wakeup.set)
     _worker_task = asyncio.create_task(_worker_loop(_worker_wakeup))
 
 
@@ -181,7 +213,9 @@ async def stop_app_log_worker() -> None:
     """Stop the worker and flush any queued entries."""
     global _worker_task, _worker_wakeup, _running
     _running = False
+    set_audit_worker_state(active=False)
     if _worker_task is None:
+        await drain_pending_audit_tasks()
         return
     if _worker_wakeup is not None:
         _worker_wakeup.set()

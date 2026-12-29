@@ -439,6 +439,12 @@ class Settings(BaseSettings):
     SWARM_BOARD_TOOLS_TTL_SECONDS: int = 30
     SWARM_BOARD_TOOLS_TIMEOUT_SECONDS: float = 2.0
 
+    # Swarm Board push telemetry ingest (app logs + audit events)
+    SWARM_BOARD_INGEST_URL: str = ""
+    SWARM_BOARD_INGEST_TOKEN: str = ""
+    SWARM_BOARD_INGEST_SERVICE_ID: str = "portfolio-glorng"
+    SWARM_BOARD_INGEST_TIMEOUT_SECONDS: float = 2.5
+
     # Donations
     STRIPE_LINK: str = ""
     STRIPE_SECRET_KEY: str = ""
@@ -534,6 +540,13 @@ class Settings(BaseSettings):
     def is_managed_surface(self) -> bool:
         """Whether public tool exposure is governed dynamically via swarm-board."""
         return self.PUBLIC_SURFACE.strip().lower() == "managed"
+
+    def swarm_board_ingest_enabled(self) -> bool:
+        """Whether push telemetry to swarm-board (/api/ingest/*) is configured."""
+        return bool(
+            self.SWARM_BOARD_INGEST_URL.strip()
+            and self.SWARM_BOARD_INGEST_TOKEN.strip()
+        )
 
     def stripe_checkout_enabled(self) -> bool:
         """Whether Stripe Checkout sessions can be created."""

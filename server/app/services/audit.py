@@ -5,6 +5,7 @@ from datetime import date
 from typing import Any
 
 from app.core.request_context import request_id_var, user_id_var
+from app.core.telemetry_ingest import enqueue_audit_event
 from app.db.documents.audit import (
     AuditActorType,
     AuditCategory,
@@ -105,6 +106,7 @@ class AuditService:
             request_id=request_id,
         )
         saved = await self._audit_repo().record(row)
+        enqueue_audit_event(saved)
         return saved
 
     async def list_events(
