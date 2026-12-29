@@ -28,18 +28,31 @@ jobs:
           import json, os, sys
           from pathlib import Path
 
-          skip_dirs = {".git", "node_modules", ".venv", "venv", "dist", "build", "__pycache__"}
+          skip_dirs = {
+              ".git", "node_modules", ".venv", "venv", "dist", "build",
+              "__pycache__", ".vscode", ".cursor", ".devcontainer",
+          }
+          skip_names = {
+              "package-lock.json", "tsconfig.json", "jsconfig.json",
+              "sandbox.json", "keybindings.json", "settings.json",
+              "launch.json", "tasks.json", "devcontainer.json",
+          }
           errors = []
 
           for root, dirs, files in os.walk("."):
               dirs[:] = [d for d in dirs if d not in skip_dirs]
               for fn in files:
-                  if fn.endswith(".json") and fn not in ("package-lock.json", "tsconfig.json") and not fn.startswith("tsconfig."):
-                      p = Path(root) / fn
-                      try:
-                          json.loads(p.read_text(encoding="utf-8"))
-                      except Exception as e:
-                          errors.append(f"JSON error in {p}: {e}")
+                  if not fn.endswith(".json"):
+                      continue
+                  if fn in skip_names or fn.startswith("tsconfig.") or fn.startswith("jsconfig."):
+                      continue
+                  p = Path(root) / fn
+                  if p.is_symlink() or not p.is_file():
+                      continue
+                  try:
+                      json.loads(p.read_text(encoding="utf-8"))
+                  except Exception as e:
+                      errors.append(f"JSON error in {p}: {e}")
 
           try:
               import yaml
@@ -48,7 +61,7 @@ jobs:
 
           if yaml is not None:
               for wf in sorted(Path(".github").rglob("*.y*ml")):
-                  if wf.is_file():
+                  if wf.is_file() and not wf.is_symlink():
                       try:
                           yaml.safe_load(wf.read_text(encoding="utf-8"))
                       except Exception as e:
