@@ -9,10 +9,7 @@ from pymongo.errors import DuplicateKeyError
 
 from app.db.seed import seed
 from app.db.seed.demo.run import (
-    SEED_DEMO_RECIPES,
-    SEED_EXPENSES,
     SEED_FEEDBACK,
-    SEED_MULTICOOKER_RECIPES,
     SEED_NEWS,
     SEED_SHORT_URLS,
     SEED_TASKS,
@@ -63,7 +60,7 @@ def parse_args() -> argparse.Namespace:
         "--skip-if-populated",
         action="store_true",
         help=(
-            "Skip tool seeding when recipes already exist and recipes are in the plan "
+            "Skip tool seeding when feedback already exists and feedback is in the plan "
             "(still ensures users)."
         ),
     )
@@ -74,35 +71,9 @@ def parse_args() -> argparse.Namespace:
         metavar="TOOLS",
         help=(
             "Comma-separated tools to seed: "
-            "recipes,multicooker,expenses,tasks,news,urls,feedback. "
+            "tasks,news,urls,feedback. "
             "Users are always ensured."
         ),
-    )
-    parser.add_argument(
-        "--no-multicooker",
-        action="store_true",
-        help="Skip live TheMealDB multicooker recipe fetch.",
-    )
-    parser.add_argument(
-        "--recipes",
-        type=int,
-        default=SEED_DEMO_RECIPES,
-        help=f"Demo recipe count (default: {SEED_DEMO_RECIPES}). Use 0 to skip.",
-    )
-    parser.add_argument(
-        "--multicooker",
-        type=int,
-        default=SEED_MULTICOOKER_RECIPES,
-        help=(
-            f"Multicooker recipe count (default: {SEED_MULTICOOKER_RECIPES}). "
-            "Use 0 to skip."
-        ),
-    )
-    parser.add_argument(
-        "--expenses",
-        type=int,
-        default=SEED_EXPENSES,
-        help=f"Expense count (default: {SEED_EXPENSES}). Use 0 to skip.",
     )
     parser.add_argument(
         "--tasks",
@@ -134,15 +105,11 @@ def parse_args() -> argparse.Namespace:
 def plan_from_args(args: argparse.Namespace) -> SeedPlan:
     """Build a ``SeedPlan`` from parsed CLI arguments."""
     return SeedPlan(
-        recipes=args.recipes,
-        multicooker=args.multicooker,
-        expenses=args.expenses,
         tasks=args.tasks,
         news=args.news,
         urls=args.urls,
         feedback=args.feedback,
         enabled=args.only,
-        multicooker_fetch=not args.no_multicooker,
     )
 
 

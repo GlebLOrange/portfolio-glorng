@@ -11,7 +11,7 @@ WEAK_PASSWORDS = {"changeme", "password", "admin", "123456", "secret"}
 
 def require_repos(registry: DatabaseRegistry) -> None:
     """Ensure required repositories are initialized."""
-    if registry.users is None or registry.recipes is None or registry.expenses is None:
+    if registry.users is None:
         msg = "Database repositories are not initialized"
         raise RuntimeError(msg)
 

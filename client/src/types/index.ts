@@ -1,5 +1,4 @@
 export * from "./api";
-export * from "./dataExtract";
 export * from "./ecosystem";
 
 import type { ContactLinkId } from "@/constants/contactMeta";
@@ -215,38 +214,6 @@ export interface QrGenerateResponse {
   svg: string;
 }
 
-export interface HealthDnsRecord {
-  family: string;
-  address: string;
-}
-
-export interface HealthMonitor {
-  id: number;
-  url: string;
-  label: string | null;
-  interval_minutes: number;
-  enabled: boolean;
-  next_check_at: string | null;
-  last_checked_at: string | null;
-  last_status_code: number | null;
-  last_response_ms: number | null;
-  last_ok: boolean | null;
-  last_error: string | null;
-  uptime_percent: number | null;
-  ssl_expires_at: string | null;
-  dns: HealthDnsRecord[];
-  created_at: string;
-  updated_at: string;
-}
-
-export interface HealthHistoryPoint {
-  checked_at: string;
-  status_code: number | null;
-  response_ms: number | null;
-  ok: boolean;
-  error: string | null;
-}
-
 export interface WeatherLocation {
   id: number;
   query: string;
@@ -282,17 +249,6 @@ export interface WeatherData {
     dst?: boolean;
     abbreviation?: string;
   }>;
-}
-
-export interface SharedFile {
-  id: number;
-  code: string;
-  original_filename: string;
-  file_size: number;
-  content_type: string;
-  downloads: number;
-  expires_at: string;
-  created_at: string;
 }
 
 export interface Toast {
@@ -376,33 +332,8 @@ export interface TaskIntakeItem {
   updated_at: string;
 }
 
-export interface Recipe {
-  id: number;
-  title: string;
-  ingredients: string[];
-  steps: string[];
-  notes: string | null;
-  tags: string[];
-  image_url: string | null;
-  prep_time: number | null;
-  cook_time: number | null;
-  servings: number | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export type RecipeSort = "title_asc" | "title_desc" | "prep_asc" | "total_time_asc";
-
 export interface PaginatedList<T> {
   items: T[];
-  total: number;
-  page: number;
-  per_page: number;
-  pages: number;
-}
-
-export interface PaginatedRecipes {
-  items: Recipe[];
   total: number;
   page: number;
   per_page: number;
@@ -518,75 +449,4 @@ export interface NewsIngestResult {
   created: number;
   skipped: number;
   failed: number;
-}
-
-export interface ExpenseCategory {
-  id: number;
-  name: string;
-  sort_order: number;
-  monthly_budget: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface ExpenseParseResult {
-  valid: boolean;
-  amount?: string;
-  currency?: string;
-  category?: string;
-  tool_name?: string;
-  expense_date?: string;
-  error?: string;
-}
-
-export interface Expense {
-  id: number;
-  tool_name: string;
-  amount: string;
-  currency: string;
-  expense_date: string;
-  category: string | null;
-  notes: string | null;
-  source: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface PaginatedExpenses {
-  items: Expense[];
-  total: number;
-  page: number;
-  per_page: number;
-  pages: number;
-}
-
-export interface ExpenseMonthTotal {
-  period: string;
-  total: string;
-}
-
-export interface ExpenseToolTotal {
-  tool_name: string;
-  total: string;
-}
-
-export interface ExpenseCategoryTotal {
-  category: string;
-  total: string;
-}
-
-export interface ExpenseSummary {
-  total: string;
-  currency: string;
-  rates_updated_at: string | null;
-  by_month: ExpenseMonthTotal[];
-  by_tool: ExpenseToolTotal[];
-  by_category: ExpenseCategoryTotal[];
-}
-
-export interface ExchangeRates {
-  base: string;
-  rates: Record<string, string>;
-  updated_at: string | null;
-  provider: string;
 }

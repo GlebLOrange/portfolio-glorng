@@ -17,10 +17,8 @@ import {
   PLATFORM_SERVICES,
   publicToolsAsServices,
   resolveToolRoute,
-  TOOLS_PAGE_EXTRA_SLUGS,
   type PlatformService,
 } from "@/platform/services";
-import { isAiChatEnabled, isExpensesEnabled } from "@/utils/featureFlags";
 import { isManagedSurface } from "@/utils/publicSurface";
 import { prefetchRoute } from "@/utils/routePrefetch";
 import {
@@ -31,15 +29,13 @@ import {
 
 const route = useRoute();
 const router = useRouter();
-const { can, canAccess, isSuperuser } = usePermissions();
+const { can, isSuperuser } = usePermissions();
 const portfolioTools = usePortfolioTools();
 
-type NoticeKey = "expenses" | "aichat" | "access";
+type NoticeKey = "access";
 
-/** Redirect notices (`?expenses=off`, `?aichat=off`, `?access=denied`). */
+/** Redirect notices (`?access=denied`). */
 const NOTICES: { key: NoticeKey; value: string; text: string }[] = [
-  { key: "expenses", value: "off", text: "Expenses are turned off on this deploy." },
-  { key: "aichat", value: "off", text: "AI chat is turned off on this deploy." },
   {
     key: "access",
     value: "denied",
@@ -61,12 +57,11 @@ const isLoadingCatalog = computed(
   () => isManagedSurface && portfolioTools.loading.value && !portfolioTools.data.value,
 );
 
-/** Single unified tool list: public tools + capability extras + (superuser-only) admin hub tiles. */
+/** Single unified tool list: public tools + (superuser-only) admin hub tiles. */
 const visibleTools = computed((): PlatformService[] => {
   const bySlug = new Map<string, PlatformService>();
 
   for (const tool of publicToolsAsServices()) {
-    if (tool.slug === "expenses" && !isExpensesEnabled()) continue;
     if (isManagedSurface && !portfolioTools.isToolEnabled(tool.slug)) continue;
     bySlug.set(tool.slug, tool);
   }
@@ -84,52 +79,12 @@ const visibleTools = computed((): PlatformService[] => {
         });
       }
     }
-    const managedAuthTools: readonly {
-      catalogSlug: string;
-      serviceSlug: string;
-      allowed: boolean;
-    }[] = [
-      { catalogSlug: "send-email", serviceSlug: "email", allowed: canAccess("email") },
-      { catalogSlug: "expenses", serviceSlug: "expenses", allowed: canAccess("expenses") },
-      {
-        catalogSlug: "data-extract",
-        serviceSlug: "data-extract",
-        allowed: canAccess("data-extract"),
-      },
-      { catalogSlug: "file-share", serviceSlug: "file-share", allowed: canAccess("file-share") },
-      {
-        catalogSlug: "health-checker",
-        serviceSlug: "health-checker",
-        allowed: canAccess("health-checker"),
-      },
-      { catalogSlug: "ai-chat", serviceSlug: "ai-chat", allowed: isSuperuser.value },
-    ];
-    for (const entry of managedAuthTools) {
-      if (
-        portfolioTools.isToolEnabled(entry.catalogSlug) &&
-        entry.allowed &&
-        !bySlug.has(entry.serviceSlug)
-      ) {
-        const svc = PLATFORM_SERVICES.find((tool) => tool.slug === entry.serviceSlug);
-        if (svc) {
-          bySlug.set(entry.serviceSlug, svc);
-        }
-      }
-    }
     return [...bySlug.values()];
-  }
-
-  for (const tool of PLATFORM_SERVICES) {
-    if (!TOOLS_PAGE_EXTRA_SLUGS.has(tool.slug)) continue;
-    if (tool.slug === "expenses" && !isExpensesEnabled()) continue;
-    if (!canAccess(tool.slug)) continue;
-    bySlug.set(tool.slug, tool);
   }
 
   if (isSuperuser.value) {
     for (const tool of PLATFORM_SERVICES) {
       if (!ADMIN_HUB_SERVICE_SLUGS.has(tool.slug)) continue;
-      if (tool.slug === "ai-chat" && !isAiChatEnabled()) continue;
       if (!tool.adminRoute) continue;
       if (bySlug.has(tool.slug)) continue;
       bySlug.set(tool.slug, tool);

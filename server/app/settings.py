@@ -239,16 +239,6 @@ class Settings(BaseSettings):
             raise ValueError(msg)
         if (
             is_deployed_env(self.APP_ENV)
-            and self.UNTRUSTED_URL_TOOLS_ENABLED
-            and not self.UNTRUSTED_URL_TOOLS_EGRESS_ISOLATED
-        ):
-            msg = (
-                "UNTRUSTED_URL_TOOLS_ENABLED requires "
-                "UNTRUSTED_URL_TOOLS_EGRESS_ISOLATED=true in production/staging"
-            )
-            raise ValueError(msg)
-        if (
-            is_deployed_env(self.APP_ENV)
             and self.TELEGRAM_BOT_TO_DO_TOKEN
             and not self.TELEGRAM_ALLOWED_USER_ID
         ):
@@ -415,7 +405,6 @@ class Settings(BaseSettings):
     TELEGRAM_BOT_CHAT_TOKEN: str
     TELEGRAM_ALLOWED_USER_ID: int
     TIMEZONE: str
-    EXPENSE_DEFAULT_CURRENCY: str
 
     # Google Calendar
     GOOGLE_CLIENT_ID: str
@@ -460,14 +449,7 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     GROQ_CHAT_MODEL: str = "openai/gpt-oss-120b"
     GROQ_API_BASE_URL: str = "https://api.groq.com/openai/v1"
-    AI_CHAT_ENABLED: bool
     AI_SEARCH_ENABLED: bool
-    # Ledger + public expense calculator (opt-in; off until re-enabled)
-    EXPENSES_ENABLED: bool = False
-    # file-share, outbound health-checker (opt-in; off on public deploys)
-    UNTRUSTED_URL_TOOLS_ENABLED: bool = False
-    # Operator acknowledgement that untrusted tools run with isolated egress.
-    UNTRUSTED_URL_TOOLS_EGRESS_ISOLATED: bool = False
 
     # Cloudflare Turnstile (public site key; secret stays on the server)
     TURNSTILE_SITE_KEY: str = ""

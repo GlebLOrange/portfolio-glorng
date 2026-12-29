@@ -160,16 +160,6 @@ async def cleanup_old_tasks() -> None:
         logger.info("Old tasks cleaned up", context={"deleted": deleted})
 
 
-async def cleanup_expired_shares() -> None:
-    """Delete expired file-share rows and disk files."""
-    from app.services import fileshare as fileshare_svc
-
-    registry = await get_worker_registry()
-    stats = await fileshare_svc.cleanup_expired(registry)
-    if stats["deleted_rows"] or stats["errors"]:
-        logger.info("Expired file shares cleaned up", context=stats)
-
-
 async def process_sync_queue() -> None:
     """Process pending Google Calendar sync items using atomic claims."""
     registry = await get_worker_registry()
@@ -270,29 +260,3 @@ async def publish_news_telegram(article_id: int) -> None:
         return
     message_id = await publish_news_article_to_telegram(article)
     await news_svc.set_telegram_message_id(article_id, message_id)
-
-
-async def run_health_checks() -> None:
-    """Probe due health monitors."""
-    if not get_settings().UNTRUSTED_URL_TOOLS_ENABLED:
-        return
-    from app.services.health_checker import HealthMonitorService
-
-    registry = await get_worker_registry()
-    if registry.health_monitors is None:
-        return
-    checked = await HealthMonitorService(registry).run_due_checks()
-    if checked:
-        logger.info("Health checks completed", context={"checked": checked})
-
-
-async def cleanup_health_results() -> None:
-    """Delete health check results older than retention window."""
-    from app.services.health_checker import HealthMonitorService
-
-    registry = await get_worker_registry()
-    if registry.health_check_results is None:
-        return
-    deleted = await HealthMonitorService(registry).cleanup_old_results()
-    if deleted:
-        logger.info("Health check results cleaned up", context={"deleted": deleted})

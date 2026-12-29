@@ -2,9 +2,6 @@ import { computed, ref, type ComputedRef } from "vue";
 
 import { api } from "@/composables/useApi";
 import { PLATFORM_SERVICES, type PlatformService } from "@/platform/services";
-import { useAuthStore } from "@/stores/auth";
-import { isAiChatEnabled, isExpensesEnabled } from "@/utils/featureFlags";
-import { SUPERUSER_PERMISSION } from "@/utils/permissions";
 import { safeNavigationHref } from "@/utils/safeUrl";
 
 type ApiPlatformService = {
@@ -22,20 +19,9 @@ type ApiPlatformService = {
   public_route?: string | null;
 };
 
-/** Unfiltered catalog; AI-chat visibility is derived in usePlatformCatalog. */
 const rawServices = ref<PlatformService[]>(PLATFORM_SERVICES);
 const loaded = ref(false);
 let loadPromise: Promise<void> | null = null;
-
-function filterAiChat(services: PlatformService[], isSuperuser: boolean): PlatformService[] {
-  if (isAiChatEnabled() && isSuperuser) return services;
-  return services.filter((s) => s.slug !== "ai-chat");
-}
-
-function filterDisabledServices(services: PlatformService[]): PlatformService[] {
-  if (isExpensesEnabled()) return services;
-  return services.filter((s) => s.slug !== "expenses");
-}
 
 /**
  * Map an API catalog row into a PlatformService, or null when admin_route is unsafe.
@@ -76,12 +62,7 @@ export function usePlatformCatalog(): {
   services: ComputedRef<PlatformService[]>;
   load: () => Promise<void>;
 } {
-  // Auth read stays inside the composable so plain helpers stay store-free.
-  const auth = useAuthStore();
-  const services = computed(() => {
-    const isSuperuser = auth.user?.permissions.includes(SUPERUSER_PERMISSION) ?? false;
-    return filterDisabledServices(filterAiChat(rawServices.value, isSuperuser));
-  });
+  const services = computed(() => rawServices.value);
 
   async function load(): Promise<void> {
     if (loaded.value) return;

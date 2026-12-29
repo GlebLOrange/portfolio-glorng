@@ -105,25 +105,25 @@ async def test_mongo_source_type_filter_applies_before_limit(
 @pytest.mark.asyncio
 async def test_public_search_query(
     client: AsyncClient,
-    auth_client: AsyncClient,
+    registry: DatabaseRegistry,
 ) -> None:
-    create_resp = await auth_client.post(
-        "/api/tools/recipes",
-        json={
-            "title": "Vue Weeknight Bowl",
-            "ingredients": ["rice", "vegetables"],
-            "steps": ["Cook rice", "Stir fry vegetables"],
-            "tags": ["quick"],
-        },
+    await SearchIndexService(registry).upsert(
+        SearchDocumentInput(
+            source_type="resume",
+            source_id=101,
+            title="Vue Portfolio Stack",
+            body="Vue 3 and FastAPI backend portfolio showcase",
+            url="/",
+            visibility=SearchVisibility.PUBLIC,
+        ),
     )
-    assert create_resp.status_code == 201
 
     resp = await client.get(SEARCH_QUERY_URL, params={"q": "Vue"})
     assert resp.status_code == 200
     body = resp.json()
     assert body["query"] == "Vue"
     assert len(body["hits"]) == 1
-    assert body["hits"][0]["title"] == "Vue Weeknight Bowl"
+    assert body["hits"][0]["title"] == "Vue Portfolio Stack"
 
     short = await client.get(SEARCH_QUERY_URL, params={"q": "Vu"})
     assert short.status_code == 422

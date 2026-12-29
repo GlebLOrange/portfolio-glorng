@@ -6,47 +6,11 @@ import pytest
 from httpx import AsyncClient
 
 from app.core.feature_flags import (
-    is_ai_chat_enabled,
     is_ai_search_enabled,
-    is_expenses_enabled,
     is_service_enabled,
-    is_untrusted_url_tools_enabled,
 )
 from app.settings import get_settings
 from tests.env_helpers import activate_env_file, scenario_env
-
-
-def test_ai_chat_disabled_when_flag_off(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    activate_env_file(monkeypatch, scenario_env(tmp_path, AI_CHAT_ENABLED="false"))
-    assert is_ai_chat_enabled() is False
-    get_settings.cache_clear()
-
-
-def test_ai_chat_requires_flag_and_api_key(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    activate_env_file(
-        monkeypatch,
-        scenario_env(tmp_path, AI_CHAT_ENABLED="true", GROQ_API_KEY=""),
-    )
-    assert is_ai_chat_enabled() is False
-    get_settings.cache_clear()
-
-
-def test_ai_chat_enabled_with_key(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    activate_env_file(
-        monkeypatch,
-        scenario_env(tmp_path, AI_CHAT_ENABLED="true", GROQ_API_KEY="sk-test-key"),
-    )
-    assert is_ai_chat_enabled() is True
-    get_settings.cache_clear()
 
 
 def test_ai_search_requires_flag_and_api_key(
@@ -73,100 +37,26 @@ def test_ai_search_enabled_with_key(
     get_settings.cache_clear()
 
 
-def test_service_enabled_respects_ai_chat_flag(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    activate_env_file(monkeypatch, scenario_env(tmp_path, AI_CHAT_ENABLED="false"))
-    assert is_service_enabled("ai-chat") is False
-    assert is_service_enabled("email") is True
-    get_settings.cache_clear()
-
-
-def test_expenses_disabled_by_default_flag(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    activate_env_file(monkeypatch, scenario_env(tmp_path, EXPENSES_ENABLED="false"))
-    assert is_expenses_enabled() is False
-    assert is_service_enabled("expenses") is False
-    get_settings.cache_clear()
-
-
-def test_expenses_enabled_when_flag_on(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    activate_env_file(monkeypatch, scenario_env(tmp_path, EXPENSES_ENABLED="true"))
-    assert is_expenses_enabled() is True
-    assert is_service_enabled("expenses") is True
-    get_settings.cache_clear()
-
-
-def test_untrusted_url_tools_disabled_by_default_flag(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    activate_env_file(
-        monkeypatch,
-        scenario_env(tmp_path, UNTRUSTED_URL_TOOLS_ENABLED="false"),
-    )
-    assert is_untrusted_url_tools_enabled() is False
-    assert is_service_enabled("file-share") is False
-    assert is_service_enabled("health-checker") is False
-    get_settings.cache_clear()
-
-
-def test_untrusted_url_tools_enabled_when_flag_on(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    activate_env_file(
-        monkeypatch,
-        scenario_env(tmp_path, UNTRUSTED_URL_TOOLS_ENABLED="true"),
-    )
-    assert is_untrusted_url_tools_enabled() is True
-    assert is_service_enabled("file-share") is True
-    assert is_service_enabled("health-checker") is True
-    get_settings.cache_clear()
+def test_service_enabled_returns_true_for_registered_services() -> None:
+    assert is_service_enabled("news") is True
+    assert is_service_enabled("calculator") is True
 
 
 @pytest.mark.asyncio
-async def test_expenses_api_returns_503_when_disabled(
-    client: AsyncClient,
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    activate_env_file(monkeypatch, scenario_env(tmp_path, EXPENSES_ENABLED="false"))
-    try:
-        resp = await client.get("/api/tools/expense-calculator/rates")
-        assert resp.status_code == 503
-        catalog = await client.get("/api/platform/catalog")
-        assert catalog.status_code == 200
-        slugs = {item["slug"] for item in catalog.json()["services"]}
-        assert "expenses" not in slugs
-    finally:
-        get_settings.cache_clear()
-
-
-@pytest.mark.asyncio
-async def test_untrusted_tools_omitted_from_catalog_when_disabled(
-    client: AsyncClient,
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    activate_env_file(
-        monkeypatch,
-        scenario_env(tmp_path, UNTRUSTED_URL_TOOLS_ENABLED="false"),
-    )
-    try:
-        catalog = await client.get("/api/platform/catalog")
-        assert catalog.status_code == 200
-        slugs = {item["slug"] for item in catalog.json()["services"]}
-        assert "file-share" not in slugs
-        assert "health-checker" not in slugs
-    finally:
-        get_settings.cache_clear()
+async def test_removed_tools_omitted_from_catalog(client: AsyncClient) -> None:
+    catalog = await client.get("/api/platform/catalog")
+    assert catalog.status_code == 200
+    slugs = {item["slug"] for item in catalog.json()["services"]}
+    for removed in (
+        "email",
+        "expenses",
+        "recipes",
+        "file-share",
+        "ai-chat",
+        "data-extract",
+        "health-checker",
+    ):
+        assert removed not in slugs
 
 
 @pytest.mark.asyncio

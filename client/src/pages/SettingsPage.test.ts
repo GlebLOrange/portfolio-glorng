@@ -26,6 +26,7 @@ vi.mock("@/composables/useNotify", () => ({
 }));
 
 vi.mock("@/composables/useUserPreferences", () => ({
+  DISPLAY_CURRENCIES: ["USD", "EUR", "PLN"],
   useUserPreferences: () => ({
     displayCurrency: { value: "USD" },
     loadPreferences: vi.fn().mockResolvedValue(undefined),

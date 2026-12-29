@@ -9,19 +9,12 @@ Auto-generated from [`server/app/platform/registry.py`](../../server/app/platfor
 
 | Slug | Category | API prefix | Admin route | Public | Public route | Capabilities |
 |------|----------|------------|-------------|--------|--------------|--------------|
-| email | productivity | `/email` | `/tools/send-email` | no | — | write |
-| expenses | productivity | `/expenses` | `/expenses` | no | — | read, write |
-| recipes | content | `/recipes` | `/recipes` | yes | — | read, write |
 | news | content | `/tools/news` | `/admin/news` | no | — | read, write |
-| file-share | content | `/file-share` | `/file-share` | no | — | read, write |
 | url-shortener | content | `/url-shortener` | `/shortener` | yes | — | read, write |
 | calculator | utilities | `/calculator` | `/calculator` | yes | — | read |
 | password-generator | utilities | `/password-generator` | `/password-generator` | yes | — | read |
 | qr-generator | utilities | `/qr-generator` | `/qr-generator` | yes | — | read, write |
 | weather | utilities | `/weather` | `/weather` | yes | — | read |
-| ai-chat | utilities | `/ai-chat` | `/admin/ai-chat` | no | — |  |
-| data-extract | utilities | `/data-extract` | `/data-extract` | no | — | read, write |
-| health-checker | utilities | `/health-checker` | `/health-checker` | no | — | read, write |
 | feedback | operations | `/feedback` | `/admin/feedback` | no | — | read, write |
 | reviews | content | `/feedback/public` | `/reviews` | yes | — | read |
 | news-sources | content | `/tools/news/sources` | `/admin/news/sources` | no | — | read, write |

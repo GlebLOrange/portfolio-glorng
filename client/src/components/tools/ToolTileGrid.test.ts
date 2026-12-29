@@ -60,8 +60,8 @@ describe("ToolTileGrid", () => {
             label: "utilities",
             services: [
               service({
-                slug: "health-checker",
-                name: "health checker",
+                slug: "db-maintenance",
+                name: "db maintenance",
                 description: "catalog blurb should stay hidden",
               }),
               service({ slug: "calculator", name: "calculator" }),
@@ -72,7 +72,7 @@ describe("ToolTileGrid", () => {
       global: { stubs: { RouterLink: routerLinkStub } },
     });
 
-    expect(wrapper.text()).toContain("uptime and dns");
+    expect(wrapper.text()).toContain("backup and cleanup");
     expect(wrapper.text()).not.toContain("catalog blurb should stay hidden");
     expect(wrapper.text()).not.toContain("short description");
   });

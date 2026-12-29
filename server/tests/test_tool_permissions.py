@@ -8,12 +8,10 @@ from app.db.registry import DatabaseRegistry
 from tests.factories import create_user
 
 _DENIED_ENDPOINTS: list[tuple[str, str]] = [
-    ("GET", "/api/tools/expenses"),
     ("GET", "/api/feedback"),
     ("GET", "/api/tools/audit"),
     ("GET", "/api/tools/app-logs"),
     ("GET", "/api/tools/search"),
-    ("POST", "/api/tools/email/preview"),
 ]
 
 

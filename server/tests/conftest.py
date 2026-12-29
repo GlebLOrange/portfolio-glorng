@@ -21,7 +21,6 @@ from app.core.security import create_access_token
 from app.db.documents.user import User
 from app.db.registry import DatabaseRegistry
 from app.main import app
-from app.services.currency import RATES_CACHE_KEY
 from app.settings import get_settings
 from app.workers.queue import init_job_queue
 from tests.env_helpers import BASE_ENV_FILE
@@ -31,18 +30,6 @@ _TEST_ENV_FILE = str(BASE_ENV_FILE)
 
 ADMIN_EMAIL = "admin@admin.admin"
 
-TEST_RATES_PAYLOAD = {
-    "result": "success",
-    "base_code": "USD",
-    "time_last_update_utc": "Wed, 27 May 2026 00:00:00 +0000",
-    "time_next_update_unix": int(time.time()) + 86400,
-    "rates": {
-        "USD": 1,
-        "EUR": 0.86,
-        "PLN": 3.64,
-        "BYN": 2.76,
-    },
-}
 STRONG_PASSWORD = "MyTestPass123!"
 ADMIN_PASSWORD = STRONG_PASSWORD
 
@@ -353,13 +340,6 @@ def fake_redis(request: pytest.FixtureRequest) -> Generator[FakeRedis | None]:
     redis_module._redis = fake  # type: ignore[assignment]
     redis_module._redis_cache = fake  # type: ignore[assignment]
     yield fake
-
-
-@pytest.fixture(autouse=True)
-async def seed_currency_rates(fake_redis: FakeRedis | None) -> None:
-    if fake_redis is None:
-        return
-    await fake_redis.set(RATES_CACHE_KEY, json.dumps(TEST_RATES_PAYLOAD))
 
 
 @pytest.fixture(autouse=True)

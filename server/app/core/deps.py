@@ -13,16 +13,10 @@ from app.db.deps import DbRegistry
 from app.db.documents.user import User
 from app.db.registry import DatabaseRegistry
 from app.platform.registry import Capability, ServiceSlug
-from app.services.ai_chat import GroqChatService
 from app.services.app_log import AppLogService
 from app.services.audit import AuditService
-from app.services.currency import CurrencyService
-from app.services.expense import ExpenseService
-from app.services.expense_category import ExpenseCategoryService
-from app.services.health_checker import HealthMonitorService
 from app.services.news import NewsService
 from app.services.qr_generator import QrLibraryService
-from app.services.recipe import RecipeService
 from app.services.search_index import SearchIndexService
 from app.services.task import TaskService
 from app.services.task_intake import TaskIntakeService
@@ -179,20 +173,6 @@ def require_capability(
     return _dep
 
 
-def require_expenses_enabled(settings: AppSettings) -> None:
-    """Reject expenses and expense-calculator routes when the feature flag is off.
-
-    On ``PUBLIC_SURFACE=managed``, visibility is governed by ``swarm-board``'s
-    ``portfolio-tools.yaml`` via ``require_public_tool_enabled("expenses")``.
-    """
-    from app.core.exceptions import ApiError
-
-    if settings.is_managed_surface():
-        return
-    if not settings.EXPENSES_ENABLED:
-        raise ApiError(503, "Expenses is disabled")
-
-
 AuthorizedUser = CurrentUser
 
 
@@ -204,22 +184,6 @@ async def require_admin(user: CurrentUser) -> User:
 
 
 AdminUser = Annotated[User, Depends(require_admin)]
-
-
-def get_groq_chat_service(settings: AppSettings) -> GroqChatService:
-    """Build Groq chat service or raise when the API key is missing."""
-    if not settings.GROQ_API_KEY.strip():
-        from app.core.exceptions import ApiError
-
-        raise ApiError(503, "Groq API key is not configured")
-    return GroqChatService(
-        api_key=settings.GROQ_API_KEY,
-        model=settings.GROQ_CHAT_MODEL,
-        base_url=settings.GROQ_API_BASE_URL,
-    )
-
-
-GroqChatServiceDep = Annotated[GroqChatService, Depends(get_groq_chat_service)]
 
 
 def get_search_index_service(registry: DbRegistry) -> SearchIndexService:
@@ -234,33 +198,6 @@ def get_job_queue_dep() -> JobQueue:
 
 
 JobQueueDep = Annotated[JobQueue, Depends(get_job_queue_dep)]
-
-
-def get_currency_service() -> CurrencyService:
-    return CurrencyService()
-
-
-CurrencyServiceDep = Annotated[CurrencyService, Depends(get_currency_service)]
-
-
-def get_expense_category_service(registry: DbRegistry) -> ExpenseCategoryService:
-    return ExpenseCategoryService(registry)
-
-
-ExpenseCategoryServiceDep = Annotated[
-    ExpenseCategoryService,
-    Depends(get_expense_category_service),
-]
-
-
-def get_expense_service(
-    registry: DbRegistry,
-    currency_svc: CurrencyServiceDep,
-) -> ExpenseService:
-    return ExpenseService(registry, currency_svc=currency_svc)
-
-
-ExpenseServiceDep = Annotated[ExpenseService, Depends(get_expense_service)]
 
 
 def get_audit_service(registry: DbRegistry) -> AuditService:
@@ -290,17 +227,6 @@ def get_task_intake_service(
 TaskIntakeServiceDep = Annotated[TaskIntakeService, Depends(get_task_intake_service)]
 
 
-def get_recipe_service(
-    registry: DbRegistry,
-    audit_svc: AuditServiceDep,
-    search_svc: SearchIndexServiceDep,
-) -> RecipeService:
-    return RecipeService(registry, audit_svc, search_svc)
-
-
-RecipeServiceDep = Annotated[RecipeService, Depends(get_recipe_service)]
-
-
 def get_news_service(
     registry: DbRegistry,
     audit_svc: AuditServiceDep,
@@ -323,16 +249,6 @@ def get_qr_library_service(registry: DbRegistry) -> QrLibraryService:
 
 
 QrLibraryServiceDep = Annotated[QrLibraryService, Depends(get_qr_library_service)]
-
-
-def get_health_monitor_service(registry: DbRegistry) -> HealthMonitorService:
-    return HealthMonitorService(registry)
-
-
-HealthMonitorServiceDep = Annotated[
-    HealthMonitorService,
-    Depends(get_health_monitor_service),
-]
 
 
 def get_weather_service() -> WeatherService:

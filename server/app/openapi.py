@@ -20,18 +20,7 @@ OPENAPI_TAGS: list[dict[str, str]] = [
         "name": "health",
         "description": "Liveness and readiness probes.",
     },
-    {
-        "name": "expenses",
-        "description": "Monthly expense ledger, categories, rates, and CSV export.",
-    },
-    {
-        "name": "expense-calculator",
-        "description": "Public expense calculator helpers and saved calculator state.",
-    },
-    {"name": "recipes", "description": "Personal recipe book CRUD."},
     {"name": "news", "description": "Curated news digest and publishing workflow."},
-    {"name": "email", "description": "Send and preview styled outbound emails."},
-    {"name": "file-share", "description": "Upload and manage temporary shared files."},
     {"name": "url-shortener", "description": "Create and manage short redirect links."},
     {"name": "calculator", "description": "Server-side arithmetic evaluation."},
     {
@@ -41,15 +30,6 @@ OPENAPI_TAGS: list[dict[str, str]] = [
     {
         "name": "qr-generator",
         "description": "Public ephemeral QR generation; admin library for saved SVGs.",
-    },
-    {
-        "name": "health-checker",
-        "description": "Monitor website and API uptime, latency, SSL, and DNS.",
-    },
-    {"name": "ai-chat", "description": "Superuser-only plain LLM chat."},
-    {
-        "name": "data-extract",
-        "description": "Upload, stage, and promote tabular data extracts.",
     },
     {"name": "search", "description": "Public portfolio keyword search."},
     {"name": "audit", "description": "Security and domain audit event log."},
@@ -90,7 +70,7 @@ Gleb.Y HTTP API. All JSON routes are under `/api`.
 
 **Admin permissions**
 - Tool routes require platform capabilities: `slug:read` or `slug:write`
-  (e.g. `expenses:read`).
+  (e.g. `news:read`).
 - Unauthenticated public routes are tagged separately.
 """
 
@@ -124,13 +104,8 @@ _COMMON_ERROR_RESPONSES: dict[str, dict[str, Any]] = {
 _PROTECTED_TAGS = frozenset(
     {
         "admin",
-        "ai-chat",
         "app-logs",
         "audit",
-        "data-extract",
-        "email",
-        "expenses",
-        "file-share",
         "github",
         "platform",
     }

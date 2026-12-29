@@ -47,11 +47,11 @@ PRELOADED_PUBLIC_REVIEWS: tuple[PublicReviewItem, ...] = (
     PublicReviewItem(
         id=-3,
         author_name="Priya S.",
-        theme="Weather & Recipes",
+        theme="Weather & News",
         rating=5,
         message=(
-            "Open-Meteo weather lookup with local timezones and the tag-filtered "
-            "recipe showcase feel cohesive and thoughtfully designed."
+            "Open-Meteo weather lookup with local timezones and the curated "
+            "news digest feel cohesive and thoughtfully designed."
         ),
         created_at=datetime(2026, 12, 7, 9, 45, tzinfo=UTC),
     ),
@@ -167,7 +167,6 @@ def build_feedback_telegram_text(entry: Feedback, *, base_url: str) -> str:
     truncated = entry.message[:500] + ("..." if len(entry.message) > 500 else "")
     root = base_url.rstrip("/")
     admin_link = f"{root}/admin/feedback?focus={entry.id}"
-    reply_link = f"{root}/tools/send-email?feedback_id={entry.id}"
     author = entry.author_name.strip()
     sender = (
         f"{escape(author)} ({escape(entry.email)})" if author else escape(entry.email)
@@ -180,7 +179,6 @@ def build_feedback_telegram_text(entry: Feedback, *, base_url: str) -> str:
         f"<b>Topic:</b> {escape(entry.theme)}\n"
         f"{rating_line}---\n"
         f"{escape(truncated)}\n\n"
-        f'<a href="{reply_link}">Reply (preloaded)</a> · '
         f'<a href="{admin_link}">Open in admin</a>'
     )
 

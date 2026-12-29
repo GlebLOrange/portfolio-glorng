@@ -173,11 +173,6 @@ async def test_scheduler_tick_dispatches_all_jobs_on_schedule(
             _recorder(JobName.PROCESS_SYNC_QUEUE, current, fail=True),
         ),
         IntervalJobSpec(
-            JobName.RUN_HEALTH_CHECKS,
-            60.0,
-            _recorder(JobName.RUN_HEALTH_CHECKS, current),
-        ),
-        IntervalJobSpec(
             JobName.CHECK_OVERDUE_TASKS,
             300.0,
             _recorder(JobName.CHECK_OVERDUE_TASKS, current),
@@ -196,18 +191,6 @@ async def test_scheduler_tick_dispatches_all_jobs_on_schedule(
             3,
             0,
             _recorder(JobName.CLEANUP_OLD_TASKS, current),
-        ),
-        DailyJobSpec(
-            JobName.CLEANUP_EXPIRED_SHARES,
-            3,
-            30,
-            _recorder(JobName.CLEANUP_EXPIRED_SHARES, current),
-        ),
-        DailyJobSpec(
-            JobName.CLEANUP_HEALTH_RESULTS,
-            3,
-            45,
-            _recorder(JobName.CLEANUP_HEALTH_RESULTS, current),
         ),
     )
 
@@ -233,7 +216,6 @@ async def test_scheduler_tick_dispatches_all_jobs_on_schedule(
         assert set(ran) == {
             JobName.SEND_REMINDER,
             JobName.PROCESS_SYNC_QUEUE,
-            JobName.RUN_HEALTH_CHECKS,
             JobName.CHECK_OVERDUE_TASKS,
             JobName.CLEANUP_OLD_TASKS,
         }
@@ -246,12 +228,6 @@ async def test_scheduler_tick_dispatches_all_jobs_on_schedule(
             JobName.SEND_REMINDER,
             JobName.PROCESS_SYNC_QUEUE,
         ]
-        # 03:01:00 — reminders + process_sync_queue + run_health_checks.
-        assert await tick_at(datetime(2026, 6, 1, 3, 1, 0, tzinfo=UTC)) == [
-            JobName.SEND_REMINDER,
-            JobName.PROCESS_SYNC_QUEUE,
-            JobName.RUN_HEALTH_CHECKS,
-        ]
         # 03:05:00 — includes check_overdue_tasks.
         ran_5m = await tick_at(datetime(2026, 6, 1, 3, 5, 0, tzinfo=UTC))
         assert JobName.CHECK_OVERDUE_TASKS in ran_5m
@@ -262,28 +238,15 @@ async def test_scheduler_tick_dispatches_all_jobs_on_schedule(
         assert JobName.INGEST_NEWS not in await tick_at(
             datetime(2026, 6, 1, 3, 15, 30, tzinfo=UTC)
         )
-        # 03:30:00 — cleanup_expired_shares fires once.
-        assert JobName.CLEANUP_EXPIRED_SHARES in await tick_at(
-            datetime(2026, 6, 1, 3, 30, 0, tzinfo=UTC)
-        )
-        assert JobName.CLEANUP_EXPIRED_SHARES not in await tick_at(
-            datetime(2026, 6, 1, 3, 30, 30, tzinfo=UTC)
-        )
-        # 03:45:00 — cleanup_health_results fires once.
-        assert JobName.CLEANUP_HEALTH_RESULTS in await tick_at(
-            datetime(2026, 6, 1, 3, 45, 0, tzinfo=UTC)
-        )
         # 04:15:00 — ingest_news fires again in the next hour slot.
         assert JobName.INGEST_NEWS in await tick_at(
             datetime(2026, 6, 1, 4, 15, 0, tzinfo=UTC)
         )
-        assert mock_poll.await_count == 11
+        assert mock_poll.await_count == 7
 
     recorded_names = [name for name, _ in calls]
     assert recorded_names.count(JobName.INGEST_NEWS) == 2
     assert recorded_names.count(JobName.CLEANUP_OLD_TASKS) == 1
-    assert recorded_names.count(JobName.CLEANUP_EXPIRED_SHARES) == 1
-    assert recorded_names.count(JobName.CLEANUP_HEALTH_RESULTS) == 1
 
 
 @pytest.mark.asyncio
@@ -352,19 +315,3 @@ async def test_todobot_main_runs_scheduler_only_without_token(
     mock_scheduler.assert_awaited_once_with(registry=registry)
     mock_bot.assert_not_called()
     mock_close.assert_awaited_once()
-
-
-@pytest.mark.asyncio
-async def test_run_health_checks_skips_when_untrusted_tools_disabled() -> None:
-    from app.workers import tasks as worker_tasks
-
-    fake_settings = SimpleNamespace(UNTRUSTED_URL_TOOLS_ENABLED=False)
-    with (
-        patch.object(worker_tasks, "get_settings", return_value=fake_settings),
-        patch.object(
-            worker_tasks, "get_worker_registry", new_callable=AsyncMock
-        ) as mock_reg,
-    ):
-        await worker_tasks.run_health_checks()
-
-    mock_reg.assert_not_awaited()

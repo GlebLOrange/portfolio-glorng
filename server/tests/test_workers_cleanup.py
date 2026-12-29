@@ -1,20 +1,18 @@
-"""Smoke test for expired file-share cleanup worker."""
+"""Smoke test for old-tasks cleanup worker."""
 
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
 from app.db.registry import DatabaseRegistry
-from app.workers.tasks import cleanup_expired_shares
+from app.workers.tasks import cleanup_old_tasks
 
 
 @pytest.mark.asyncio
-async def test_cleanup_expired_shares_worker_invokes_service(
+async def test_cleanup_old_tasks_worker_invokes_service(
     registry: DatabaseRegistry,
 ) -> None:
-    mock_cleanup = AsyncMock(
-        return_value={"deleted_rows": 2, "deleted_files": 2, "errors": 0}
-    )
+    mock_cleanup = AsyncMock(return_value=3)
 
     with (
         patch(
@@ -22,8 +20,8 @@ async def test_cleanup_expired_shares_worker_invokes_service(
             new_callable=AsyncMock,
             return_value=registry,
         ),
-        patch("app.services.fileshare.cleanup_expired", mock_cleanup),
+        patch("app.workers.tasks.delete_old_tasks", mock_cleanup),
     ):
-        await cleanup_expired_shares()
+        await cleanup_old_tasks()
 
-    mock_cleanup.assert_awaited_once_with(registry)
+    mock_cleanup.assert_awaited_once_with(registry, months=4)

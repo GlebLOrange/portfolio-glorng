@@ -32,7 +32,6 @@ const filterDropdownRef = useTemplateRef<{ close: () => void }>("filterDropdown"
 
 const sourceTypeOptions = [
   { value: "task", label: "tasks" },
-  { value: "expense", label: "expenses" },
   { value: "feedback", label: "feedback" },
   { value: "url", label: "URLs" },
 ] as const;
@@ -117,7 +116,7 @@ onUnmounted(() => {
   <ToolPageWrapper
     title="search"
     slug="search"
-    description="Search across admin content, tasks, expenses, feedback, and URLs."
+    description="Search across admin content, tasks, feedback, and URLs."
     width="full"
     :framed="false"
   >

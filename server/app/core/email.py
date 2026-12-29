@@ -303,7 +303,6 @@ def render_feedback_notification_email(
     """Styled HTML admin notification for a newly submitted review or feedback."""
     colors = EMAIL_COLORS
     root = base_url.rstrip("/")
-    reply_url = f"{root}/tools/send-email?feedback_id={feedback_id}"
     admin_url = f"{root}/admin/feedback?focus={feedback_id}"
     display_author = author_name.strip() or "Anonymous visitor"
     rating_row = (
@@ -343,13 +342,8 @@ def render_feedback_notification_email(
         f"border:1px solid {colors['surface_border']};"
         f"font-family:{FONT_STACK};font-size:14px;line-height:1.6;"
         f'color:{colors["surface_light"]};">{safe_message}</div>'
-        f"{_cta_button(reply_url, 'Reply in Send Email')}"
-        f'<p style="margin:0 0 12px;font-family:{FONT_STACK};font-size:13px;'
-        f'color:{colors["surface_mid"]};">'
-        f'<a href="{escape(admin_url, quote=True)}" '
-        f'style="color:{colors["accent_blue"]};">'
-        "Review &amp; publish in Feedback Admin</a></p>"
-        f"{_fallback_link(reply_url)}"
+        f"{_cta_button(admin_url, 'Review in Feedback Admin')}"
+        f"{_fallback_link(admin_url)}"
     )
     return _wrap_email(f"New review: {theme}", body, site_url=base_url)
 
@@ -367,7 +361,6 @@ def render_feedback_notification_plain(
 ) -> str:
     """Plain-text admin notification for a newly submitted review or feedback."""
     root = base_url.rstrip("/")
-    reply_url = f"{root}/tools/send-email?feedback_id={feedback_id}"
     admin_url = f"{root}/admin/feedback?focus={feedback_id}"
     display_author = author_name.strip() or "Anonymous visitor"
     lines = [
@@ -382,7 +375,6 @@ def render_feedback_notification_plain(
             "",
             message,
             "",
-            f"Reply (preloaded draft): {reply_url}",
             f"Review & publish: {admin_url}",
         ]
     )

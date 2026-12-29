@@ -46,14 +46,6 @@ def _init_sentry() -> None:
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
     settings = get_settings()
 
-    if settings.UNTRUSTED_URL_TOOLS_ENABLED:
-        logger.warning(
-            "Untrusted URL tools enabled",
-            context={
-                "egress_isolated": settings.UNTRUSTED_URL_TOOLS_EGRESS_ISOLATED,
-            },
-        )
-
     await init_redis(settings.REDIS_URL, settings.REDIS_CACHE_URL or None)
 
     registry = DatabaseRegistry()
@@ -157,10 +149,6 @@ def create_app() -> FastAPI:
     application.include_router(api_router, prefix="/api")
     application.include_router(seo_router)
     application.include_router(redirect_router)
-    if settings.UNTRUSTED_URL_TOOLS_ENABLED:
-        from app.routers.tools.fileshare import download_router as file_download_router
-
-        application.include_router(file_download_router)
 
     configure_openapi(application)
 

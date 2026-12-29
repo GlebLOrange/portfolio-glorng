@@ -110,14 +110,13 @@ class TestCreateFeedback:
         tg_text = mock_notify.call_args.args[0]
         assert "Elena K." in tg_text
         assert "5/5" in tg_text
-        assert f"/tools/send-email?feedback_id={data['id']}" in tg_text
         assert f"/admin/feedback?focus={data['id']}" in tg_text
 
         email_send = mock_notify.email_backend.send
         email_send.assert_called_once()
         send_args = email_send.call_args
         assert "Portfolio & Tools" in send_args.args[1]
-        assert f"/tools/send-email?feedback_id={data['id']}" in send_args.args[2]
+        assert f"/admin/feedback?focus={data['id']}" in send_args.args[2]
         assert send_args.kwargs["reply_to"] == "elena@example.com"
 
 

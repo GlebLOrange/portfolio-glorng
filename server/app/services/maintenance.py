@@ -428,16 +428,10 @@ async def _run_inproc_job(
             await process_sync_queue()
             report = "sync: drained pending calendar queue batch (max 10)"
         elif job == "cleanup":
-            from app.workers.tasks import (
-                cleanup_expired_shares,
-                cleanup_health_results,
-                cleanup_old_tasks,
-            )
+            from app.workers.tasks import cleanup_old_tasks
 
             await cleanup_old_tasks()
-            await cleanup_expired_shares()
-            await cleanup_health_results()
-            report = "cleanup: old tasks, expired shares, health results"
+            report = "cleanup: old tasks"
         elif job == "seed":
             from app.db.seed import seed
 

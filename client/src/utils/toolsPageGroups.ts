@@ -11,9 +11,6 @@ export const TOOLS_PAGE_GROUP_LABELS: Record<ToolsPageGroupId, string> = {
   server: "server",
 };
 
-/** Capability extras that show a "yours" chip on /tools. */
-const YOURS_CHIP_SLUGS = new Set(["expenses", "file-share", "data-extract"]);
-
 /**
  * Group mapping for /tools sections.
  * Public utilities, content showcases, and (superuser-only) server tools.
@@ -24,16 +21,9 @@ const SLUG_TO_GROUP: Record<string, ToolsPageGroupId> = {
   "qr-generator": "utils",
   weather: "utils",
   "url-shortener": "utils",
-  "file-share": "utils",
-  "data-extract": "utils",
-  email: "utils",
-  "ai-chat": "utils",
-  recipes: "content",
   news: "content",
   reviews: "content",
-  expenses: "content",
   "news-sources": "content",
-  "health-checker": "server",
   "db-maintenance": "server",
   search: "server",
   feedback: "server",
@@ -42,29 +32,22 @@ const SLUG_TO_GROUP: Record<string, ToolsPageGroupId> = {
   "app-logs": "server",
 };
 
-/** Stable order within each tools-page section (matches Wave 1 → 4 rollout priority). */
+/** Stable order within each tools-page section. */
 const SLUG_ORDER: Record<string, number> = {
   calculator: 0,
   "password-generator": 1,
   "qr-generator": 2,
   weather: 3,
   "url-shortener": 4,
-  "file-share": 5,
-  "data-extract": 6,
-  email: 7,
-  "ai-chat": 8,
-  recipes: 0,
-  news: 1,
-  reviews: 2,
-  expenses: 3,
-  "news-sources": 4,
-  "health-checker": 0,
-  "db-maintenance": 1,
-  search: 2,
-  feedback: 3,
-  "api-docs": 4,
-  audit: 5,
-  "app-logs": 6,
+  news: 0,
+  reviews: 1,
+  "news-sources": 2,
+  "db-maintenance": 0,
+  search: 1,
+  feedback: 2,
+  "api-docs": 3,
+  audit: 4,
+  "app-logs": 5,
 };
 
 export type ToolsPageSection = {
@@ -77,9 +60,8 @@ export function toolsPageGroupForSlug(slug: string): ToolsPageGroupId | undefine
   return SLUG_TO_GROUP[slug];
 }
 
-/** Private capability extras get a subtle "yours" badge; public showcase tools need no redundant chip. */
-export function toolsPageChipForSlug(slug: string): "yours" | undefined {
-  if (YOURS_CHIP_SLUGS.has(slug)) return "yours";
+/** Public showcase tools need no redundant chip. */
+export function toolsPageChipForSlug(_slug: string): "yours" | undefined {
   return undefined;
 }
 

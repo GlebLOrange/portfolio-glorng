@@ -154,8 +154,8 @@ describe("AdminSearchPage", () => {
     const chipLabels = Array.from(filterPanel!.querySelectorAll("button")).map((button) =>
       button.textContent?.replace(/\s+/g, " ").trim(),
     );
-    expect(chipLabels).toEqual(expect.arrayContaining(["tasks", "expenses", "feedback", "URLs"]));
-    expect(chipLabels.join(" ")).not.toMatch(/resume|news|recipes/i);
+    expect(chipLabels).toEqual(expect.arrayContaining(["tasks", "feedback", "URLs"]));
+    expect(chipLabels.join(" ")).not.toMatch(/resume|news|recipes|expenses/i);
 
     const tasksChip = Array.from(filterPanel!.querySelectorAll("button")).find((button) =>
       button.textContent?.includes("tasks"),

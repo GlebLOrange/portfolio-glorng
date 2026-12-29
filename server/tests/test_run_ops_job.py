@@ -35,16 +35,8 @@ def test_run_job_sync_calls_process_sync_queue() -> None:
 
 
 def test_run_job_cleanup_runs_all_cleanups() -> None:
-    """cleanup runs old tasks, expired shares, and health results."""
+    """cleanup runs old tasks cleanup."""
     mock_old = AsyncMock()
-    mock_shares = AsyncMock()
-    mock_health = AsyncMock()
-    with (
-        patch("app.scripts.run_ops_job.cleanup_old_tasks", mock_old),
-        patch("app.scripts.run_ops_job.cleanup_expired_shares", mock_shares),
-        patch("app.scripts.run_ops_job.cleanup_health_results", mock_health),
-    ):
+    with patch("app.scripts.run_ops_job.cleanup_old_tasks", mock_old):
         run_job("cleanup")
     mock_old.assert_awaited_once()
-    mock_shares.assert_awaited_once()
-    mock_health.assert_awaited_once()
