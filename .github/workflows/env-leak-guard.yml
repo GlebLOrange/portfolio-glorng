@@ -6,6 +6,10 @@ on:
       - dev
       - main
 
+concurrency:
+  group: env-leak-guard-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -13,6 +17,7 @@ jobs:
   env-leak-guard:
     name: env-leak-guard
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@v7

@@ -1,67 +1,15 @@
+# Dependency vulnerability audits (pip-audit + npm audit).
+# Secret scanning (gitleaks) already runs on every PR in env-leak-guard.yml.
 name: security
 
 on:
-  push:
-    branches:
-      - main
-
-concurrency:
-  group: security-${{ github.workflow }}-${{ github.sha }}
-  cancel-in-progress: false
+  workflow_call:
+  workflow_dispatch:
 
 permissions: {}
 
 jobs:
-  gate:
-    uses: ./.github/workflows/main-gate.yml
-    permissions:
-      contents: read
-      pull-requests: read
-
-  changes:
-    needs: gate
-    if: needs.gate.outputs.run == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    outputs:
-      pip: ${{ steps.filter.outputs.pip }}
-      npm: ${{ steps.filter.outputs.npm }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dorny/paths-filter@v4
-        id: filter
-        with:
-          filters: |
-            pip:
-              - 'server/uv.lock'
-              - 'server/pyproject.toml'
-              - '.github/workflows/security.yml'
-            npm:
-              - 'client/package-lock.json'
-              - 'client/package.json'
-              - '.github/workflows/security.yml'
-
-  gitleaks:
-    needs: gate
-    if: needs.gate.outputs.run == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: Scan for secrets
-        uses: gitleaks/gitleaks-action@v3
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
-
   pip_audit:
-    needs: [gate, changes]
-    if: needs.gate.outputs.run == 'true' && needs.changes.outputs.pip == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -74,6 +22,8 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.15"
+          enable-cache: true
+          cache-dependency-glob: "server/uv.lock"
       - uses: dtolnay/rust-toolchain@stable
       # Audit the uv-synced env — do not pip-install an exported requirements.txt.
       # pip's installer rejects packages whose Requires-Python excludes 3.15
@@ -84,8 +34,6 @@ jobs:
         run: uv run --frozen --with pip-audit pip-audit
 
   npm_audit:
-    needs: [gate, changes]
-    if: needs.gate.outputs.run == 'true' && needs.changes.outputs.npm == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

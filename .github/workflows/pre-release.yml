@@ -1,9 +1,9 @@
-# P2 pre-release tier — stack/nginx smoke (see docs/reference/testing.md).
-# workflow_call only (nothing calls it today); no branch / manual triggers.
+# P2 pre-release tier — stack/nginx smoke (manual on-demand or workflow_call).
 name: pre-release
 
 on:
   workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
