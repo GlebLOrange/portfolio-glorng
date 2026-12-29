@@ -53,7 +53,7 @@ path.write_text(json.dumps({"edited": True, "prompted": True}) + "\n", encoding=
 followup = (
     "Micro-save only (2-home memory router). "
     "If this turn produced a durable public repo decision or non-obvious constraint, "
-    "append one short dated line to the first matching repo home (saving-workspace-context) "
+    "append one short dated line to the first matching repo home (save-context) "
     "and mention the path. "
     "If it produced a personal preference, machine quirk, or private/cross-repo note, "
     "save a crisp entry via ai-memory (memory_save, mode='append') and mention the path. "
