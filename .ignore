@@ -1,18 +1,18 @@
-# Shared ignore rules for ripgrep and local coding tools.
-# Keep this synchronized for consumers that only support a dedicated ignore file.
+# --- repo-base ignore rules ---
+# Shared ignore rules for ripgrep, Cursor, and local coding tools.
+# Synced from config/templates/repo-base/.ignore + stack/app overlays via sync-repo.sh.
 
-# Dependencies (symlink-heavy)
+# Dependencies
 node_modules
-server/.venv
 .venv
+venv
 
 # Build / cache / artifacts
-client/.vite
-client/dist
 dist
+build
+.vite
 __pycache__
-*.pyc
-*.pyo
+*.py[cod]
 *.egg-info
 .mypy_cache
 .ruff_cache
@@ -23,15 +23,28 @@ htmlcov
 
 # Local databases and logs
 *.db
+*.sqlite
+*.sqlite3
+*.sqlite-*
 *.log
 
-# Secrets / local data (also gitignored)
-/env
+# Secrets / environment
 .env
+.env.*
+!.env.example
+!.env.*.example
 *.env.local
-media
-client/playwright-report
-client/test-results
+*.pem
+*.key
+
+# Local AI / git / cache noise
+.gortex
+.worktrees
+.docker-cache
+.github/context-mode
+.cursor/workspace-context
+.cursor-review-artifacts
+.review-artifacts
 
 # IDE / OS noise
 .vscode
@@ -40,3 +53,20 @@ client/test-results
 *.swo
 .DS_Store
 Thumbs.db
+
+# --- overlay ignore rules ---
+# Portfolio app-specific search/tool ignores
+server/.venv
+client/.vite
+client/dist
+client/vue-typecheck
+client/playwright-report
+client/test-results
+docs/node_modules
+docs/.vitepress/dist
+docs/.vitepress/cache
+docs/.vitepress/.temp
+/env
+media
+backups
+logs

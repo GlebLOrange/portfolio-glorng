@@ -31,24 +31,30 @@ const DATE_ONLY_ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
 const EMBEDDED_ISO_RE =
   /\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?/g;
 
-const DATE_DISPLAY: Intl.DateTimeFormatOptions = {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-};
+function formatDatePart(d: Date): string {
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  return `${dd}.${mm}.${d.getFullYear()}`;
+}
 
-/** Visible date: 22 Feb 2000. Timestamps keep hour and minute. */
+function formatTime12h(d: Date): string {
+  let h = d.getHours();
+  const m = String(d.getMinutes()).padStart(2, "0");
+  const ampm = h >= 12 ? "PM" : "AM";
+  h = h % 12;
+  if (h === 0) h = 12;
+  return `${h}:${m} ${ampm}`;
+}
+
+/** Visible date: DD.MM.YYYY. Timestamps format as DD.MM.YYYY, h:mm AM/PM. */
 export function formatDate(iso: string): string {
   const dateOnly = DATE_ONLY_ISO_RE.test(iso);
   const date = dateOnly ? new Date(`${iso}T00:00:00`) : new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
   if (dateOnly) {
-    return date.toLocaleDateString("en-GB", DATE_DISPLAY);
+    return formatDatePart(date);
   }
-  return date.toLocaleString("en-GB", {
-    ...DATE_DISPLAY,
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return `${formatDatePart(date)}, ${formatTime12h(date)}`;
 }
 
 /** Replace embedded ISO timestamps in free text with formatDate output. */
@@ -69,13 +75,7 @@ function localDayDiff(from: Date, to: Date): number {
 }
 
 function formatTimeShort(d: Date): string {
-  return d
-    .toLocaleString("en-GB", {
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    })
-    .toLowerCase();
+  return formatTime12h(d);
 }
 
 /** Relative headline plus absolute detail for scheduled datetimes. */
