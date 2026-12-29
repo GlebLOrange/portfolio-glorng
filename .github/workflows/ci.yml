@@ -3,7 +3,6 @@ name: ci
 on:
   pull_request:
     branches:
-      - dev
       - main
   workflow_dispatch:
 
@@ -13,10 +12,10 @@ concurrency:
 
 permissions: {}
 
-# Pull requests into `dev` run only the zero-install drift check (alongside
-# env-leak-guard, branch-policy, and pr-integrity).
-# Pull requests into `main` (dev -> main) run the full test, build, Docker, and
-# dependency-audit suite and gate merges on the `ci-ok` check.
+# Pull requests into `dev` run only fast guards (env-leak-guard, branch-policy,
+# and pr-integrity).
+# Pull requests into `main` (dev -> main) run drift plus the full test, build,
+# Docker, and dependency-audit suite and gate merges on the `ci-ok` check.
 jobs:
   drift:
     runs-on: ubuntu-latest
@@ -29,7 +28,6 @@ jobs:
         run: bash scripts/check_communities_drift.sh
 
   backend:
-    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -58,7 +56,6 @@ jobs:
         run: uv run mypy app
 
   frontend:
-    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -87,7 +84,6 @@ jobs:
       - run: npm run build:check
 
   docker-build:
-    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -118,24 +114,18 @@ jobs:
           cache-to: type=gha,scope=client-production,mode=max
 
   unit-suite:
-    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main'
     uses: ./.github/workflows/nightly.yml
     permissions:
       contents: read
 
   security:
-    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main'
     uses: ./.github/workflows/security.yml
     permissions:
       contents: read
 
   ci-ok:
     name: ci-ok
-    if: >-
-      always() && !cancelled() && (
-        github.event_name == 'workflow_dispatch' ||
-        github.base_ref == 'main'
-      )
+    if: always() && !cancelled()
     needs: [drift, backend, frontend, docker-build, unit-suite, security]
     runs-on: ubuntu-latest
     timeout-minutes: 5
