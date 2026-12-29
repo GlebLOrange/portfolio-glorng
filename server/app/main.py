@@ -54,6 +54,7 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
     _app.state.db_registry = registry
     if registry.mongo_client is not None and registry.mongo_db is not None:
         bind_mongodb(registry.mongo_client, registry.mongo_db)
+    if registry.mongo_db is not None or settings.swarm_board_ingest_enabled():
         await start_app_log_worker()
 
     init_job_queue()
