@@ -40,12 +40,12 @@ const needsKeyboardSemantics = computed(
 
 const surfaceClass = computed(() => {
   if (props.tint === "danger") return "bg-status-error/10";
-  if (props.surface === "card") return "bg-surface-card";
-  if (props.surface === "subtle") return "bg-surface-grid";
+  if (props.surface === "card") return "bg-surface-container-low";
+  if (props.surface === "subtle") return "bg-surface-container";
   if (props.surface === "flat") return "bg-transparent";
-  if (props.variant === "inset") return "bg-surface-dark/40";
+  if (props.variant === "inset") return "bg-surface-container-lowest/80";
   if (props.variant === "ghost") return "bg-transparent";
-  return "bg-surface-card";
+  return "bg-surface-container-low";
 });
 
 const paddingClass = computed(() => {
@@ -62,7 +62,7 @@ const paddingClass = computed(() => {
 
 const borderClass = computed(() => {
   if (props.tint === "danger") return "border-status-error/60";
-  if (props.bordered) return "border-surface-border";
+  if (props.bordered) return "border-outline-variant";
   return "border-transparent";
 });
 

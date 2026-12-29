@@ -205,7 +205,7 @@ function onTileIntent(to: string): void {
     <div
       v-for="notice in activeNotices"
       :key="notice.key"
-      class="mb-6 flex items-start gap-2 rounded-xl border border-transparent bg-surface-card px-4 py-2.5 text-sm text-surface-sage"
+      class="mb-6 flex items-start gap-2 rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm text-on-surface-variant"
       role="status"
       :data-notice="notice.key"
     >
@@ -229,7 +229,7 @@ function onTileIntent(to: string): void {
       gap-class="space-y-3"
     />
 
-    <EmptyState v-else-if="!hasAnyTools" description="no tools available right now.">
+    <EmptyState v-else-if="!hasAnyTools" description="No tools available right now.">
       <template #action>
         <RouterLink
           to="/"

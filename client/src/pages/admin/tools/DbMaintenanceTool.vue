@@ -1,19 +1,15 @@
 <script setup lang="ts">
-import PageShell from "@/components/layout/PageShell.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import DbMaintenancePanel from "@/components/tools/DbMaintenancePanel.vue";
-import ItemCard from "@/components/tools/ItemCard.vue";
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="db maintenance"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'db maintenance' }]"
-    back-to="/tools"
-    body-width="column"
-    description="run backup, stale check, calendar sync, cleanup, or seed. each finished job emails the operator."
+    slug="db-maintenance"
+    description="Run backup, stale check, calendar sync, cleanup, or seed. Each finished job emails the operator."
+    width="lg"
   >
-    <ItemCard size="lg">
-      <DbMaintenancePanel />
-    </ItemCard>
-  </PageShell>
+    <DbMaintenancePanel />
+  </ToolPageWrapper>
 </template>

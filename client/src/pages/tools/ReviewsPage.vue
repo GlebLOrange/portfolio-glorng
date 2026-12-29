@@ -4,7 +4,7 @@ import { computed, onMounted, ref } from "vue";
 import CheckIcon from "@/components/icons/CheckIcon.vue";
 import PaperPlaneIcon from "@/components/icons/PaperPlaneIcon.vue";
 import StarIcon from "@/components/icons/StarIcon.vue";
-import PageShell from "@/components/layout/PageShell.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseTextarea from "@/components/ui/BaseTextarea.vue";
@@ -147,13 +147,13 @@ onMounted(() => {
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="reviews & feedback"
+    slug="reviews"
     :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'reviews' }]"
     back-to="/tools"
-    body-width="full"
-    surface="editorial"
-    visible-heading
+    width="full"
+    :framed="false"
     description="Curated notes from visitors and peers — plus a direct form that notifies Gleb."
   >
     <div
@@ -380,5 +380,5 @@ onMounted(() => {
         </form>
       </section>
     </div>
-  </PageShell>
+  </ToolPageWrapper>
 </template>

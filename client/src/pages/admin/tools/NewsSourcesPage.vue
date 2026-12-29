@@ -11,7 +11,7 @@ import {
   ADMIN_TH_CLASS,
   ADMIN_TH_ROW_CLASS,
 } from "@/constants/adminDataTable";
-import PageShell from "@/components/layout/PageShell.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import NewsSourceDrawer from "@/components/news/NewsSourceDrawer.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
@@ -68,11 +68,12 @@ const {
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="manage news sources"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'manage news sources' }]"
-    back-to="/tools"
-    body-width="column"
+    slug="news-sources"
+    description="Configure RSS feeds and ingestion sources."
+    width="full"
+    :framed="false"
   >
     <FilterBar>
       <AdminFilterDropdown
@@ -240,5 +241,5 @@ const {
         @last="goToPage(totalPages)"
       />
     </template>
-  </PageShell>
+  </ToolPageWrapper>
 </template>

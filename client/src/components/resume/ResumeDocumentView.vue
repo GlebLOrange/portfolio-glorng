@@ -98,7 +98,7 @@ const sectionLinks = computed(() => {
         class="sticky top-[calc(4.875rem+0.5rem)] z-20 hidden justify-center overflow-x-auto print:hidden md:flex"
       >
         <ul
-          class="m-0 flex min-w-max list-none items-center gap-1 rounded-full border border-surface-border bg-surface-card/90 p-1 shadow-sm backdrop-blur-md"
+          class="m-0 flex min-w-max list-none items-center gap-1 rounded-full border border-outline-variant bg-surface-container/90 p-1 shadow-sm backdrop-blur-md"
         >
           <li v-for="link in PORTFOLIO_SECTION_LINKS" :key="link.href">
             <a

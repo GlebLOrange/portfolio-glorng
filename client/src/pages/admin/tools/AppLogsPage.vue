@@ -9,7 +9,7 @@ import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
 import AdminListSkeleton from "@/components/admin/AdminListSkeleton.vue";
 import AdminListFooter from "@/components/admin/AdminListFooter.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
-import PageShell from "@/components/layout/PageShell.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
@@ -261,11 +261,12 @@ onMounted(load);
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="app logs"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'app logs' }]"
-    back-to="/tools"
-    body-width="column"
+    slug="app-logs"
+    description="Inspect application log entries, tracebacks, and request IDs."
+    width="full"
+    :framed="false"
   >
     <AdminListSkeleton
       v-if="loading && items.length === 0 && !listError"
@@ -410,5 +411,5 @@ onMounted(load);
         @last="goToPage(totalPages)"
       />
     </template>
-  </PageShell>
+  </ToolPageWrapper>
 </template>

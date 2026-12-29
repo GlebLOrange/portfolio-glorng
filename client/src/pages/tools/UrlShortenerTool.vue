@@ -1,18 +1,15 @@
 <script setup lang="ts">
-import PageShell from "@/components/layout/PageShell.vue";
-import ItemCard from "@/components/tools/ItemCard.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import UrlShortenerPanel from "@/components/tools/UrlShortenerPanel.vue";
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="url shortener"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'url shortener' }]"
-    back-to="/tools"
-    body-width="column"
+    slug="shortener"
+    description="Shorten links and manage your saved redirects."
+    width="full"
   >
-    <ItemCard size="full">
-      <UrlShortenerPanel />
-    </ItemCard>
-  </PageShell>
+    <UrlShortenerPanel />
+  </ToolPageWrapper>
 </template>

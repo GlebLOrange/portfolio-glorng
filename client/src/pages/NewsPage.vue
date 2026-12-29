@@ -121,8 +121,8 @@ watch(page, () => {
           'focus-visible:outline-none focus-visible:ring-2',
           FOCUS_RING_DEFAULT,
           selectedTag === ''
-            ? 'border-accent-coral bg-accent-coral/10 text-surface-light'
-            : 'border-transparent bg-surface-card text-surface-mid hover:border-surface-border hover:text-surface-light',
+            ? 'border-outline bg-primary-container text-on-primary-container'
+            : 'border-outline-variant bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
         ]"
         @click="clearTagFilter"
       >
@@ -138,8 +138,8 @@ watch(page, () => {
           'focus-visible:outline-none focus-visible:ring-2',
           FOCUS_RING_DEFAULT,
           selectedTag === tag
-            ? 'border-accent-coral bg-accent-coral/10 text-surface-light'
-            : 'border-transparent bg-surface-card text-surface-mid hover:border-surface-border hover:text-surface-light',
+            ? 'border-outline bg-primary-container text-on-primary-container'
+            : 'border-outline-variant bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
         ]"
         @click="selectTag(tag)"
       >

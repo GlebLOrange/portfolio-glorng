@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import PageShell from "@/components/layout/PageShell.vue";
-import ToolLayout from "@/components/layout/ToolLayout.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import EmailPanel from "@/components/tools/EmailPanel.vue";
-import ItemCard from "@/components/tools/ItemCard.vue";
 
 function parseFeedbackIdFromLocation(): number | null {
   if (typeof window === "undefined") return null;
@@ -18,16 +16,12 @@ const initialFeedbackId = computed(() => parseFeedbackIdFromLocation());
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="send email"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'send email' }]"
-    back-to="/tools"
-    body-width="column"
+    slug="email"
+    description="Compose and send transactional email directly from the server."
+    width="lg"
   >
-    <ToolLayout>
-      <ItemCard size="lg">
-        <EmailPanel :feedback-id="initialFeedbackId" />
-      </ItemCard>
-    </ToolLayout>
-  </PageShell>
+    <EmailPanel :feedback-id="initialFeedbackId" />
+  </ToolPageWrapper>
 </template>

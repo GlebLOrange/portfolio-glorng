@@ -37,10 +37,10 @@
 }
 
 /*
-  Zinc dual-theme palette. Token *names* stay stable for Tailwind;
-  values switch on html[data-theme]. surface-dark = page bg, surface-light = primary text.
-  Roles: primary = CTA fill, tertiary = AA accent text/link/eyebrow,
-  status-cyan = info/secondary blue. accent-coral aliases primary so existing utilities follow.
+  Google Material Design 3 (M3) monochrome zinc dual-theme palette.
+  Token *names* stay stable for Tailwind; values switch on html[data-theme].
+  M3 surface hierarchy: surface -> surface-container-lowest/low/default/high/highest.
+  Legacy surface-* aliases remain mapped for full backward compatibility.
 */
 :root,
 html[data-theme="light"] {
@@ -57,14 +57,28 @@ html[data-theme="light"] {
   --palette-on-error: #ffffff;
   --palette-status-critical: #991b1b;
   --palette-status-warning: #925306;
+  /* M3 tonal surface hierarchy (light) */
+  --palette-surface-container-lowest: #ffffff;
+  --palette-surface-container-low: #fafafa;
+  --palette-surface-container: #f4f4f5;
+  --palette-surface-container-high: #ececef;
+  --palette-surface-container-highest: #e4e4e7;
+  --palette-on-surface-variant: #52525b;
+  --palette-outline: #71717a;
+  --palette-outline-variant: #e4e4e7;
+  /* M3 state layer opacities */
+  --md-state-hover: 8%;
+  --md-state-focus: 10%;
+  --md-state-pressed: 12%;
+  /* Legacy surface aliases mapped onto M3 roles */
   --palette-surface-light: #09090b;
-  --palette-surface-sage: #71717a;
-  --palette-surface-mid: #71717a;
+  --palette-surface-sage: var(--palette-on-surface-variant);
+  --palette-surface-mid: var(--palette-on-surface-variant);
   --palette-surface-muted: #71717a;
   --palette-surface-dark: #ffffff;
-  --palette-surface-card: #fafafa;
-  --palette-surface-border: #e4e4e7;
-  --palette-surface-grid: #fafafa;
+  --palette-surface-card: var(--palette-surface-container-low);
+  --palette-surface-border: var(--palette-outline-variant);
+  --palette-surface-grid: var(--palette-surface-container);
   --palette-tertiary: #09090b;
   --palette-on-tertiary: #ffffff;
   --palette-tertiary-container: #f4f4f5;
@@ -99,14 +113,24 @@ html[data-theme="dark"] {
   --palette-on-error: #ffffff;
   --palette-status-critical: #fecaca;
   --palette-status-warning: #fbbf24;
+  /* M3 tonal surface hierarchy (dark) */
+  --palette-surface-container-lowest: #09090b;
+  --palette-surface-container-low: #121215;
+  --palette-surface-container: #18181b;
+  --palette-surface-container-high: #222226;
+  --palette-surface-container-highest: #27272a;
+  --palette-on-surface-variant: #a1a1aa;
+  --palette-outline: #71717a;
+  --palette-outline-variant: #27272a;
+  /* Legacy surface aliases mapped onto M3 roles */
   --palette-surface-light: #fafafa;
-  --palette-surface-sage: #a1a1aa;
-  --palette-surface-mid: #a1a1aa;
+  --palette-surface-sage: var(--palette-on-surface-variant);
+  --palette-surface-mid: var(--palette-on-surface-variant);
   --palette-surface-muted: #a1a1aa;
   --palette-surface-dark: #09090b;
-  --palette-surface-card: #18181b;
-  --palette-surface-border: #27272a;
-  --palette-surface-grid: #27272a;
+  --palette-surface-card: var(--palette-surface-container);
+  --palette-surface-border: var(--palette-outline-variant);
+  --palette-surface-grid: var(--palette-surface-container-highest);
   --palette-tertiary: #fafafa;
   --palette-on-tertiary: #09090b;
   --palette-tertiary-container: #27272a;
@@ -181,6 +205,17 @@ html[data-theme="dark"] {
   --color-surface-card: var(--palette-surface-card);
   --color-surface-border: var(--palette-surface-border);
   --color-surface-grid: var(--palette-surface-grid);
+  /* Material Design 3 tonal surface & outline tokens */
+  --color-surface: var(--palette-surface-dark);
+  --color-surface-container-lowest: var(--palette-surface-container-lowest);
+  --color-surface-container-low: var(--palette-surface-container-low);
+  --color-surface-container: var(--palette-surface-container);
+  --color-surface-container-high: var(--palette-surface-container-high);
+  --color-surface-container-highest: var(--palette-surface-container-highest);
+  --color-on-surface: var(--palette-surface-light);
+  --color-on-surface-variant: var(--palette-on-surface-variant);
+  --color-outline: var(--palette-outline);
+  --color-outline-variant: var(--palette-outline-variant);
   /* Semantic aliases (prefer in new code; legacy surface-* names stay). */
   --color-page: var(--palette-surface-dark);
   --color-card: var(--palette-surface-card);

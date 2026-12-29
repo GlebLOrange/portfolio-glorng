@@ -1,18 +1,15 @@
 <script setup lang="ts">
-import PageShell from "@/components/layout/PageShell.vue";
-import ItemCard from "@/components/tools/ItemCard.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import RecipesPanel from "@/components/tools/RecipesPanel.vue";
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="recipes"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'recipes' }]"
-    back-to="/tools"
-    body-width="column"
+    slug="recipes"
+    description="Browse, filter, and organize saved recipes."
+    width="full"
   >
-    <ItemCard size="full">
-      <RecipesPanel />
-    </ItemCard>
-  </PageShell>
+    <RecipesPanel />
+  </ToolPageWrapper>
 </template>

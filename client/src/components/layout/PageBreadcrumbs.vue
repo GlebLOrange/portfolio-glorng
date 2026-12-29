@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from "vue";
+
 import ToolIcon from "@/components/icons/ToolIcon.vue";
 import type { BreadcrumbSegment } from "@/components/layout/PageShell.vue";
 import { formatBreadcrumbLabel } from "@/utils/format";
@@ -37,11 +39,14 @@ function currentClass(linked = false): string {
   if (props.elevated) {
     return `page-breadcrumb nav-current inline-flex min-h-11 max-w-full items-center gap-1.5 truncate text-xl font-bold leading-none text-surface-light${hover}`;
   }
-  return `page-breadcrumb nav-current inline-flex items-center gap-1.5 font-medium text-surface-light${hover}`;
+  return `page-breadcrumb inline-flex items-center gap-1.5 font-mono text-xs font-medium text-surface-light${hover}`;
 }
 
-const ancestorClass =
-  "page-breadcrumb inline-flex min-h-11 items-center gap-1.5 text-sm text-surface-mid transition-colors hover:text-accent-coral";
+const ancestorClass = computed(() =>
+  props.elevated
+    ? "page-breadcrumb inline-flex min-h-11 items-center gap-1.5 text-sm text-surface-mid transition-colors hover:text-accent-coral"
+    : "page-breadcrumb inline-flex min-h-11 items-center gap-1.5 font-mono text-xs text-surface-mid transition-colors hover:text-accent-coral",
+);
 </script>
 
 <template>

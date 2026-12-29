@@ -4,8 +4,7 @@ import { computed, onMounted, ref } from "vue";
 import AdminDataTable from "@/components/admin/AdminDataTable.vue";
 import AdminSortableTh from "@/components/admin/AdminSortableTh.vue";
 import QrLibraryListItem from "@/components/admin/QrLibraryListItem.vue";
-import PageShell from "@/components/layout/PageShell.vue";
-import ItemCard from "@/components/tools/ItemCard.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import QrGeneratorPanel from "@/components/tools/QrGeneratorPanel.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import ListPaginationFooter from "@/components/ui/ListPaginationFooter.vue";
@@ -76,17 +75,15 @@ onMounted(() => {
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="qr generator"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'qr generator' }]"
-    back-to="/tools"
-    body-width="column"
+    slug="qr-generator"
+    description="Generate, customize, and save QR codes for links or text."
+    width="lg"
   >
-    <div class="flex w-full min-w-0 flex-col gap-6">
-      <ItemCard size="lg">
-        <QrGeneratorPanel ref="panel" @saved="onSaved" />
-      </ItemCard>
+    <QrGeneratorPanel ref="panel" @saved="onSaved" />
 
+    <template #secondary>
       <section
         v-if="canReadLibrary"
         class="flex w-full min-w-0 flex-col gap-3"
@@ -98,7 +95,7 @@ onMounted(() => {
           </h2>
           <span
             v-if="isLocalMode"
-            class="rounded-md bg-surface-card px-2 py-0.5 font-data text-xs text-surface-muted"
+            class="rounded-md bg-surface-container-high px-2 py-0.5 font-mono text-xs text-on-surface-variant"
           >
             stored in this browser
           </span>
@@ -112,7 +109,7 @@ onMounted(() => {
         />
         <EmptyState
           v-else-if="!listLoading && items.length === 0"
-          description="no saved QR codes yet. generate one and save it."
+          description="No saved QR codes yet. Generate one and save it."
         />
         <div v-else class="w-full min-w-0 self-stretch">
           <AdminDataTable table-label="saved QR codes">
@@ -141,7 +138,7 @@ onMounted(() => {
           </AdminDataTable>
         </div>
       </section>
-    </div>
+    </template>
 
     <template #footer>
       <ListPaginationFooter
@@ -160,5 +157,5 @@ onMounted(() => {
         @last="goToPage(totalPages)"
       />
     </template>
-  </PageShell>
+  </ToolPageWrapper>
 </template>

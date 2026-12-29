@@ -71,7 +71,7 @@ watch(
 
 <template>
   <footer
-    class="border-t border-surface-border py-10 pb-[calc(2.5rem+env(safe-area-inset-bottom))]"
+    class="border-t border-outline-variant py-10 pb-[calc(2.5rem+env(safe-area-inset-bottom))]"
   >
     <div
       v-if="showDonations"
