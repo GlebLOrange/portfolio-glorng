@@ -1,60 +1,25 @@
-# Agent Personas
+# Agent Personas & Requirement Bar (`portfolio-glorng`)
 
-Definitions live in `.cursor/agents/`. Shared rules live **here** (and Gortex fallback in `.cursor/rules/gortex-workflow.mdc`) — not duplicated inside personas.
-
-## Available personas
-
-| Persona | File | Use when |
-|---------|------|----------|
-| Manager | [`manager.md`](manager.md) | Recommend work, or Assign one TASK yaml for `/task-loop` (does not spawn) |
-| Developer | [`developer.md`](developer.md) | Implement on `ai/*` (only mutating persona) |
-| QA | [`qa.md`](qa.md) | Readonly defects / regressions |
-| Recruiter | [`recruiter.md`](recruiter.md) | Hiring-signal screen |
-| UX | [`ux.md`](ux.md) | Readonly UX/UI/a11y audit |
-
-Code review: [`code-reviewer.md`](code-reviewer.md) (real file here; `.agents/` may symlink to it). Used by Antigravity `/task-loop`.
+Canonical personas (`manager`, `developer`, `qa`, `code-reviewer`) symlink to `~/projects/config/ai-configuration/agents/`; portfolio-only readonly personas live here: `recruiter.md`, `ux.md`.
 
 ## Orchestration
 
-**`/task-loop`** (`.cursor/commands/task-loop.md`) is the only repo slash **persona** orchestrator:
+`/task-loop` (`.cursor/commands/task-loop.md`): `Manager (Assign TASK) -> Parent creates ai/<slug> -> Developer (Evidence)`. Parent spawns personas in order; personas never spawn personas. `/ops` runs Make targets (no personas).
 
-```text
-Manager (Assign TASK) → parent creates ai/<slug> → Developer
-```
+## Requirement Bar
 
-**`/ops`** (`.cursor/commands/ops.md`) is an **operator** command: it runs existing Make targets for stacks, DB maintenance, and backups. It does not spawn personas.
+- Each `requirements` / `acceptance` item is **one testable sentence** inside `scope` (do not restate global rules or `CODING_STANDARDS.md`).
+- `anchors`: exact `path:line` or Gortex `symbol_id` so Developer skips cold re-exploration.
+- `context`: 1-line relevant note from `docs/agent-context.md` (or `none`).
+- `checks`: exact runnable commands (`[]` → `SKIPPED`, never `PASS`).
 
-- Parent Cursor chat spawns personas in order. Personas **never** spawn personas.
-- Gortex is a **tool**, not a persona. On missing tools or `repo_not_tracked`, follow `.cursor/rules/gortex-workflow.mdc`.
-- QA is **not** in `/task-loop`.
-- There is no `/review` or `/ship` command in this repo.
+| Field | Meaning | Verdict |
+|---|---|---|
+| `requirements` | Constraints on the outcome | `met` \| `unmet` |
+| `acceptance` | Observable done-when behavior | `met` \| `unmet` |
+| `checks` | Exact commands Developer must run | `PASS` \| `FAIL` \| `SKIPPED` |
 
-## Requirement bar
+## Severity Schemes
 
-When writing `requirements` / `acceptance` / `checks` (Manager Assign or human TASK):
-
-- Each item is **one sentence** a reviewer can mark met or unmet from the diff or a named check.
-- Items must be inside TASK `scope`. Do not restate `agent-workflow` or [`CODING_STANDARDS.md`](../../CODING_STANDARDS.md).
-- Not a new dependency, public route, or response-contract change unless the user asked.
-
-| Field | Means | Verdict language |
-|-------|--------|------------------|
-| `requirements` | Constraints on the outcome | met \| unmet |
-| `acceptance` | Observable done-when behavior | met \| unmet |
-| `checks` | Exact commands the developer must run (empty only for docs/prompts-only) | PASS \| FAIL \| SKIPPED |
-
-Do not conflate them: unmet `acceptance` is not “checks failed”; empty `checks` is SKIPPED, not PASS.
-
-## Severity schemes
-
-**Code review** ([`code-reviewer.md`](code-reviewer.md)):
-
-| Prefix | Meaning |
-|--------|---------|
-| **Critical:** | Blocks merge |
-| *(no prefix)* | Required — must fix before merge |
-| **Nit:** | Optional |
-| **Optional:** / **Consider:** | Suggestion |
-| **FYI** | Informational |
-
-**QA / Recruiter / UX findings:** Critical | High | Medium | Low (see each persona template).
+- **Code review:** `Critical:` (blocks merge) | *(no prefix)* (required) | `Nit:` | `Optional:` | `FYI`.
+- **QA / Recruiter / UX:** `Critical` | `High` | `Medium` | `Low`.

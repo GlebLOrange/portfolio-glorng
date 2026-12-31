@@ -2,10 +2,15 @@
 # Shared ignore rules for ripgrep, Cursor, and local coding tools.
 # Synced from config/templates/repo-base/.ignore + stack/app overlays via sync-repo.sh.
 
-# Dependencies
+# Dependencies & lockfiles
 node_modules
 .venv
 venv
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+uv.lock
+poetry.lock
 
 # Build / cache / artifacts
 dist

@@ -1,37 +1,54 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Stop hook: at most one micro-save per session, and only after agent file edits.
-# Stdin is the stop payload; pass it as an argv because the heredoc replaces stdin.
+# Stop hook: at most one concise micro-save per session, only after agent file edits.
+host="${1:-cursor}"
 input="$(cat)"
 
-python3 - <<'PY' "$input"
+python3 - <<'PY' "$host" "$input"
 import json
 import os
 import re
 import sys
 from pathlib import Path
 
-raw = sys.argv[1] if len(sys.argv) > 1 else ""
+host = sys.argv[1]
+raw = sys.argv[2] if len(sys.argv) > 2 else ""
+
+def noop() -> None:
+    print(json.dumps({"decision": "allow"} if host == "antigravity" else {}))
+    raise SystemExit(0)
+
 try:
     payload = json.loads(raw) if raw.strip() else {}
 except json.JSONDecodeError:
-    print("{}")
-    raise SystemExit(0)
+    noop()
 
-status = payload.get("status")
-try:
-    loop_count = int(payload.get("loop_count", 0))
-except (TypeError, ValueError):
-    loop_count = 0
+followup = (
+    "Micro-save (2-home router): if a durable decision/constraint emerged, append 1 dated line "
+    "to docs/agent-context.md (public repo) or memory_save (personal/cross-repo) and state the path. "
+    "No new files/rules/skills/git/secrets. Else reply exactly: No workspace context to save."
+)
 
-if status != "completed" or loop_count > 0:
-    print("{}")
-    raise SystemExit(0)
-
-session = os.environ.get("WORKSPACE_CTX_SESSION") or "unknown"
-safe = re.sub(r"[^A-Za-z0-9._-]+", "_", session)[:120] or "unknown"
-path = Path(os.environ.get("TMPDIR") or "/tmp") / "workspace-ctx" / f"{safe}.state"
+if host == "antigravity":
+    if payload.get("terminationReason") != "NO_TOOL_CALL" or bool(payload.get("continuationActive")):
+        noop()
+    conv = str(payload.get("conversationId") or "unknown")
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "_", conv)[:120] or "unknown"
+    art = payload.get("artifactDirectoryPath")
+    base = (Path(art) / "scratch") if art else (Path(os.environ.get("TMPDIR") or "/tmp") / "workspace-ctx")
+    path = base / f".workspace-ctx-{safe}.json"
+else:
+    status = payload.get("status")
+    try:
+        loop_count = int(payload.get("loop_count", 0))
+    except (TypeError, ValueError):
+        loop_count = 0
+    if status != "completed" or loop_count > 0:
+        noop()
+    session = os.environ.get("WORKSPACE_CTX_SESSION") or "unknown"
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "_", session)[:120] or "unknown"
+    path = Path(os.environ.get("TMPDIR") or "/tmp") / "workspace-ctx" / f"{safe}.state"
 
 state = {"edited": False, "prompted": False}
 if path.is_file():
@@ -44,23 +61,13 @@ if path.is_file():
         pass
 
 if not state["edited"] or state["prompted"]:
-    print("{}")
-    raise SystemExit(0)
+    noop()
 
 path.parent.mkdir(parents=True, exist_ok=True)
 path.write_text(json.dumps({"edited": True, "prompted": True}) + "\n", encoding="utf-8")
 
-followup = (
-    "Micro-save only (2-home memory router). "
-    "If this turn produced a durable public repo decision or non-obvious constraint, "
-    "append one short dated line to the first matching repo home (save-context) "
-    "and mention the path. "
-    "If it produced a personal preference, machine quirk, or private/cross-repo note, "
-    "save a crisp entry via ai-memory (memory_save, mode='append') and mention the path. "
-    "Do not create skills, rules, or new repo files; do not commit or push; "
-    "do not save secrets, logs, or anything obvious from the code. "
-    "If nothing durable, edit nothing and reply exactly: "
-    "No workspace context to save."
-)
-print(json.dumps({"followup_message": followup}))
+if host == "antigravity":
+    print(json.dumps({"decision": "continue", "reason": followup}))
+else:
+    print(json.dumps({"followup_message": followup}))
 PY

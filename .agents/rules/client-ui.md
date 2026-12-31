@@ -1,7 +1,7 @@
 ---
 trigger: glob
 globs: "client/src/**/*.vue, client/src/**/*.css, client/src/**/*.scss, client/tailwind.config.*"
-description: Toss-style visual language plus UX and accessibility priorities for the Vue client
+description: Material 3 UI layout, styling, forms, motion, and accessibility
 ---
 
-@/.cursor/rules/client-ui.mdc
+@[client-ui](../../.cursor/rules/client-ui.mdc)
