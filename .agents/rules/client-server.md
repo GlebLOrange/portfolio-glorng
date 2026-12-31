@@ -1,7 +1,7 @@
 ---
 trigger: glob
 globs: "client/src/**/*.ts, client/src/**/*.vue, server/**/*.py"
-description: How the Vue client and FastAPI server meet — request path and feature pairing.
+description: Client-server API contract rules for FastAPI + Vue
 ---
 
-@/.cursor/rules/client-server.mdc
+@[client-server](../../.cursor/rules/client-server.mdc)

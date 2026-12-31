@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Session start: constant guardrail context + export session id for later hooks.
-# Stdin is the sessionStart payload; pass it as argv because the heredoc replaces stdin.
+# Session start: static cache-safe context-bus pointer (zero dynamic values).
 host="${1:-cursor}"
 input="$(cat)"
 
@@ -17,16 +16,11 @@ try:
 except json.JSONDecodeError:
     payload = {}
 
-session_id = str(payload.get("session_id") or "unknown")
 context = (
-    "Branch guardrails: ~/.cursor/skills/agent-workflow/SKILL.md. "
-    "Shared context: docs/agent-context.md. "
-    "Local-only execution: never use cloud/remote agents or upload repository contents. "
-    "For each implementation task create a fresh ai/<short-kebab> branch and use /task-loop. "
-    "Do not commit, push, or perform PR actions unless the user explicitly requests that exact action."
+    "Context bus: docs/agent-context.md. "
+    "Local-only; fresh ai/<slug> off dev; /task-loop for implementation; "
+    "no unrequested git/checks."
 )
-
-env = {"WORKSPACE_CTX_SESSION": session_id}
 
 if host == "antigravity":
     print(
@@ -34,11 +28,18 @@ if host == "antigravity":
             {
                 "injectSteps": [
                     {"systemMessage": {"systemMessage": context}},
-                ],
-                "env": env,
+                ]
             }
         )
     )
 else:
-    print(json.dumps({"additional_context": context, "env": env}))
+    session_id = str(payload.get("session_id") or "unknown")
+    print(
+        json.dumps(
+            {
+                "additional_context": context,
+                "env": {"WORKSPACE_CTX_SESSION": session_id},
+            }
+        )
+    )
 PY

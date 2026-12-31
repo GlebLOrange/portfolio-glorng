@@ -1,6 +1,6 @@
 ---
 trigger: always_on
-description: Portfolio/CV product context, hiring goal, real stack, and change guardrails
+description: Portfolio/CV + demo tools product context and ADR 0003 boundaries
 ---
 
-@/.cursor/rules/project-context.mdc
+@[project-context](../../.cursor/rules/project-context.mdc)

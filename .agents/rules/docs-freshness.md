@@ -1,6 +1,6 @@
 ---
-trigger: always_on
-description: Keep docs, READMEs, and templates aligned when code or workflows change
+trigger: model_decision
+description: Keep docs, .env.example, and templates aligned when changing APIs, flags, schemas, env vars, or workflows
 ---
 
-@/.cursor/rules/docs-freshness.mdc
+@[docs-freshness](../../.cursor/rules/docs-freshness.mdc)

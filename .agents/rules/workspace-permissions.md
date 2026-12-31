@@ -1,6 +1,6 @@
 ---
 trigger: always_on
-description: Workspace boundaries — RW on portfolio-glorng, RO on ~/projects/config, no sibling repos or db
+description: Workspace permissions (portfolio-glorng RW, config RO, no sibling repos/db, secret denials)
 ---
 
-@/.cursor/rules/workspace-permissions.mdc
+@[workspace-permissions](../../.cursor/rules/workspace-permissions.mdc)

@@ -1,5 +1,7 @@
 # Agent token baseline
 
+> **2026-12-31 update:** Canonicalized into `~/projects/config` (`core-tools.md` single SoT, slimmed `AGENTS.md` + rules, 1-line skill triggers, Antigravity `@[label](...)` includes, and `validate.py` budget gates). Legacy `.cursor/references/gortex-skills/` was removed (use Gortex `analyze(kind:"communities")` or `.cursor/references/gortex-communities.md`). Measured controllable always-on footprint: Cursor ~1,412 tok · Antigravity ~1,510 tok · Codex ~1,138 tok.
+
 Comparable estimates for **repo-controlled** Cursor always-on context. Not Cursor provider billing.
 
 Measure: `python3 scripts/agent_token_baseline.py` (chars ÷ 4 ≈ tokens).
