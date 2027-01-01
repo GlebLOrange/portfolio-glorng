@@ -76,7 +76,6 @@ Server flags are authoritative. Client `VITE_*` flags only hide UI:
 |---------|---------|
 | [`safeUrl.ts`](../../client/src/utils/safeUrl.ts) | Safe hrefs for citations and redirects |
 | [`safeImageSrc.ts`](../../client/src/utils/safeImageSrc.ts) | Image URL allowlist |
-| [`sanitizeEmailHtml.ts`](../../client/src/utils/sanitizeEmailHtml.ts) | DOMPurify for email preview |
 
 ## Design system
 

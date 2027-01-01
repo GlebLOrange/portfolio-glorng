@@ -124,7 +124,7 @@ Legacy `status:` callbacks (complete / not / postponed) still work for old messa
 
 ## Telegram reminders (parallel to Calendar popups)
 
-- On create: fixed offsets **0 + 90 + 60 + 30** minutes before `scheduled_at` (`DEFAULT_EARLY_REMINDER_MINUTES` in [`task.py`](../../server/app/services/task.py)); past offsets are skipped
+- On create: fixed offsets **0 + 90 + 60 + 30** minutes before `scheduled_at` (`DEFAULT_EARLY_REMINDER_MINUTES` in [`services/task/__init__.py`](../../server/app/services/task/__init__.py)); past offsets are skipped
 - Reminder rows stored in MongoDB (`schedule_reminder`) and polled every 15s by [`scheduler.py`](../../server/app/workers/scheduler.py)
 - Task [`send_reminder`](../../server/app/workers/tasks.py) DMs the bot with `reminder_actions` keyboard
 - Calendar event popups are derived from the **same** unsent reminder offsets when syncing (`_reminder_minutes_for_task` in [`calendar.py`](../../server/app/services/calendar.py))

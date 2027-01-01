@@ -13,7 +13,6 @@ Pull requests into `dev` run `branch-policy`, `env-leak-guard`, and fast path-fi
 | **Rulesets** `dev` / `main` | **Active** (declared in `config/catalog/github-policies.json`): PR required, no deletion/force-push on `main`, `env-leak-guard` + `branch-policy` required. |
 | **CI** [`ci.yml`](../../.github/workflows/ci.yml) | PR → `dev` (fast path-filtered lint/format/build) + push to `main` (post `main-gate`) / `workflow_dispatch` → full lint, build, Docker build, unit + redis (`nightly` via `workflow_call`), aggregator **`ci-ok`**. |
 | **Security** [`security.yml`](../../.github/workflows/security.yml) | Same main-gate push: gitleaks always; pip/npm audit when lockfiles change. |
-| **OSSAR** [`ossar.yml`](../../.github/workflows/ossar.yml) | Same main-gate push. |
 | **Docs Pages** [`docs-pages.yml`](../../.github/workflows/docs-pages.yml) | Same main-gate push, path-filtered. |
 | **Publish** [`publish.yml`](../../.github/workflows/publish.yml) | After a completed `ci` run on `main` only if job **`ci-ok`** conclusion is `success` (skipped gates do not publish). |
 | **ci-extended / pre-release** | `workflow_call` only; nothing calls them today (no Run button). |

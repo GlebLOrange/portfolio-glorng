@@ -6,7 +6,7 @@ Tests are organized into four tiers by CI cost and release risk.
 
 | Tier | When | Runtime target / hard timeout | Automation |
 |------|------|-------------------------------|------------|
-| **P0 — Main gate** | Push to `main` after a protected `dev` → `main` merge (or any `main` push if `dev` is missing / unprotected); lint / typecheck / build | Soft targets: backend ~5 min, frontend ~3–8 min; job timeouts in [`ci.yml`](../../.github/workflows/ci.yml) | [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) — gate + lint/build + unit suite via nightly; aggregator **`ci-ok`**. The only PR check into `main` is [`dev-source-branch`](../../.github/workflows/dev-source-branch.yml). |
+| **P0 — Main gate** | Push to `main` after a protected `dev` → `main` merge (or any `main` push if `dev` is missing / unprotected); lint / typecheck / build | Soft targets: backend ~5 min, frontend ~3–8 min; job timeouts in [`ci.yml`](../../.github/workflows/ci.yml) | [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) — gate + lint/build + unit suite via nightly; aggregator **`ci-ok`**. PRs targeting `main` are gated by [`main-gate.yml`](../../.github/workflows/main-gate.yml). |
 | **P1 — Unit suite** | Same main-gate push (called from `ci.yml`) | Backend/frontend unit ~10 min each; redis &lt; 15 min | [`.github/workflows/nightly.yml`](../../.github/workflows/nightly.yml) (`workflow_call` only) |
 | **P2 — Pre-release** | Not auto-triggered (`workflow_call` only; nothing calls it today) | &lt; 45 min (stack-smoke timeout 30) | [`.github/workflows/pre-release.yml`](../../.github/workflows/pre-release.yml) |
 | **P3 — Staging manual** | Post-deploy validation | Human-driven | Checklist below |
@@ -24,7 +24,7 @@ cursor/unify-admin-list-rows stays unported because tip 9bf2af40 is not the unif
 pr-687-tmp stays unported because tip a2c261c4 pins weather while client/e2e/smoke.spec.ts expects weather in the tools catalog.
 -->
 
-Automation runs on **push to `main`** only when [`.github/scripts/main_gate.sh`](../../.github/scripts/main_gate.sh) allows it: a merged PR with base `main` and head `dev` while `dev` is protected, or any `main` push if `dev` is missing / unprotected. Feature branches and other PRs do not run tests, builds, or scans. Pull requests into `main` still run [`dev-source-branch`](../../.github/workflows/dev-source-branch.yml) so only `dev` can merge.
+Automation runs on **push to `main`** only when [`.github/scripts/main_gate.sh`](../../.github/scripts/main_gate.sh) allows it: a merged PR with base `main` and head `dev` while `dev` is protected, or any `main` push if `dev` is missing / unprotected. Feature branches and other PRs do not run tests, builds, or scans. Pull requests into `main` still run [`main-gate.yml`](../../.github/workflows/main-gate.yml) so only `dev` can merge.
 
 When the gate allows a run, [`ci.yml`](../../.github/workflows/ci.yml) executes:
 
