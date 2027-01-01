@@ -1,6 +1,6 @@
 .PHONY: dev rebuild dev-lite dev-lite-client dev-docker docs-dev docs-build docs-generate adr-new
 .PHONY: dev-ultra-lite-infra dev-ultra-lite-server dev-bot dev-full
-.PHONY: prod prod-cloudflare prod-resume prod-resume-cloudflare prod-resume-tunnel prod-resume-nginx-test test lint lint-check type-check check check-symlinks check-communities-drift migrate db-init db-init-ultra-lite db-reset seed-db seed-db-ultra-lite reindex-search backup backup-install down logs bot-logs
+.PHONY: prod prod-cloudflare prod-resume prod-resume-cloudflare prod-resume-tunnel prod-live prod-resume-nginx-test test lint lint-check type-check check check-symlinks check-communities-drift migrate db-init db-init-ultra-lite db-reset seed-db seed-db-ultra-lite reindex-search backup backup-install down logs bot-logs
 .PHONY: maintenance sync cleanup logs-rotate docker-maintain update ops-self-check restore-drill
 .PHONY: update-deps
 
@@ -57,6 +57,7 @@ RESUME_SERVICES = mongodb redis migrate server client nginx
 COMPOSE_RESUME = -f docker-compose.prod.yml $(COMPOSE_CACHE) -f docker-compose.resume.yml
 COMPOSE_RESUME_CF = -f docker-compose.prod.yml -f docker-compose.cloudflare.yml $(COMPOSE_CACHE) -f docker-compose.resume-cloudflare.yml
 COMPOSE_RESUME_TUNNEL = -f docker-compose.prod.yml $(COMPOSE_CACHE) -f docker-compose.resume-tunnel.yml
+COMPOSE_LIVE = $(COMPOSE_RESUME_TUNNEL) -f docker-compose.ecosystem.yml
 TUNNEL_HTTP_BIND ?= 127.0.0.1:8080
 
 prod:
@@ -82,6 +83,13 @@ prod-resume-tunnel:
 	@echo "prod-resume-tunnel: CV-only loopback ($(TUNNEL_HTTP_BIND)) behind cloudflared (no todobot)."
 	@echo ""
 	NGINX_HTTP_BIND=$(TUNNEL_HTTP_BIND) $(DOCKER_BUILD) docker compose $(COMPOSE_RESUME_TUNNEL) up --build -d $(RESUME_SERVICES)
+
+# Live VPS stack: resume-tunnel cut plus the ecosystem-internal overlay.
+prod-live:
+	@echo ""
+	@echo "prod-live: CV-only loopback ($(TUNNEL_HTTP_BIND)) + ecosystem-internal (no todobot)."
+	@echo ""
+	NGINX_HTTP_BIND=$(TUNNEL_HTTP_BIND) $(DOCKER_BUILD) docker compose $(COMPOSE_LIVE) up --build -d $(RESUME_SERVICES)
 
 prod-resume-nginx-test:
 	$(DOCKER_BUILD) docker compose $(COMPOSE_RESUME) run --rm --no-deps nginx nginx -t

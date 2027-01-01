@@ -1,0 +1,42 @@
+# Gated production deploy on `main`:
+# - main-gate runs on GitHub-hosted ubuntu-latest (VPS needs no gh token)
+# - deploy job runs on the VPS self-hosted runner labeled `pro`
+# - fast-forwards /home/deploy/apps/portfolio-glorng and rebuilds the live stack
+name: deploy-pro
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy-pro
+  cancel-in-progress: false
+
+jobs:
+  main-gate:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/main-gate.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  deploy:
+    needs: main-gate
+    if: >-
+      always() && !cancelled() &&
+      github.ref == 'refs/heads/main' && (
+        github.event_name == 'workflow_dispatch' ||
+        (needs.main-gate.result == 'success' && needs.main-gate.outputs.run == 'true')
+      )
+    runs-on: [self-hosted, linux, pro]
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Deploy production checkout
+        run: bash scripts/deploy-pro.sh
