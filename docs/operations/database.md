@@ -86,7 +86,7 @@ make db-init
 
 Mongo collections: `expenses`, `expense_categories` (legacy `tool_*` names are renamed on migrate).
 
-Domain types: `Expense`, `ExpenseCategory` in [`documents/expense.py`](../../server/app/db/documents/expense.py). The expense field `tool_name` is the vendor/product label (e.g. Cursor, groceries), not a platform-tool slug.
+Legacy expense collections (`Expense`, `ExpenseCategory`) were retired from `portfolio-glorng` (moved out under ADR 0003). The legacy expense field `tool_name` stored the vendor/product label (e.g. Cursor, groceries), not a platform-tool slug.
 
 ## Backups
 

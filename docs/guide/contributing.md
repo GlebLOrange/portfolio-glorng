@@ -9,7 +9,7 @@ How to change Gleb.Y and open a pull request.
 3. Run targeted checks before pushing (see [Quality checks](/guide/development#quality-checks) and [Testing](/reference/testing)).
 4. Open a PR with **base `dev`**, a short title, and **Summary** + **Test plan** sections ([`.github/pull_request_template.md`](../../.github/pull_request_template.md)).
 
-Agents never open or retarget PRs into `main`. Humans merge `dev` → `main` when ready to ship ([merge-dev-to-main rule](../../.cursor/rules/merge-dev-to-main.mdc)). Do not commit or push to `main` unless asked. Never commit `.env` or credentials.
+Agents never open or retarget PRs into `main`. Humans merge `dev` → `main` when ready to ship ([agent-workflow rule](../../.cursor/rules/agent-workflow.mdc)). Do not commit or push to `main` unless asked. Never commit `.env` or credentials.
 
 Prefer only `main` / `dev` + the current checkout locally. When cleaning, remove unused worktrees first, then delete other local `ai/*` / abandoned `cursor/*` branches; leave remotes unless asked. Never delete a branch checked out in a live worktree. `git fetch --prune` / `git worktree prune` as supporting steps.
 
@@ -63,4 +63,4 @@ Participation is covered by the [Contributor Covenant Code of Conduct](../../COD
 
 ## Security
 
-See [SECURITY.md](../../SECURITY.md) for vulnerability disclosure. Security posture: [Security](/reference/security).
+See [SECURITY.md](../../.github/SECURITY.md) for vulnerability disclosure. Security posture: [Security](/reference/security).

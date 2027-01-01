@@ -1,6 +1,6 @@
 # Security
 
-How this repo handles common web risks. For vulnerability disclosure, see [SECURITY.md](../../SECURITY.md).
+How this repo handles common web risks. For vulnerability disclosure, see [SECURITY.md](../../.github/SECURITY.md).
 
 ## Transport and headers
 
@@ -100,7 +100,7 @@ Portfolio keyword search uses the configured search backend with a visibility mo
 
 - `GET /api/search` — keyword lookup over `PUBLIC` documents only (no LLM)
 
-**Superuser endpoint** ([`server/app/routers/tools/ai_chat.py`](../../server/app/routers/tools/ai_chat.py)):
+**Legacy superuser AI chat** (migrated to `swarm-board` under ADR 0003):
 
 - `POST /api/tools/ai-chat` — requires `platform:superuser`; plain LLM stream (no retrieval/RAG)
 
@@ -118,7 +118,6 @@ Client-side `VITE_AI_CHAT_ENABLED` hides the admin UI only; server flags and aut
 |---------|------------|
 | Public resume | Static server content mirrored in the client fallback; Vue interpolation renders text without `v-html` |
 | Email tool (server) | `html.escape` on body; `sanitize_email_subject` blocks CRLF injection |
-| Email preview (client) | DOMPurify via [`sanitizeEmailHtml.ts`](../../client/src/utils/sanitizeEmailHtml.ts) |
 | Email console backend | Logs metadata only (`to`, `subject`, byte sizes) — no HTML/token previews |
 | AI chat / search | `sanitize_required_text` in [`core/text.py`](../../server/app/core/text.py) + message caps |
 | Search/news/resume/donation source links (client) | [`safeUrl.ts`](../../client/src/utils/safeUrl.ts) blocks unsafe navigation hrefs |
