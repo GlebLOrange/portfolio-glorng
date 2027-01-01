@@ -268,7 +268,7 @@ def enqueue_audit_event(
             try:
                 _audit_queue.get_nowait()
                 _audit_queue.put_nowait(event)
-            except (queue.Empty, queue.Full):
+            except queue.Empty, queue.Full:
                 pass
         if _audit_wakeup_cb is not None:
             _audit_wakeup_cb()

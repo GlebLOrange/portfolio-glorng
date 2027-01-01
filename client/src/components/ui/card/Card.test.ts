@@ -10,7 +10,12 @@ describe("Card", () => {
     });
 
     expect(wrapper.classes()).toEqual(
-      expect.arrayContaining(["rounded-xl", "p-6", "bg-surface-card", "border-transparent"]),
+      expect.arrayContaining([
+        "rounded-xl",
+        "p-6",
+        "bg-surface-container-low",
+        "border-transparent",
+      ]),
     );
     expect(wrapper.text()).toBe("content");
   });
@@ -38,7 +43,7 @@ describe("Card", () => {
       props: { surface: "subtle", padding: "none", bordered: true },
     });
     expect(subtle.classes()).toEqual(
-      expect.arrayContaining(["bg-surface-grid", "p-0", "border-surface-border"]),
+      expect.arrayContaining(["bg-surface-container", "p-0", "border-outline-variant"]),
     );
 
     const flat = mount(Card, {
@@ -51,7 +56,7 @@ describe("Card", () => {
       props: { surface: "card", padding: "compact", bordered: true },
     });
     expect(card.classes()).toEqual(
-      expect.arrayContaining(["bg-surface-card", "p-4", "border-surface-border"]),
+      expect.arrayContaining(["bg-surface-container-low", "p-4", "border-outline-variant"]),
     );
   });
 
