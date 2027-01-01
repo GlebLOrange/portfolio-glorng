@@ -287,3 +287,95 @@ def render_reset_email_plain(token: str, base_url: str) -> str:
             "Link expires in 1 hour.",
         ],
     )
+
+
+def render_feedback_notification_email(
+    *,
+    feedback_id: int,
+    author_name: str,
+    sender_email: str,
+    theme: str,
+    message: str,
+    rating: int | None,
+    submitted_at: str,
+    base_url: str,
+) -> str:
+    """Styled HTML admin notification for a newly submitted review or feedback."""
+    colors = EMAIL_COLORS
+    root = base_url.rstrip("/")
+    admin_url = f"{root}/admin/feedback?focus={feedback_id}"
+    display_author = author_name.strip() or "Anonymous visitor"
+    rating_row = (
+        f'<tr><td style="padding:4px 12px 4px 0;color:{colors["surface_muted"]};'
+        f'font-family:{FONT_STACK};font-size:13px;">Rating</td>'
+        f'<td style="padding:4px 0;color:{colors["surface_light"]};'
+        f'font-family:{FONT_STACK};font-size:13px;font-weight:600;">'
+        f"{rating} / 5</td></tr>"
+        if rating is not None
+        else ""
+    )
+    safe_message = escape(message).replace("\n", "<br>")
+    body = (
+        f'<p style="{_body_text_style()}">'
+        "A visitor left a new review on your portfolio. "
+        "It stays private until you approve it in the feedback inbox."
+        "</p>"
+        '<table role="presentation" cellspacing="0" cellpadding="0" border="0" '
+        'style="width:100%;margin:0 0 20px;border-collapse:collapse;">'
+        f'<tr><td style="padding:4px 12px 4px 0;color:{colors["surface_muted"]};'
+        f'font-family:{FONT_STACK};font-size:13px;">From</td>'
+        f'<td style="padding:4px 0;color:{colors["surface_light"]};'
+        f'font-family:{FONT_STACK};font-size:13px;">'
+        f"{escape(display_author)} &lt;{escape(sender_email)}&gt;</td></tr>"
+        f'<tr><td style="padding:4px 12px 4px 0;color:{colors["surface_muted"]};'
+        f'font-family:{FONT_STACK};font-size:13px;">Topic</td>'
+        f'<td style="padding:4px 0;color:{colors["surface_light"]};'
+        f'font-family:{FONT_STACK};font-size:13px;">{escape(theme)}</td></tr>'
+        f"{rating_row}"
+        f'<tr><td style="padding:4px 12px 4px 0;color:{colors["surface_muted"]};'
+        f'font-family:{FONT_STACK};font-size:13px;">Submitted</td>'
+        f'<td style="padding:4px 0;color:{colors["surface_mid"]};'
+        f'font-family:monospace;font-size:12px;">{escape(submitted_at)}</td></tr>'
+        "</table>"
+        f'<div style="margin:0 0 20px;padding:16px;border-radius:8px;'
+        f"background:{colors['surface_dark']};"
+        f"border:1px solid {colors['surface_border']};"
+        f"font-family:{FONT_STACK};font-size:14px;line-height:1.6;"
+        f'color:{colors["surface_light"]};">{safe_message}</div>'
+        f"{_cta_button(admin_url, 'Review in Feedback Admin')}"
+        f"{_fallback_link(admin_url)}"
+    )
+    return _wrap_email(f"New review: {theme}", body, site_url=base_url)
+
+
+def render_feedback_notification_plain(
+    *,
+    feedback_id: int,
+    author_name: str,
+    sender_email: str,
+    theme: str,
+    message: str,
+    rating: int | None,
+    submitted_at: str,
+    base_url: str,
+) -> str:
+    """Plain-text admin notification for a newly submitted review or feedback."""
+    root = base_url.rstrip("/")
+    admin_url = f"{root}/admin/feedback?focus={feedback_id}"
+    display_author = author_name.strip() or "Anonymous visitor"
+    lines = [
+        f"From: {display_author} <{sender_email}>",
+        f"Topic: {theme}",
+    ]
+    if rating is not None:
+        lines.append(f"Rating: {rating}/5")
+    lines.extend(
+        [
+            f"Submitted: {submitted_at}",
+            "",
+            message,
+            "",
+            f"Review & publish: {admin_url}",
+        ]
+    )
+    return render_plain_text(f"New review: {theme}", lines)

@@ -1,7 +1,7 @@
 ---
 trigger: glob
 globs: "server/**/*.py"
-description: FastAPI and Python backend guidance for the server package.
+description: FastAPI routers, services, Pydantic v2 schemas, and pytest rules
 ---
 
-@/.cursor/rules/python-fast-api.mdc
+@[python-fast-api](../../.cursor/rules/python-fast-api.mdc)

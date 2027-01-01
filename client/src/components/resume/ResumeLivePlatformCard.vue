@@ -32,10 +32,10 @@ const PLATFORM_ENTRIES: readonly PlatformEntry[] = [
     to: "/weather",
   },
   {
-    slug: "recipes",
-    title: "recipes showcase",
-    subtitle: "structured catalog & search ui",
-    to: "/recipes",
+    slug: "reviews",
+    title: "visitor reviews",
+    subtitle: "moderated public feedback showcase",
+    to: "/reviews",
   },
 ];
 

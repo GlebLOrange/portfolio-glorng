@@ -24,7 +24,7 @@ async def reset_tool_tables(
 
     When ``tools`` is None, wipe every tool table (full seed reset).
     When ``tools`` is set, wipe only those collections. Demo users are
-    removed only on a full wipe. Expense categories are never deleted.
+    removed only on a full wipe.
     """
     wipe_all = tools is None
 
@@ -40,10 +40,6 @@ async def reset_tool_tables(
         await registry.urls._col().delete_many({})
     if wants("feedback") and registry.feedback is not None:
         await registry.feedback._col().delete_many({})
-    if wants("expenses") and registry.expenses is not None:
-        await registry.expenses.expenses._col().delete_many({})
-    if (wants("recipes") or wants("multicooker")) and registry.recipes is not None:
-        await registry.recipes._col().delete_many({})
     if wants("news"):
         if registry.news is not None:
             await registry.news._col().delete_many({})

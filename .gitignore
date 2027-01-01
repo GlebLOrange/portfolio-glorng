@@ -22,6 +22,9 @@ htmlcov/
 .coverage
 coverage.xml
 *.db
+*.sqlite
+*.sqlite3
+*.sqlite-*
 dist/
 build/
 
@@ -65,6 +68,35 @@ tmp/
 .cursor/worktrees.json
 .cursor/setup-worktree-unix.sh
 .cursor/workspace-context/sessions/
+.cursor/workspace-context/index.yaml
+.cursor/workspace-context/workspace_context.md
+
+# Local context-mode & ephemeral review dumps
+.github/context-mode/
+.cursor-review-artifacts/
+.review-artifacts/
+
+# Shared agent activation for Cursor / Antigravity / Claude (tracked).
+.agents/*
+!.agents/skills
+!.agents/agents/
+!.agents/agents/**
+!.agents/rules/
+!.agents/rules/**
+!.agents/mcp_config.json
+!.agents/hooks.json
+
+.claude/*
+!.claude/skills
+!.claude/agents/
+!.claude/agents/**
+!.claude/commands/
+!.claude/commands/**
+!.claude/settings.json
+
+# Machine-local Cursor MCP config (.mcp.json stays tracked as symlink to .agents/mcp_config.json)
+.cursor/mcp.json
+!.cursor/mcp.json.example
 
 # --- fastapi-server ignore rules ---
 # FastAPI/Python stack additions
@@ -199,11 +231,9 @@ skills-lock.json
 !.claude/commands/**
 !.claude/settings.json
 
-# MCP configs are machine-local; commit *.example with placeholders
+# Machine-local Cursor MCP config (.mcp.json is a tracked symlink from repo-base)
 .cursor/mcp.json
-.mcp.json
 !.cursor/mcp.json.example
-!.mcp.json.example
 
 # Local workspace context & context-mode state
 .cursor/workspace-context/index.yaml

@@ -1,6 +1,6 @@
 ---
-trigger: always_on
-description: Branch before edits, safety for commits/secrets/tests, verify packages before new imports
+trigger: model_decision
+description: Local ai/* -> dev -> main Git workflow and PR gate details
 ---
 
-@/.cursor/rules/agent-workflow.mdc
+@[agent-workflow](../../.cursor/rules/agent-workflow.mdc)

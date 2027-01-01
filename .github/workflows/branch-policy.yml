@@ -6,6 +6,10 @@ on:
       - dev
       - main
 
+concurrency:
+  group: branch-policy-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -13,19 +17,34 @@ jobs:
   branch-policy:
     name: branch-policy
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - name: Enforce branch promotion flow
         env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
           BASE_BRANCH: ${{ github.base_ref }}
           HEAD_BRANCH: ${{ github.head_ref }}
         run: |
           set -euo pipefail
-          if [[ "$BASE_BRANCH" == "main" && "$HEAD_BRANCH" != "dev" ]]; then
-            echo "Pull requests into main must come from the dev branch (source was: ${HEAD_BRANCH})." >&2
-            exit 1
-          fi
           if [[ "$BASE_BRANCH" == "dev" && "$HEAD_BRANCH" == "main" ]]; then
             echo "Pull requests into dev must not come from main." >&2
             exit 1
+          fi
+          if [[ "$BASE_BRANCH" == "main" && "$HEAD_BRANCH" != "dev" ]]; then
+            status="$(curl -sS -o /dev/null -w '%{http_code}' \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/branches/dev")"
+            if [[ "$status" == "200" ]]; then
+              echo "Pull requests into main must come from the dev branch (source was: ${HEAD_BRANCH})." >&2
+              exit 1
+            elif [[ "$status" == "404" ]]; then
+              echo "No dev branch exists in ${GITHUB_REPOSITORY}; allowing PR into main from ${HEAD_BRANCH}."
+              exit 0
+            else
+              echo "Failed to check dev branch existence (HTTP ${status}); refusing non-dev PR into main." >&2
+              exit 1
+            fi
           fi
           echo "Branch policy satisfied: ${HEAD_BRANCH} -> ${BASE_BRANCH}."

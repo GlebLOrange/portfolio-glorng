@@ -3,7 +3,6 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router"
 import { WEATHER_ROUTE_NAME } from "@/constants/weather";
 import { usePermissions } from "@/composables/usePermissions";
 import { usePortfolioTools } from "@/composables/usePortfolioTools";
-import { isAiChatEnabled, isExpensesEnabled } from "@/utils/featureFlags";
 import {
   isManagedSurface,
   isResumeAllowedPath,
@@ -145,10 +144,6 @@ const routes: RouteRecordRaw[] = [
     },
   },
   {
-    path: "/admin/send-email",
-    redirect: { name: "tool-email" },
-  },
-  {
     path: "/admin/news",
     name: "admin-news",
     component: () => import("@/pages/admin/tools/NewsAdminPage.vue"),
@@ -204,7 +199,8 @@ const routes: RouteRecordRaw[] = [
     component: () => import("@/pages/ToolsPage.vue"),
     meta: {
       title: "Tools",
-      description: "Public utilities — calculator, password generator, recipes, weather, and more.",
+      description:
+        "Public utilities — calculator, password generator, QR generator, weather, URL shortener, news, and reviews.",
       showDonations: true,
     },
   },
@@ -300,67 +296,24 @@ const routes: RouteRecordRaw[] = [
       showDonations: true,
     },
   },
-  {
-    path: "/file-share",
-    name: "tool-file-share",
-    component: () => import("@/pages/admin/tools/FileShareTool.vue"),
-    meta: { requiresAuth: true, title: "File share", noindex: true },
-  },
-  {
-    path: "/data-extract",
-    name: "tool-data-extract",
-    component: () => import("@/pages/admin/tools/DataExtractTool.vue"),
-    meta: { requiresAuth: true, title: "Data extract", noindex: true },
-  },
-  {
-    path: "/tools/send-email",
-    name: "tool-email",
-    component: () => import("@/pages/admin/tools/EmailTool.vue"),
-    meta: { requiresAuth: true, title: "Send email", noindex: true },
-  },
-  {
-    path: "/admin/ai-chat",
-    name: "tool-ai-chat",
-    component: () => import("@/pages/admin/tools/AiChatTool.vue"),
-    meta: { requiresAuth: true, requiresSuperuser: true, title: "AI chat", noindex: true },
-  },
   // Alias used by some tool catalogs / history; keep the real page at /calculator.
   {
     path: "/tools/calculator",
     redirect: { name: "calculator" },
   },
   {
-    path: "/expense-calculator",
-    redirect: { name: "tool-expenses" },
-  },
-  {
-    path: "/recipes",
-    name: "recipes",
-    component: () => import("@/pages/tools/RecipesPage.vue"),
+    path: "/reviews",
+    name: "reviews",
+    component: () => import("@/pages/tools/ReviewsPage.vue"),
     meta: {
-      scrollRestore: "volatile",
-      title: "Recipes",
-      description: "Personal recipe book and food notes.",
-      noindex: true,
+      title: "Reviews",
+      description: "Visitor reviews and feedback for Gleb.Y portfolio and tools.",
       showDonations: true,
     },
   },
   {
-    path: "/expenses",
-    name: "tool-expenses",
-    component: () => import("@/pages/admin/tools/ExpensesTool.vue"),
-    meta: { requiresAuth: true, scrollRestore: "volatile", title: "Expenses", noindex: true },
-  },
-  {
-    path: "/health-checker",
-    name: "tool-health-checker",
-    component: () => import("@/pages/tools/HealthCheckerTool.vue"),
-    meta: {
-      requiresAuth: true,
-      title: "Health checker",
-      description: "Monitor website and API uptime, latency, SSL, and DNS.",
-      noindex: true,
-    },
+    path: "/feedback",
+    redirect: { name: "reviews" },
   },
   {
     path: "/template-chart",
@@ -406,16 +359,11 @@ const routes: RouteRecordRaw[] = [
 ];
 
 const TOOL_ROUTE_SLUGS: Partial<Record<string, string>> = {
-  "tool-expenses": "expenses",
-  "tool-file-share": "file-share",
-  "tool-email": "email",
   "tool-feedback": "feedback",
   "admin-news": "news",
   "news-article-edit": "news",
   "news-sources": "news-sources",
   "news-source": "news-sources",
-  "tool-data-extract": "data-extract",
-  "tool-health-checker": "health-checker",
   "tool-audit": "audit",
   "tool-app-logs": "app-logs",
   "tool-search": "search",
@@ -448,8 +396,11 @@ router.beforeEach(async (to, _from) => {
     const portfolioTools = usePortfolioTools();
     await portfolioTools.load();
     const isToolsHub = to.path === "/tools";
+    const isSingleOwnerAuth =
+      (to.path === "/login" || to.path === "/settings") && portfolioTools.hasAuthGatedTools.value;
     const toolSlug = managedRouteToolSlug(to.path);
     const allowed =
+      isSingleOwnerAuth ||
       (isToolsHub && portfolioTools.hasEnabledTools.value) ||
       (toolSlug !== null && portfolioTools.isToolEnabled(toolSlug));
     if (!allowed) {
@@ -464,12 +415,6 @@ router.beforeEach(async (to, _from) => {
   }
   if (to.name === "news" && String(to.query.manage ?? "") === "1") {
     return { name: "admin-news", replace: true };
-  }
-  if (to.name === "tool-ai-chat" && !isAiChatEnabled()) {
-    return { name: "tools", query: { aichat: "off" }, replace: true };
-  }
-  if (!isExpensesEnabled() && to.name === "tool-expenses") {
-    return { name: "tools", query: { expenses: "off" }, replace: true };
   }
   const shouldResolveSession =
     to.name === "login" ||

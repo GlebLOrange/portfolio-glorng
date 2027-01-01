@@ -7,8 +7,6 @@ import sys
 
 from app.core.logging import logger
 from app.workers.tasks import (
-    cleanup_expired_shares,
-    cleanup_health_results,
     cleanup_old_tasks,
     process_sync_queue,
 )
@@ -22,10 +20,8 @@ def _usage() -> str:
 
 
 async def _run_cleanup() -> None:
-    """One pass of each periodic cleanup coroutine."""
+    """One pass of periodic cleanup coroutines."""
     await cleanup_old_tasks()
-    await cleanup_expired_shares()
-    await cleanup_health_results()
 
 
 def run_job(name: str) -> None:

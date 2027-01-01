@@ -4,7 +4,7 @@ import { publicTileBlurbForSlug, tileHintForSlug } from "@/constants/toolIntros"
 
 describe("toolIntros", () => {
   it("returns tile hints only for ambiguous slugs", () => {
-    expect(tileHintForSlug("health-checker")).toBe("uptime and dns");
+    expect(tileHintForSlug("db-maintenance")).toBe("backup and cleanup");
     expect(tileHintForSlug("calculator")).toBeUndefined();
   });
 
@@ -12,16 +12,12 @@ describe("toolIntros", () => {
     const lines: Record<string, string> = {
       weather: "local weather and time",
       "url-shortener": "short links",
-      recipes: "recipes and notes",
       calculator: "quick math",
       "password-generator": "strong passwords",
       "qr-generator": "qr from a link",
       tasks: "tasks and reminders",
-      expenses: "track spending",
-      "file-share": "share files",
-      "data-extract": "rows from files",
       news: "news digest",
-      email: "send email",
+      reviews: "visitor reviews & notes",
     };
     for (const [slug, line] of Object.entries(lines)) {
       expect(publicTileBlurbForSlug(slug)).toBe(line);

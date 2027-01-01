@@ -239,16 +239,6 @@ class Settings(BaseSettings):
             raise ValueError(msg)
         if (
             is_deployed_env(self.APP_ENV)
-            and self.UNTRUSTED_URL_TOOLS_ENABLED
-            and not self.UNTRUSTED_URL_TOOLS_EGRESS_ISOLATED
-        ):
-            msg = (
-                "UNTRUSTED_URL_TOOLS_ENABLED requires "
-                "UNTRUSTED_URL_TOOLS_EGRESS_ISOLATED=true in production/staging"
-            )
-            raise ValueError(msg)
-        if (
-            is_deployed_env(self.APP_ENV)
             and self.TELEGRAM_BOT_TO_DO_TOKEN
             and not self.TELEGRAM_ALLOWED_USER_ID
         ):
@@ -415,7 +405,6 @@ class Settings(BaseSettings):
     TELEGRAM_BOT_CHAT_TOKEN: str
     TELEGRAM_ALLOWED_USER_ID: int
     TIMEZONE: str
-    EXPENSE_DEFAULT_CURRENCY: str
 
     # Google Calendar
     GOOGLE_CLIENT_ID: str
@@ -439,6 +428,12 @@ class Settings(BaseSettings):
     SWARM_BOARD_TOOLS_TTL_SECONDS: int = 30
     SWARM_BOARD_TOOLS_TIMEOUT_SECONDS: float = 2.0
 
+    # Swarm Board push telemetry ingest (app logs + audit events)
+    SWARM_BOARD_INGEST_URL: str = ""
+    SWARM_BOARD_INGEST_TOKEN: str = ""
+    SWARM_BOARD_INGEST_SERVICE_ID: str = "portfolio-glorng"
+    SWARM_BOARD_INGEST_TIMEOUT_SECONDS: float = 2.5
+
     # Donations
     STRIPE_LINK: str = ""
     STRIPE_SECRET_KEY: str = ""
@@ -460,14 +455,7 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     GROQ_CHAT_MODEL: str = "openai/gpt-oss-120b"
     GROQ_API_BASE_URL: str = "https://api.groq.com/openai/v1"
-    AI_CHAT_ENABLED: bool
     AI_SEARCH_ENABLED: bool
-    # Ledger + public expense calculator (opt-in; off until re-enabled)
-    EXPENSES_ENABLED: bool = False
-    # file-share, outbound health-checker (opt-in; off on public deploys)
-    UNTRUSTED_URL_TOOLS_ENABLED: bool = False
-    # Operator acknowledgement that untrusted tools run with isolated egress.
-    UNTRUSTED_URL_TOOLS_EGRESS_ISOLATED: bool = False
 
     # Cloudflare Turnstile (public site key; secret stays on the server)
     TURNSTILE_SITE_KEY: str = ""
@@ -534,6 +522,13 @@ class Settings(BaseSettings):
     def is_managed_surface(self) -> bool:
         """Whether public tool exposure is governed dynamically via swarm-board."""
         return self.PUBLIC_SURFACE.strip().lower() == "managed"
+
+    def swarm_board_ingest_enabled(self) -> bool:
+        """Whether push telemetry to swarm-board (/api/ingest/*) is configured."""
+        return bool(
+            self.SWARM_BOARD_INGEST_URL.strip()
+            and self.SWARM_BOARD_INGEST_TOKEN.strip()
+        )
 
     def stripe_checkout_enabled(self) -> bool:
         """Whether Stripe Checkout sessions can be created."""

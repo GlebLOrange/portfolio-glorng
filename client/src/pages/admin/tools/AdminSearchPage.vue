@@ -4,7 +4,7 @@ import { RouterLink } from "vue-router";
 
 import AdminFilterChip from "@/components/admin/AdminFilterChip.vue";
 import AdminFilterDropdown from "@/components/admin/AdminFilterDropdown.vue";
-import PageShell from "@/components/layout/PageShell.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import ErrorState from "@/components/ui/ErrorState.vue";
 import FilterBar from "@/components/ui/FilterBar.vue";
@@ -32,7 +32,6 @@ const filterDropdownRef = useTemplateRef<{ close: () => void }>("filterDropdown"
 
 const sourceTypeOptions = [
   { value: "task", label: "tasks" },
-  { value: "expense", label: "expenses" },
   { value: "feedback", label: "feedback" },
   { value: "url", label: "URLs" },
 ] as const;
@@ -114,11 +113,12 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="search"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'search' }]"
-    back-to="/tools"
-    body-width="column"
+    slug="search"
+    description="Search across admin content, tasks, feedback, and URLs."
+    width="full"
+    :framed="false"
   >
     <FilterBar
       :search="query"
@@ -175,5 +175,5 @@ onUnmounted(() => {
         <p class="text-xs text-surface-mid">{{ hit.snippet }}</p>
       </Card>
     </div>
-  </PageShell>
+  </ToolPageWrapper>
 </template>

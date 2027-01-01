@@ -5,7 +5,7 @@
 
 Auto-generated from the FastAPI OpenAPI schema (`create_app().openapi()`). Download the raw schema: [openapi.json](/openapi.json).
 
-**141** operations.
+**99** operations.
 
 | Method | Path | Tags | Summary |
 |--------|------|------|---------|
@@ -41,8 +41,11 @@ Auto-generated from the FastAPI OpenAPI schema (`create_app().openapi()`). Downl
 | `GET` | `/api/donations/config` | donations | Get donation config |
 | `POST` | `/api/donations/webhook` | donations | Stripe webhook |
 | `GET` | `/api/feedback` | feedback | List feedback |
-| `POST` | `/api/feedback` | feedback | Submit feedback |
+| `POST` | `/api/feedback` | feedback | Submit review or feedback |
+| `GET` | `/api/feedback/public` | feedback | List public reviews |
+| `GET` | `/api/feedback/{feedback_id}` | feedback | Get feedback by ID |
 | `PATCH` | `/api/feedback/{feedback_id}/status` | feedback | Update feedback status |
+| `PATCH` | `/api/feedback/{feedback_id}/visibility` | feedback | Publish or hide review on /reviews |
 | `GET` | `/api/github/repos` | github | Public GitHub repositories |
 | `GET` | `/api/health` | health | Health check |
 | `GET` | `/api/platform/catalog` | platform | Platform catalog |
@@ -62,48 +65,9 @@ Auto-generated from the FastAPI OpenAPI schema (`create_app().openapi()`). Downl
 | `DELETE` | `/api/time-date-weather-location/locations/{location_id}` | weather | Remove saved location |
 | `GET` | `/api/time-date-weather-location/lookup/{location}` | weather | Lookup weather |
 | `GET` | `/api/time-date-weather-location/time/{location}` | weather | Lookup World Time |
-| `POST` | `/api/tools/ai-chat` | ai-chat | Stream superuser AI chat |
-| `GET` | `/api/tools/ai-chat/config` | ai-chat | Read AI chat configuration |
 | `GET` | `/api/tools/app-logs` | app-logs | List App Logs |
 | `GET` | `/api/tools/audit` | audit | List Audit Events |
 | `POST` | `/api/tools/calculator` | calculator | Evaluate arithmetic expression |
-| `POST` | `/api/tools/data-extract` | data-extract | Extract data from uploaded file |
-| `GET` | `/api/tools/data-extract/batches` | data-extract | List import batches |
-| `GET` | `/api/tools/data-extract/batches/{batch_id}` | data-extract | Get import batch summary |
-| `POST` | `/api/tools/data-extract/batches/{batch_id}/promote` | data-extract | Promote staged rows into domain storage |
-| `POST` | `/api/tools/data-extract/import` | data-extract | Import uploaded file into staging storage |
-| `GET` | `/api/tools/email/envelope` | email | Email From / Reply-To for the tool UI |
-| `POST` | `/api/tools/email/preview` | email | Preview email HTML |
-| `POST` | `/api/tools/email/send` | email | Send email |
-| `POST` | `/api/tools/expense-calculator/convert` | expense-calculator | Convert currency amount |
-| `GET` | `/api/tools/expense-calculator/rates` | expense-calculator | Get exchange rates |
-| `GET` | `/api/tools/expense-calculator/state` | expense-calculator | Get saved calculator state |
-| `PUT` | `/api/tools/expense-calculator/state` | expense-calculator | Save calculator state |
-| `GET` | `/api/tools/expenses` | expenses | List Expenses |
-| `POST` | `/api/tools/expenses` | expenses | Create expense |
-| `GET` | `/api/tools/expenses/catalog` | expenses | Expense currency catalog |
-| `GET` | `/api/tools/expenses/categories` | expenses | List expense categories |
-| `POST` | `/api/tools/expenses/categories` | expenses | Create expense category |
-| `DELETE` | `/api/tools/expenses/categories/{category_id}` | expenses | Delete expense category |
-| `PUT` | `/api/tools/expenses/categories/{category_id}` | expenses | Update expense category |
-| `POST` | `/api/tools/expenses/convert` | expenses | Convert currency amount |
-| `GET` | `/api/tools/expenses/export` | expenses | Export Expenses |
-| `POST` | `/api/tools/expenses/parse` | expenses | Parse expense from free text |
-| `GET` | `/api/tools/expenses/rates` | expenses | Get exchange rates |
-| `GET` | `/api/tools/expenses/summary` | expenses | Get Summary |
-| `DELETE` | `/api/tools/expenses/{expense_id}` | expenses | Delete expense |
-| `GET` | `/api/tools/expenses/{expense_id}` | expenses | Get expense by ID |
-| `PUT` | `/api/tools/expenses/{expense_id}` | expenses | Update expense |
-| `GET` | `/api/tools/file-share` | file-share | List shared files |
-| `POST` | `/api/tools/file-share` | file-share | Upload shared file |
-| `DELETE` | `/api/tools/file-share/{file_id}` | file-share | Delete shared file |
-| `GET` | `/api/tools/health-checker` | health-checker | List health monitors |
-| `POST` | `/api/tools/health-checker` | health-checker | Create health monitor |
-| `DELETE` | `/api/tools/health-checker/{monitor_id}` | health-checker | Delete health monitor |
-| `GET` | `/api/tools/health-checker/{monitor_id}` | health-checker | Get health monitor |
-| `PATCH` | `/api/tools/health-checker/{monitor_id}` | health-checker | Update health monitor |
-| `POST` | `/api/tools/health-checker/{monitor_id}/check` | health-checker | Run health check now |
-| `GET` | `/api/tools/health-checker/{monitor_id}/history` | health-checker | Health check history |
 | `GET` | `/api/tools/news` | news | List news |
 | `POST` | `/api/tools/news` | news | Create news article |
 | `GET` | `/api/tools/news/by-id/{article_id}` | news | Get news article by id |
@@ -128,12 +92,6 @@ Auto-generated from the FastAPI OpenAPI schema (`create_app().openapi()`). Downl
 | `GET` | `/api/tools/qr-generator/library/{qr_id}` | qr-generator | Get saved QR code |
 | `PATCH` | `/api/tools/qr-generator/library/{qr_id}` | qr-generator | Update saved QR code |
 | `GET` | `/api/tools/qr-generator/library/{qr_id}/svg` | qr-generator | Download saved QR SVG |
-| `GET` | `/api/tools/recipes` | recipes | List recipes |
-| `POST` | `/api/tools/recipes` | recipes | Create recipe |
-| `GET` | `/api/tools/recipes/tags` | recipes | List recipe tags |
-| `DELETE` | `/api/tools/recipes/{recipe_id}` | recipes | Delete recipe |
-| `GET` | `/api/tools/recipes/{recipe_id}` | recipes | Get recipe by ID |
-| `PUT` | `/api/tools/recipes/{recipe_id}` | recipes | Update recipe |
 | `GET` | `/api/tools/search` | search | Keyword search over admin indexed content |
 | `GET` | `/api/tools/url-shortener` | url-shortener | List short URLs |
 | `POST` | `/api/tools/url-shortener` | url-shortener | Create short URL |

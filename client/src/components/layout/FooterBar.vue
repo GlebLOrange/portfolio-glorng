@@ -4,19 +4,26 @@ import { useRoute, useRouter } from "vue-router";
 
 import SiteLogo from "@/components/brand/SiteLogo.vue";
 import { useCachedApi } from "@/composables/useCachedApi";
+import { usePortfolioTools } from "@/composables/usePortfolioTools";
 import { useAuthStore } from "@/stores/auth";
 import type { DonationsConfig } from "@/types";
 import { consumeQueryParams } from "@/utils/consumeQueryParams";
-import { isConstrainedSurface } from "@/utils/publicSurface";
+import { isConstrainedSurface, isManagedSurface } from "@/utils/publicSurface";
 
 const DonationsBlock = defineAsyncComponent(
   () => import("@/components/donations/DonationsBlock.vue"),
 );
 
 const auth = useAuthStore();
+const portfolioTools = usePortfolioTools();
 const route = useRoute();
 const router = useRouter();
 const showDonationThanks = ref(false);
+const showLoginLink = computed(
+  () =>
+    !auth.isAuthenticated &&
+    (!isConstrainedSurface || (isManagedSurface && portfolioTools.hasAuthGatedTools.value)),
+);
 
 /** Only show support strip on public utility/content pages opting in via route meta (disabled on constrained surfaces). */
 const showDonations = computed(() => !isConstrainedSurface && route.meta.showDonations === true);
@@ -64,7 +71,7 @@ watch(
 
 <template>
   <footer
-    class="border-t border-surface-border py-10 pb-[calc(2.5rem+env(safe-area-inset-bottom))]"
+    class="border-t border-outline-variant py-10 pb-[calc(2.5rem+env(safe-area-inset-bottom))]"
   >
     <div
       v-if="showDonations"
@@ -93,7 +100,7 @@ watch(
         privacy policy
       </router-link>
       <router-link
-        v-if="!isConstrainedSurface && !auth.isAuthenticated"
+        v-if="showLoginLink"
         to="/login"
         class="nav-link-quiet inline-flex min-h-11 items-center px-1"
       >

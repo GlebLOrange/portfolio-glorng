@@ -27,6 +27,8 @@ const props = withDefaults(
     omitHeading?: boolean;
     /** Render a visible editorial page heading + optional description inside chrome. */
     visibleHeading?: boolean;
+    /** Optional ToolIcon slug forwarded to chrome when visibleHeading is true. */
+    iconSlug?: string;
     /** Visual surface register for scoped editorial typography and rhythm. */
     surface?: "workspace" | "editorial";
     /** Optional page help forwarded to chrome as a ? tip. */
@@ -43,6 +45,7 @@ const props = withDefaults(
     bodyClass: "",
     omitHeading: false,
     visibleHeading: false,
+    iconSlug: undefined,
     surface: "workspace",
     description: undefined,
     tool: false,
@@ -76,8 +79,16 @@ const bodyClass = computed(() => [
       :back-to="backTo"
       :omit-heading="omitHeading"
       :visible-heading="visibleHeading"
+      :icon-slug="iconSlug"
       :description="description"
-    />
+    >
+      <template v-if="$slots['header-meta']" #header-meta>
+        <slot name="header-meta" />
+      </template>
+      <template v-if="$slots['header-actions']" #header-actions>
+        <slot name="header-actions" />
+      </template>
+    </PageChrome>
     <div :class="bodyClass">
       <PinnedToolsRow />
       <div v-if="resolvedBodyWidth === 'column'" class="page-tool-body">

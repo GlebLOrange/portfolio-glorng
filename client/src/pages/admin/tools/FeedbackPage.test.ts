@@ -79,4 +79,33 @@ describe("FeedbackPage", () => {
     expect(wrapper.text()).toContain("read");
     expect(wrapper.text()).not.toContain("no feedback messages");
   });
+
+  it("opens focused review from ?focus=7 and can publish it to /reviews", async () => {
+    window.history.replaceState({}, "", "/admin/feedback?focus=7");
+    patchMock.mockResolvedValue({ data: { ...sampleItem, status: "read", is_public: true } });
+
+    const wrapper = mount(FeedbackPage, {
+      global: {
+        stubs: {
+          BaseDrawer: {
+            props: ["open", "title"],
+            template:
+              "<div v-if='open' data-test='drawer'><h2>{{ title }}</h2><slot /><slot name='footer' /></div>",
+          },
+        },
+      },
+    });
+    await flushPromises();
+
+    expect(wrapper.find("[data-test='drawer']").exists()).toBe(true);
+    const publishBtn = wrapper
+      .findAll("button")
+      .find((b) => b.text().toLowerCase().includes("publish review"));
+    expect(publishBtn).toBeDefined();
+    await publishBtn!.trigger("click");
+    await flushPromises();
+
+    expect(patchMock).toHaveBeenCalledWith("/feedback/7/visibility", { is_public: true });
+    window.history.replaceState({}, "", "/admin/feedback");
+  });
 });

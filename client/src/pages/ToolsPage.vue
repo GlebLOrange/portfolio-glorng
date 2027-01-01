@@ -17,10 +17,8 @@ import {
   PLATFORM_SERVICES,
   publicToolsAsServices,
   resolveToolRoute,
-  TOOLS_PAGE_EXTRA_SLUGS,
   type PlatformService,
 } from "@/platform/services";
-import { isAiChatEnabled, isExpensesEnabled } from "@/utils/featureFlags";
 import { isManagedSurface } from "@/utils/publicSurface";
 import { prefetchRoute } from "@/utils/routePrefetch";
 import {
@@ -31,15 +29,13 @@ import {
 
 const route = useRoute();
 const router = useRouter();
-const { can, canAccess, isSuperuser } = usePermissions();
+const { can, isSuperuser } = usePermissions();
 const portfolioTools = usePortfolioTools();
 
-type NoticeKey = "expenses" | "aichat" | "access";
+type NoticeKey = "access";
 
-/** Redirect notices (`?expenses=off`, `?aichat=off`, `?access=denied`). */
+/** Redirect notices (`?access=denied`). */
 const NOTICES: { key: NoticeKey; value: string; text: string }[] = [
-  { key: "expenses", value: "off", text: "Expenses are turned off on this deploy." },
-  { key: "aichat", value: "off", text: "AI chat is turned off on this deploy." },
   {
     key: "access",
     value: "denied",
@@ -61,12 +57,11 @@ const isLoadingCatalog = computed(
   () => isManagedSurface && portfolioTools.loading.value && !portfolioTools.data.value,
 );
 
-/** Single unified tool list: public tools + capability extras + (superuser-only) admin hub tiles. */
+/** Single unified tool list: public tools + (superuser-only) admin hub tiles. */
 const visibleTools = computed((): PlatformService[] => {
   const bySlug = new Map<string, PlatformService>();
 
   for (const tool of publicToolsAsServices()) {
-    if (tool.slug === "expenses" && !isExpensesEnabled()) continue;
     if (isManagedSurface && !portfolioTools.isToolEnabled(tool.slug)) continue;
     bySlug.set(tool.slug, tool);
   }
@@ -87,17 +82,9 @@ const visibleTools = computed((): PlatformService[] => {
     return [...bySlug.values()];
   }
 
-  for (const tool of PLATFORM_SERVICES) {
-    if (!TOOLS_PAGE_EXTRA_SLUGS.has(tool.slug)) continue;
-    if (tool.slug === "expenses" && !isExpensesEnabled()) continue;
-    if (!canAccess(tool.slug)) continue;
-    bySlug.set(tool.slug, tool);
-  }
-
   if (isSuperuser.value) {
     for (const tool of PLATFORM_SERVICES) {
       if (!ADMIN_HUB_SERVICE_SLUGS.has(tool.slug)) continue;
-      if (tool.slug === "ai-chat" && !isAiChatEnabled()) continue;
       if (!tool.adminRoute) continue;
       if (bySlug.has(tool.slug)) continue;
       bySlug.set(tool.slug, tool);
@@ -173,7 +160,7 @@ function onTileIntent(to: string): void {
     <div
       v-for="notice in activeNotices"
       :key="notice.key"
-      class="mb-6 flex items-start gap-2 rounded-xl border border-transparent bg-surface-card px-4 py-2.5 text-sm text-surface-sage"
+      class="mb-6 flex items-start gap-2 rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm text-on-surface-variant"
       role="status"
       :data-notice="notice.key"
     >
@@ -197,7 +184,7 @@ function onTileIntent(to: string): void {
       gap-class="space-y-3"
     />
 
-    <EmptyState v-else-if="!hasAnyTools" description="no tools available right now.">
+    <EmptyState v-else-if="!hasAnyTools" description="No tools available right now.">
       <template #action>
         <RouterLink
           to="/"

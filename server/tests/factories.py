@@ -125,12 +125,18 @@ async def create_feedback(
     theme: str = "Bug report",
     message: str = "Found a bug on the home page.",
     status: str = "unread",
+    author_name: str = "",
+    rating: int | None = None,
+    is_public: bool = False,
     created_at: datetime | None = None,
 ) -> Feedback:
     entry = Feedback(
         email=email,
         theme=theme,
         message=message,
+        author_name=author_name,
+        rating=rating,
+        is_public=is_public,
         status=status,
     )
     if created_at is not None:

@@ -148,4 +148,29 @@ describe("useAuthStore", () => {
     expect(auth.user?.email).toBe("a@b.c");
     expect(api.get).toHaveBeenCalledTimes(1);
   });
+
+  it("changePassword clears user after server revokes session", async () => {
+    vi.mocked(api.post).mockResolvedValue({ data: { message: "Password changed" } });
+    const auth = useAuthStore();
+    auth.user = {
+      id: "u1",
+      email: "admin@admin.admin",
+      permissions: ["*"],
+      is_verified: true,
+      display_name: "Admin",
+      timezone: "UTC",
+      preferences: {},
+      created_at: "2026-01-01T00:00:00Z",
+    };
+
+    await auth.changePassword("OldPass123!", "NewStrong123!", "NewStrong123!");
+
+    expect(api.post).toHaveBeenCalledWith("/auth/change-password", {
+      current_password: "OldPass123!",
+      new_password: "NewStrong123!",
+      password_confirm: "NewStrong123!",
+    });
+    expect(auth.user).toBeNull();
+    expect(auth.isAuthenticated).toBe(false);
+  });
 });

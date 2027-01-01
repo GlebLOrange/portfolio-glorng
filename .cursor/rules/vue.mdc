@@ -1,9 +1,7 @@
 ---
-description: >-
-  Vue 3 script-setup, TypeScript, Pinia stores, composables, and Vitest for Vue clients.
-  Use when editing Vue SFCs, stores, composables, or frontend tests.
-globs: ["src/**/*.ts", "src/**/*.vue", "client/src/**/*.ts", "client/src/**/*.vue"]
+description: Vue 3 Composition API, script setup macros, reactivity, Pinia, and Vitest for Vue clients.
+globs: ["src/**/*.ts", "src/**/*.vue", "client/**/*.ts", "client/**/*.vue"]
 alwaysApply: false
 ---
 
-When this rule applies, follow the `vue` (and `pinia` when touching stores) skills under `~/.cursor/skills/`.
+When editing Vue SFCs, composables, Pinia stores, or client tests: follow the repo-attached `vue` and `pinia` skills.

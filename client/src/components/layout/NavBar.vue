@@ -11,6 +11,7 @@ import SunIcon from "@/components/icons/SunIcon.vue";
 import NavMobileMenu from "@/components/layout/NavMobileMenu.vue";
 import IconActionButton from "@/components/ui/IconActionButton.vue";
 import { useColorTheme } from "@/composables/useColorTheme";
+import { useNotify } from "@/composables/useNotify";
 import { acquireInert, releaseInert } from "@/composables/useOverlayShell";
 import { usePortfolioTools } from "@/composables/usePortfolioTools";
 import { useResumeCvActions } from "@/composables/useResumeCvActions";
@@ -28,6 +29,7 @@ const headerSpacerHeight = ref(78);
 let resizeObserver: ResizeObserver | null = null;
 
 const auth = useAuthStore();
+const { toast } = useNotify();
 const portfolioTools = usePortfolioTools();
 const { preference: colorThemePreference, cyclePreference } = useColorTheme();
 const { downloadCv, isDownloadingCv } = useResumeCvActions();
@@ -37,7 +39,8 @@ const mobileOpen = ref(false);
 const navSection = computed(() => resolveNavSection(route.path));
 const showToolsNav = computed(() => !isConstrainedSurface || portfolioTools.hasEnabledTools.value);
 const showNewsNav = computed(() => !isConstrainedSurface || portfolioTools.isToolEnabled("news"));
-const showAccountNav = computed(() => !isConstrainedSurface);
+const showAdminNav = computed(() => !isConstrainedSurface);
+const showSettingsNav = computed(() => !isConstrainedSurface || isManagedSurface);
 const menuToggleClass = computed(() =>
   ["md:hidden self-center", iconActionClass("1xx", mobileOpen.value, { neutral: true })].join(" "),
 );
@@ -121,6 +124,7 @@ onBeforeUnmount(() => {
 
 function handleLogout(): void {
   auth.logout();
+  toast("Signed out", "info");
   void router.push("/");
 }
 
@@ -147,7 +151,7 @@ async function handleGoHome(): Promise<void> {
     <header
       id="site-header"
       ref="headerEl"
-      class="fixed left-0 right-0 top-0 z-40 border-b border-surface-border bg-page/80 backdrop-blur-md transition-transform duration-200 pt-[env(safe-area-inset-top)]"
+      class="fixed left-0 right-0 top-0 z-40 border-b border-outline-variant bg-page/80 backdrop-blur-md transition-transform duration-200 pt-[env(safe-area-inset-top)]"
       :class="isHeaderHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'"
       :inert="isHeaderInert"
     >
@@ -201,10 +205,11 @@ async function handleGoHome(): Promise<void> {
                 tools
               </RouterLink>
 
-              <template v-if="showAccountNav && auth.isAuthenticated">
+              <template v-if="showSettingsNav && auth.isAuthenticated">
                 <span class="mx-1 h-4 w-px bg-surface-border" aria-hidden="true" />
 
                 <RouterLink
+                  v-if="showAdminNav"
                   to="/admin"
                   class="nav-link-quiet nav-item"
                   :class="{ 'text-surface-light nav-current': navSection === 'admin' }"
@@ -252,13 +257,13 @@ async function handleGoHome(): Promise<void> {
           <div class="flex md:hidden items-center gap-2">
             <button
               type="button"
-              class="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-on-primary"
+              class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-medium text-on-primary"
               :disabled="isDownloadingCv"
               aria-label="download cv"
               @click="downloadCv"
             >
               <DownloadIcon class-name="size-3.5 shrink-0" />
-              CV
+              cv
             </button>
             <IconActionButton
               quiet

@@ -1,6 +1,6 @@
 ---
-trigger: always_on
-description: Gortex code intelligence — prefer graph tools over file reads
+trigger: model_decision
+description: Gortex graph navigation fallback and community map pointer
 ---
 
-@/.cursor/rules/gortex-workflow.mdc
+@[gortex-workflow](../../.cursor/rules/gortex-workflow.mdc)

@@ -1,0 +1,80 @@
+name: pr-integrity
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - main
+
+concurrency:
+  group: pr-integrity-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  integrity:
+    name: pr-integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Zero-install syntax checks (JSON, YAML workflows, shell scripts)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+
+          skip_dirs = {
+              ".git", "node_modules", ".venv", "venv", "dist", "build",
+              "__pycache__", ".vscode", ".cursor", ".devcontainer",
+          }
+          skip_names = {
+              "package-lock.json", "tsconfig.json", "jsconfig.json",
+              "sandbox.json", "keybindings.json", "settings.json",
+              "launch.json", "tasks.json", "devcontainer.json",
+          }
+          errors = []
+
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if d not in skip_dirs]
+              for fn in files:
+                  if not fn.endswith(".json"):
+                      continue
+                  if fn in skip_names or fn.startswith("tsconfig.") or fn.startswith("jsconfig."):
+                      continue
+                  p = Path(root) / fn
+                  if p.is_symlink() or not p.is_file():
+                      continue
+                  try:
+                      json.loads(p.read_text(encoding="utf-8"))
+                  except Exception as e:
+                      errors.append(f"JSON error in {p}: {e}")
+
+          try:
+              import yaml
+          except ImportError:
+              yaml = None
+
+          if yaml is not None:
+              for wf in sorted(Path(".github").rglob("*.y*ml")):
+                  if wf.is_file() and not wf.is_symlink():
+                      try:
+                          yaml.safe_load(wf.read_text(encoding="utf-8"))
+                      except Exception as e:
+                          errors.append(f"YAML error in {wf}: {e}")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print("JSON/YAML integrity checks passed.")
+          PY
+
+          if [ -d .github/scripts ]; then
+            for sh in .github/scripts/*.sh; do
+              [ -f "$sh" ] && bash -n "$sh"
+            done
+          fi

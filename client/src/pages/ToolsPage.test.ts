@@ -30,22 +30,11 @@ vi.mock("@/composables/usePermissions", () => ({
   }),
 }));
 
-vi.mock("@/utils/featureFlags", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/utils/featureFlags")>();
-  return {
-    ...actual,
-    isAiChatEnabled: vi.fn(() => true),
-    isExpensesEnabled: vi.fn(() => true),
-  };
-});
-
-import { isAiChatEnabled, isExpensesEnabled } from "@/utils/featureFlags";
-
 function stubDesktopViewport(): void {
   vi.stubGlobal(
     "matchMedia",
     vi.fn((query: string) => ({
-      matches: false, // not max-width:767px → desktop defaults open
+      matches: false,
       media: query,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
@@ -73,8 +62,6 @@ describe("ToolsPage catalog", () => {
     useRouteMock.mockReturnValue({ query: {} });
     canAccessMock.mockReturnValue(false);
     isSuperuserRef.value = false;
-    vi.mocked(isAiChatEnabled).mockReturnValue(true);
-    vi.mocked(isExpensesEnabled).mockReturnValue(true);
     stubDesktopViewport();
   });
 
@@ -118,11 +105,8 @@ describe("ToolsPage catalog", () => {
     expect(utils.text()).toContain("qr generator");
     expect(utils.text()).toContain("url shortener");
     expect(utils.text()).toContain("quick math");
-    expect(utils.text()).not.toContain("unit converter");
-    expect(utils.text()).not.toContain("Coming soon");
     expect(utils.findAll("a.page-tile")).toHaveLength(5);
     expect(tileTitleCount(wrapper, "url shortener")).toBe(1);
-    expect(utils.text()).not.toContain("Video Downloader");
     expect(utils.text()).not.toContain("send email");
     expect(wrapper.text()).not.toContain("health");
 
@@ -130,37 +114,11 @@ describe("ToolsPage catalog", () => {
     const content = wrapper.get("#content");
     expect(content.element.tagName.toLowerCase()).toBe("section");
     expect(content.get("#content-heading").text()).toBe("content");
-    expect(content.text()).toContain("recipes");
-    expect(tileTitleCount(wrapper, "recipes")).toBe(1);
-    expect(content.text()).not.toContain("demo");
-    expect(content.text()).not.toContain("url shortener");
+    expect(content.text()).toContain("reviews");
+    expect(content.text()).not.toContain("recipes");
     expect(wrapper.text()).not.toContain("server");
     expect(wrapper.text()).not.toContain("expenses");
-    expect(wrapper.text()).not.toContain("Everyday");
     expect(wrapper.get('[data-testid="crumbs"]').text()).toBe("tools");
-  });
-
-  it("shows file share and data extract in utilities and yours on capability cards", async () => {
-    canAccessMock.mockImplementation((slug: string) =>
-      ["expenses", "file-share", "data-extract"].includes(slug),
-    );
-    const wrapper = mountPage();
-    await flushPromises();
-
-    const utils = wrapper.get("#utils");
-    expect(utils.text()).toMatch(/file share/i);
-    expect(utils.text()).toMatch(/data extract/i);
-    expect(utils.text()).toContain("yours");
-    expect(wrapper.get("#content").text()).toContain("yours");
-    expect(wrapper.get("#content").text()).toContain("track spending");
-    expect(wrapper.find("#server").exists()).toBe(false);
-  });
-
-  it("shows expenses-off notice when redirected with expenses=off", async () => {
-    useRouteMock.mockReturnValue({ query: { expenses: "off" } });
-    const wrapper = mountPage();
-    await flushPromises();
-    expect(wrapper.text()).toContain("Expenses are turned off on this deploy.");
   });
 
   it("shows access-denied notice when redirected with access=denied", async () => {
@@ -171,10 +129,10 @@ describe("ToolsPage catalog", () => {
   });
 
   it("dismissing a notice drops its query key", async () => {
-    useRouteMock.mockReturnValue({ query: { expenses: "off", tab: "x" } });
+    useRouteMock.mockReturnValue({ query: { access: "denied", tab: "x" } });
     const wrapper = mountPage();
     await flushPromises();
-    await wrapper.get('[data-notice="expenses"] button').trigger("click");
+    await wrapper.get('[data-notice="access"] button').trigger("click");
     expect(replaceMock).toHaveBeenCalledWith({ query: { tab: "x" } });
   });
 
@@ -198,41 +156,10 @@ describe("ToolsPage catalog", () => {
 
     expect(wrapper.get("#server-heading").text()).toBe("server");
     expect(wrapper.text()).toContain("audit logs");
-    const utils = wrapper.get("#utils");
-    expect(utils.text()).toMatch(/AI Chat/i);
-    expect(utils.text()).toMatch(/email/i);
     expect(wrapper.get("#server").element.tagName.toLowerCase()).toBe("section");
     expect(wrapper.get("#server").find("details").exists()).toBe(false);
-    expect(wrapper.get("#server").text()).toContain("health");
-    expect(utils.text()).toContain("weather");
     expect(tileTitleCount(wrapper, "weather")).toBe(1);
     expect(tileTitleCount(wrapper, "url shortener")).toBe(1);
-    expect(tileTitleCount(wrapper, "ai chat")).toBe(1);
-    expect(tileTitleCount(wrapper, "email")).toBe(1);
-    expect(tileTitleCount(wrapper, "recipes")).toBe(1);
-    expect(tileTitleCount(wrapper, "expenses")).toBe(1);
-  });
-
-  it("keeps expenses once when the catalog already lists them", async () => {
-    canAccessMock.mockImplementation((slug: string) => slug === "expenses");
-    isSuperuserRef.value = true;
-
-    const wrapper = mountPage();
-    await flushPromises();
-
-    expect(tileTitleCount(wrapper, "expenses")).toBe(1);
-    expect(wrapper.text()).toContain("audit logs");
-  });
-
-  it("omits ai chat when the feature flag is off", async () => {
-    vi.mocked(isAiChatEnabled).mockReturnValue(false);
-    isSuperuserRef.value = true;
-
-    const wrapper = mountPage();
-    await flushPromises();
-
-    expect(wrapper.text()).toContain("audit logs");
-    expect(wrapper.text()).not.toContain("ai chat");
   });
 
   it("keeps catalog sections expanded on mobile", async () => {
@@ -256,7 +183,7 @@ describe("ToolsPage catalog", () => {
 });
 
 describe("tools page group order", () => {
-  it("lists utilities in rollout priority order then content recipes", () => {
+  it("lists utilities in rollout priority order then content showcases", () => {
     const sections = groupServicesForToolsPage(publicToolsAsServices());
     expect(sections.map((s) => s.label)).toEqual(["utilities", "content"]);
     expect(sections[0]?.services.map((tool) => tool.slug)).toEqual([
@@ -266,13 +193,14 @@ describe("tools page group order", () => {
       "weather",
       "url-shortener",
     ]);
-    expect(sections[1]?.services.map((tool) => tool.slug)).toEqual(["recipes"]);
+    expect(sections[1]?.services.map((tool) => tool.slug)).toEqual(["reviews"]);
   });
 
-  it("excludes health-checker and expenses from the guest public catalog", () => {
+  it("excludes moved operator tools from the guest public catalog", () => {
     const slugs = publicToolsAsServices().map((tool) => tool.slug);
     expect(slugs).not.toContain("health-checker");
     expect(slugs).not.toContain("expenses");
+    expect(slugs).not.toContain("recipes");
     expect(slugs).toContain("weather");
   });
 });

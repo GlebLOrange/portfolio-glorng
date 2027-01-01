@@ -138,4 +138,24 @@ describe("PageChrome", () => {
 
     expect(wrapper.find('[data-testid="page-chrome-help"]').exists()).toBe(false);
   });
+
+  it("disables breadcrumb elevation when visibleHeading is true", () => {
+    const wrapper = mount(PageChrome, {
+      props: {
+        title: "calculator",
+        breadcrumbs: [{ label: "tools", to: "/tools" }, { label: "calculator" }],
+        backTo: "/tools",
+        visibleHeading: true,
+        description: "Quick arithmetic and expression evaluation.",
+      },
+      global: { stubs },
+    });
+
+    const crumbs = wrapper.findAll("[data-testid=crumbs] span");
+    expect(crumbs[1].attributes("data-elevated")).toBe("false");
+    expect(wrapper.get("h1").classes()).not.toContain("sr-only");
+    expect(wrapper.get("h1").text()).toBe("calculator");
+    expect(wrapper.text()).toContain("Quick arithmetic and expression evaluation.");
+    expect(wrapper.find('[data-testid="page-chrome-help"]').exists()).toBe(false);
+  });
 });

@@ -9,16 +9,10 @@ const TILE_HELP: Readonly<Record<string, string>> = {
   "password-generator": "strong passwords",
   "qr-generator": "qr from a link",
   "url-shortener": "short links",
-  recipes: "recipes and notes",
+  reviews: "visitor reviews & notes",
   tasks: "tasks and reminders",
-  expenses: "track spending",
-  "file-share": "share files",
-  "data-extract": "rows from files",
   news: "news digest",
   "news-sources": "rss sources",
-  email: "send email",
-  "ai-chat": "groq chat",
-  "health-checker": "uptime and dns",
   feedback: "visitor messages",
   audit: "security events",
   "app-logs": "app logs",
@@ -27,7 +21,7 @@ const TILE_HELP: Readonly<Record<string, string>> = {
   "db-maintenance": "backup and cleanup",
 };
 
-const AMBIGUOUS_TILE_SLUGS = new Set(["health-checker", "data-extract", "db-maintenance"]);
+const AMBIGUOUS_TILE_SLUGS = new Set(["db-maintenance"]);
 
 /** Optional launcher-tile hint for a platform service slug. */
 export function tileHintForSlug(slug: string): string | undefined {

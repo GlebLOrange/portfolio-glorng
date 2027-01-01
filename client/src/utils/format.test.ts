@@ -54,14 +54,13 @@ describe("displayBreadcrumbLabel", () => {
 });
 
 describe("formatDate", () => {
-  it("formats a calendar date as day short-month year", () => {
-    expect(formatDate("2000-02-22")).toBe("22 Feb 2000");
+  it("formats a calendar date as DD.MM.YYYY", () => {
+    expect(formatDate("2000-02-22")).toBe("22.02.2000");
   });
 
-  it("keeps clock time on timestamps", () => {
-    const formatted = formatDate("2000-02-22T15:30:00");
-    expect(formatted).toContain("22 Feb 2000");
-    expect(formatted).toMatch(/15:30/);
+  it("formats timestamps as DD.MM.YYYY, h:mm AM/PM", () => {
+    expect(formatDate("2000-02-22T15:30:00")).toBe("22.02.2000, 3:30 PM");
+    expect(formatDate("2000-02-22T00:05:00")).toBe("22.02.2000, 12:05 AM");
   });
 });
 
@@ -69,7 +68,7 @@ describe("formatEmbeddedDates", () => {
   it("formats ISO timestamps inside free text", () => {
     const formatted = formatEmbeddedDates("Published: 2026-09-23T17:45:00+00:00.");
     expect(formatted).toMatch(/^Published: /);
-    expect(formatted).toMatch(/23 Sept? 2026/);
+    expect(formatted).toMatch(/\d{2}\.09\.2026, \d{1,2}:45 (AM|PM)/);
     expect(formatted).not.toContain("T17:45");
     expect(formatted).not.toMatch(/\d{4}-\d{2}-\d{2}T/);
   });
@@ -91,25 +90,25 @@ describe("formatScheduleDate", () => {
 
   it("returns Today for same calendar day", () => {
     const result = formatScheduleDate("2025-06-07T15:30:00");
-    expect(result.headline).toMatch(/^Today at /);
-    expect(result.detail).toContain("7 Jun 2025");
+    expect(result.headline).toBe("Today at 3:30 PM");
+    expect(result.detail).toBe("07.06.2025, 3:30 PM");
   });
 
   it("returns Tomorrow for next calendar day", () => {
     const result = formatScheduleDate("2025-06-08T09:00:00");
-    expect(result.headline).toMatch(/^Tomorrow at /);
-    expect(result.detail).toContain("8 Jun 2025");
+    expect(result.headline).toBe("Tomorrow at 9:00 AM");
+    expect(result.detail).toBe("08.06.2025, 9:00 AM");
   });
 
   it("returns Yesterday for previous calendar day", () => {
     const result = formatScheduleDate("2025-06-06T18:00:00");
-    expect(result.headline).toMatch(/^Yesterday at /);
-    expect(result.detail).toContain("6 Jun 2025");
+    expect(result.headline).toBe("Yesterday at 6:00 PM");
+    expect(result.detail).toBe("06.06.2025, 6:00 PM");
   });
 
   it("returns Today at time for near future same day", () => {
     const result = formatScheduleDate("2025-06-07T13:00:00");
-    expect(result.headline).toBe("Today at 1:00 pm");
+    expect(result.headline).toBe("Today at 1:00 PM");
   });
 
   it("returns N days ago for recent past", () => {

@@ -5,6 +5,7 @@ import type { RouteLocationRaw } from "vue-router";
 import BackLink from "@/components/ui/BackLink.vue";
 
 import FieldHelp from "@/components/ui/FieldHelp.vue";
+import ToolIcon from "@/components/icons/ToolIcon.vue";
 import PageBreadcrumbs from "@/components/layout/PageBreadcrumbs.vue";
 import type { BreadcrumbSegment } from "@/components/layout/PageShell.vue";
 import { usePageChromeHeight } from "@/composables/usePageChromeHeight";
@@ -18,6 +19,8 @@ const props = withDefaults(
     omitHeading?: boolean;
     /** Render a visible editorial h1 + optional description subtitle below breadcrumbs. */
     visibleHeading?: boolean;
+    /** Optional ToolIcon slug shown alongside the visible heading. */
+    iconSlug?: string;
     /** Optional page help; shown as ? at the end of the crumb row (or subtitle when visibleHeading). */
     description?: string;
   }>(),
@@ -25,6 +28,7 @@ const props = withDefaults(
     backTo: undefined,
     omitHeading: false,
     visibleHeading: false,
+    iconSlug: undefined,
     description: undefined,
   },
 );
@@ -76,9 +80,10 @@ onBeforeUnmount(() => {
        and match BackLink control height so nothing clips at the top edge. -->
   <div ref="chromeRoot" class="relative -mx-6 mt-5 px-6">
     <div ref="crumbRow" class="flex min-h-11 min-w-0 items-center justify-between gap-3 py-2">
-      <PageBreadcrumbs :segments="displaySegments" :elevated="true" class="min-w-0 flex-1" />
-      <!-- Help stays in the crumb row. Back shares the header theme button’s column. -->
+      <PageBreadcrumbs :segments="displaySegments" :elevated="!visibleHeading" class="min-w-0 flex-1" />
+      <!-- Help stays in the crumb row. Back shares the header theme button’s column on desktop. -->
       <div class="flex shrink-0 items-center gap-2">
+        <BackLink v-if="backTo && visibleHeading" :to="backTo" class="md:hidden" />
         <span
           v-if="description && !visibleHeading"
           data-testid="page-chrome-help"
@@ -103,11 +108,31 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div v-if="visibleHeading && !omitHeading" class="mt-2 pb-1">
-      <h1 class="text-2xl font-bold tracking-tight text-surface-light">{{ title }}</h1>
-      <p v-if="description" class="mt-1 max-w-2xl text-sm text-surface-muted">
-        {{ description }}
-      </p>
+    <div
+      v-if="visibleHeading && !omitHeading"
+      class="mt-1 flex flex-wrap items-end justify-between gap-4 border-b border-outline-variant pb-4"
+    >
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span
+            v-if="iconSlug"
+            class="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-outline-variant bg-surface-container text-on-surface"
+            aria-hidden="true"
+          >
+            <ToolIcon :slug="iconSlug" class="size-4" />
+          </span>
+          <h1 class="text-2xl font-semibold tracking-tight text-on-surface">{{ title }}</h1>
+          <div v-if="$slots['header-meta']" class="flex flex-wrap items-center gap-2">
+            <slot name="header-meta" />
+          </div>
+        </div>
+        <p v-if="description" class="mt-1.5 max-w-2xl text-sm text-on-surface-variant">
+          {{ description }}
+        </p>
+      </div>
+      <div v-if="$slots['header-actions']" class="flex shrink-0 flex-wrap items-center gap-2">
+        <slot name="header-actions" />
+      </div>
     </div>
     <!-- Breadcrumbs are the visible chrome title; keep a real h1 for outline/AT -->
     <h1 v-else-if="!omitHeading" class="sr-only">{{ title }}</h1>

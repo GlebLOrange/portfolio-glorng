@@ -7,9 +7,6 @@ import {
   mapApiPlatformService,
   usePlatformCatalog,
 } from "@/composables/usePlatformCatalog";
-import { useAuthStore } from "@/stores/auth";
-import { SUPERUSER_PERMISSION } from "@/utils/permissions";
-import type { UserResponse } from "@/types";
 
 vi.mock("@/composables/useApi", () => ({
   api: {
@@ -17,22 +14,15 @@ vi.mock("@/composables/useApi", () => ({
   },
 }));
 
-vi.mock("@/utils/featureFlags", () => ({
-  isAiChatEnabled: vi.fn(() => true),
-  isExpensesEnabled: vi.fn(() => true),
-}));
-
-import { isAiChatEnabled } from "@/utils/featureFlags";
-
 const base = {
-  slug: "email",
-  name: "email",
-  category: "productivity",
-  category_label: "productivity",
-  description: "Send styled emails",
-  api_prefix: "/email",
-  icon: "email",
-  capabilities: ["write"],
+  slug: "news",
+  name: "manage news",
+  category: "content",
+  category_label: "content",
+  description: "Curated news digest",
+  api_prefix: "/tools/news",
+  icon: "news",
+  capabilities: ["read", "write"],
   external: false,
 };
 
@@ -40,35 +30,10 @@ const catalogPayload = {
   services: [
     {
       ...base,
-      admin_route: "/tools/send-email",
-    },
-    {
-      slug: "ai-chat",
-      name: "ai chat",
-      category: "utilities",
-      category_label: "utilities",
-      description: "Chat",
-      api_prefix: "/ai-chat",
-      admin_route: "/admin/ai-chat",
-      icon: "ai-chat",
-      capabilities: ["read", "write"],
-      external: false,
+      admin_route: "/admin/news",
     },
   ],
 };
-
-function makeUser(permissions: string[]): UserResponse {
-  return {
-    id: "1",
-    email: "a@b.c",
-    permissions,
-    is_verified: true,
-    display_name: "User",
-    timezone: "UTC",
-    preferences: {},
-    created_at: "2026-01-01T00:00:00Z",
-  };
-}
 
 describe("mapApiPlatformService", () => {
   beforeEach(() => {
@@ -76,8 +41,8 @@ describe("mapApiPlatformService", () => {
   });
 
   it("keeps relative admin routes", () => {
-    const mapped = mapApiPlatformService({ ...base, admin_route: "/tools/send-email" });
-    expect(mapped?.adminRoute).toBe("/tools/send-email");
+    const mapped = mapApiPlatformService({ ...base, admin_route: "/admin/news" });
+    expect(mapped?.adminRoute).toBe("/admin/news");
   });
 
   it("keeps https external admin routes", () => {
@@ -101,10 +66,10 @@ describe("mapApiPlatformService", () => {
   it("clears unsafe public_route without dropping the service", () => {
     const mapped = mapApiPlatformService({
       ...base,
-      admin_route: "/expenses",
+      admin_route: "/reviews",
       public_route: "javascript:alert(1)",
     });
-    expect(mapped?.adminRoute).toBe("/expenses");
+    expect(mapped?.adminRoute).toBe("/reviews");
     expect(mapped?.publicRoute).toBeUndefined();
   });
 
@@ -122,24 +87,7 @@ describe("usePlatformCatalog cache", () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
-    vi.mocked(isAiChatEnabled).mockReturnValue(true);
     clearPlatformCatalog();
-  });
-
-  it("hides ai-chat for non-superuser but restores it after superuser login", async () => {
-    vi.mocked(api.get).mockResolvedValue({ data: catalogPayload });
-
-    const auth = useAuthStore();
-    auth.user = makeUser(["email:write"]);
-
-    const catalog = usePlatformCatalog();
-    await catalog.load();
-
-    expect(catalog.services.value.some((s) => s.slug === "ai-chat")).toBe(false);
-    expect(catalog.services.value.some((s) => s.slug === "email")).toBe(true);
-
-    auth.user = makeUser([SUPERUSER_PERMISSION]);
-    expect(catalog.services.value.some((s) => s.slug === "ai-chat")).toBe(true);
   });
 
   it("clearPlatformCatalog resets loaded so the next load refetches", async () => {
@@ -162,13 +110,10 @@ describe("usePlatformCatalog cache", () => {
   it("falls back to static catalog when the API fails", async () => {
     vi.mocked(api.get).mockRejectedValue(new Error("network"));
 
-    const auth = useAuthStore();
-    auth.user = makeUser([SUPERUSER_PERMISSION]);
-
     const catalog = usePlatformCatalog();
     await catalog.load();
 
-    expect(catalog.services.value.some((s) => s.slug === "ai-chat")).toBe(true);
-    expect(catalog.services.value.some((s) => s.slug === "email")).toBe(true);
+    expect(catalog.services.value.some((s) => s.slug === "news")).toBe(true);
+    expect(catalog.services.value.some((s) => s.slug === "calculator")).toBe(true);
   });
 });

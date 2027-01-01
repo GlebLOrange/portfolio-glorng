@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import AdminSortableTh from "@/components/admin/AdminSortableTh.vue";
 import { computed, onMounted, ref, useTemplateRef, watch } from "vue";
-import { useRouter } from "vue-router";
 
 import AdminDataRow from "@/components/admin/AdminDataRow.vue";
 import AdminDataTable from "@/components/admin/AdminDataTable.vue";
@@ -16,7 +15,7 @@ import {
   ADMIN_TH_CLASS,
 } from "@/constants/adminDataTable";
 import FeedbackDetailDrawer from "@/components/admin/FeedbackDetailDrawer.vue";
-import PageShell from "@/components/layout/PageShell.vue";
+import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 import ArchiveIcon from "@/components/icons/ArchiveIcon.vue";
 import RefreshIcon from "@/components/icons/RefreshIcon.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
@@ -29,13 +28,15 @@ import { api } from "@/composables/useApi";
 import { useApiAction } from "@/composables/useApiAction";
 import type { PaginatedList } from "@/types";
 import { formatDate } from "@/utils/format";
-import { writeEmailDraft } from "@/utils/emailDraft";
 
 interface FeedbackItem {
   id: number;
   email: string;
   theme: string;
   message: string;
+  author_name?: string;
+  rating?: number | null;
+  is_public?: boolean;
   status: string;
   created_at: string;
 }
@@ -75,7 +76,6 @@ const totalPages = ref(0);
 const { loading, run: runLoad } = useApiAction();
 const { run: runStatus } = useApiAction();
 const filterDropdownRef = useTemplateRef<{ close: () => void }>("filterDropdown");
-const router = useRouter();
 
 const hasActiveFilters = computed(() => filter.value !== DEFAULT_STATUS_FILTER);
 const activeFilterLabel = computed(
@@ -86,12 +86,8 @@ const emptyDescription = computed(() =>
 );
 
 function reply(item: FeedbackItem): void {
-  writeEmailDraft({
-    to: item.email,
-    subject: `Re: ${item.theme}`,
-    body: `\n\n--- Original ---\n${item.message}`,
-  });
-  void router.push({ name: "tool-email" });
+  const subject = encodeURIComponent(`Re: ${item.theme}`);
+  window.location.href = `mailto:${encodeURIComponent(item.email)}?subject=${subject}`;
 }
 
 function removeFromList(id: number): void {
@@ -194,6 +190,58 @@ function handleReply(): void {
   reply(selectedItem.value);
 }
 
+async function toggleVisibility(item: FeedbackItem): Promise<void> {
+  const nextPublic = !item.is_public;
+  const ok = await runStatus(
+    async () => {
+      await api.patch(`/feedback/${item.id}/visibility`, { is_public: nextPublic });
+      return true;
+    },
+    {
+      successMessage: nextPublic ? "Review published to /reviews" : "Review hidden from /reviews",
+      errorMessage: "Failed to update review visibility",
+      logContext: "feedback.setVisibility",
+    },
+  );
+  if (!ok) return;
+  const row = items.value.find((i) => i.id === item.id);
+  if (row) row.is_public = nextPublic;
+  if (selectedItem.value?.id === item.id) {
+    selectedItem.value = { ...selectedItem.value, is_public: nextPublic };
+  }
+}
+
+function handleToggleVisibility(): void {
+  if (!selectedItem.value) return;
+  void toggleVisibility(selectedItem.value);
+}
+
+function parseFocusIdFromLocation(): number | null {
+  if (typeof window === "undefined") return null;
+  const raw = new URLSearchParams(window.location.search).get("focus");
+  if (!raw || !/^\d+$/.test(raw)) return null;
+  const id = Number(raw);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+async function openFocusedIfRequested(): Promise<void> {
+  const focusId = parseFocusIdFromLocation();
+  if (!focusId) return;
+  const existing = items.value.find((item) => item.id === focusId);
+  if (existing) {
+    openItem(existing);
+    return;
+  }
+  try {
+    const response = await api.get<FeedbackItem>(`/feedback/${focusId}`);
+    if (response.data) {
+      openItem(response.data);
+    }
+  } catch {
+    // Focused item may have been deleted or inaccessible; keep list view.
+  }
+}
+
 async function archiveItem(item: FeedbackItem): Promise<void> {
   await setStatus(item.id, "archived");
   if (selectedItem.value?.id === item.id) closeDrawer();
@@ -208,15 +256,18 @@ watch([filter, page, sort], () => {
   void load();
 });
 
-onMounted(load);
+onMounted(() => {
+  void load().then(() => openFocusedIfRequested());
+});
 </script>
 
 <template>
-  <PageShell
+  <ToolPageWrapper
     title="feedback"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'feedback' }]"
-    back-to="/tools"
-    body-width="column"
+    slug="feedback"
+    description="Review and manage visitor inquiries and submitted feedback."
+    width="full"
+    :framed="false"
   >
     <FilterBar>
       <AdminFilterDropdown
@@ -276,11 +327,30 @@ onMounted(load);
               <StatusBadge :label="item.status" :class-name="feedbackStatusClass(item.status)" />
             </button>
           </td>
-          <td :class="ADMIN_TD_MUTED_CLASS" :title="item.email">{{ item.email }}</td>
+          <td :class="ADMIN_TD_MUTED_CLASS" :title="item.email">
+            <span v-if="item.author_name" class="block truncate font-medium text-surface-light">
+              {{ item.author_name }}
+            </span>
+            <span class="block truncate">{{ item.email }}</span>
+          </td>
           <td :class="ADMIN_TD_TITLE_CLASS">
-            <p class="truncate text-sm lowercase text-surface-light" :title="item.theme">
-              {{ item.theme }}
-            </p>
+            <div class="flex min-w-0 items-center gap-1.5">
+              <p class="truncate text-sm lowercase text-surface-light" :title="item.theme">
+                {{ item.theme }}
+              </p>
+              <span
+                v-if="item.rating != null"
+                class="shrink-0 rounded bg-surface-grid px-1.5 py-0.5 font-data text-[11px] text-surface-light"
+              >
+                {{ item.rating }}/5
+              </span>
+              <span
+                v-if="item.is_public"
+                class="shrink-0 rounded bg-status-success/15 px-1.5 py-0.5 font-data text-[11px] text-status-success"
+              >
+                public
+              </span>
+            </div>
             <p class="mt-0.5 truncate text-xs text-surface-mid" :title="item.message">
               {{ item.message }}
             </p>
@@ -316,6 +386,7 @@ onMounted(load);
       :item="selectedItem"
       @close="closeDrawer"
       @reply="handleReply"
+      @toggle-visibility="handleToggleVisibility"
     />
     <template #footer>
       <AdminListFooter
@@ -333,5 +404,5 @@ onMounted(load);
         @last="goToPage(totalPages)"
       />
     </template>
-  </PageShell>
+  </ToolPageWrapper>
 </template>

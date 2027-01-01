@@ -1,9 +1,9 @@
-# Extended CI — Docker e2e, docs.
-# workflow_call only (nothing calls it today); no branch / manual triggers.
+# Extended CI — Docker e2e, docs (manual on-demand or workflow_call).
 name: ci-extended
 
 on:
   workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read

@@ -16,11 +16,10 @@ export interface PlatformService {
 /** /admin hub sections. Labels are sentence case; slugs are the tile order. */
 const ADMIN_HUB_SECTIONS = [
   { category: "content", label: "Content", slugs: ["news", "news-sources"] },
-  { category: "productivity", label: "Productivity", slugs: ["email"] },
   {
     category: "utilities",
     label: "Utilities",
-    slugs: ["ai-chat", "url-shortener", "weather", "recipes", "health-checker"],
+    slugs: ["url-shortener", "weather"],
   },
   {
     category: "operations",
@@ -35,37 +34,13 @@ export const ADMIN_HUB_SERVICE_SLUGS = new Set<string>(
 );
 
 /** Sample tools that show a Demo chip on /admin. */
-export const ADMIN_HUB_DEMO_SLUGS = new Set<string>(["ai-chat", "url-shortener", "weather"]);
+export const ADMIN_HUB_DEMO_SLUGS = new Set<string>(["url-shortener", "weather"]);
 
 /** Capability tools listed on /tools for signed-in users (alongside public tools). */
-export const TOOLS_PAGE_EXTRA_SLUGS = new Set(["expenses", "file-share", "data-extract"]);
+export const TOOLS_PAGE_EXTRA_SLUGS = new Set<string>();
 
 /** Static fallback when API is unavailable; kept in sync with server registry. */
 export const PLATFORM_SERVICES: PlatformService[] = [
-  {
-    slug: "email",
-    name: "email",
-    category: "productivity",
-    categoryLabel: "productivity",
-    description: "send styled emails",
-    apiPrefix: "/email",
-    adminRoute: "/tools/send-email",
-    icon: "",
-    capabilities: ["write"],
-    external: false,
-  },
-  {
-    slug: "expenses",
-    name: "expenses",
-    category: "productivity",
-    categoryLabel: "productivity",
-    description: "track spending, convert currencies, sum items, and plan budgets",
-    apiPrefix: "/expenses",
-    adminRoute: "/expenses",
-    icon: "",
-    capabilities: ["read", "write"],
-    external: false,
-  },
   {
     slug: "news",
     name: "manage news",
@@ -92,29 +67,18 @@ export const PLATFORM_SERVICES: PlatformService[] = [
     public: true,
   },
   {
-    slug: "recipes",
-    name: "recipes",
+    slug: "reviews",
+    name: "reviews",
     category: "content",
     categoryLabel: "content",
-    description: "personal recipe book and food notes",
-    apiPrefix: "/recipes",
-    adminRoute: "/recipes",
+    description: "visitor reviews and moderated public showcase",
+    apiPrefix: "/feedback/public",
+    adminRoute: "/reviews",
     icon: "",
-    capabilities: ["read", "write"],
+    capabilities: ["read"],
     external: false,
     public: true,
-  },
-  {
-    slug: "file-share",
-    name: "file share",
-    category: "content",
-    categoryLabel: "content",
-    description: "share files between devices",
-    apiPrefix: "/file-share",
-    adminRoute: "/file-share",
-    icon: "",
-    capabilities: ["read", "write"],
-    external: false,
+    publicRoute: "/reviews",
   },
   {
     slug: "weather",
@@ -167,42 +131,6 @@ export const PLATFORM_SERVICES: PlatformService[] = [
     capabilities: ["read", "write"],
     external: false,
     public: true,
-  },
-  {
-    slug: "ai-chat",
-    name: "ai chat",
-    category: "utilities",
-    categoryLabel: "utilities",
-    description: "chat with groq from the admin panel",
-    apiPrefix: "/ai-chat",
-    adminRoute: "/admin/ai-chat",
-    icon: "",
-    capabilities: [],
-    external: false,
-  },
-  {
-    slug: "data-extract",
-    name: "data extract",
-    category: "utilities",
-    categoryLabel: "utilities",
-    description: "extract structured rows from csv, json, xml, and delimited files",
-    apiPrefix: "/data-extract",
-    adminRoute: "/data-extract",
-    icon: "",
-    capabilities: ["read", "write"],
-    external: false,
-  },
-  {
-    slug: "health-checker",
-    name: "health checker",
-    category: "utilities",
-    categoryLabel: "utilities",
-    description: "monitor website and api uptime, latency, ssl, and dns",
-    apiPrefix: "/health-checker",
-    adminRoute: "/health-checker",
-    icon: "",
-    capabilities: ["read", "write"],
-    external: false,
   },
   {
     slug: "feedback",

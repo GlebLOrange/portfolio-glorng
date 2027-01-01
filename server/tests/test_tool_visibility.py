@@ -158,4 +158,105 @@ async def test_managed_surface_sitemap_only_lists_enabled_surfaces(
     assert resp.status_code == 200
     assert "/tools</loc>" in resp.text
     assert "/news</loc>" not in resp.text
+    assert "/reviews</loc>" not in resp.text
     assert "/profile</loc>" not in resp.text
+
+
+@pytest.mark.asyncio
+async def test_managed_surface_allows_public_reviews(
+    client: httpx.AsyncClient,
+) -> None:
+    override = get_settings().model_copy(
+        update={
+            "PUBLIC_SURFACE": "managed",
+            "SWARM_BOARD_TOOLS_URL": "http://127.0.0.1:8787/api/public/portfolio-tools",
+        }
+    )
+    app.dependency_overrides[get_settings] = lambda: override
+    mock_fetch = AsyncMock(return_value=_showcase_payload("reviews"))
+    try:
+        with (
+            patch("app.core.tool_visibility.get_portfolio_tools", mock_fetch),
+            patch("app.routers.seo.get_portfolio_tools", mock_fetch),
+        ):
+            public_reviews = await client.get("/api/feedback/public")
+            sitemap = await client.get("/sitemap.xml")
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
+
+    assert public_reviews.status_code == 200
+    assert "/reviews</loc>" in sitemap.text
+
+
+@pytest.mark.asyncio
+async def test_managed_surface_restricts_auth_to_single_owner_login_logout_password(
+    client: httpx.AsyncClient,
+    registry,
+    admin_user: object,
+) -> None:
+    from app.core.security import create_access_token
+    from tests.conftest import ADMIN_EMAIL, ADMIN_PASSWORD, STRONG_PASSWORD
+    from tests.factories import create_user
+
+    other = await create_user(
+        registry,
+        email="other-user@glorng.dev",
+        password=STRONG_PASSWORD,
+        permissions=[],
+    )
+    other_token = create_access_token(
+        str(other.public_id),
+        user_id=other.id,
+        session_version=other.session_version,
+    )
+
+    override = get_settings().model_copy(update={"PUBLIC_SURFACE": "managed"})
+    app.dependency_overrides[get_settings] = lambda: override
+    try:
+        with patch("app.core.deps.get_settings", return_value=override):
+            other_me = await client.get(
+                "/api/auth/me",
+                headers={"Authorization": f"Bearer {other_token}"},
+            )
+            forgot = await client.post(
+                "/api/auth/forgot-password",
+                json={"email": ADMIN_EMAIL},
+            )
+            prefs = await client.get("/api/auth/me/preferences")
+            login = await client.post(
+                "/api/auth/login",
+                json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD},
+            )
+            owner_me = await client.get("/api/auth/me")
+            logout = await client.post("/api/auth/logout")
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
+
+    assert other_me.status_code == 403
+    assert forgot.status_code == 404
+    assert prefs.status_code == 404
+    assert login.status_code == 200
+    assert owner_me.status_code == 200
+    assert owner_me.json()["email"] == ADMIN_EMAIL
+    assert logout.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_resume_surface_blocks_auth_endpoints(
+    client: httpx.AsyncClient,
+) -> None:
+    override = get_settings().model_copy(update={"PUBLIC_SURFACE": "resume"})
+    app.dependency_overrides[get_settings] = lambda: override
+    try:
+        login = await client.post(
+            "/api/auth/login",
+            json={"email": "admin@admin.admin", "password": "Password123!"},
+        )
+        me = await client.get("/api/auth/me")
+        logout = await client.post("/api/auth/logout")
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
+
+    assert login.status_code == 404
+    assert me.status_code == 404
+    assert logout.status_code == 404

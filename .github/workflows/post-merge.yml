@@ -1,0 +1,46 @@
+# Post-merge extended verification and pre-release smoke on `main` (gated by main-gate):
+# - Runs extended CI (Docker E2E + docs generation/build)
+# - Runs P2 pre-release stack/nginx smoke
+name: post-merge
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: post-merge-main
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/main-gate.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  extended:
+    needs: gate
+    if: >-
+      always() && !cancelled() && (
+        github.event_name == 'workflow_dispatch' ||
+        (needs.gate.result == 'success' && needs.gate.outputs.run == 'true')
+      )
+    uses: ./.github/workflows/ci-extended.yml
+    permissions:
+      contents: read
+
+  pre-release:
+    needs: gate
+    if: >-
+      always() && !cancelled() && (
+        github.event_name == 'workflow_dispatch' ||
+        (needs.gate.result == 'success' && needs.gate.outputs.run == 'true')
+      )
+    uses: ./.github/workflows/pre-release.yml
+    permissions:
+      contents: read

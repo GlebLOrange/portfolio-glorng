@@ -4,7 +4,14 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response
 
 from app.core.cookies import ACCESS_COOKIE, REFRESH_COOKIE, clear_auth_cookies
-from app.core.deps import AppSettings, CurrentUser, JobQueueDep, oauth2_scheme
+from app.core.deps import (
+    AppSettings,
+    CurrentUser,
+    JobQueueDep,
+    oauth2_scheme,
+    require_auth_surface_open,
+    require_full_auth_surface,
+)
 from app.core.logging import logger
 from app.core.rate_limit import rate_limit_auth
 from app.core.redis import blacklist_token
@@ -63,6 +70,7 @@ async def _blacklist_request_tokens(
     response_model=UserResponse,
     summary="Update profile",
     description="Update display name and timezone for the authenticated user.",
+    dependencies=[Depends(require_full_auth_surface)],
 )
 async def patch_me(
     data: UpdateProfileRequest,
@@ -86,7 +94,7 @@ async def patch_me(
         "Change email address and send a new verification link. "
         "Existing session tokens are revoked; log in again after verifying."
     ),
-    dependencies=[Depends(rate_limit_auth)],
+    dependencies=[Depends(require_full_auth_surface), Depends(rate_limit_auth)],
 )
 async def patch_email(
     data: ChangeEmailRequest,
@@ -128,7 +136,7 @@ async def patch_email(
         "Change password for the authenticated user. "
         "Existing session tokens are revoked; the client must log in again."
     ),
-    dependencies=[Depends(rate_limit_auth)],
+    dependencies=[Depends(require_auth_surface_open), Depends(rate_limit_auth)],
 )
 async def post_change_password(
     data: ChangePasswordRequest,
@@ -154,6 +162,7 @@ async def post_change_password(
     "/me/preferences",
     response_model=UserPreferencesResponse,
     summary="Get preferences",
+    dependencies=[Depends(require_full_auth_surface)],
 )
 async def get_me_preferences(user: CurrentUser) -> UserPreferencesResponse:
     prefs = get_preferences(user)
@@ -166,6 +175,7 @@ async def get_me_preferences(user: CurrentUser) -> UserPreferencesResponse:
     "/me/preferences",
     response_model=UserPreferencesResponse,
     summary="Update preferences",
+    dependencies=[Depends(require_full_auth_surface)],
 )
 async def patch_me_preferences(
     data: UpdatePreferencesRequest,
@@ -184,7 +194,7 @@ async def patch_me_preferences(
     status_code=204,
     summary="Delete account",
     description="Permanently delete the authenticated user's account.",
-    dependencies=[Depends(rate_limit_auth)],
+    dependencies=[Depends(require_full_auth_surface), Depends(rate_limit_auth)],
 )
 async def delete_me(
     data: DeleteAccountRequest,

@@ -4,7 +4,7 @@ import { computed } from "vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseInput from "@/components/ui/BaseInput.vue";
 import BaseSelect from "@/components/ui/BaseSelect.vue";
-import { EXPENSE_CURRENCIES, type CurrencyCode } from "@/composables/useExpenseFilters";
+import { DISPLAY_CURRENCIES, type CurrencyCode } from "@/composables/useUserPreferences";
 
 interface TimezoneOption {
   value: string;
@@ -69,7 +69,7 @@ const timezoneOptions = computed((): TimezoneOption[] => {
       </option>
     </BaseSelect>
     <BaseSelect v-model="displayCurrency" compact label="currency" class="w-auto shrink-0">
-      <option v-for="code in EXPENSE_CURRENCIES" :key="code" :value="code">
+      <option v-for="code in DISPLAY_CURRENCIES" :key="code" :value="code">
         {{ code }}
       </option>
     </BaseSelect>
