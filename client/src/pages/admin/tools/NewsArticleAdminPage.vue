@@ -203,7 +203,11 @@ watch(articleId, () => {
   <ToolPageWrapper
     :title="chromeTitle"
     slug="news"
-    :breadcrumbs="[{ label: 'tools', to: '/tools' }, { label: 'manage news', to: '/admin/news' }, { label: chromeTitle }]"
+    :breadcrumbs="[
+      { label: 'tools', to: '/tools' },
+      { label: 'manage news', to: '/admin/news' },
+      { label: chromeTitle },
+    ]"
     back-to="/admin/news"
     width="full"
     :framed="false"

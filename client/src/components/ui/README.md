@@ -118,7 +118,7 @@ Canonical tokens live in `client/src/styles/main.css` as dual-theme CSS variable
 | Chip / inset          | `surface-grid`             | `#27272a` | `#fafafa` |
 | Hairline              | `surface-border`           | `#27272a` | `#e4e4e7` |
 | Primary text          | `surface-light`            | `#fafafa` | `#09090b` |
-| Muted text            | `surface-muted`            | `#a1a1aa` | `#71717a` |
+| Muted text            | `surface-muted`            | `#a1a1aa` | `#52525b` |
 | Primary CTA fill      | `primary` / `accent-coral` | `#fafafa` | `#09090b` |
 | Ink on primary        | `on-primary` / `on-accent` | `#09090b` | `#ffffff` |
 | Accent text / link    | `tertiary`                 | `#fafafa` | `#09090b` |

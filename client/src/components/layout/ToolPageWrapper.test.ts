@@ -5,7 +5,15 @@ import ToolPageWrapper from "@/components/layout/ToolPageWrapper.vue";
 
 const stubs = {
   PageShell: {
-    props: ["title", "breadcrumbs", "backTo", "description", "iconSlug", "bodyWidth", "visibleHeading"],
+    props: [
+      "title",
+      "breadcrumbs",
+      "backTo",
+      "description",
+      "iconSlug",
+      "bodyWidth",
+      "visibleHeading",
+    ],
     template: `
       <div
         data-testid="page-shell"

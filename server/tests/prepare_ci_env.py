@@ -87,6 +87,13 @@ SCENARIOS: dict[str, dict[str, str]] = {
         "STRIPE_WEBHOOK_SECRET": "whsec_test",
         "STRIPE_DONATION_AMOUNT_CENTS": "500",
     },
+    # Compose services resolve mongodb/redis by hostname; CI_DEFAULTS uses 127.0.0.1.
+    "ci-docker.env": {
+        "REDIS_URL": f"redis://:{TEST_REDIS_PASSWORD}@redis:6379/0",
+        "RUN_SEED": "true",
+        "ALLOWED_EMAIL": "admin@admin.admin",
+        "SEED_PASSWORD": "MyTestPass123!",
+    },
 }
 
 for filename, overrides in SCENARIOS.items():
