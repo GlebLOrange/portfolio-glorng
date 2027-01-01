@@ -106,7 +106,10 @@ async def test_push_is_noop_when_unconfigured(url: str, token: str) -> None:
     )
     transport = httpx.MockTransport(handler)
 
-    assert await push_logs([_sample_log_entry()], settings=settings, transport=transport) is False
+    assert (
+        await push_logs([_sample_log_entry()], settings=settings, transport=transport)
+        is False
+    )
     assert (
         await push_audit_events(
             [_sample_audit_event()],
@@ -115,7 +118,12 @@ async def test_push_is_noop_when_unconfigured(url: str, token: str) -> None:
         )
         is False
     )
-    assert enqueue_audit_event(_sample_audit_event(), settings=settings, transport=transport) is False
+    assert (
+        enqueue_audit_event(
+            _sample_audit_event(), settings=settings, transport=transport
+        )
+        is False
+    )
     assert calls == 0
 
 
@@ -155,7 +163,9 @@ async def test_push_logs_payload_auth_and_request_id() -> None:
         ),
     ]
 
-    ok = await push_logs(entries, settings=settings, transport=httpx.MockTransport(handler))
+    ok = await push_logs(
+        entries, settings=settings, transport=httpx.MockTransport(handler)
+    )
 
     assert ok is True
     assert len(captured) == 1
@@ -190,7 +200,10 @@ async def test_push_logs_chunks_batches_over_500_items() -> None:
         chunk_sizes.append(len(payload["items"]))
         return httpx.Response(200, json={"ok": True, "accepted": len(payload["items"])})
 
-    entries = [_sample_log_entry(message=f"log-{idx}") for idx in range(MAX_INGEST_BATCH_ITEMS + 25)]
+    entries = [
+        _sample_log_entry(message=f"log-{idx}")
+        for idx in range(MAX_INGEST_BATCH_ITEMS + 25)
+    ]
     ok = await push_logs(
         entries,
         settings=_configured_settings(),
@@ -360,7 +373,9 @@ async def test_app_log_push_runs_when_mongo_persist_disabled(
         return True
 
     def fail_if_mongo_called() -> Any:
-        raise AssertionError("MongoDB should not be called when APP_LOG_PERSIST_ENABLED=false")
+        raise AssertionError(
+            "MongoDB should not be called when APP_LOG_PERSIST_ENABLED=false"
+        )
 
     monkeypatch.setattr(app_log_persist, "push_logs", fake_push_logs)
     monkeypatch.setattr("app.core.mongodb.get_mongodb_database", fail_if_mongo_called)
@@ -471,8 +486,7 @@ async def test_push_serializes_non_json_primitive_context_and_metadata() -> None
     assert ok_audit is True
     assert len(captured) == 2
     assert (
-        captured[0]["items"][0]["context"]["artifact_path"]
-        == "artifacts/example.txt"
+        captured[0]["items"][0]["context"]["artifact_path"] == "artifacts/example.txt"
     )
     assert captured[1]["items"][0]["context"]["metadata"]["exported_at"] == (
         "2026-12-29 07:00:00+00:00"

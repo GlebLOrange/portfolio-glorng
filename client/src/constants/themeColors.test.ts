@@ -12,10 +12,14 @@ function block(selector: string): string {
   if (start === -1) throw new Error(`missing selector: ${selector}`);
   return css.slice(start, css.indexOf("\n}", start));
 }
-function token(b: string, name: string): string {
-  const m = b.match(new RegExp(`--palette-${name}:\\s*(#[0-9a-fA-F]{6})`));
-  if (!m) throw new Error(`missing ${name}`);
-  return m[1];
+function token(b: string, name: string, seen = new Set<string>()): string {
+  if (seen.has(name)) throw new Error(`cyclic token: ${name}`);
+  seen.add(name);
+  const hex = b.match(new RegExp(`--palette-${name}:\\s*(#[0-9a-fA-F]{6})`));
+  if (hex) return hex[1];
+  const alias = b.match(new RegExp(`--palette-${name}:\\s*var\\(--palette-([a-z0-9-]+)\\)`));
+  if (alias) return token(b, alias[1], seen);
+  throw new Error(`missing ${name}`);
 }
 function lum(hex: string): number {
   const c = [1, 3, 5]

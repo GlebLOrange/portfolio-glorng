@@ -7,7 +7,6 @@ RUN --mount=type=cache,target=/root/.npm \
     npm ci
 
 COPY client/ ./
-COPY shared/expense_catalog.json ../shared/expense_catalog.json
 ARG VITE_PUBLIC_ORIGIN
 ARG VITE_PUBLIC_SURFACE
 ARG VITE_SENTRY_ENABLED

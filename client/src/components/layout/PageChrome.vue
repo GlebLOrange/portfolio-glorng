@@ -80,7 +80,11 @@ onBeforeUnmount(() => {
        and match BackLink control height so nothing clips at the top edge. -->
   <div ref="chromeRoot" class="relative -mx-6 mt-5 px-6">
     <div ref="crumbRow" class="flex min-h-11 min-w-0 items-center justify-between gap-3 py-2">
-      <PageBreadcrumbs :segments="displaySegments" :elevated="!visibleHeading" class="min-w-0 flex-1" />
+      <PageBreadcrumbs
+        :segments="displaySegments"
+        :elevated="!visibleHeading"
+        class="min-w-0 flex-1"
+      />
       <!-- Help stays in the crumb row. Back shares the header theme button’s column on desktop. -->
       <div class="flex shrink-0 items-center gap-2">
         <BackLink v-if="backTo && visibleHeading" :to="backTo" class="md:hidden" />

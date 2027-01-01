@@ -21,7 +21,7 @@ describe("ItemCard", () => {
     });
 
     expect(wrapper.classes()).toEqual(
-      expect.arrayContaining(["max-w-sm", "border-surface-border"]),
+      expect.arrayContaining(["max-w-sm", "border-outline-variant"]),
     );
   });
 });

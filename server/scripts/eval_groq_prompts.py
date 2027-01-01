@@ -26,8 +26,6 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import httpx
-
-from app.schemas.news import ALLOWED_NEWS_TAGS
 from app.services.ai_chat import SYSTEM_PROMPT as CHAT_SYSTEM_PROMPT
 from app.services.ai_chat import (
     GroqUsage,
@@ -35,6 +33,8 @@ from app.services.ai_chat import (
     estimate_groq_cost_usd,
     parse_groq_usage,
 )
+
+from app.schemas.news import ALLOWED_NEWS_TAGS
 from app.services.news_ingest import _SYSTEM_PROMPT as NEWS_SYSTEM_PROMPT
 from app.services.news_ingest import (
     NewsSourceConfig,
