@@ -6,14 +6,14 @@ Production runbook for starting and operating the Docker Compose stack ([`docker
 
 1. [Prerequisites](#1-prerequisites) — Docker, ports, repo checkout
 2. [Env file](#2-env-file) — `.env` from [`.env.example`](../../.env.example)
-3. [Start stack](#3-start-stack) — `make prod-resume` / `make prod-resume-cloudflare` / `make prod`
+3. [Start stack](#3-start-stack) — `make prod-live` / `make prod-resume` / `make prod-resume-cloudflare` / `make prod`
 4. [First-boot extras](#4-first-boot-extras) — seed admin, reindex search
 5. [Verify](#5-verify) — `ps`, liveness, readiness
 6. [Day-2 ops](#6-day-2-ops) — logs, stop, rebuild (prod compose file)
 7. [Optional add-ons](#7-optional-add-ons) — AI search, Firebase Analytics, Cloudflare
 8. [Resume-first cut](#8-resume-first-cut) — public CV only; later tools on GitHub Project
 
-Later: [GitHub publish (mirror + images)](#github-publish-mirror--ghcr) · [Sentry releases](#sentry-releases-optional-ci) · [Staging checks](#staging-manual-checks-p3)
+Later: [GitHub deploy to the VPS](#github-deploy-to-the-vps) · [GitHub publish (mirror + images)](#github-publish-mirror--ghcr) · [Sentry releases](#sentry-releases-optional-ci) · [Staging checks](#staging-manual-checks-p3)
 
 GitHub / CI gates (development vs production): [DevOps checklist](/operations/devops-checklist#development-vs-production-github--cicd).
 
@@ -57,12 +57,24 @@ Process env overrides dotenv when you inject secrets without editing `.env`. Ful
 **Why:** One Make target builds images, runs MongoDB schema setup, builds the SPA into a volume, then brings nginx + API (+ `todobot` on full prod) up detached.
 
 ```bash
+make prod-live                # live VPS: resume-tunnel + docker-compose.ecosystem.yml (127.0.0.1:8080)
 make prod-resume-tunnel       # CV-only loopback (127.0.0.1:8080) behind cloudflared (no open 80/443)
 make prod-resume              # CV-only: mongodb, redis, migrate, server, client, nginx (no todobot)
 make prod-resume-cloudflare   # resume cut + :443 Cloudflare origin TLS
 make prod                     # full stack: docker-compose.prod.yml + cache overlay
 make prod-cloudflare          # full stack + :443 origin TLS for Cloudflare Full (strict)
 ```
+
+Equivalent of `make prod-live` (production checkout on the VPS):
+
+```bash
+NGINX_HTTP_BIND=127.0.0.1:8080 docker compose \
+  -f docker-compose.prod.yml -f docker-compose.cache.yml \
+  -f docker-compose.resume-tunnel.yml -f docker-compose.ecosystem.yml \
+  up --build -d mongodb redis migrate server client nginx
+```
+
+`make prod-resume-tunnel` omits [`docker-compose.ecosystem.yml`](../../docker-compose.ecosystem.yml). Use `make prod-live` when the API must join the external `ecosystem-internal` network.
 
 Equivalent of `make prod-resume`:
 
@@ -116,6 +128,8 @@ Resume chunks upsert on API startup when `AI_SEARCH_ENABLED=true`. Other sources
 docker compose -f docker-compose.prod.yml ps
 
 curl -sf http://127.0.0.1/api/health
+# Live VPS / tunnel bind:
+curl -sf http://127.0.0.1:8080/api/health
 # Readiness is not published on the resume-first edge. Probe the API process:
 docker compose -f docker-compose.prod.yml exec -T server \
   wget -qO- http://127.0.0.1:8000/api/ready
@@ -145,7 +159,9 @@ docker compose -f docker-compose.prod.yml logs -f server nginx
 docker compose -f docker-compose.prod.yml down
 
 # Rebuild and restart after image/code changes
-make prod-resume
+make prod-live
+# tunnel without the ecosystem overlay:
+make prod-resume-tunnel
 # or Cloudflare overlay:
 make prod-resume-cloudflare
 ```
@@ -193,6 +209,7 @@ Google Analytics is Firebase Analytics in this repo (no separate gtag.js / GTM s
 **23.12.2026:** Public production stays on this cut. Local/dev remains the full site. Re-open a public tool only after `/tool-pass <slug>` cleanup; do not promote `make prod-cloudflare` as a batch.
 
 ```bash
+make prod-live                # live VPS: tunnel loopback + ecosystem-internal overlay
 make prod-resume-tunnel       # recommended multi-project VPS (behind cloudflared on 127.0.0.1:8080)
 make prod-resume
 make prod-resume-cloudflare
@@ -206,7 +223,7 @@ make prod-resume-cloudflare
 | Headers | Still mounts [`security_headers.prod.conf`](../../nginx/security_headers.prod.conf) + HSTS (same as full prod) |
 | Services | `mongodb`, `redis`, `migrate`, `server`, `client`, `nginx` — 4 long-running containers, no `todobot` |
 | Database | MongoDB (`PRIMARY_DATABASE=mongodb`) |
-| Host ports | Only nginx publishes `80` (and `443` with Cloudflare). Do not publish `:8000` |
+| Host ports | Tunnel / live VPS: nginx publishes `127.0.0.1:8080` only. Direct origin: nginx publishes `80` (and `443` with Cloudflare). Do not publish `:8000` |
 
 **Errors and logs on this cut:** Closed paths 404 at nginx, so they never reach the API and do not create app-log lines. `/api/health` stays in `PROBE_LOG_SKIP_PATHS`. `LOG_REQUEST_BODIES` stays false in production. Proxied resume routes keep JSON `{"detail": ...}` from the API handlers in [`main.py`](../../server/app/main.py); unhandled exceptions still log to stderr/Sentry with a generic 500 body. The static edge 404 does not echo the request URI. Day-to-day retention: [Logging](/operations/logging).
 
@@ -279,6 +296,29 @@ Use this checklist when provisioning the VPS and domain for the first CV-only cu
 
 ---
 
+## GitHub deploy to the VPS
+
+After a gated **`dev` → `main`** merge (or **Actions → deploy-pro → Run workflow** on `main`), [`.github/workflows/deploy-pro.yml`](../../.github/workflows/deploy-pro.yml) fast-forwards the production checkout and rebuilds the live stack.
+
+| Step | Where | What it does |
+|------|--------|----------------|
+| `main-gate` | `ubuntu-latest` | Same gate as other `main` automation. The VPS runner does not need a `gh` token. |
+| `deploy` | `[self-hosted, linux, pro]` | Runs only when `github.ref == 'refs/heads/main'`. Checks out the workflow commit, then runs [`scripts/deploy-pro.sh`](../../scripts/deploy-pro.sh). |
+
+Workflow defaults: top-level `permissions: {}`; deploy job `contents: read`; concurrency group `deploy-pro` with `cancel-in-progress: false`.
+
+[`scripts/deploy-pro.sh`](../../scripts/deploy-pro.sh) runs only in `/home/deploy/apps/portfolio-glorng`. It refuses a dirty tree and any branch other than `main`, then `git fetch origin main` and `git merge --ff-only origin/main`. It does not reset, stash, or edit `.env`, Docker volumes, or `~/projects/db`. After the pull it runs `make prod-live` and probes `curl -sf http://127.0.0.1:8080/api/health`.
+
+```bash
+bash scripts/deploy-pro.sh --self-check
+```
+
+`--self-check` exercises the refuse paths in a temporary git repo. It does not deploy.
+
+Until a repo-level self-hosted runner labeled `pro` is online on the VPS, the deploy job stays queued and production stays on the manual `make prod-live` path. Runner registration is operator-owned and stays off git.
+
+---
+
 ## GitHub publish (mirror + GHCR)
 
 After each successful **CI** run on **`main`**, [`.github/workflows/publish.yml`](../../.github/workflows/publish.yml) runs automatically:
@@ -295,7 +335,7 @@ After each successful **CI** run on **`main`**, [`.github/workflows/publish.yml`
 - `ghcr.io/gleblorange/portfolio-glorng-server:<git-sha>`
 - `ghcr.io/gleblorange/portfolio-glorng-server:main`
 
-The client SPA is not published to GHCR (Firebase build args come from host `.env` at `make prod`). **Production deploy on the host still uses `make prod-resume` / `make prod`** unless you later point Compose at these tags.
+The client SPA is not published to GHCR (Firebase build args come from host `.env` at `make prod` / `make prod-live`). **Live production rebuilds from the git checkout with `make prod-live`** unless you later point Compose at these tags.
 
 **One-time GitHub Actions secrets** (repo **Settings → Secrets and variables → Actions**):
 
