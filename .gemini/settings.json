@@ -1,14 +1,8 @@
 {
   "mcpServers": {
     "gortex": {
-      "command": "/usr/bin/env",
+      "command": "/Users/glorange/projects/config/scripts/gortex-mcp.sh",
       "args": [
-        "-C",
-        "/Users/glorange/projects/portfolio-glorng",
-        "/opt/homebrew/bin/gortex",
-        "mcp",
-        "--proxy",
-        "--index",
         "/Users/glorange/projects/portfolio-glorng"
       ],
       "env": {
